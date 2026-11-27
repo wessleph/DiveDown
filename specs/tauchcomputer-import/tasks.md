@@ -1077,6 +1077,8 @@ Tests: `test/domain/share/share_card_test.dart` (T43.1–T43.3), `test/data/loca
 
 **Review (Phase 60, 2026-11-27, `review.md`):** keine kritischen Befunde, 3 wichtige (W1 Seite bei kleinem Handy und großer Schrift, W2 Lade-/Fehlerzustand, W3 Testlücken), 7 kleine. EXIF-Orientierung vom Prüfer nachgemessen: richtig. Behoben W1–W3, N1–N5, N7, jeweils mit Test (Einzelheiten in `review.md`); N6 bleibt. `flutter test` 618/618.
 
+**Release 2026-11-27 (T43):** CI auf `main` grün (Lauf 46059259403, `7306459`), iOS-Release-Lauf 46066752930 grün: Build 151 signiert und zu TestFlight hochgeladen („UPLOAD SUCCEEDED“). Android: Build 151 im internen Test von Google Play, auf dem S25 als Update angekommen. Offen: T43.13 auf dem iPhone (HEIC).
+
 ## T44: Nur iPhone (ADR 0005; Entscheidung vom 2026-11-29)
 
 Für den App Store verlangt Apple Screenshots für jedes unterstützte Gerät. Das Projekt war für iPhone **und** iPad eingestellt (`TARGETED_DEVICE_FAMILY = "1,2"`), also wären iPad-Screenshots in 13 Zoll nötig gewesen. Entschieden: **nur iPhone**. Auf dem iPad läuft die App weiter, im iPhone-Format.
