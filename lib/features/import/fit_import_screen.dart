@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/providers.dart';
+import '../../data/diagnostics/log_sanitizer.dart';
+import '../../domain/diagnostics/diagnostic_log.dart';
 import '../../domain/import/file_import.dart';
 import '../../domain/import/import_service.dart';
 import '../../domain/import/imported_dive.dart';
@@ -74,19 +76,33 @@ class _FitImportScreenState extends ConsumerState<FitImportScreen> {
         _slow = Timer(FitImportScreen.quietLoad, () {
           if (mounted && run == _run) setState(() => _reading = true);
         });
-        final result = await ref
-            .read(fileDiveSourceProvider)
-            .parse(picked.bytes);
-        final checks = switch (result) {
-          FileDives(:final dives) =>
-            await ref
-                .read(importServiceProvider)
-                .preview(
-                  (await ref.read(activeDiverProvider.future))!.id!,
-                  dives,
-                ),
-          FileFailed() => const <ImportResult>[],
-        };
+        FileParseResult result;
+        List<ImportResult> checks;
+        try {
+          result = await ref.read(fileDiveSourceProvider).parse(picked.bytes);
+          checks = switch (result) {
+            FileDives(:final dives) =>
+              await ref
+                  .read(importServiceProvider)
+                  .preview(
+                    (await ref.read(activeDiverProvider.future))!.id!,
+                    dives,
+                  ),
+            FileFailed() => const <ImportResult>[],
+          };
+        } on Object catch (error) {
+          // Not an endless „Wird gelesen …“ (K10, T46.10); the kind of error
+          // only, the message can quote the file.
+          await ref
+              .read(diagnosticLogProvider)
+              .log(
+                importLogCategory,
+                LogLevel.error,
+                'fit read failed: ${error.runtimeType}',
+              );
+          result = const FileFailed(FileImportFailure.unreadable);
+          checks = const [];
+        }
         _slow?.cancel();
         if (!mounted || run != _run) return;
         setState(() {
@@ -121,7 +137,7 @@ class _FitImportScreenState extends ConsumerState<FitImportScreen> {
               if (confirmed.contains(i)) pos,
           },
         );
-    return {for (final r in results.whereType<Saved>()) r.saved.id!};
+    return savedIdsOrThrow(results);
   }
 
   @override

@@ -117,9 +117,11 @@ class DriftDiveRepository implements DiveRepository, DiveNumbering {
     final rows =
         await (_db.select(t)
               ..where((d) {
+                // Without a name there is nothing to say „Zuletzt bei …“ (K9).
                 var where =
                     d.diverId.equals(diverId) &
                     d.deletedAt.isNull() &
+                    d.siteName.isNotNull() &
                     d.weightKg.isNotNull();
                 if (excludeDiveId != null) {
                   where = where & d.id.equals(excludeDiveId).not();
@@ -182,8 +184,12 @@ class DriftDiveRepository implements DiveRepository, DiveNumbering {
     if (name.isEmpty && !byCatalogue) return Future.value();
     return (_db.select(_db.dives)
           ..where((d) {
+            // Without a name there is nothing to say „Zuletzt bei …“ (K9).
             var where =
-                d.diverId.equals(diverId) & d.deletedAt.isNull() & noted(d);
+                d.diverId.equals(diverId) &
+                d.deletedAt.isNull() &
+                d.siteName.isNotNull() &
+                noted(d);
             if (excludeDiveId != null) {
               where = where & d.id.equals(excludeDiveId).not();
             }

@@ -293,7 +293,7 @@ class _DiveComputerScreenState extends ConsumerState<DiveComputerScreen> {
       confirmed: confirmed,
       asNewDevice: _asNewDevice,
     );
-    return {for (final r in saved.results.whereType<Saved>()) r.saved.id!};
+    return savedIdsOrThrow(saved.results);
   }
 
   @override

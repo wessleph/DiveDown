@@ -56,6 +56,7 @@ Future<(_FakeBackup, _Shared, FakeFilePicker)> _open(
   WidgetTester tester,
   AppDatabase db, {
   String? location = SettingsScreen.path,
+  void Function()? restart,
 }) async {
   final backup = _FakeBackup();
   final shared = _Shared();
@@ -79,6 +80,7 @@ Future<(_FakeBackup, _Shared, FakeFilePicker)> _open(
         (name, bytes) async => shared.files.add(name),
       ),
       backupFilePickerProvider.overrideWithValue(picker),
+      if (restart != null) restartAppProvider.overrideWithValue(restart),
     ],
   );
   return (backup, shared, picker);
@@ -264,6 +266,34 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Am besten per Mail.'), findsOneWidget);
     });
+  });
+
+  testWidgets('T46.8 replacing failed: the app opens the logbook again (K4)', (
+    tester,
+  ) async {
+    final db = newTestDatabase();
+    addTearDown(db.close);
+    await seedActiveDiver(db);
+    var restarts = 0;
+    final (backup, _, _) = await _open(tester, db, restart: () => restarts++);
+    backup.result = const RestoreFailed('disk full');
+
+    await tester.tap(find.text('Logbuch wiederherstellen'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Wiederherstellen'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text(
+        'Wiederherstellen fehlgeschlagen. '
+        'Dein bisheriges Logbuch ist unverändert.',
+      ),
+      findsOneWidget,
+    );
+    // The database was closed for the attempt: open it again after the text.
+    expect(restarts, 0);
+    await tester.tap(find.widgetWithText(FilledButton, 'OK'));
+    await tester.pumpAndSettle();
+    expect(restarts, 1);
   });
 
   group('T11.15 reminder in the logbook', () {

@@ -72,7 +72,7 @@ Die Grundbausteine sollen zu Submersion passen, damit sich übernommener Code le
   - **Weiterhin:** die signierte APK mit dem Fingerabdruck in der README, für alle ohne Google-Konto (z. B. über GitHub Releases und Obtainium).
   - **Signatur:** Der bestehende Schlüssel `divedown` (T33) wird **App-Signaturschlüssel bei Google** (Play App Signing, „Provide a copy of your app signing key“). Zum Hochladen dient ein **neuer, eigener Upload-Schlüssel**, wie Google es empfiehlt. Damit haben Store-App und APK **dasselbe Zertifikat**: Der Fingerabdruck in der README gilt für beide, und ein Gerät kann zwischen APK und Store wechseln, ohne neu zu installieren. Festgelegt wird das **vor dem ersten Hochladen**.
   - Hochgeladen wird ein **App-Bundle** (`flutter build appbundle --release`), gebaut wie die APK nur am PC, nie in der CI.
-  - Ein öffentlicher Store-Eintrag (geschlossener Test, Produktion) bleibt offen, wie die nicht gelistete App unter iOS (Stufe 2).
+  - Ein öffentlicher Store-Eintrag (geschlossener Test, Produktion) bleibt offen. Unter iOS ist er seit 2026-11-29 entschieden: öffentlich und kostenlos im App Store (ADR 0008).
 - **Konsequenzen:**
   - Jeder Tester braucht ein **Google-Konto**, seine Adresse steht in der Tester-Liste der Play Console.
   - Die **Build-Nummer** in `pubspec.yaml` (`1.0.0+N`) muss bei jedem Upload steigen. Google nimmt keine Nummer zweimal.

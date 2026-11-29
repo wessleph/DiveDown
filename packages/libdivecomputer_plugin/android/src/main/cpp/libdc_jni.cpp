@@ -15,12 +15,23 @@ extern "C" {
 
 #define TAG "libdc_jni"
 
+// DiveDown: logcat only in debug builds (security.md A4, T46.3). Release
+// builds define DIVEDOWN_NO_LOGCAT (CMakeLists.txt); device names and access
+// code states then stay off the system log.
+#ifdef DIVEDOWN_NO_LOGCAT
+#define LOGCAT(...) ((void)0)
+#define DESCRIBE_EXCEPTION(env) ((void)0)
+#else
+#define LOGCAT(...) __android_log_print(__VA_ARGS__)
+#define DESCRIBE_EXCEPTION(env) (env)->ExceptionDescribe()
+#endif
+
 static bool clear_jni_exception(JNIEnv *env, const char *context) {
     if (!env->ExceptionCheck()) return false;
 
-    __android_log_print(ANDROID_LOG_ERROR, TAG,
+    LOGCAT(ANDROID_LOG_ERROR, TAG,
         "JNI exception while %s", context);
-    env->ExceptionDescribe();
+    DESCRIBE_EXCEPTION(env);
     env->ExceptionClear();
     return true;
 }
@@ -28,7 +39,7 @@ static bool clear_jni_exception(JNIEnv *env, const char *context) {
 static bool set_descriptor_info(JNIEnv *env, jobject infoObj,
                                 const libdc_descriptor_info_t &info) {
     if (infoObj == nullptr) {
-        __android_log_print(ANDROID_LOG_ERROR, TAG,
+        LOGCAT(ANDROID_LOG_ERROR, TAG,
             "DescriptorInfo target was null");
         return false;
     }
@@ -371,7 +382,7 @@ static int jni_io_read(void *userdata, void *data, size_t size, size_t *actual) 
     // normal operation, so this path is serial-specific in practice while the
     // partial-read SUCCESS semantics below stay intact for BLE.)
     if (env->ExceptionCheck()) {
-        env->ExceptionDescribe();
+        DESCRIBE_EXCEPTION(env);
         env->ExceptionClear();
         *actual = 0;
         if (attached) ctx->jvm->DetachCurrentThread();
@@ -507,7 +518,7 @@ static int jni_io_ioctl(void *userdata, unsigned int request,
 
     unsigned int ioctl_type = (request >> 8) & 0xFF;
     unsigned int ioctl_nr = request & 0xFF;
-    __android_log_print(ANDROID_LOG_DEBUG, TAG,
+    LOGCAT(ANDROID_LOG_DEBUG, TAG,
         "ioctl: request=0x%x type=0x%x nr=%u size=%zu name='%s'",
         request, ioctl_type, ioctl_nr, size, ctx->ble_name);
 
@@ -568,7 +579,7 @@ static int jni_io_ioctl(void *userdata, unsigned int request,
             memcpy(data, pin_chars, copy_len);
             static_cast<char *>(data)[copy_len - 1] = '\0';
             env->ReleaseStringUTFChars(jPin, pin_chars);
-            __android_log_print(ANDROID_LOG_DEBUG, TAG,
+            LOGCAT(ANDROID_LOG_DEBUG, TAG,
                 "ioctl BLE_GET_PINCODE -> PIN provided (%zu chars)", pin_len - 1);
         }
 
@@ -610,10 +621,12 @@ static int jni_io_ioctl(void *userdata, unsigned int request,
             }
             jbyteArray jCode = (jbyteArray)env->CallObjectMethod(
                 ctx->ioHandler, method, jAddress);
+            // DiveDown: a Java exception left pending aborts the process.
+            if (clear_jni_exception(env, "getAccessCode")) jCode = nullptr;
 
             if (jCode == nullptr) {
                 status = LIBDC_STATUS_UNSUPPORTED;
-                __android_log_print(ANDROID_LOG_DEBUG, TAG,
+                LOGCAT(ANDROID_LOG_DEBUG, TAG,
                     "ioctl BLE_GET_ACCESSCODE -> not found");
             } else {
                 jsize code_len = env->GetArrayLength(jCode);
@@ -622,7 +635,7 @@ static int jni_io_ioctl(void *userdata, unsigned int request,
                     reinterpret_cast<jbyte *>(data));
                 env->DeleteLocalRef(jCode);
                 status = LIBDC_STATUS_SUCCESS;
-                __android_log_print(ANDROID_LOG_DEBUG, TAG,
+                LOGCAT(ANDROID_LOG_DEBUG, TAG,
                     "ioctl BLE_GET_ACCESSCODE -> found (%d bytes)", code_len);
             }
         } else {
@@ -640,9 +653,12 @@ static int jni_io_ioctl(void *userdata, unsigned int request,
             env->SetByteArrayRegion(jCode, 0, (jsize)size,
                 reinterpret_cast<const jbyte *>(data));
             env->CallVoidMethod(ctx->ioHandler, method, jAddress, jCode);
+            // Storing the PIN is optional: a failure (Keystore) only means
+            // it is asked for again next time, the download goes on.
+            clear_jni_exception(env, "setAccessCode");
             env->DeleteLocalRef(jCode);
             status = LIBDC_STATUS_SUCCESS;
-            __android_log_print(ANDROID_LOG_DEBUG, TAG,
+            LOGCAT(ANDROID_LOG_DEBUG, TAG,
                 "ioctl BLE_SET_ACCESSCODE -> stored (%zu bytes)", size);
         }
 
@@ -705,7 +721,7 @@ static int jni_io_ioctl(void *userdata, unsigned int request,
                     env->DeleteLocalRef(jValue);
                 }
             }
-            __android_log_print(ANDROID_LOG_DEBUG, TAG,
+            LOGCAT(ANDROID_LOG_DEBUG, TAG,
                 "ioctl BLE_CHARACTERISTIC_READ %s (%zu bytes) -> %d",
                 uuid, value_size, status);
             if (attached) ctx->jvm->DetachCurrentThread();
@@ -913,7 +929,7 @@ Java_com_submersion_libdivecomputer_LibdcWrapper_nativeDownloadRun(
                 priority = ANDROID_LOG_DEBUG;
                 break;
             }
-            __android_log_print(priority, "libdc", "%s", message);
+            LOGCAT(priority, "libdc", "%s", message);
 
             // Forward WARNING/ERROR into the crash-survivable debug log so
             // protocol-level failures reach user-exported logs.

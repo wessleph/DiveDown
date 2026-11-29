@@ -3,7 +3,7 @@
 import Foundation
 
 /// Centralized logger that sends log events back to Flutter via Pigeon
-/// while also printing to the system console.
+/// while also printing to the system console (debug builds only).
 class NativeLogger {
     static var flutterApi: DiveComputerFlutterApi?
 
@@ -50,7 +50,12 @@ class NativeLogger {
             // Evaluate the message once, here on the logger queue, and reuse it
             // for both the console print and the Flutter log event.
             let text = message()
+            // DiveDown: the system console only in debug builds; release
+            // builds write the filtered diagnostic log alone (security.md A4,
+            // T46.2).
+            #if DEBUG
             print("[\(tag)] \(prefix)\(text)")
+            #endif
             guard let api = flutterApi else { return }
             DispatchQueue.main.async {
                 api.onLogEvent(category: category, level: level, message: text) { _ in

@@ -15,6 +15,7 @@ import '../logbook/dive_texts.dart';
 import '../logbook/logbook_screen.dart';
 import '../logbook/site_field.dart';
 import '../logbook/sparkline.dart';
+import '../common/save_failed_dialog.dart';
 import 'compare_sheet.dart';
 
 /// Saves the dives at [selected] (indices into [dives], the previewed dives
@@ -26,6 +27,16 @@ typedef SaveSelected = Future<Set<String>> Function(
   Set<int> confirmed,
   List<ImportedDive> dives,
 );
+
+/// Ids of the dives in [results] that were saved. When none was saved and
+/// at least one failed, that error is thrown, so the preview shows it
+/// instead of „0 Tauchgänge importiert“ (K10, T46.9).
+Set<String> savedIdsOrThrow(List<ImportResult> results) {
+  final saved = {for (final r in results.whereType<Saved>()) r.saved.id!};
+  final failed = results.whereType<Failed>();
+  if (saved.isEmpty && failed.isNotEmpty) throw failed.first.error;
+  return saved;
+}
 
 /// The import preview for every source (ui-spec §5.9): duplicates marked,
 /// numbers the dives will get, save and back to the logbook.
@@ -97,14 +108,23 @@ class _ImportPreviewState extends ConsumerState<ImportPreview> {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
     setState(() => _saving = true);
-    final saved = await widget.onSave(
-      {..._selected},
-      {
-        for (final i in _selected)
-          if (widget.checks[i] is NeedsConfirmation) i,
-      },
-      [..._dives],
-    );
+    final Set<String> saved;
+    try {
+      saved = await widget.onSave(
+        {..._selected},
+        {
+          for (final i in _selected)
+            if (widget.checks[i] is NeedsConfirmation) i,
+        },
+        [..._dives],
+      );
+    } on Object catch (error) {
+      // Nothing was saved; the page can be left or tried again (K10, T46.9).
+      if (!mounted) return;
+      setState(() => _saving = false);
+      await showSaveFailed(context, ref, error, what: 'import');
+      return;
+    }
     ref.refreshDives();
     // Highlighted once in the logbook (ui-spec §5.2, T32).
     ref.read(recentlyImportedProvider.notifier).mark(saved);

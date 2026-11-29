@@ -10,6 +10,7 @@ const allowedLogCategories = {
   importLogCategory,
   backupLogCategory,
   errorLogCategory,
+  healthLogCategory,
 };
 
 const appLogCategory = 'app';
@@ -17,21 +18,27 @@ const importLogCategory = 'import';
 const backupLogCategory = 'backup';
 const errorLogCategory = 'error';
 
+/// Counts of the Apple Health import, never values (T6.12, T46.5).
+const healthLogCategory = 'health';
+
 /// Applies the rules of security.md A4 and §3 to one entry; null when it
 /// must not be written at all.
 ///
 /// - not on [allowedLogCategories]: dropped (T10.7)
 /// - [release]: libdivecomputer HEXDUMP lines and BLE devices that are not
-///   dive computers („Unmatched device …“) are dropped (T10.3, T10.4)
-/// - MAC addresses → `••:EE:FF`, `serial=12345678` → `serial=••5678`
-///   (T10.1, T10.2)
+///   dive computers („Unmatched device/peripheral …“, „Unnamed device …“)
+///   are dropped, raw packet bytes `data=<hex>` removed (T10.3, T10.4,
+///   T46.1)
+/// - MAC addresses → `••:EE:FF`, CoreBluetooth UUIDs → `••E6F7`,
+///   `serial=12345678` → `serial=••5678` (T10.1, T10.2, T46.1)
 /// - decimal coordinates → `[Ort entfernt]` (T10.5)
 /// - e-mail addresses and paths with a user name → `[entfernt]` (T10.6)
 LogEntry? sanitizeLogEntry(LogEntry entry, {required bool release}) {
   if (!allowedLogCategories.contains(entry.category)) return null;
-  final m = entry.message;
-  if (release && (_hexdump.hasMatch(m) || _unmatched.hasMatch(m))) {
-    return null;
+  var m = entry.message;
+  if (release) {
+    if (_hexdump.hasMatch(m) || _unmatched.hasMatch(m)) return null;
+    m = m.replaceAllMapped(_packetBytes, (x) => '${x[1]}[entfernt]');
   }
   return entry.copyWith(message: sanitizeLogText(m));
 }
@@ -41,6 +48,7 @@ LogEntry? sanitizeLogEntry(LogEntry entry, {required bool release}) {
 String sanitizeLogText(String text) => text
     .replaceAll(_email, '[entfernt]')
     .replaceAllMapped(_userPath, (_) => '[entfernt]')
+    .replaceAllMapped(_uuid, (m) => '••${m[1]}')
     .replaceAllMapped(_mac, (m) => '••:${m[1]}:${m[2]}')
     .replaceAllMapped(_serial, (m) {
       final value = m[2]!;
@@ -51,7 +59,19 @@ String sanitizeLogText(String text) => text
     .replaceAll(_coordinate, '[Ort entfernt]');
 
 final _hexdump = RegExp(r'HEXDUMP', caseSensitive: false);
-final _unmatched = RegExp(r'Unmatched device', caseSensitive: false);
+final _unmatched = RegExp(
+  r'Unmatched (?:device|peripheral)|Unnamed device',
+  caseSensitive: false,
+);
+
+/// Raw BLE bytes of the iOS plugin: `data=0a1b2c…(+4)`; `<empty>` stays.
+final _packetBytes = RegExp(r'(\bdata=)[0-9A-Fa-f]+(?:\.\.\.\(\+\d+\))?');
+
+/// A full UUID (iOS names BLE devices by one); keeps the last four.
+final _uuid = RegExp(
+  r'\b[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-'
+  r'[0-9A-Fa-f]{8}([0-9A-Fa-f]{4})\b',
+);
 
 /// Six hex pairs with colons or dashes; keeps the last two.
 final _mac = RegExp(

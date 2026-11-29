@@ -314,6 +314,70 @@ void main() {
     );
   });
 
+  test(
+    'T46.7 the copy of the old logbook fails: RestoreFailed, no throw (K4)',
+    () async {
+      final source = folder('source');
+      final other = await seeded(source);
+      final bytes = await backupFor(source).create(other);
+      await other.close();
+
+      final dir = folder('live');
+      final live = open(dir);
+      await DriftDiverRepository(live).create(const Diver(name: 'Lena'));
+      // Where the copy would go is a folder: copying fails like a full disk.
+      Directory(p.join(dir.path, LogbookBackup.previousDatabaseName))
+          .createSync();
+
+      final result = await backupFor(dir)
+          .restore(bytes, closeDatabase: live.close);
+
+      expect(result, isA<RestoreFailed>());
+      final reopened = open(dir);
+      addTearDown(reopened.close);
+      expect((await DriftDiverRepository(reopened).list()).single.name, 'Lena');
+    },
+  );
+
+  test(
+    'T46.12 writing and putting the old logbook back fail: no throw',
+    () async {
+      final source = folder('source');
+      final other = await seeded(source);
+      final bytes = await backupFor(source).create(other);
+      await other.close();
+
+      final dir = folder('live');
+      final live = open(dir);
+      await DriftDiverRepository(live).create(const Diver(name: 'Lena'));
+      final previous = File(
+        p.join(dir.path, LogbookBackup.previousDatabaseName),
+      );
+
+      final result = await backupFor(
+        dir,
+        w: (target, data) async {
+          // The copy of the old logbook goes missing, then writing fails.
+          previous.renameSync('${previous.path}.moved');
+          throw const FileSystemException('disk full');
+        },
+      ).restore(bytes, closeDatabase: live.close);
+
+      expect(result, isA<RestoreFailed>());
+    },
+  );
+
+  test('T46.12 closing the database fails: RestoreFailed', () async {
+    final source = folder('source');
+    final other = await seeded(source);
+    final bytes = await backupFor(source).create(other);
+    await other.close();
+
+    final result = await backupFor(folder('live'))
+        .restore(bytes, closeDatabase: () async => throw StateError('busy'));
+    expect(result, isA<RestoreFailed>());
+  });
+
   test('T11.7 larger than the limit: tooLarge before reading', () {
     final backup = backupFor(folder('a'), maxBytes: 1000);
     final check = backup.inspect(Uint8List(1001));

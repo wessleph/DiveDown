@@ -149,6 +149,8 @@ target_include_directories(libdc_jni PRIVATE
     ${WRAPPER_DIR}
 )
 target_compile_definitions(libdc_jni PRIVATE HAVE_CONFIG_H)
+# DiveDown: no logcat from libdc_jni outside debug builds (T46.3).
+target_compile_definitions(libdc_jni PRIVATE $<$<NOT:$<CONFIG:Debug>>:DIVEDOWN_NO_LOGCAT>)
 target_link_libraries(libdc_jni PRIVATE divecomputer log)
 
 # 16 KB page-size compatibility (Android 15+; required by Google Play for

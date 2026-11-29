@@ -1,4 +1,5 @@
 // T6.6, T6.7, T6.12: fetching dives from the platform store.
+import 'package:divedown/data/diagnostics/log_sanitizer.dart';
 import 'package:divedown/data/import/health/store_health_dive_source.dart';
 import 'package:divedown/domain/diagnostics/diagnostic_log.dart';
 import 'package:divedown/domain/dive/dive.dart';

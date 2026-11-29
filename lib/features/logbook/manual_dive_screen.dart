@@ -17,6 +17,7 @@ import 'dive_detail_screen.dart';
 import 'dive_texts.dart';
 import 'logbook_screen.dart';
 import 'site_field.dart';
+import '../common/save_failed_dialog.dart';
 
 /// Manuell eintragen / Bearbeiten (ui-spec §5.4).
 class ManualDiveScreen extends ConsumerStatefulWidget {
@@ -302,11 +303,21 @@ class _ManualDiveScreenState extends ConsumerState<ManualDiveScreen> {
     setState(() => _saving = true);
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
-    final diverId =
-        _original?.diverId ?? (await ref.read(activeDiverProvider.future))!.id!;
-    final result = await ref
-        .read(diveRepositoryProvider)
-        .save(_draft.toDive(diverId: diverId, original: _original));
+    final SaveDiveResult result;
+    try {
+      final diverId =
+          _original?.diverId ??
+          (await ref.read(activeDiverProvider.future))!.id!;
+      result = await ref
+          .read(diveRepositoryProvider)
+          .save(_draft.toDive(diverId: diverId, original: _original));
+    } on Object catch (error) {
+      // The input stays; „Speichern“ works again (K10, T46.9).
+      if (!mounted) return;
+      setState(() => _saving = false);
+      await showSaveFailed(context, ref, error);
+      return;
+    }
     ref.refreshDives(diveId: result.dive.id);
     if (!mounted) return;
 

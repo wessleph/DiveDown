@@ -7,6 +7,7 @@ import '../../app/providers.dart';
 import '../../domain/equipment/equipment.dart';
 import '../../l10n/app_localizations.dart';
 import 'equipment_texts.dart';
+import '../common/save_failed_dialog.dart';
 
 /// „Ausrüstung hinzufügen“ / „Ausrüstung bearbeiten“ (ui-spec §5.11, T30).
 class EquipmentEditScreen extends ConsumerStatefulWidget {
@@ -95,16 +96,21 @@ class _EquipmentEditScreenState extends ConsumerState<EquipmentEditScreen> {
       return;
     }
     setState(() => _saving = true);
-    final diver = await ref.read(activeDiverProvider.future);
-    final item = Equipment(
-      id: _original?.id,
-      diverId: _original?.diverId ?? diver!.id!,
-      kind: _kind!,
-      name: _name.text.trim(),
-      notes: _notes.text.trim().isEmpty ? null : _notes.text.trim(),
-      isDefault: _isDefault,
-    );
-    await ref.read(equipmentRepositoryProvider).save(item);
+    try {
+      final diver = await ref.read(activeDiverProvider.future);
+      final item = Equipment(
+        id: _original?.id,
+        diverId: _original?.diverId ?? diver!.id!,
+        kind: _kind!,
+        name: _name.text.trim(),
+        notes: _notes.text.trim().isEmpty ? null : _notes.text.trim(),
+        isDefault: _isDefault,
+      );
+      await ref.read(equipmentRepositoryProvider).save(item);
+    } on Object catch (error) {
+      await _failed(error);
+      return;
+    }
     ref.invalidate(equipmentListProvider);
     if (mounted) context.pop();
   }
@@ -134,9 +140,21 @@ class _EquipmentEditScreenState extends ConsumerState<EquipmentEditScreen> {
     );
     if (ok != true) return;
     setState(() => _saving = true);
-    await ref.read(equipmentRepositoryProvider).delete(e.id!);
+    try {
+      await ref.read(equipmentRepositoryProvider).delete(e.id!);
+    } on Object catch (error) {
+      await _failed(error);
+      return;
+    }
     ref.invalidate(equipmentListProvider);
     if (mounted) context.pop();
+  }
+
+  /// The page stays as it was; the buttons work again (K10, T46.9).
+  Future<void> _failed(Object error) async {
+    if (!mounted) return;
+    setState(() => _saving = false);
+    await showSaveFailed(context, ref, error);
   }
 
   Future<void> _confirmLeave() async {
