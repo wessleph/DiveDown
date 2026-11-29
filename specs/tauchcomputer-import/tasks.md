@@ -1207,3 +1207,20 @@ Tests: `SharedFileIntakeTest.kt`, `UnsupportedComputersTest.kt` (laufen erst mit
   - W9 Teil 1 (zwei ähnliche Tauchgänge im selben Download): von einem Tauchcomputer praktisch ausgeschlossen; der zweite wird nicht gelöscht, sondern als „Bitte bestätigen“ übersprungen.
 - Ohne eigenen Test: Mail-Versand fängt weiter nur `FlutterEmailSenderException` (W11, Rest).
 - Gesamt: `flutter test` 683/683, `flutter analyze` ohne Befund. Offen: Review (Phase 60).
+
+## T49: Review Antigravity, Paket 3b (Bedienung; `review-antigravity.md`, 2026-11-29)
+
+Befunde W12, W13, W17 (Auswahl, was man in der App sieht). Jeder vorher im Code nachgeprüft.
+
+| Nr. | Ausgangslage | Aktion | Erwartet | Status |
+|---|---|---|---|---|
+| T49.1 | Zahl 1 in „weitere Zeilen“, Sicherungs-Zusammenfassung, „neu nummeriert“, gesprochene Dauer (W17) | Text | „1 weitere Zeile“, „1 Tauchgang“, „1 Tauchgang neu nummeriert“, „1 Minute“; sonst Plural | ✅ 2026-11-29: rot, kein Plural (`diagnosticsMore` war `String`) |
+| T49.2 | Feld Wassertemperatur (W13) | Tastatur | mit Minus (`signed: true`), da bis −5 °C erlaubt | ✅ 2026-11-29: rot, ohne Minus |
+| T49.3 | Tauchgang ohne Druck, Info-Symbol beim Luftverbrauch (W13) | antippen | der Hinweis erscheint (vorher tat Antippen nichts) | ✅ 2026-11-29: rot |
+| T49.4 | „Sicherung erstellen“, Teilen-Dialog ohne Ziel geschlossen (W13) | sichern | kein „Sicherung erstellt“, `lastBackupAt` bleibt leer | ✅ 2026-11-29: rot, als gesichert gezählt |
+| T49.5 | Lesefehler in Statistik und Tauchgang-Detail (W12, ui-spec §4) | öffnen | Karte mit „Erneut versuchen“ **und** „Logs an Entwickler senden“; im Detail „Der Tauchgang konnte nicht geladen werden.“ statt „gibt es nicht mehr“ | ✅ 2026-11-29: rot |
+| T49.6 | Vollbild-Profil eines gelöschten Tauchgangs (W12) | öffnen | Hinweis und ✕ zum Schließen statt leerer Seite | ✅ 2026-11-29: rot, leer |
+| T49.7 | Diagnose-Protokoll nicht lesbar (W12) | Seite öffnen | „Das Protokoll konnte nicht gelesen werden.“ statt leerer Seite | ✅ 2026-11-29: rot, leer |
+| T49.8 | Samples alle 7 s (Apple Watch) (W13) | Minutentabelle | eine Zeile je Minute (erster Wert der Minute) statt nur `timeS % 60 == 0` | ✅ 2026-11-29: rot, `minuteRows` fehlt |
+
+Tests: `test/l10n/plurals_test.dart` (T49.1), `test/features/logbook/manual_dive_test.dart` (T49.2), `test/features/logbook/dive_detail_test.dart` (T49.3, T49.5), `test/features/settings/backup_test.dart` (T49.4), `test/features/logbook/statistics_test.dart` (T49.5), `test/features/error_states_test.dart` (T49.6, T49.7), `test/features/logbook/profile_chart_test.dart` (T49.8). `shareFileProvider` meldet jetzt, ob geteilt wurde; die Fakes in `diagnostics_test`, `share_dive_test` geben `true` zurück.

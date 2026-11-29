@@ -1,4 +1,5 @@
 // T12.12-T12.14, T15.5-T15.10: dive detail (ui-spec §5.3).
+import 'package:divedown/app/providers.dart';
 import 'package:divedown/data/local/database.dart';
 import 'package:divedown/data/local/drift_dive_repository.dart';
 import 'package:divedown/domain/dive/dive.dart';
@@ -9,6 +10,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/test_app.dart';
+
+class _FailingFind extends DriftDiveRepository {
+  _FailingFind(super.db);
+  var fail = true;
+
+  @override
+  Future<Dive?> findById(String id) async {
+    if (fail) throw StateError('disk I/O error');
+    return super.findById(id);
+  }
+}
 
 /// Seeds Anna with [dive] (built from her id) and opens its detail.
 Future<(AppDatabase, Dive)> _openDetail(
@@ -196,5 +208,48 @@ void main() {
     await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
     await expectLater(tester, meetsGuideline(textContrastGuideline));
     handle.dispose();
+  });
+
+  testWidgets('T49.3 tapping the info icon says what is missing (W13)', (
+    tester,
+  ) async {
+    await _openDetail(
+      tester,
+      (id) => exampleDive(id, tanks: const [DiveTank(index: 0, volumeL: 12)]),
+    );
+
+    await tester.tap(find.byIcon(Icons.info_outline));
+    await tester.pumpAndSettle();
+    expect(find.text(_noSacInfo), findsWidgets);
+  });
+
+  testWidgets('T49.5 a read error is no „gibt es nicht mehr“ (W12)', (
+    tester,
+  ) async {
+    final db = newTestDatabase();
+    addTearDown(db.close);
+    final anna = await seedActiveDiver(db);
+    final dive = await seedDive(db, exampleDive(anna.id!));
+    final failing = _FailingFind(db);
+    await pumpTestApp(
+      tester,
+      db: db,
+      location: DiveDetailScreen.pathFor(dive.id!),
+      overrides: [diveRepositoryProvider.overrideWithValue(failing)],
+    );
+
+    expect(find.text('Diesen Tauchgang gibt es nicht mehr.'), findsNothing);
+    expect(
+      find.text('Der Tauchgang konnte nicht geladen werden.'),
+      findsOneWidget,
+    );
+    expect(find.text('Logs an Entwickler senden'), findsOneWidget);
+    failing.fail = false;
+    await tester.tap(find.text('Erneut versuchen'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Der Tauchgang konnte nicht geladen werden.'),
+      findsNothing,
+    );
   });
 }

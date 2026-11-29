@@ -48,6 +48,7 @@ class _Fakes {
     shareFileProvider.overrideWithValue((name, bytes) async {
       if (shareError != null) throw shareError!;
       shared.add((name, bytes));
+      return true;
     }),
   ];
 }

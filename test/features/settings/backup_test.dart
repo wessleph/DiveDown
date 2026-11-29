@@ -50,6 +50,9 @@ class _FakeBackup implements BackupActions {
 
 class _Shared {
   final files = <String>[];
+
+  /// False: the share sheet was closed without choosing a target.
+  var accept = true;
 }
 
 Future<(_FakeBackup, _Shared, FakeFilePicker)> _open(
@@ -76,9 +79,10 @@ Future<(_FakeBackup, _Shared, FakeFilePicker)> _open(
         ),
       ),
       backupActionsProvider.overrideWithValue(backup),
-      shareFileProvider.overrideWithValue(
-        (name, bytes) async => shared.files.add(name),
-      ),
+      shareFileProvider.overrideWithValue((name, bytes) async {
+        shared.files.add(name);
+        return shared.accept;
+      }),
       backupFilePickerProvider.overrideWithValue(picker),
       if (restart != null) restartAppProvider.overrideWithValue(restart),
     ],
@@ -128,6 +132,24 @@ void main() {
     expect(shared.files, ['DiveDown-Sicherung-2026-11-22.divedown']);
     expect(find.text('Sicherung erstellt'), findsOneWidget);
     expect(await DriftAppSettings(db).lastBackupAt(), isNotNull);
+  });
+
+  testWidgets('T49.4 share sheet closed: no „Sicherung erstellt“ (W13)', (
+    tester,
+  ) async {
+    final db = newTestDatabase();
+    addTearDown(db.close);
+    await seedActiveDiver(db);
+    final (_, shared, _) = await _open(tester, db);
+    shared.accept = false;
+
+    await tester.tap(find.text('Logbuch sichern'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sicherung erstellen'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Sicherung erstellt'), findsNothing);
+    expect(await DriftAppSettings(db).lastBackupAt(), isNull);
   });
 
   testWidgets('T11.13 wiederherstellen: summary, confirm, done', (

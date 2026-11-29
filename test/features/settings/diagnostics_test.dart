@@ -31,9 +31,10 @@ Future<List<(String, Uint8List)>> _open(
           libdivecomputer: '0.10.0',
         ),
       ),
-      shareFileProvider.overrideWithValue(
-        (name, bytes) async => shared.add((name, bytes)),
-      ),
+      shareFileProvider.overrideWithValue((name, bytes) async {
+        shared.add((name, bytes));
+        return true;
+      }),
     ],
   );
   return shared;

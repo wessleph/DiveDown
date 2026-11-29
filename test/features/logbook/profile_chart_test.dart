@@ -8,6 +8,7 @@ import 'package:divedown/domain/dive/dive.dart';
 import 'package:divedown/domain/settings/app_settings.dart';
 import 'package:divedown/features/logbook/dive_detail_screen.dart';
 import 'package:divedown/features/logbook/manual_dive_screen.dart';
+import 'package:divedown/features/logbook/profile_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -370,5 +371,12 @@ void main() {
 
       expect(selected(tester), isEmpty);
     });
+  });
+
+  test('T49.8 minute table: one row per minute, also for uneven samples', () {
+    final rows = minuteRows([
+      for (var t = 0; t <= 200; t += 7) DiveSample(timeS: t, depthM: 5),
+    ]);
+    expect(rows.map((s) => s.timeS), [0, 63, 126, 189]);
   });
 }
