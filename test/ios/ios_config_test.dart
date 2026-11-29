@@ -133,4 +133,17 @@ void main() {
     expect(pod.existsSync(), isTrue, reason: 'ios/Podfile missing');
     expect(pod.readAsStringSync(), contains("platform :ios, '15.0'"));
   });
+
+  test('T44.1 iPhone only: every TARGETED_DEVICE_FAMILY is 1', () {
+    final pbx = File('ios/Runner.xcodeproj/project.pbxproj').readAsStringSync();
+    final families = RegExp(r'TARGETED_DEVICE_FAMILY = "?([0-9,]+)"?;')
+        .allMatches(pbx)
+        .map((m) => m.group(1))
+        .toSet();
+    expect(families, {'1'});
+  });
+
+  test('T44.2 no iPad orientations in Info.plist', () {
+    expect(info.containsKey('UISupportedInterfaceOrientations~ipad'), isFalse);
+  });
 }
