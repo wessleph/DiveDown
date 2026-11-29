@@ -25,7 +25,9 @@ void main() {
     expect(c, contains('#define DIVEDOWN_MAX_DIVES 2000'));
     expect(
       _function(c, 'push_sample'),
-      contains('dive->sample_count >= DIVEDOWN_MAX_SAMPLES'),
+      // One more than allowed, so the Dart check rejects the dive instead
+      // of keeping a cut profile (review T47, Wichtig 1).
+      contains('dive->sample_count > DIVEDOWN_MAX_SAMPLES'),
     );
     expect(
       _function(c, 'dive_callback'),

@@ -1159,8 +1159,11 @@ Befunde K3, K5, K6, K7, K11, W6 (aus dem Review von T46), W7. Jeder vorher im Co
 | T47.7 | Tauchplatz „ Überlingen “ (W7) | „Zuletzt bei …“ mit „ÜBERLINGEN“, „überlingen“ | gefunden (SQLite `LOWER()` kennt keine Umlaute) | ✅ 2026-11-29: rot, nicht gefunden |
 | T47.8 | Import von 3 Tauchgängen, nur der erste lässt sich speichern (W6 aus Review T46) | importieren | „1 Tauchgang importiert, 2 konnten nicht gespeichert werden.“ | ✅ 2026-11-29: rot, nur „1 Tauchgang importiert“ |
 | T47.9 | `libdc_download.c`, `HealthDiveChannel.swift` (K7) | gelesen | höchstens 100.000 Samples pro Tauchgang und 2.000 Tauchgänge schon im C-Code; Apple Health höchstens 2.000 Trainings pro Suche | ✅ 2026-11-29: rot, unbegrenzt |
+| T47.10 | Gespeicherte Seriennummer `"0"` aus der Zeit vor T47; jetzt meldet das Gerät `S` (Review T47, Wichtig 2) | speichern | gilt als keine gespeicherte Nummer: Fingerprint und `S` werden geschrieben | ✅ 2026-11-29: rot, `SerialMismatch` |
+| T47.4 (Nachtrag) | Die Kopie vor der Migration scheitert (Speicher voll; Review T47, Wichtig 3) | App-Start | die App öffnet trotzdem, die letzte gute Kopie bleibt (erst `….part`, dann umbenennen) | ✅ 2026-11-29: rot, Start scheitert |
+| T47.9 (Nachtrag) | Tauchgang mit mehr als 100.000 Samples (Review T47, Wichtig 1) | C-Code | C kappt erst nach 100.001, damit Dart ablehnt statt ein gekürztes Profil zu behalten | ✅ 2026-11-29: rot, kappt bei 100.000 |
 
-Tests: `test/domain/import/dive_computer_registry_test.dart` (T47.1, T47.2), `test/domain/import/dive_computer_import_test.dart` (T47.2, T47.3), `test/app/startup_test.dart` (T47.4), `test/data/backup/logbook_backup_test.dart` (T47.5), `test/domain/import/plausibility_test.dart` (T47.6), `test/data/local/conditions_data_test.dart` (T47.7), `test/features/save_failure_test.dart` (T47.8), `test/plugin/native_limits_test.dart` (T47.9).
+Tests: `test/domain/import/dive_computer_registry_test.dart` (T47.1, T47.2, T47.10), `test/domain/import/dive_computer_import_test.dart` (T47.2, T47.3), `test/app/startup_test.dart` (T47.4), `test/data/backup/logbook_backup_test.dart` (T47.5), `test/domain/import/plausibility_test.dart` (T47.6), `test/data/local/conditions_data_test.dart` (T47.7), `test/features/save_failure_test.dart` (T47.8), `test/plugin/native_limits_test.dart` (T47.9).
 
 **Umgesetzt (2026-11-29), T47.1–T47.9:**
 - [x] `normalizeSerial` (leer, Leerzeichen, nur Nullen → keine); `DiveComputerRegistry.finish`: bekanntes Gerät mit Seriennummer, aber diesmal keine → `FingerprintKept` → T47.1, T47.2 grün.

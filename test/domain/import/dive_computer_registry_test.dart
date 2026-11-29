@@ -241,4 +241,35 @@ void main() {
     expect(normalizeSerial(' 12345 '), '12345');
     expect(normalizeSerial(null), isNull);
   });
+
+  test(
+    'T47.10 a stored serial "0" from before counts as none (review T47)',
+    () async {
+      await computers.create(
+        KnownDiveComputer(
+          id: '',
+          vendor: 'Suunto',
+          product: 'EON Core',
+          model: 1,
+          serial: '0',
+          address: _address,
+          lastFingerprint: Uint8List.fromList([0xF0]),
+        ),
+      );
+      final session = await begin();
+
+      final outcome = await registry.finish(
+        session,
+        completed: true,
+        serial: 'S',
+        savedDives: [
+          _dive(14, [4]),
+        ],
+      );
+
+      final stored = (outcome as FingerprintStored).computer;
+      expect(stored.serial, 'S');
+      expect(stored.lastFingerprint, [4]);
+    },
+  );
 }

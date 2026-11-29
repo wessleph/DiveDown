@@ -150,6 +150,25 @@ void main() {
         expect(old.select('SELECT name FROM divers').single['name'], 'Anna');
       });
 
+      test('the copy fails: the app opens, the last good copy stays', () async {
+        live().parent.createSync(recursive: true);
+        final raw = sqlite3.open(live().path);
+        raw.execute(File('test/fixtures/db/schema_v1.sql').readAsStringSync());
+        raw.execute('PRAGMA user_version = 1;');
+        raw.close();
+        copy().writeAsStringSync('earlier copy');
+        // Where the new copy is written first is taken: copying fails.
+        Directory('${copy().path}.part').createSync();
+
+        final db = await openAppDatabase(
+          supportDirectory: support,
+          backupExclusion: _RecordingExclusion(),
+        );
+        expect(await DriftDiverRepository(db).list(), isEmpty);
+        await db.close();
+        expect(copy().readAsStringSync(), 'earlier copy');
+      });
+
       test('new install or current schema: no copy', () async {
         for (var i = 0; i < 2; i++) {
           final db = await openAppDatabase(
