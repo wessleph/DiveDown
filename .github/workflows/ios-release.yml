@@ -104,8 +104,18 @@ jobs:
           echo "Build number $build_number from $GITHUB_SHA"
           flutter build ipa --release \
             --build-number="$build_number" \
-            --dart-define=GIT_SHA="$GITHUB_SHA" \
             --export-options-plist="$RUNNER_TEMP/ExportOptions.plist"
+
+      # Same check as ci.yml (T50.3): only PERMISSION_BLUETOOTH may be 1.
+      - name: Check permission_handler macros
+        run: |
+          pkg="$(ls -d ios/Flutter/ephemeral/Packages/.packages/permission_handler_apple-* | head -1)"
+          echo "Package: $pkg"
+          out="$(PERMISSION_HANDLER_VERBOSE=1 swift package --manifest-cache none --package-path "$pkg" dump-package 2>&1 >/dev/null || true)"
+          echo "$out"
+          enabled="$(echo "$out" | grep -oE 'PERMISSION_[A-Z_]+=1' | cut -d= -f1 | sort -u)"
+          echo "Enabled: ${enabled:-none}"
+          [ "$enabled" = "PERMISSION_BLUETOOTH" ]
 
       - name: Upload to TestFlight
         env:

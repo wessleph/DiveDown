@@ -43,7 +43,11 @@ List<String> checkAndroidManifest(String manifestXml) {
   String? attr(XmlElement e, String name) =>
       e.getAttribute(name, namespaceUri: _android);
 
-  for (final p in doc.findAllElements('uses-permission')) {
+  for (final p in [
+    ...doc.findAllElements('uses-permission'),
+    // Same meaning from Android 6 on (T50.5).
+    ...doc.findAllElements('uses-permission-sdk-23'),
+  ]) {
     final name = attr(p, 'name') ?? '';
     if (name == 'android.permission.INTERNET') {
       problems.add('M1 $name is not allowed');
@@ -65,7 +69,7 @@ List<String> checkAndroidManifest(String manifestXml) {
 
   final app = doc.findAllElements('application').firstOrNull;
   for (final a in ['dataExtractionRules', 'fullBackupContent']) {
-    if (app == null || attr(app, a) == null) {
+    if (app == null || (attr(app, a) ?? '').trim().isEmpty) {
       problems.add('M5 application needs android:$a');
     }
   }

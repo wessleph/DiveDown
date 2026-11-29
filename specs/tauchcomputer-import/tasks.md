@@ -1256,3 +1256,10 @@ Tests: `test/l10n/plurals_test.dart` (T49.1), `test/features/logbook/manual_dive
 | T50.5 | `<uses-permission-sdk-23>` mit INTERNET; leeres `dataExtractionRules` (W19) | Manifest-Policy | M1 bzw. M5 | ✅ 2026-11-29: rot |
 
 Tests: `test/tool/workflow_policy_test.dart` (T50.1–T50.4), `test/tool/android_manifest_policy_test.dart` (T50.5).
+
+**Umgesetzt (2026-11-29), T50.1–T50.5:**
+- [x] `ci.yml`, Android-Job: Schritt „Kotlin unit tests“ (`:app:testDebugUnitTest`, `:libdivecomputer_plugin:testDebugUnitTest`) → T50.1 grün; damit laufen auch die Kotlin-Tests aus T46.4, T48.1, T48.5 zum ersten Mal.
+- [x] `install_flutter.sh` prüft den Commit gegen `.github/flutter-commit.txt` (3.47.0 = `4cf24164…`); gilt für alle Workflows → T50.2 grün. Beim nächsten Flutter-Update beide Dateien ändern.
+- [x] `ios-release.yml`: Makro-Prüfung vor dem Hochladen, ungenutztes `GIT_SHA` entfernt → T50.3 grün.
+- [x] Workflow-Policy: W3 kein `write` oben, nirgends `id-token: write`; W4 auch `secrets['…']` und `toJSON(secrets)`; W5 Bedingung nur in genau der erlaubten Form; W7 auch `github.ref_name` und `inputs.*` → T50.4 grün. Manifest-Policy: `uses-permission-sdk-23`, leere Backup-Regeln → T50.5 grün.
+- Dependabot (G6 „liefert nur Warnungen“): das sind die **Dependabot alerts** in den Repo-Einstellungen, keine `dependabot.yml` mit Update-PRs. Einschalten muss der Projektinhaber unter Settings → Code security.
