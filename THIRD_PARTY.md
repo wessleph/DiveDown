@@ -13,4 +13,6 @@ Liste aller übernommenen Teile (ADR 0001). Jede übernommene Datei trägt zusä
 | Ablauf des HealthKit-Imports (tiefster Wert je Sekunde, Temperatur und Puls zum nächsten Tiefenpunkt bis 30 s, Uhrzeit statt Zeitpunkt), neu geschrieben für DiveDowns Modell; der Swift-Kanal ist eigener Code | Submersion `lib/features/dive_import/data/services/healthkit_service.dart`, Commit `4e638982` | 2026-11-26 | GPL-3.0 | `lib/data/import/health/health_dive_mapper.dart` |
 | Schrift Manrope (Medium, SemiBold, Bold, ExtraBold), unverändert | [`googlefonts/manrope`](https://github.com/googlefonts/manrope), Commit `468c0db`, `fonts/ttf/` | 2026-11-22 | OFL-1.1 (`assets/fonts/OFL.txt`, in der App unter „Open-Source-Lizenzen“) | `assets/fonts/` |
 
+**Verteilung über Apple (ADR 0008):** Für die übernommenen Submersion-Teile gibt es **keine** Zusatzerlaubnis für App Store und TestFlight. Der Projektinhaber verteilt sie dort bewusst ohne (Entscheidung vom 2026-11-29); die Zusatzerlaubnis in `LICENSE` gilt nur für den eigenen Code.
+
 Ohne Herkunftskopf bleiben nur Dateien, in die kein Kommentar passt oder die unverändert eingebettet sind: Binär-Fixtures (`*.bin`), die libdivecomputer-Patches (`patches/*.patch`, ein Kopf würde `git am` stören), die Symlinks unter `ios/Classes/` und die usb-serial-Quellen.
