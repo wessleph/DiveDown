@@ -1100,7 +1100,7 @@ Werkzeug: `flutter drive` mit `test_driver/screenshots.dart` (`integrationDriver
 | T45.2 | `.github/workflows/screenshots.yml` | gelesen | nur `workflow_dispatch`; Job auf `xcode-27` mit `select_xcode.sh`, `install_flutter.sh`, `boot_simulator.sh "Pro Max"`, `flutter drive` mit Treiber und Ziel von oben, Prüfung `check_screenshots.sh`, Upload als `app-store-screenshots`; erfüllt W1–W9 (T19.12) |✅ 2026-11-29: rot, Workflow fehlt |
 | T45.3 | `boot_simulator.sh`, `check_screenshots.sh` | gelesen | ein optionaler Namensfilter wählt den Simulator; die Prüfung verlangt genau 5 PNGs in 1320 × 2868 oder 1290 × 2796 Pixel |✅ 2026-11-29: rot, kein Namensfilter, Prüfskript fehlt |
 | T45.4 | `integration_test/screenshots/app_store.dart`, `test_driver/screenshots.dart` | gelesen | Aufnahmen `01-logbuch`, `02-tauchgang`, `03-statistik`, `04-eintragen`, `05-importieren`; der Treiber schreibt nach `build/screenshots/` |✅ 2026-11-29: rot, Dateien fehlen |
-| T45.5 | von Hand | Workflow starten, Artefakt laden | fünf Bilder in der richtigen Größe, Inhalt lesbar und ohne private Daten | |
+| T45.5 | von Hand | Workflow starten, Artefakt laden | fünf Bilder in der richtigen Größe, Inhalt lesbar und ohne private Daten | ✅ 2026-11-29 Lauf 46274199063 grün: 5 PNGs in der geprüften Größe, Artefakt `app-store-screenshots` (1,3 MB, bis 29.12.2026). Inhalt: Blick des Nutzers steht aus |
 
 Tests: `test/tool/screenshots_test.dart` (T45.1–T45.4).
 
