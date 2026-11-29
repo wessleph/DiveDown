@@ -101,7 +101,7 @@ void main() {
 
   test('T10.7 categories not on the positive list are dropped', () {
     expect(
-      sanitizeLogEntry(_e('hello', category: 'health'), release: true),
+      sanitizeLogEntry(_e('hello', category: 'gps'), release: true),
       isNull,
     );
     expect(
@@ -115,5 +115,55 @@ void main() {
         reason: c,
       );
     }
+  });
+
+  group('T46.1 iOS and Android BLE details (K1)', () {
+    test('devices that are no dive computer: dropped in release', () {
+      for (final line in [
+        'Unmatched peripheral 6F1C2A9B-3D4E-4F50-8A61-72B3C4D5E6F7 '
+            '(Annas AirPods)',
+        'Unnamed device 11:22:33:44:55:66 rssi=-71 (no advertised name; '
+            'cannot match descriptor)',
+      ]) {
+        expect(sanitizeLogEntry(_e(line), release: true), isNull, reason: line);
+        expect(sanitizeLogEntry(_e(line), release: false), isNotNull);
+      }
+    });
+
+    test('raw packet bytes: removed in release, kept for the developer', () {
+      const line =
+          'write withoutResponse 0000FE40-CC7A-482A-984A-7F2ED5B3E58F '
+          'bytes=20 data=0a1b2c3d4e5f60718293a4b5c6d7e8f9...(+4)';
+      expect(_clean(line), endsWith('bytes=20 data=[entfernt]'));
+      expect(_clean(line, release: false), contains('data=0a1b2c3d'));
+      expect(
+        _clean('read-poll 2A19 bytes=3 delivered=true data=<empty>'),
+        'read-poll 2A19 bytes=3 delivered=true data=<empty>',
+      );
+    });
+
+    test('CoreBluetooth UUIDs keep only the last four characters', () {
+      expect(
+        _clean(
+          'Matched peripheral 6F1C2A9B-3D4E-4F50-8A61-72B3C4D5E6F7 (Perdix)',
+        ),
+        'Matched peripheral ••E6F7 (Perdix)',
+      );
+      expect(
+        _clean('uuid=6f1c2a9b-3d4e-4f50-8a61-72b3c4d5e6f7', release: false),
+        'uuid=••e6f7',
+      );
+    });
+  });
+
+  test('T46.5 Apple Health counts are written (K8, T6.12)', () {
+    expect(allowedLogCategories, contains('health'));
+    expect(
+      _clean(
+        '2 workouts, 1 dives, 1 without depth, 340 samples',
+        category: 'health',
+      ),
+      '2 workouts, 1 dives, 1 without depth, 340 samples',
+    );
   });
 }

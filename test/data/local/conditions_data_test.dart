@@ -218,5 +218,27 @@ void main() {
       expect(await repo.lastConditionsAt(anna, siteName: 'Daedalus'), isNull);
       expect(await repo.lastConditionsAt(anna), isNull);
     });
+
+    test(
+      'T46.6 a dive with catalogue id but no site name: no crash (K9)',
+      () async {
+        await repo.save(
+          _at(
+            anna,
+            1,
+            DateTime.utc(2026, 9, 5, 8),
+            site: null,
+            catalogueId: 'osm-1',
+            current: WaterCurrent.light,
+          ).copyWith(weightKg: 6),
+        );
+
+        expect(
+          await repo.lastConditionsAt(anna, siteCatalogueId: 'osm-1'),
+          isNull,
+        );
+        expect(await repo.lastWeightAt(anna, siteCatalogueId: 'osm-1'), isNull);
+      },
+    );
   });
 }

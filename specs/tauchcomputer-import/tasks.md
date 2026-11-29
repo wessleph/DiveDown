@@ -1108,3 +1108,22 @@ Tests: `test/tool/screenshots_test.dart` (T45.1–T45.4).
 - [x] T44: `TARGETED_DEVICE_FAMILY = 1` in allen drei Konfigurationen von Runner, `UISupportedInterfaceOrientations~ipad` entfernt → T44.1, T44.2 grün.
 - [x] T45: Beispiel-Logbuch (Taucherin „Lena“, 14 erfundene Tauchgänge 2025/2026 an 8 Plätzen mit Profil alle 20 s, Druck, Temperatur, Bedingungen, Blei, Bewertung; 5 Ausrüstungsteile), Aufnahme-Ziel `integration_test/screenshots/app_store.dart` (feste Uhrzeit 02.12.2026 19:30, In-Memory-Datenbank), Treiber `test_driver/screenshots.dart`, `boot_simulator.sh` mit Namensfilter, `check_screenshots.sh`, Workflow `screenshots.yml` → T45.1–T45.4 grün; `flutter_driver` als direkte Entwicklungs-Abhängigkeit (SDK, war transitiv da).
 - Gesamt: `flutter test` 625/625, `flutter analyze` ohne Befund. Offen: T45.5 (Workflow läuft erst, wenn die Datei auf `main` ist; GitHub startet `workflow_dispatch` nur für Workflows auf dem Standard-Branch).
+
+## T46: Review Antigravity, Paket 1 (Datenschutz im Log, Abstürze, Speicherfehler; `review-antigravity.md`, 2026-11-29)
+
+Unabhängiges Gesamt-Review von Antigravity (`review-antigravity.md`). Vor der Einreichung im App Store werden die Befunde zu Datenschutz und Abstürzen behoben (Paket 1, abgenommen am 2026-11-29). Jeder Befund wurde vorher im Code nachgeprüft.
+
+| Nr. | Ausgangslage | Aktion | Erwartet | Status |
+|---|---|---|---|---|
+| T46.1 | iOS: `Unmatched peripheral <UUID> (Annas AirPods)`; Android: `Unnamed device <MAC> …`; `… bytes=20 data=0a1b…`; volle CoreBluetooth-UUID (K1) | Release-Filter | fremde Geräte verworfen; `data=<hex>` → `data=[entfernt]` (Debug behält sie); UUIDs → `••` + letzte 4 Zeichen | ✅ 2026-11-29: rot, Zeilen kommen durch |
+| T46.2 | `NativeLogger.swift` (K1) | gelesen | `print(...)` in die Systemkonsole nur unter `#if DEBUG` (wie Android `NativeLogger.kt`) | ✅ 2026-11-29: rot, `print` ohne `#if DEBUG` |
+| T46.3 | `libdc_jni.cpp`, `CMakeLists.txt` (K2) | gelesen | alle Ausgaben über das Makro `LOGCAT`, das außerhalb von Debug-Builds (`DIVEDOWN_NO_LOGCAT`) nichts tut | ✅ 2026-11-29: rot, 9 direkte `__android_log_print` |
+| T46.4 | Fehler im Android Keystore beim Lesen/Schreiben eines BLE-Zugangscodes (K2) | `AccessCodeStore`, JNI | kein Absturz: `get` → null (der Computer fragt die PIN neu), `set` ohne Wirkung; `libdc_jni` räumt eine Java-Ausnahme nach beiden Aufrufen ab | ✅ 2026-11-29: rot, nichts abgefangen (Kotlin-Test `keystoreErrorsAreNoCrash`, läuft nicht in der CI, W19) |
+| T46.5 | Zählung des Health-Imports unter Kategorie `health` (K8) | Filter | wird geschrieben (Positivliste um `health` ergänzt; T10.7 prüft jetzt `gps`) | ✅ 2026-11-29: rot, `health` verworfen |
+| T46.6 | Tauchgang mit Katalog-ID, aber ohne Ortsnamen (K9) | „Zuletzt bei …“ für Blei und Bedingungen | kein Absturz, kein Vorschlag | ✅ 2026-11-29: rot, `Null check operator` |
+| T46.7 | Wiederherstellen; die Kopie des alten Logbuchs scheitert (K4) | `restore` | `RestoreFailed` statt Ausnahme, altes Logbuch unverändert | ✅ 2026-11-29: rot, `FileSystemException` |
+| T46.8 | Wiederherstellen scheitert (K4) | nach „OK“ | die App öffnet das Logbuch neu (die Datenbank war für den Versuch geschlossen) | ✅ 2026-11-29: rot, kein Neustart |
+| T46.9 | Speichern scheitert in Manuell eintragen, Ausrüstung, Willkommen, Import-Vorschau (K10) | antippen | Dialog „Speichern fehlgeschlagen. Deine Eingaben sind noch da. Versuch es erneut.“ mit „Logs an Entwickler senden“, bei vollem Speicher der Dialog aus ui-spec §4; Eingaben bleiben, Button wieder aktiv, Seite verlassbar | ✅ 2026-11-29: rot, kein Dialog, Seite gesperrt |
+| T46.10 | FIT-Datei: unerwarteter Fehler beim Lesen (K10) | öffnen | Meldung „Diese Datei konnte nicht gelesen werden …“ statt ewigem Laden | ✅ 2026-11-29: rot, Fehler nicht abgefangen |
+
+Tests: `test/data/diagnostics/log_sanitizer_test.dart` (T46.1, T46.5), `test/plugin/native_logging_test.dart` (T46.2–T46.4), `AccessCodeStoreTest.kt` (T46.4), `test/data/local/conditions_data_test.dart` (T46.6), `test/data/backup/logbook_backup_test.dart` (T46.7), `test/features/settings/backup_test.dart` (T46.8), `test/features/save_failure_test.dart` (T46.9, T46.10).

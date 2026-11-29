@@ -77,4 +77,25 @@ class AccessCodeStoreTest {
         assertNull(codes.get(address))
         assertEquals(emptyMap<String, String>(), store.map)
     }
+
+    /** Like a broken Android Keystore (T46.4, review K2). */
+    private class FailingCipher : SecretCipher {
+        override fun encrypt(plain: ByteArray): String =
+            throw java.security.KeyStoreException("keystore broken")
+
+        override fun decrypt(sealed: String): ByteArray? =
+            throw java.security.ProviderException("keystore broken")
+    }
+
+    @Test
+    fun keystoreErrorsAreNoCrash() {
+        store.map[AccessCodeStore.key(address)] = "sealed:1,2"
+        val broken = AccessCodeStore(store, legacy, FailingCipher()) {
+            Base64.getDecoder().decode(it)
+        }
+
+        // The dive computer asks for its PIN again; nothing throws.
+        assertNull(broken.get(address))
+        broken.set(address, code)
+    }
 }
