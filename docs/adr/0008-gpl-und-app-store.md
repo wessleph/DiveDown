@@ -1,6 +1,6 @@
 # ADR 0008: GPL-Code aus Submersion und die Verteilung über Apple
 
-- Status: **vorgeschlagen** (2026-11-23)
+- Status: **angenommen** (2026-11-29): Option 2 umgesetzt, die Erlaubnis von Submersion liegt vor (siehe Nachtrag)
 - Datum: 2026-11-23
 - Bezug: ADR 0001 (offene Frage „Verträgt sich die GPL-3 mit App Store und TestFlight?“), ADR 0002, ADR 0005, `LICENSE`, `THIRD_PARTY.md`
 
@@ -21,6 +21,7 @@ Durchsetzen können das nur die **Rechteinhaber**. Bekannter Fall: VLC wurde 201
 | Plugin, Android/Kotlin | 29 | ~6.300 | davon ~930 generiert; BLE-Transport mit vielen Geräte-Sonderfällen |
 | Plugin, iOS/Swift und C (`darwin`, `ios`, `macos/Classes`) | 35 | ~9.800 | davon ~1.000 generiert; C-Wrapper um libdivecomputer, BLE- und USB-Transport |
 | Tests und Fixtures | 61 | ~13.700 | werden nicht an Nutzer verteilt, sind aber ebenfalls GPL-3 |
+| Ablauf des HealthKit-Imports `lib/data/import/health/health_dive_mapper.dart` *(seit 2026-11-26, T6)* | 1 | ~110 | nach Submersions `healthkit_service.dart` neu geschrieben (Logik übernommen, nicht der Code); der Swift-Kanal ist eigener Code |
 
 Ohne Tests und generierten Code sind das rund **15.000 Zeilen** verteiltes Produktivcode aus Submersion, fast alles im Tauchcomputer-Plugin.
 
@@ -45,3 +46,10 @@ Ohne Tests und generierten Code sind das rund **15.000 Zeilen** verteiltes Produ
 ## Konsequenzen
 - Die Frage aus ADR 0001 ist für TestFlight vorläufig beantwortet. Für den App Store bleibt sie offen, bis eine Antwort von Submersion da ist.
 - `THIRD_PARTY.md` bekommt dann einen Vermerk zur Erlaubnis (mit Datum und Link).
+
+## Nachtrag 2026-11-29: Erlaubnis erteilt, GPL-Text beigelegt
+- **Erlaubnis von Submersion:** Der Projektinhaber hat vom Maintainer von Submersion die Zusatzerlaubnis nach GPL-3 §7 für die Verteilung über App Store und TestFlight erhalten (gemeldet am 2026-11-29). Nachweis (Link oder Wortlaut, Datum, Umfang): *wird nachgetragen*. Er gehört ins Repo, damit die Erlaubnis auch später belegbar ist.
+- **Umfang prüfen:** Die Anfrage nannte das Plugin und die FIT-Extraktoren. Der HealthKit-Ablauf (T6) kam erst danach dazu. Deckt die Erlaubnis nicht ausdrücklich „alle übernommenen Teile“ ab, wird für diese Datei nachgefragt oder sie wird ohne Vorlage neu geschrieben (~110 Zeilen, Tests vorhanden).
+- **GPL-Volltext:** `LICENSE-GPL-3.0.txt` liegt bei (offizieller Text, SHA-256 `3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986`); `LICENSE` verweist darauf und auf diese Erlaubnis.
+- **Folge:** Ein Eintrag im App Store (nicht gelistet) ist lizenzrechtlich möglich, sobald der Nachweis im Repo steht. Roadmap Punkt 13.
+
