@@ -14,8 +14,7 @@ const _accessCodes =
 
 String _read(String path) => File(path).readAsStringSync();
 
-/// Lines of [text] between the first line matching [start] and the next
-/// line that is only `}` at the indent of [start].
+/// [lines] lines of [text] from the first line containing [start].
 String _after(String text, Pattern start, int lines) {
   final all = text.split('\n');
   final i = all.indexWhere((l) => l.contains(start));
@@ -55,7 +54,7 @@ void main() {
     test('libdc_jni clears the Java exception of both access code calls', () {
       final jni = _read(_jni);
       expect(
-        _after(jni, 'env->CallObjectMethod(', 4),
+        _after(jni, '(jbyteArray)env->CallObjectMethod(', 5),
         contains('clear_jni_exception(env, "getAccessCode")'),
       );
       expect(

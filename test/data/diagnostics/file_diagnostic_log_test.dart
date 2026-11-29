@@ -30,7 +30,7 @@ void main() {
   test('entries are stored filtered, one per line, oldest first', () async {
     final log = FileDiagnosticLog(file, release: true);
     await log.log('BLE', LogLevel.info, 'scan started');
-    await log.log('health', LogLevel.info, 'pulse 120'); // not allowed
+    await log.log('gps', LogLevel.info, 'lat 27.81'); // not allowed
     await log.log('BLE', LogLevel.warn, 'addr AA:BB:CC:DD:EE:FF lost');
 
     final lines = await log.lines();

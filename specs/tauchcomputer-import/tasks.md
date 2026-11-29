@@ -1127,3 +1127,13 @@ Unabhängiges Gesamt-Review von Antigravity (`review-antigravity.md`). Vor der E
 | T46.10 | FIT-Datei: unerwarteter Fehler beim Lesen (K10) | öffnen | Meldung „Diese Datei konnte nicht gelesen werden …“ statt ewigem Laden | ✅ 2026-11-29: rot, Fehler nicht abgefangen |
 
 Tests: `test/data/diagnostics/log_sanitizer_test.dart` (T46.1, T46.5), `test/plugin/native_logging_test.dart` (T46.2–T46.4), `AccessCodeStoreTest.kt` (T46.4), `test/data/local/conditions_data_test.dart` (T46.6), `test/data/backup/logbook_backup_test.dart` (T46.7), `test/features/settings/backup_test.dart` (T46.8), `test/features/save_failure_test.dart` (T46.9, T46.10).
+
+**Umgesetzt (2026-11-29), T46.1–T46.10:**
+- [x] `sanitizeLogEntry`: im Release verworfen `Unmatched device|peripheral` und `Unnamed device`, `data=<hex>` → `data=[entfernt]`; immer UUIDs → `••` + letzte 4 → T46.1 grün. Kategorie `health` auf der Positivliste, Konstante jetzt in `log_sanitizer.dart` → T46.5 grün (T10.7 und `file_diagnostic_log_test` prüfen statt `health` jetzt `gps`).
+- [x] `NativeLogger.swift`: `print` nur unter `#if DEBUG` → T46.2 grün. `libdc_jni.cpp`: alle Ausgaben über `LOGCAT`, außerhalb von Debug durch `DIVEDOWN_NO_LOGCAT` (`CMakeLists.txt`, Generator-Ausdruck) leer → T46.3 grün.
+- [x] `AccessCodeStore.get/set` fangen `GeneralSecurityException` und `ProviderException`; `libdc_jni` ruft nach `getAccessCode`/`setAccessCode` `clear_jni_exception` (Lesen → nicht gefunden, Schreiben → `LIBDC_STATUS_IO`) → T46.4 grün (Dart-Teil; der Kotlin-Test läuft erst mit W19 in der CI).
+- [x] `lastWeightAt`/`_newestAtSite` nur über Tauchgänge mit Ortsnamen → T46.6 grün.
+- [x] `LogbookBackup.restore`: scheitert die Kopie des alten Logbuchs, `RestoreFailed` ohne etwas zu ersetzen; Löschen von `-wal`/`-shm` im `try` → T46.7 grün. `runRestore` startet nach `RestoreFailed` die App neu → T46.8 grün.
+- [x] `showSaveFailed` (`lib/features/common/save_failed_dialog.dart`) mit `isStorageFull` (`lib/app/storage_full.dart`: `SQLITE_FULL`, `ENOSPC`), Texte `saveFailed`, `storageFull`; protokolliert nur die Fehlerart. Eingebaut in Manuell eintragen, Ausrüstung (Speichern, Löschen), Willkommen, Import-Vorschau; `savedIdsOrThrow` meldet einen Import, bei dem nichts gespeichert werden konnte, statt „0 Tauchgänge importiert“ → T46.9 grün. FIT: unerwarteter Fehler beim Lesen → `unreadable` → T46.10 grün.
+- [x] Doku (Review §5.1): `docs/datenschutz.md` nennt App Store und TestFlight, mit den Zahlen aus App Store Connect; `security.md` R5 mit Nachtrag zu ADR 0008.
+- Gesamt: `flutter test` 642/642, `flutter analyze` ohne Befund, Format sauber. Offen: Review (Phase 60).

@@ -7,7 +7,9 @@ import android.content.SharedPreferences
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Base64
+import java.security.GeneralSecurityException
 import java.security.KeyStore
+import java.security.ProviderException
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
@@ -44,7 +46,32 @@ class AccessCodeStore(
     private val cipher: SecretCipher,
     private val base64Decode: (String) -> ByteArray,
 ) {
-    fun get(address: String): ByteArray? {
+    /**
+     * null also when the Keystore fails (T46.4): the dive computer then asks
+     * for its PIN again. A Keystore error must never reach libdc_jni, where a
+     * pending Java exception aborts the app.
+     */
+    fun get(address: String): ByteArray? = try {
+        read(address)
+    } catch (e: GeneralSecurityException) {
+        null
+    } catch (e: ProviderException) {
+        null
+    }
+
+    /** Without effect when the Keystore fails (T46.4). */
+    fun set(address: String, code: ByteArray) {
+        try {
+            store.put(key(address), cipher.encrypt(code))
+            legacy.remove(key(address))
+        } catch (e: GeneralSecurityException) {
+            // The PIN is asked for again next time.
+        } catch (e: ProviderException) {
+            // Same.
+        }
+    }
+
+    private fun read(address: String): ByteArray? {
         val key = key(address)
         store.get(key)?.let { sealed ->
             val plain = cipher.decrypt(sealed)
@@ -62,11 +89,6 @@ class AccessCodeStore(
         }
         store.put(key, cipher.encrypt(code))
         return code
-    }
-
-    fun set(address: String, code: ByteArray) {
-        store.put(key(address), cipher.encrypt(code))
-        legacy.remove(key(address))
     }
 
     companion object {

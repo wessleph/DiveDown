@@ -6,6 +6,7 @@ import '../../app/providers.dart';
 import '../../domain/dive/diver.dart';
 import '../../l10n/app_localizations.dart';
 import '../logbook/logbook_screen.dart';
+import '../common/save_failed_dialog.dart';
 
 /// Erster Start: Taucher anlegen (ui-spec §5.1).
 /// Colour and units follow with the settings screen.
@@ -30,10 +31,18 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
 
   Future<void> _start() async {
     setState(() => _saving = true);
-    final diver = await ref
-        .read(diverRepositoryProvider)
-        .create(Diver(name: _name.text.trim()));
-    await ref.read(appSettingsProvider).setActiveDiverId(diver.id!);
+    try {
+      final diver = await ref
+          .read(diverRepositoryProvider)
+          .create(Diver(name: _name.text.trim()));
+      await ref.read(appSettingsProvider).setActiveDiverId(diver.id!);
+    } on Object catch (error) {
+      // The name stays; „Los geht’s“ works again (K10, T46.9).
+      if (!mounted) return;
+      setState(() => _saving = false);
+      await showSaveFailed(context, ref, error);
+      return;
+    }
     ref.invalidate(activeDiverProvider);
     if (mounted) context.go(LogbookScreen.path);
   }

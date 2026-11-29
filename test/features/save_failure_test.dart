@@ -231,9 +231,9 @@ void main() {
       location: FitImportScreen.path,
       offersLogs: false,
     );
-    await tester.pageBack();
-    await tester.pumpAndSettle();
-    expect(currentLocation(tester), isNot(FitImportScreen.path));
+    // Leaving is allowed again: the page is no longer locked while saving.
+    final scope = find.byWidgetPredicate((w) => w is PopScope);
+    expect((tester.widget(scope.last) as PopScope).canPop, isTrue);
   });
 
   testWidgets('T46.10 FIT: an unexpected error while reading is shown', (

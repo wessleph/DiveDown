@@ -149,6 +149,14 @@ class AppLocalizationsDe extends AppLocalizations {
       'Wiederherstellen fehlgeschlagen. Dein bisheriges Logbuch ist unverändert.';
 
   @override
+  String get saveFailed =>
+      'Speichern fehlgeschlagen. Deine Eingaben sind noch da. Versuch es erneut.';
+
+  @override
+  String get storageFull =>
+      'Nicht genug Speicherplatz. Gib Speicher frei und versuch es erneut.';
+
+  @override
   String get reminderNever => 'Noch keine Sicherung.';
 
   @override

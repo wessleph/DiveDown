@@ -8,8 +8,7 @@ import 'package:intl/intl.dart';
 import '../../app/bottom_action.dart';
 import '../../app/providers.dart';
 import '../../app/theme.dart';
-import '../../data/import/health/store_health_dive_source.dart'
-    show healthLogCategory;
+import '../../data/diagnostics/log_sanitizer.dart' show healthLogCategory;
 import '../../domain/diagnostics/diagnostic_log.dart';
 import '../../domain/import/health_import.dart';
 import '../../domain/import/import_service.dart';
@@ -122,7 +121,7 @@ class _HealthImportScreenState extends ConsumerState<HealthImportScreen> {
               if (confirmed.contains(i)) pos,
           },
         );
-    return {for (final r in results.whereType<Saved>()) r.saved.id!};
+    return savedIdsOrThrow(results);
   }
 
   @override

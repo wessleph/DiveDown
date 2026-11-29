@@ -181,7 +181,9 @@ Future<void> runRestore(BuildContext context, WidgetRef ref) async {
       await ref
           .read(diagnosticLogProvider)
           .log(backupLogCategory, LogLevel.error, 'restore failed: $error');
-      if (!context.mounted) return;
-      await tell(l10n.restoreFailed, offerLogs: true);
+      // The database was closed for the attempt: open it again (K4, T46.8).
+      final restart = ref.read(restartAppProvider);
+      if (context.mounted) await tell(l10n.restoreFailed, offerLogs: true);
+      restart();
   }
 }

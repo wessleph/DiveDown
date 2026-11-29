@@ -346,6 +346,18 @@ abstract class AppLocalizations {
   /// **'Wiederherstellen fehlgeschlagen. Dein bisheriges Logbuch ist unverändert.'**
   String get restoreFailed;
 
+  /// No description provided for @saveFailed.
+  ///
+  /// In de, this message translates to:
+  /// **'Speichern fehlgeschlagen. Deine Eingaben sind noch da. Versuch es erneut.'**
+  String get saveFailed;
+
+  /// No description provided for @storageFull.
+  ///
+  /// In de, this message translates to:
+  /// **'Nicht genug Speicherplatz. Gib Speicher frei und versuch es erneut.'**
+  String get storageFull;
+
   /// No description provided for @reminderNever.
   ///
   /// In de, this message translates to:

@@ -244,13 +244,18 @@ class LogbookBackup {
     final live = File(p.join(folder.path, databaseFileName));
     final previous = File(p.join(folder.path, previousDatabaseName));
     final hadLive = live.existsSync();
-    if (hadLive) await live.copy(previous.path);
-    // Leftovers of the closed database must not be applied to the new one.
-    for (final suffix in ['-wal', '-shm', '-journal']) {
-      final side = File('${live.path}$suffix');
-      if (side.existsSync()) side.deleteSync();
+    // Without a copy of the old logbook nothing is replaced (K4, T46.7).
+    try {
+      if (hadLive) await live.copy(previous.path);
+    } on Object catch (error) {
+      return RestoreFailed(error);
     }
     try {
+      // Leftovers of the closed database must not be applied to the new one.
+      for (final suffix in ['-wal', '-shm', '-journal']) {
+        final side = File('${live.path}$suffix');
+        if (side.existsSync()) side.deleteSync();
+      }
       await writeDatabase(live, data);
       return Restored(manifest);
     } on Object catch (error) {

@@ -6,7 +6,7 @@ lang: de
 
 # Datenschutzerklärung für die App DiveDown
 
-**Stand:** 27. November 2026 · **App-Version:** 1.0
+**Stand:** 29. November 2026 · **App-Version:** 1.0
 
 ## 1. Kurz gesagt
 - DiveDown speichert alle Daten **nur auf deinem Gerät**.
@@ -49,15 +49,15 @@ Die Logbuch-Datenbank wird **nicht** in iCloud- bzw. Google-Backups aufgenommen,
    DiveDown liest nur das eine Foto, das du auswählst, braucht keinen Zugriff auf deine Galerie und speichert das Foto nicht. Das Bild wird neu erzeugt; Ort, Zeit und Kamera aus den Metadaten des Fotos werden **nicht** übernommen. Koordinaten, dein Name, Notizen und Gesundheitswerte stehen nie auf dem Bild. Ich erhalte davon nichts.
 
 ## 5. Verteilung der App
-- **iPhone (TestFlight):** Die App wird über Apples TestFlight verteilt. Apple verarbeitet dabei Daten nach den eigenen Bedingungen ([Apple-Datenschutzrichtlinie](https://www.apple.com/legal/privacy/)).
-  Wenn du in TestFlight Feedback oder Absturzberichte sendest, erhalte ich diese über App Store Connect. Je nach Einladungsart sehe ich dabei auch Name bzw. E-Mail-Adresse, die du bei TestFlight angegeben hast.
+- **iPhone (App Store und TestFlight):** Die App wird kostenlos über Apples App Store verteilt, Testversionen über TestFlight. Apple verarbeitet beim Laden, bei der Installation und bei Updates Daten nach den eigenen Bedingungen ([Apple-Datenschutzrichtlinie](https://www.apple.com/legal/privacy/)).
+  Hast du in den iPhone-Einstellungen erlaubt, Analysedaten mit App-Entwicklern zu teilen, zeigt mir App Store Connect Absturzberichte und zusammengefasste Zahlen (z. B. Anzahl Installationen, Gerätemodelle, iOS-Versionen), aber keine Inhalte aus der App. Wenn du in TestFlight Feedback oder Absturzberichte sendest, erhalte ich diese ebenfalls über App Store Connect. Je nach Einladungsart sehe ich dabei auch Name bzw. E-Mail-Adresse, die du bei TestFlight angegeben hast.
 - **Android (Google Play, interner Test):** Die App wird über einen internen Test von Google Play an eingeladene Personen verteilt. Dafür trage ich die **E-Mail-Adresse deines Google-Kontos** in die Tester-Liste der Play Console ein, nur wenn du einverstanden bist. Sie liegt nur dort, und ich entferne sie, wenn du nicht mehr testen möchtest.
   Google verarbeitet bei Installation und Updates Daten nach den eigenen Bedingungen ([Google-Datenschutzerklärung](https://policies.google.com/privacy)). Hast du auf deinem Gerät erlaubt, Nutzungs- und Diagnosedaten an Google zu senden, zeigt mir die Play Console Absturzberichte und zusammengefasste Zahlen (z. B. Anzahl Installationen, Gerätemodelle, Android-Versionen), aber keine Inhalte aus der App. Schickst du über Google Play Feedback zum Test, erhalte ich diese Nachricht.
 - **Android (APK):** Lädst du die APK über GitHub herunter, verarbeitet GitHub technische Daten wie deine IP-Adresse ([GitHub Privacy Statement](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement)). Ich erhalte davon nichts.
 - Bei Google ist die App auf mich als verifizierten Entwickler registriert (Paketname und Signatur, [Android-Entwicklerverifizierung](https://developer.android.com/developer-verification/guides)). Bei der Installation kann dein Gerät das bei Google prüfen; dafür gelten Googles Bedingungen. Ich erhalte davon nichts.
 
 ## 6. Deine Rechte
-Da ich außer freiwillig gesendeten Mails (Diagnose-Protokoll, Fehlermeldung, Vorschlag), Feedback über TestFlight bzw. Google Play und, beim internen Test unter Android, deiner E-Mail-Adresse in der Tester-Liste keine Daten über dich habe, betreffen deine Rechte vor allem diese Daten.
+Da ich außer freiwillig gesendeten Mails (Diagnose-Protokoll, Fehlermeldung, Vorschlag), Feedback über TestFlight bzw. Google Play, den zusammengefassten Zahlen aus App Store Connect bzw. der Play Console und, beim internen Test unter Android, deiner E-Mail-Adresse in der Tester-Liste keine Daten über dich habe, betreffen deine Rechte vor allem diese Daten.
 Nach dem Schweizer Datenschutzgesetz (DSG) hast du das Recht auf **Auskunft** (Art. 25 DSG), **Berichtigung** und **Löschung** (Art. 32 DSG) sowie auf **Herausgabe bzw. Übertragung** deiner Daten (Art. 28 DSG). Schreib dafür einfach an die E-Mail-Adresse in Abschnitt 2.
 Du kannst dich außerdem an den Eidgenössischen Datenschutz- und Öffentlichkeitsbeauftragten (EDÖB) wenden: [edoeb.admin.ch](https://www.edoeb.admin.ch).
 Nutzerinnen und Nutzer in der EU haben zusätzlich die Rechte nach der DSGVO (u. a. Einschränkung und Widerspruch) und können sich bei der Aufsichtsbehörde ihres Landes beschweren.
