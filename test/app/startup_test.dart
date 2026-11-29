@@ -12,6 +12,7 @@ import 'package:drift/native.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
+import 'package:sqlite3/sqlite3.dart';
 
 class _RecordingExclusion extends BackupExclusion {
   _RecordingExclusion({this.fail = false});
@@ -117,6 +118,49 @@ void main() {
         p.join(support.path, 'db'),
         p.join(support.path, 'db'),
       ]);
+    });
+
+    group('T47.4 a copy before every migration (K5, security.md G4, T8.4)', () {
+      File live() => File(p.join(support.path, 'db', 'divedown.sqlite'));
+      File copy() =>
+          File(p.join(support.path, 'db', 'before-migration.sqlite'));
+
+      test('schema v1 on disk: copied before it is upgraded', () async {
+        live().parent.createSync(recursive: true);
+        final raw = sqlite3.open(live().path);
+        raw.execute(File('test/fixtures/db/schema_v1.sql').readAsStringSync());
+        raw.execute(
+          "INSERT INTO divers (id, created_at, updated_at, name, "
+          "first_dive_number) VALUES ('anna', 0, 0, 'Anna', 1); "
+          'PRAGMA user_version = 1;',
+        );
+        raw.close();
+
+        final db = await openAppDatabase(
+          supportDirectory: support,
+          backupExclusion: _RecordingExclusion(),
+        );
+        expect((await DriftDiverRepository(db).list()).single.name, 'Anna');
+        await db.close();
+
+        expect(copy().existsSync(), isTrue);
+        final old = sqlite3.open(copy().path);
+        addTearDown(old.close);
+        expect(old.select('PRAGMA user_version').single.values.single, 1);
+        expect(old.select('SELECT name FROM divers').single['name'], 'Anna');
+      });
+
+      test('new install or current schema: no copy', () async {
+        for (var i = 0; i < 2; i++) {
+          final db = await openAppDatabase(
+            supportDirectory: support,
+            backupExclusion: _RecordingExclusion(),
+          );
+          await DriftDiverRepository(db).list();
+          await db.close();
+        }
+        expect(copy().existsSync(), isFalse);
+      });
     });
 
     test(

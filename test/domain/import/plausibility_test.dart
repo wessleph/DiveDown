@@ -13,6 +13,10 @@ ImportedDive _dive({
   DateTime? start,
   DateTime? startInstant,
   List<DiveSample>? samples,
+  double? avgDepthM,
+  double? minTemperatureC = 21,
+  double? maxTemperatureC,
+  List<DiveTank> tanks = const [],
 }) => ImportedDive(
   source: DiveSource.diveComputer,
   sourceId: 'EON Core:5576006a',
@@ -20,7 +24,10 @@ ImportedDive _dive({
   startInstant: startInstant,
   durationS: durationS,
   maxDepthM: maxDepthM,
-  minTemperatureC: 21,
+  avgDepthM: avgDepthM,
+  minTemperatureC: minTemperatureC,
+  maxTemperatureC: maxTemperatureC,
+  tanks: tanks,
   samples:
       samples ??
       [
@@ -202,5 +209,122 @@ void main() {
     expect(r, isA<Plausible>());
     expect((r as Plausible).warnings.isEmpty, isTrue);
     expect(_check(_dive(maxDepthM: 0)), isA<Plausible>());
+  });
+
+  group('T47.6 values no limit caught so far (K11)', () {
+    Plausible ok(ImportedDive d) => _check(d) as Plausible;
+
+    test('NaN and infinite temperatures are dropped like 80 °C', () {
+      final r = ok(
+        _dive(
+          samples: [
+            const DiveSample(timeS: 0, depthM: 10, temperatureC: 21),
+            const DiveSample(timeS: 60, depthM: 10, temperatureC: double.nan),
+            const DiveSample(
+              timeS: 120,
+              depthM: 10,
+              temperatureC: double.infinity,
+            ),
+          ],
+        ),
+      );
+      expect(r.dive.samples.map((s) => s.timeS), [0]);
+      expect(r.warnings.samplesDropped, 2);
+    });
+
+    test('negative times are dropped', () {
+      final r = ok(
+        _dive(
+          samples: [
+            const DiveSample(timeS: -30, depthM: 0),
+            const DiveSample(timeS: 0, depthM: 0),
+          ],
+        ),
+      );
+      expect(r.dive.samples.map((s) => s.timeS), [0]);
+    });
+
+    test('two pressures of one tank at one time: the first stays', () {
+      final r = ok(
+        _dive(
+          samples: [
+            const DiveSample(
+              timeS: 0,
+              depthM: 5,
+              pressures: [
+                TankPressure(tankIndex: 0, pressureBar: 200),
+                TankPressure(tankIndex: 0, pressureBar: 199),
+                TankPressure(tankIndex: 1, pressureBar: 180),
+              ],
+            ),
+          ],
+        ),
+      );
+      expect(
+        r.dive.samples.single.pressures.map(
+          (p) => (p.tankIndex, p.pressureBar),
+        ),
+        [(0, 200.0), (1, 180.0)],
+      );
+      expect(r.warnings.pressuresDropped, 1);
+    });
+
+    test('header values out of range: from the kept samples, else none', () {
+      final r = ok(
+        _dive(
+          samples: [
+            const DiveSample(timeS: 0, depthM: 10, temperatureC: 21),
+            const DiveSample(timeS: 60, depthM: 10, temperatureC: 80),
+            const DiveSample(timeS: 120, depthM: 10, temperatureC: 22),
+          ],
+          minTemperatureC: 21,
+          maxTemperatureC: 80,
+          avgDepthM: -3,
+        ),
+      );
+      expect(r.dive.minTemperatureC, 21);
+      expect(r.dive.maxTemperatureC, 22);
+      expect(r.dive.avgDepthM, isNull);
+
+      final nan = ok(
+        _dive(
+          samples: const [],
+          minTemperatureC: double.nan,
+          avgDepthM: double.nan,
+        ),
+      );
+      expect(nan.dive.minTemperatureC, isNull);
+      expect(nan.dive.avgDepthM, isNull);
+    });
+
+    test('tank values out of range are removed, the tank stays', () {
+      final r = ok(
+        _dive(
+          tanks: const [
+            DiveTank(
+              index: 0,
+              volumeL: -12,
+              startPressureBar: 450,
+              endPressureBar: double.nan,
+            ),
+            DiveTank(
+              index: 1,
+              volumeL: 12,
+              startPressureBar: 200,
+              endPressureBar: 50,
+            ),
+          ],
+        ),
+      );
+      final (bad, good) = (r.dive.tanks[0], r.dive.tanks[1]);
+      expect(
+        (bad.volumeL, bad.startPressureBar, bad.endPressureBar),
+        (null, null, null),
+      );
+      expect(
+        (good.volumeL, good.startPressureBar, good.endPressureBar),
+        (12.0, 200.0, 50.0),
+      );
+    });
   });
 }

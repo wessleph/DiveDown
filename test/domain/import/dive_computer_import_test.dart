@@ -278,4 +278,26 @@ void main() {
     expect(result.end, DownloadEnd.completed);
     expect(result.dives, isEmpty);
   });
+
+  test('T47.2 serial "0" from the computer counts as none (K3)', () async {
+    source.script = [
+      DiveReceived(computerDive(12)),
+      const TransferCompleted(serial: '0'),
+    ];
+    final result = await import.download(eonCore);
+    expect(result.serial, isNull);
+  });
+
+  test('T47.3 at most 2000 dives per download (K7, security.md D)', () async {
+    source.script = [
+      for (var i = 0; i < maxDivesPerDownload + 5; i++)
+        DiveReceived(computerDive(1, fingerprint: i)),
+      const TransferCompleted(serial: 'S'),
+    ];
+    final result = await import.download(eonCore);
+    expect(maxDivesPerDownload, 2000);
+    expect(result.dives, hasLength(2000));
+    expect(result.dives.first.sourceId, 'EON Core:0');
+    expect(result.end, DownloadEnd.completed);
+  });
 }

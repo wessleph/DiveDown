@@ -1143,3 +1143,21 @@ Tests: `test/data/diagnostics/log_sanitizer_test.dart` (T46.1, T46.5), `test/plu
 - Gesamt: `flutter test` 642/642, `flutter analyze` ohne Befund, Format sauber. Offen: Review (Phase 60).
 
 **Review (Phase 60, 2026-11-29, `review.md`, Abschnitt „Review T46“):** keine kritischen Befunde, 8 wichtige. Behoben mit Test (T46.11–T46.13 und Nachtrag zu T46.3/T46.4): W1 `isStorageFull` packt `DriftRemoteException`/`DriftWrappedException` aus (sonst nie erkannt, die Datenbank läuft im Hintergrund-Isolate); W2 `restore` wirft nie, auch nicht beim Schließen oder Zurückkopieren; W3 Neustart nach `RestoreFailed` im `finally`, `restartAppProvider` und Protokoll vor dem Schließen gelesen, Neustart auch, wenn die Seite weg ist; W4 `DESCRIBE_EXCEPTION` statt `ExceptionDescribe` (im Release leer); W5 PIN speichern meldet immer `SUCCESS`; W7 Willkommen legt beim zweiten Versuch keine zweite Taucherin an; W8 `security.md` §7 und R5, ADR 0005, ADR 0008 („Empfehlung“ als überholt markiert). Dazu N: `restore failed` protokolliert nur die Fehlerart, verwaister Kommentar in `store_health_dive_source.dart` entfernt. **Offen:** W6 (ein teilweise gescheiterter Import meldet die gescheiterten nicht) → Paket 2; Android-Release-Build und Kotlin-Test laufen erst beim nächsten Release bzw. mit W19. `flutter test` 646/646.
+
+## T47: Review Antigravity, Paket 2 (Import und Sicherung robuster; `review-antigravity.md`, 2026-11-29)
+
+Befunde K3, K5, K6, K7, K11, W6 (aus dem Review von T46), W7. Jeder vorher im Code nachgeprüft.
+
+| Nr. | Ausgangslage | Aktion | Erwartet | Status |
+|---|---|---|---|---|
+| T47.1 | Tauchcomputer mit gespeicherter Seriennummer meldet diesmal keine (K3, A1) | Download speichern | Fingerprint bleibt, Seriennummer bleibt; die Tauchgänge werden gespeichert (beim nächsten Mal als Duplikate erkannt) | ✅ 2026-11-29: rot, Fingerprint überschrieben |
+| T47.2 | Seriennummer `""`, Leerzeichen, `"0"`, `"00000000"` (K3) | `normalizeSerial`, Download | gilt als keine Seriennummer; sonst ohne äußere Leerzeichen | ✅ 2026-11-29: rot, `normalizeSerial` fehlt |
+| T47.3 | 2.005 Tauchgänge in einem Download (K7, security.md D) | Download | nur die ersten 2.000 (`maxDivesPerDownload`) | ✅ 2026-11-29: rot, Grenze fehlt |
+| T47.4 | Datenbank in Schema v1 auf der Platte; neue Installation (K5, G4, T8.4) | App-Start | vor der Migration `db/before-migration.sqlite` mit v1 und den Daten; ohne Migration keine Kopie | ✅ 2026-11-29: rot, keine Kopie |
+| T47.5 | Sicherung, die entpackt über der Grenze liegt; `user_version` anders als im Manifest; SQLite-Kopf mit kaputtem Inhalt; `schemaVersion` 0 oder `diveCount` < 0 (K6) | prüfen und wiederherstellen | `tooLarge` (ohne zu entpacken), `corrupt`, `corrupt`, `invalid`; das Logbuch wird nicht angefasst | ✅ 2026-11-29: rot, Grenze `maxUnpackedBytes` fehlt |
+| T47.6 | Temperatur `NaN`/unendlich, negative Zeit, zwei Drücke einer Flasche zur selben Zeit, Kopfwerte außerhalb der Grenzen, Flaschenwerte außerhalb (K11) | Plausibilität | Samples verworfen; erster Druck bleibt; Kopf-Temperaturen aus den behaltenen Samples, Ø-Tiefe sonst leer; unplausible Flaschenwerte leer | ✅ 2026-11-29: rot, kommen durch |
+| T47.7 | Tauchplatz „ Überlingen “ (W7) | „Zuletzt bei …“ mit „ÜBERLINGEN“, „überlingen“ | gefunden (SQLite `LOWER()` kennt keine Umlaute) | ✅ 2026-11-29: rot, nicht gefunden |
+| T47.8 | Import von 3 Tauchgängen, nur der erste lässt sich speichern (W6 aus Review T46) | importieren | „1 Tauchgang importiert, 2 konnten nicht gespeichert werden.“ | ✅ 2026-11-29: rot, nur „1 Tauchgang importiert“ |
+| T47.9 | `libdc_download.c`, `HealthDiveChannel.swift` (K7) | gelesen | höchstens 100.000 Samples pro Tauchgang und 2.000 Tauchgänge schon im C-Code; Apple Health höchstens 2.000 Trainings pro Suche | ✅ 2026-11-29: rot, unbegrenzt |
+
+Tests: `test/domain/import/dive_computer_registry_test.dart` (T47.1, T47.2), `test/domain/import/dive_computer_import_test.dart` (T47.2, T47.3), `test/app/startup_test.dart` (T47.4), `test/data/backup/logbook_backup_test.dart` (T47.5), `test/domain/import/plausibility_test.dart` (T47.6), `test/data/local/conditions_data_test.dart` (T47.7), `test/features/save_failure_test.dart` (T47.8), `test/plugin/native_limits_test.dart` (T47.9).

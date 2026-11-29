@@ -213,4 +213,32 @@ void main() {
     expect(stored.address, '11:22:33:44:55:66');
     expect(stored.lastFingerprint, [4]);
   });
+
+  test('T47.1 known serial, but this time none reported: fingerprint kept '
+      '(K3)', () async {
+    await seedKnown();
+    final session = await begin();
+
+    final outcome = await registry.finish(
+      session,
+      completed: true,
+      serial: null,
+      savedDives: [
+        _dive(14, [4]),
+      ],
+    );
+
+    expect(outcome, isA<FingerprintKept>());
+    final after = (await computers.findByAddress(_address))!;
+    expect(after.lastFingerprint, [0xF0]);
+    expect(after.serial, 'S');
+  });
+
+  test('T47.2 an empty or zero serial is no serial (K3)', () async {
+    for (final empty in ['', '  ', '0', '00000000']) {
+      expect(normalizeSerial(empty), isNull, reason: '"$empty"');
+    }
+    expect(normalizeSerial(' 12345 '), '12345');
+    expect(normalizeSerial(null), isNull);
+  });
 }

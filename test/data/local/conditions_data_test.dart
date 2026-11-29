@@ -219,6 +219,32 @@ void main() {
       expect(await repo.lastConditionsAt(anna), isNull);
     });
 
+    test('T47.7 umlauts: „ÜBERLINGEN“ finds „Überlingen“ (W7)', () async {
+      await repo.save(
+        _at(
+          anna,
+          1,
+          DateTime.utc(2026, 9, 5, 8),
+          site: ' Überlingen ',
+          current: WaterCurrent.light,
+        ).copyWith(weightKg: 8),
+      );
+
+      for (final name in ['überlingen', 'ÜBERLINGEN', 'Überlingen']) {
+        expect(
+          (await repo.lastConditionsAt(anna, siteName: name))?.current,
+          WaterCurrent.light,
+          reason: name,
+        );
+        expect(
+          (await repo.lastWeightAt(anna, siteName: name))?.weightKg,
+          8,
+          reason: name,
+        );
+      }
+      expect(await repo.lastConditionsAt(anna, siteName: 'Uberlingen'), isNull);
+    });
+
     test(
       'T46.6 a dive with catalogue id but no site name: no crash (K9)',
       () async {

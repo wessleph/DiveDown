@@ -54,13 +54,18 @@ void main() {
     return db;
   }
 
-  LogbookBackup backupFor(Directory dir, {int? maxBytes, DatabaseWriter? w}) =>
-      LogbookBackup(
-        folder: dir,
-        appVersion: '1.0.0',
-        maxBytes: maxBytes ?? maxBackupBytes,
-        writeDatabase: w,
-      );
+  LogbookBackup backupFor(
+    Directory dir, {
+    int? maxBytes,
+    int? maxUnpackedBytes,
+    DatabaseWriter? w,
+  }) => LogbookBackup(
+    folder: dir,
+    appVersion: '1.0.0',
+    maxBytes: maxBytes ?? maxBackupBytes,
+    maxUnpackedBytes: maxUnpackedBytes ?? maxUnpackedBackupBytes,
+    writeDatabase: w,
+  );
 
   Archive unzip(Uint8List bytes) => ZipDecoder().decodeBytes(bytes);
 
@@ -234,6 +239,96 @@ void main() {
       (backupFor(dir).inspect(bytes) as BackupRejected).problem,
       BackupProblem.newerVersion,
     );
+  });
+
+  group('T47.5 a manipulated backup never replaces the logbook (K6)', () {
+    /// The archive of [good] with [data] as database and a fitting checksum.
+    Uint8List tampered(
+      Uint8List good,
+      List<int> data, [
+      Map<String, Object?> changes = const {},
+    ]) {
+      final manifest = manifestOf(good)
+        ..['sha256'] = sha256.convert(data).toString()
+        ..addAll(changes);
+      return zip({
+        'manifest.json': utf8.encode(jsonEncode(manifest)),
+        'divedown.sqlite': data,
+      });
+    }
+
+    Future<(Directory, Uint8List)> good() async {
+      final dir = folder('a');
+      final db = await seeded(dir);
+      final bytes = await backupFor(dir).create(db);
+      await db.close();
+      return (dir, bytes);
+    }
+
+    Future<void> expectRejected(
+      Directory dir,
+      Uint8List bytes,
+      BackupProblem problem, {
+      int? maxUnpackedBytes,
+    }) async {
+      final backup = backupFor(dir, maxUnpackedBytes: maxUnpackedBytes);
+      expect((backup.inspect(bytes) as BackupRejected).problem, problem);
+      var closed = false;
+      final result = await backup.restore(
+        bytes,
+        closeDatabase: () async => closed = true,
+      );
+      expect((result as RestoreRejected).problem, problem);
+      expect(closed, isFalse, reason: 'the live logbook was not touched');
+    }
+
+    test('unpacks to more than the limit: tooLarge, not unpacked', () async {
+      final (dir, bytes) = await good();
+      // A few kilobytes that would unpack to 20 MB.
+      final bomb = tampered(bytes, Uint8List(20 * 1024 * 1024));
+      expect(bomb.length, lessThan(100 * 1024));
+      await expectRejected(
+        dir,
+        bomb,
+        BackupProblem.tooLarge,
+        maxUnpackedBytes: 1024 * 1024,
+      );
+    });
+
+    test(
+      'user_version in the file differs from the manifest: corrupt',
+      () async {
+        final (dir, bytes) = await good();
+        final data = Uint8List.fromList(dbOf(bytes));
+        // SQLite header bytes 60-63: user_version, big-endian.
+        data[63] = 1;
+        await expectRejected(dir, tampered(bytes, data), BackupProblem.corrupt);
+      },
+    );
+
+    test('SQLite header, but broken content: corrupt', () async {
+      final (dir, bytes) = await good();
+      final data = Uint8List.fromList(dbOf(bytes));
+      for (var i = 4096; i < data.length; i++) {
+        data[i] = 0xA5;
+      }
+      await expectRejected(dir, tampered(bytes, data), BackupProblem.corrupt);
+    });
+
+    test('schema version 0 or negative dive count: invalid', () async {
+      final (dir, bytes) = await good();
+      final data = dbOf(bytes);
+      await expectRejected(
+        dir,
+        tampered(bytes, data, {'schemaVersion': 0}),
+        BackupProblem.invalid,
+      );
+      await expectRejected(
+        dir,
+        tampered(bytes, data, {'diveCount': -1}),
+        BackupProblem.invalid,
+      );
+    });
   });
 
   group('T11.5 invalid files', () {
