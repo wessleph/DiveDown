@@ -166,4 +166,47 @@ void main() {
       '2 workouts, 1 dives, 1 without depth, 340 samples',
     );
   });
+
+  group('T48.2 more ways a serial, place or user name slips through (W2)', () {
+    test('serial number spellings and dashes', () {
+      expect(_clean('serialNumber=12345678'), 'serialNumber=••5678');
+      expect(_clean('serial_number: 87654321'), 'serial_number: ••4321');
+      expect(_clean('serial=1234-5678-9012 fw=2'), 'serial=••9012 fw=2');
+    });
+
+    test('coordinates with letters, three decimals, commas or degrees', () {
+      for (final line in [
+        'at 27.8123N 33.9201E',
+        'at 27.812, 33.920',
+        'at 27,8123',
+        'at 27°48\'44"N',
+        'at 27° 48′ 44.5″ N',
+      ]) {
+        expect(
+          _clean(line, category: 'import'),
+          isNot(matches(RegExp(r'\d{2}[.,°]'))),
+          reason: line,
+        );
+      }
+      // Depths, durations and versions stay.
+      expect(
+        _clean('dive 18.4 m, 47 min, fw 1.2.3', category: 'import'),
+        'dive 18.4 m, 47 min, fw 1.2.3',
+      );
+    });
+
+    test('a user folder with a space in its name', () {
+      expect(
+        _clean(
+          r'at C:\Users\Anna Mueller\app\x.dart line 3',
+          category: 'error',
+        ),
+        'at [entfernt] line 3',
+      );
+      expect(
+        _clean('at /Users/Anna Mueller/x.dart:12', category: 'error'),
+        isNot(contains('Mueller')),
+      );
+    });
+  });
 }

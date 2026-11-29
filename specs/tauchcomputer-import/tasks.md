@@ -1177,3 +1177,18 @@ Tests: `test/domain/import/dive_computer_registry_test.dart` (T47.1, T47.2, T47.
 - Gesamt: `flutter test` 665/665, `flutter analyze` ohne Befund. Offen: Review (Phase 60).
 
 **Review (Phase 60, 2026-11-29, `review.md`, Abschnitt „Review T47“):** keine kritischen Befunde, 4 wichtige. Behoben mit Test: W1 C kappt erst nach 100.001 Samples, damit Dart den Tauchgang ablehnt (T47.9); W2 gespeicherte Seriennummer wird ebenfalls normalisiert, Altdaten `"0"` blockieren nichts mehr (T47.10); W3 Kopie vor der Migration erst als `….part`, dann umbenannt, ein Fehler hält den Start nicht auf (T47.4). W4 (keine Warnung, wenn ein bekanntes Gerät keine Seriennummer meldet): **Spec angepasst** statt Warnung, `security.md` A1 mit Nachtrag; es gibt nichts zu vergleichen, und nichts geht verloren. Nice-to-have bleibt für Paket 3 (u. a. `quick_check` im UI-Isolate, Hinweis bei 2.000 Tauchgängen, Ursache bei Teilerfolg). `flutter test` 667/667.
+
+## T48: Review Antigravity, Paket 3a (Sicherheit und Daten; `review-antigravity.md`, 2026-11-29)
+
+Befunde W1, W2, W8, W9, W10, W11, dazu N5 (Name `.`). Jeder vorher im Code nachgeprüft. **Bewusst nicht umgesetzt** (Begründung unter „Umgesetzt“): W3, W4 teilweise, W5 (nur Doku), W9 Teil 1.
+
+| Nr. | Ausgangslage | Aktion | Erwartet | Status |
+|---|---|---|---|---|
+| T48.1 | Android „Teilen“ mit `file://`-URI; Name `.` oder mit Steuerzeichen (W1, N5) | annehmen | nur `content://` wird gelesen; `.` → „Datei“, Steuerzeichen entfernt | ✅ 2026-11-29: rot, `acceptsScheme` fehlt (Kotlin-Test) bzw. MainActivity prüft nicht |
+| T48.2 | `serialNumber=…`, `serial_number: …`, Seriennummer mit Bindestrichen; Koordinaten `27.8123N`, `27.812, 33.920`, `27,8123`, `27°48'44"N`; Benutzerordner mit Leerzeichen (W2) | Log-Filter | gekürzt bzw. entfernt; Tiefen, Dauern, Versionen bleiben | ✅ 2026-11-29: rot, kommen durch |
+| T48.3 | Start 101, Tauchgänge #5 und #101; neuer Start 1 (W8) | Startnummer ändern | Hinweis „Dann bekäme Tauchgang #5 die Nummer −95. Wähle als Start mindestens 97.“, nichts geändert; sonst Verschieben und neuer Start in einer Transaktion | ✅ 2026-11-29: rot, `firstDiveNumber` fehlt, kein Hinweis |
+| T48.4 | Import ersetzt Tauchgang mit Ortsnamen ohne Koordinaten; Tauchgang < 30 s; Mindesttemperatur über Maximum; mehr O₂ im Trimix (W9) | speichern bzw. bearbeiten | Koordinaten bleiben leer; Dauer „1“ gültig, 20 s bleiben; Maximum ≥ Minimum; He so, dass O₂ + He ≤ 100 % | ✅ 2026-11-29: rot |
+| T48.5 | Suunto Ocean meldet sich als `S19 1DFC LE`; Fingerprint `zz12` (W10) | Scan bzw. Adapter | als nicht unterstützte Suunto Ocean ausgegraut (Android und iOS); Fingerprint leer statt `FormatException` | ✅ 2026-11-29: rot |
+| T48.6 | Health-Reihe zu kurz, NaN oder unendlich; Health-Dialog ohne Kanal; `sdkInt` ohne Antwort; Teilen-Nachricht keine Map (W11) | Kanal | `HealthReadFailure` bzw. 0 bzw. `unreadable`, kein Absturz | ✅ 2026-11-29: rot |
+
+Tests: `SharedFileIntakeTest.kt`, `UnsupportedComputersTest.kt` (laufen erst mit W19 in der CI), `test/plugin/platform_intake_test.dart` (T48.1, T48.5), `test/data/diagnostics/log_sanitizer_test.dart` (T48.2), `test/data/local/settings_data_test.dart`, `test/features/settings/settings_test.dart` (T48.3), `test/domain/import/import_service_test.dart`, `test/domain/dive/manual_dive_draft_test.dart` (T48.4), `test/data/import/divecomputer/parsed_dive_adapter_test.dart` (T48.5), `test/data/platform/health_channel_test.dart`, `share_channel_test.dart`, `device_channel_test.dart` (T48.6).

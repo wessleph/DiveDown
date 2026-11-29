@@ -5,6 +5,7 @@ import java.io.InputStream
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 // „Teilen → DiveDown“ (T5.9, security.md A2): the shared file is read into
@@ -67,5 +68,21 @@ class SharedFileIntakeTest {
             read = true
             return inner.read(b, off, len)
         }
+    }
+
+    // T48.1 (review W1): only content:// from the system, never file://.
+    @Test
+    fun onlyContentUrisAreRead() {
+        assertTrue(SharedFileIntake.acceptsScheme("content"))
+        assertFalse(SharedFileIntake.acceptsScheme("file"))
+        assertFalse(SharedFileIntake.acceptsScheme(null))
+        assertFalse(SharedFileIntake.acceptsScheme("CONTENT2"))
+    }
+
+    // T48.1 (review N5): "." and control characters are no name.
+    @Test
+    fun dotAndControlCharactersAreNoName() {
+        assertEquals("Datei", SharedFileIntake.displayName("."))
+        assertEquals("Tauchgang.fit", SharedFileIntake.displayName("Tauch\u0000gang\n.fit"))
     }
 }

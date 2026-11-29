@@ -338,5 +338,19 @@ void main() {
       final stored = await dives.findById((results.single as Saved).saved.id!);
       expect(stored!.siteName, 'Elphinstone');
     });
+
+    test('T48.4 a named site without coordinates keeps none (W9)', () async {
+      await import([
+        _imported().withSite(const ChosenSite(name: 'Elphinstone')),
+      ]);
+      final results = await import(
+        [_imported(maxDepthM: 19.9).withSite(hausriff)],
+        confirmed: {0},
+      );
+
+      final stored = await dives.findById((results.single as Saved).saved.id!);
+      expect(stored!.siteName, 'Elphinstone');
+      expect((stored.siteLat, stored.siteLon), (null, null));
+    });
   });
 }

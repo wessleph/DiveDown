@@ -138,6 +138,43 @@ void main() {
       expect(find.text('101'), findsOneWidget);
     });
 
+    testWidgets('T48.3 no number below 1: refused, nothing changes (W8)', (
+      tester,
+    ) async {
+      final db = newTestDatabase();
+      addTearDown(db.close);
+      final anna = await seedActiveDiver(db, firstDiveNumber: 101);
+      await seedDive(db, _dive(anna.id!, 5, DateTime.utc(2026, 3, 1)));
+      await seedDive(db, _dive(anna.id!, 101, DateTime.utc(2026, 5, 1)));
+      await _open(tester, db);
+
+      await tester.tap(find.text('Nummerierung beginnt bei'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), '1');
+      await tester.tap(find.text('Speichern'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text(
+          'Dann bekäme Tauchgang #5 die Nummer −95. '
+          'Wähle als Start mindestens 97.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Verschieben'), findsNothing);
+      await tester.tap(find.widgetWithText(FilledButton, 'OK'));
+      await tester.pumpAndSettle();
+      final numbers = [
+        for (final d in await DriftDiveRepository(db).listForDiver(anna.id!))
+          d.number,
+      ];
+      expect(numbers, [101, 5]);
+      expect(
+        (await DriftDiverRepository(db).findById(anna.id!))!.firstDiveNumber,
+        101,
+      );
+    });
+
     testWidgets('cancel keeps numbers and start number', (tester) async {
       final db = newTestDatabase();
       addTearDown(db.close);
