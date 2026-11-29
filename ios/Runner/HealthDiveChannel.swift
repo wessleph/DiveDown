@@ -8,6 +8,9 @@ import HealthKit
 /// them into dives happens in Dart (lib/data/import/health/), where it is
 /// tested without a phone. Never logs or sends any value.
 final class HealthDiveChannel {
+  /// Newest first; like the 2,000 dives per download (security.md D, T47.9).
+  static let maxWorkouts = 2000
+
   private let store = HKHealthStore()
   private let channel: FlutterMethodChannel
 
@@ -95,7 +98,7 @@ final class HealthDiveChannel {
       HKQuery.predicateForWorkouts(with: HKWorkoutActivityType.underwaterDiving),
     ])
     let query = HKSampleQuery(
-      sampleType: .workoutType(), predicate: predicate, limit: HKObjectQueryNoLimit,
+      sampleType: .workoutType(), predicate: predicate, limit: Self.maxWorkouts,
       sortDescriptors: [NSSortDescriptor(key: HKSampleSortIdentifierStartDate, ascending: false)]
     ) { [weak self] _, samples, error in
       guard let self else { return }

@@ -1792,6 +1792,12 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 Tauchgang importiert} other{{count} Tauchgänge importiert}}'**
   String importedSnack(int count);
 
+  /// No description provided for @importNotSaved.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{1 konnte} other{{count} konnten}} nicht gespeichert werden.'**
+  String importNotSaved(int count);
+
   /// No description provided for @fitReading.
   ///
   /// In de, this message translates to:

@@ -115,6 +115,34 @@ class ImportedDive {
     site: site,
   );
 
+  /// The plausibility check's result (T47.6): sets the given values exactly,
+  /// also to null.
+  ImportedDive checked({
+    required List<DiveSample> samples,
+    required double? avgDepthM,
+    required double? minTemperatureC,
+    required double? maxTemperatureC,
+    required List<DiveTank> tanks,
+  }) => ImportedDive(
+    source: source,
+    sourceId: sourceId,
+    start: start,
+    startInstant: startInstant,
+    utcOffsetS: utcOffsetS,
+    durationS: durationS,
+    maxDepthM: maxDepthM,
+    avgDepthM: avgDepthM,
+    minTemperatureC: minTemperatureC,
+    maxTemperatureC: maxTemperatureC,
+    samples: samples,
+    tanks: tanks,
+    events: events,
+    fingerprint: fingerprint,
+    siteLat: _deviceLat,
+    siteLon: _deviceLon,
+    site: site,
+  );
+
   /// The dive to store for [diverId]; the number is assigned on save.
   Dive toDive({required String diverId, String? diveComputerId}) => Dive(
     diverId: diverId,

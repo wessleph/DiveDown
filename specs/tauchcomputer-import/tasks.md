@@ -247,7 +247,7 @@ Tests: `test/domain/metrics/sac_calculator_test.dart`. Annahme: Oberflächendruc
 | T8.1 | leere DB | Tauchgang mit 1.800 Samples gespeichert und gelesen | identisch (Rundung ≤ 1e-6) | ✅ 2026-11-20: rot wegen `UnimplementedError` (Repository fehlt), Testaufbau ok |
 | T8.2 | Tauchgang gespeichert | gelöscht | `deleted_at` gesetzt, nicht mehr in Liste, über „Rückgängig“ wiederherstellbar | ✅ 2026-11-20: rot wegen `UnimplementedError` (Repository fehlt), Testaufbau ok |
 | T8.3 | IDs | neue Datensätze | UUID v4, nie Autoincrement | ✅ 2026-11-20: rot wegen `UnimplementedError` (Repository fehlt), Testaufbau ok |
-| T8.4 | Schema v1 mit Daten | Migration auf v2 (sobald es eine gibt) | Daten unverändert. Vor der Migration existiert eine Kopie. | ⏸ entfällt bis Schema v2: Es gibt noch keine Migration. Test entsteht zusammen mit v2. |
+| T8.4 | Schema v1 mit Daten | Migration auf v2 (sobald es eine gibt) | Daten unverändert. Vor der Migration existiert eine Kopie. | ✅ Kopie seit 2026-11-29 mit T47.4 (Review Antigravity K5: war beim Schema v2 vergessen worden) |
 | T8.5 | Taucher mit `first_dive_number = 101`, keine Tauchgänge | 2 Tauchgänge importiert | Nummern 101, 102 | ✅ 2026-11-20: rot wegen `UnimplementedError` (Repository fehlt), Testaufbau ok |
 | T8.6 | Tauchgänge #1–#5 | manuell #3 doppelt vergeben | gespeichert, Hinweis `duplicateNumber`, nicht blockiert | ✅ 2026-11-20: rot wegen `UnimplementedError` (Repository fehlt), Testaufbau ok |
 | T8.7 | Katalog-Datei Version V1 geladen | App-Start mit gleicher Version | `catalogue_sites` nicht neu befüllt | ✅ 2026-11-20: rot wegen `UnimplementedError` (CatalogueLoader fehlt), Testaufbau ok |
@@ -1161,3 +1161,14 @@ Befunde K3, K5, K6, K7, K11, W6 (aus dem Review von T46), W7. Jeder vorher im Co
 | T47.9 | `libdc_download.c`, `HealthDiveChannel.swift` (K7) | gelesen | höchstens 100.000 Samples pro Tauchgang und 2.000 Tauchgänge schon im C-Code; Apple Health höchstens 2.000 Trainings pro Suche | ✅ 2026-11-29: rot, unbegrenzt |
 
 Tests: `test/domain/import/dive_computer_registry_test.dart` (T47.1, T47.2), `test/domain/import/dive_computer_import_test.dart` (T47.2, T47.3), `test/app/startup_test.dart` (T47.4), `test/data/backup/logbook_backup_test.dart` (T47.5), `test/domain/import/plausibility_test.dart` (T47.6), `test/data/local/conditions_data_test.dart` (T47.7), `test/features/save_failure_test.dart` (T47.8), `test/plugin/native_limits_test.dart` (T47.9).
+
+**Umgesetzt (2026-11-29), T47.1–T47.9:**
+- [x] `normalizeSerial` (leer, Leerzeichen, nur Nullen → keine); `DiveComputerRegistry.finish`: bekanntes Gerät mit Seriennummer, aber diesmal keine → `FingerprintKept` → T47.1, T47.2 grün.
+- [x] `maxDivesPerDownload = 2000` in `DiveComputerImport.download`; in `libdc_download.c` `DIVEDOWN_MAX_SAMPLES 100000` (`push_sample` hört auf zu wachsen) und `DIVEDOWN_MAX_DIVES 2000` (`dive_callback` beendet die Aufzählung); `HealthDiveChannel.maxWorkouts = 2000` statt `HKObjectQueryNoLimit` → T47.3, T47.9 grün.
+- [x] `copyBeforeMigration` in `openAppDatabase`: liest `user_version` aus dem SQLite-Kopf, kopiert bei älterem Schema nach `db/before-migration.sqlite` → T47.4 grün; T8.4 nachgetragen.
+- [x] `LogbookBackup._read`: Summe der entpackten Größen aus dem ZIP-Verzeichnis gegen `maxUnpackedBackupBytes` (512 MB) vor dem Entpacken; `schemaVersion ≥ 1`, `diveCount ≥ 0`; `user_version` im Kopf gleich Manifest; `PRAGMA quick_check` auf einer temporären Kopie `db/restore-check.sqlite` → T47.5 grün.
+- [x] `checkPlausibility`: Temperatur als „nicht innerhalb“ (fängt NaN), negative Zeiten, ein Druck je Flasche und Zeit; `ImportedDive.checked` setzt Kopf-Temperaturen aus den behaltenen Samples, unplausible Ø-Tiefe und Flaschenwerte (Volumen 0–50 l, Druck 0–400 bar) leer → T47.6 grün.
+- [x] `_newestAtSite` (jetzt auch für `lastWeightAt`) vergleicht Namen in Dart statt mit SQLite `LOWER()` → T47.7 grün.
+- [x] `PartlySaved` aus `savedIdsOrThrow`; die Vorschau meldet „N importiert, M konnten nicht gespeichert werden.“ (`importNotSaved`) → T47.8 grün.
+- Nicht umgesetzt aus K11: verworfene Samples protokollieren (G1) und eine eigene Obergrenze für FIT-Datensätze (A2, die Datei ist schon auf 10 MB begrenzt) → Paket 3.
+- Gesamt: `flutter test` 665/665, `flutter analyze` ohne Befund. Offen: Review (Phase 60).

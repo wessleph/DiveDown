@@ -6,6 +6,7 @@ import 'package:archive/archive.dart';
 import 'package:clock/clock.dart';
 import 'package:crypto/crypto.dart';
 import 'package:path/path.dart' as p;
+import 'package:sqlite3/sqlite3.dart';
 
 import '../../app/startup.dart' show databaseFileName;
 import '../local/database.dart';
@@ -16,6 +17,10 @@ const backupFileExtension = 'divedown';
 
 /// Larger files are rejected before they are read (T11.7).
 const maxBackupBytes = 200 * 1024 * 1024;
+
+/// Larger unpacked contents are rejected before they are unpacked, so a
+/// small archive cannot fill the memory (security.md O1, K6, T47.5).
+const maxUnpackedBackupBytes = 512 * 1024 * 1024;
 
 /// Format of `manifest.json`; a newer format is not read.
 const backupFormat = 1;
@@ -113,6 +118,7 @@ class LogbookBackup {
     required this.folder,
     required this.appVersion,
     this.maxBytes = maxBackupBytes,
+    this.maxUnpackedBytes = maxUnpackedBackupBytes,
     DatabaseWriter? writeDatabase,
   }) : writeDatabase = writeDatabase ?? _write;
 
@@ -120,6 +126,7 @@ class LogbookBackup {
   final Directory folder;
   final String appVersion;
   final int maxBytes;
+  final int maxUnpackedBytes;
   final DatabaseWriter writeDatabase;
 
   static Future<void> _write(File target, Uint8List bytes) =>
@@ -193,6 +200,11 @@ class LogbookBackup {
         archive.files.any((f) => !f.isFile)) {
       return invalid;
     }
+    // Sizes from the archive directory, read before anything is unpacked.
+    final unpacked = archive.files.fold<int>(0, (sum, f) => sum + f.size);
+    if (unpacked > maxUnpackedBytes) {
+      return const BackupRejected(BackupProblem.tooLarge);
+    }
     final BackupManifest manifest;
     try {
       final json = jsonDecode(
@@ -209,18 +221,57 @@ class LogbookBackup {
     } on Object {
       return invalid;
     }
-    if (manifest.format != backupFormat) return invalid;
+    if (manifest.format != backupFormat ||
+        manifest.schemaVersion < 1 ||
+        manifest.diveCount < 0) {
+      return invalid;
+    }
     final data = Uint8List.fromList(archive.findFile(_databaseName)!.content);
+    if (data.length > maxUnpackedBytes) {
+      return const BackupRejected(BackupProblem.tooLarge);
+    }
+    const corrupt = BackupRejected(BackupProblem.corrupt);
     if (sha256.convert(data).toString() != manifest.sha256 ||
-        data.length < _sqliteHeader.length ||
+        data.length < 100 ||
         !_startsWith(data, _sqliteHeader)) {
-      return const BackupRejected(BackupProblem.corrupt);
+      return corrupt;
     }
     if (manifest.schemaVersion > AppDatabase.latestSchemaVersion) {
       return const BackupRejected(BackupProblem.newerVersion);
     }
+    // SQLite header bytes 60-63: user_version (T47.5).
+    if (ByteData.sublistView(data).getUint32(60) != manifest.schemaVersion) {
+      return corrupt;
+    }
+    if (!_intact(data)) return corrupt;
     return (manifest, data);
   }
+
+  /// `PRAGMA quick_check` on a temporary copy next to the live database,
+  /// before the live one is touched (T47.5).
+  bool _intact(Uint8List data) {
+    final probe = File(p.join(folder.path, _probeName));
+    try {
+      probe.writeAsBytesSync(data, flush: true);
+      final db = sqlite3.open(probe.path, mode: OpenMode.readOnly);
+      try {
+        final rows = db.select('PRAGMA quick_check');
+        return rows.length == 1 && rows.single.values.single == 'ok';
+      } finally {
+        db.close();
+      }
+    } on Object {
+      return false;
+    } finally {
+      try {
+        if (probe.existsSync()) probe.deleteSync();
+      } on FileSystemException {
+        // Removed on the next check.
+      }
+    }
+  }
+
+  static const _probeName = 'restore-check.sqlite';
 
   static bool _startsWith(List<int> data, List<int> prefix) {
     for (var i = 0; i < prefix.length; i++) {

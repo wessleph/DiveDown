@@ -1016,6 +1016,17 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String importNotSaved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count konnten',
+      one: '1 konnte',
+    );
+    return '$_temp0 nicht gespeichert werden.';
+  }
+
+  @override
   String get fitReading => 'Datei wird gelesen …';
 
   @override
