@@ -24,7 +24,3 @@ taken from third parties (see THIRD_PARTY.md) remains under its own terms.
 
 The full text of the GPL-3.0 is in LICENSE-GPL-3.0.txt
 (https://www.gnu.org/licenses/gpl-3.0.txt).
-
-Code taken from Submersion (see THIRD_PARTY.md) may also be distributed
-through the Apple App Store and TestFlight under an additional permission
-granted by the Submersion maintainer (docs/adr/0008-gpl-und-app-store.md).
