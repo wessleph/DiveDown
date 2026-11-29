@@ -79,41 +79,46 @@ final _mac = RegExp(
   r'\b(?:[0-9A-Fa-f]{2}[:-]){4}([0-9A-Fa-f]{2})[:-]([0-9A-Fa-f]{2})\b',
 );
 
-/// `serial=…` / `serial: …` / `serialNumber=…` / `serial_number=…` /
-/// `sn=…`, hex or decimal, optional `0x`, groups with dashes (T48.2).
+/// `serial=…`, `serial: …`, `serialNumber=…`, `serial_number=…`, `sn=…`,
+/// JSON `"serial":"…"` and `Serial 123…`; hex or decimal, optional `0x`,
+/// groups with dashes; the value holds a digit (T48.2, T48.8).
 final _serial = RegExp(
-  r'\b((?:serial(?:_?number)?|sn)\s*[=:]\s*)(?:0x)?'
-  r'([0-9A-Za-z]+(?:-[0-9A-Za-z]+)*)',
+  r'''\b((?:serial(?:_?number)?|sn)["']?(?:\s*[=:]\s*|\s+)["']?)(?:0x)?'''
+  r'(?=[0-9A-Za-z-]*\d)([0-9A-Za-z]+(?:-[0-9A-Za-z]+)*)',
   caseSensitive: false,
 );
 
 /// Decimal degrees with at least four decimals, with point or comma and an
-/// optional N/S/E/W: depths (18.4), durations and versions (1.2.3) have
-/// fewer and stay (T10.5, T48.2).
-final _coordinate = RegExp(r'-?\b\d{1,3}[.,]\d{4,}(?!\d)[NSEWnsew]?');
-
-/// „27.8123, 33.9201“ is one place, so it becomes one marker; as a pair,
-/// three decimals (about 100 m) are enough.
-final _coordinatePair = RegExp(
-  r'-?\b\d{1,3}\.\d{3,}[NSEWnsew]?\s*[,;]?\s*-?\d{1,3}\.\d{3,}(?!\d)'
-  r'[NSEWnsew]?',
+/// optional N/S/E/W (capitals: `12.3456s` is seconds). Depths (18.4), versions (1.0.1234), clock times
+/// (10:00:00.123456) and values with a unit (12.3456s) stay (T10.5, T48.8).
+final _coordinate = RegExp(
+  r'(?<![\d.:])-?\b\d{1,3}[.,]\d{4,}(?:[NSEW]\b|(?![\dA-Za-z.]))',
 );
 
-/// Degrees, minutes, seconds: `27°48'44"N`, `27° 48′ 44.5″ N`.
+/// „27.812, 33.920“ is one place (three decimals, about 100 m), so it
+/// becomes one marker; without comma only with N/S/E/W. Two plain values
+/// like „12.345 13.456“ stay (T48.8).
+final _coordinatePair = RegExp(
+  r'(?<![\d.:])-?\b(?:\d{1,3}\.\d{3,}\s*[,;]\s*-?\d{1,3}\.\d{3,}'
+  r'(?![\dA-Za-z.])|\d{1,3}\.\d{3,}[NSEW]\s*[,;]?\s*-?\d{1,3}\.\d{3,}'
+  r'[NSEW]\b)',
+);
+
+/// Degrees with minutes, decimal minutes or seconds: `27°48'44"N`,
+/// `27° 48′ 44.5″ N`, `27°48.7'N`.
 final _degrees = RegExp(
-  r'\d{1,3}°\s*\d{1,2}['
-  "'"
-  r'′]\s*(?:\d{1,2}(?:[.,]\d+)?["″]?)?\s*'
+  r'''\d{1,3}°\s*\d{1,2}(?:[.,]\d+)?['′]\s*(?:\d{1,2}(?:[.,]\d+)?["″]?)?\s*'''
   r'[NSEWnsew]?',
 );
 
 final _email = RegExp(r'[\w.+-]+@[\w-]+(?:\.[\w-]+)+');
 
-/// Windows, macOS and Linux paths below a user folder: the user name up to
-/// the next separator (it may hold spaces, T48.2), then the rest up to the
-/// next space, closing bracket or the end.
+/// Windows, macOS and Linux paths below a user folder. The user name may
+/// hold spaces when a separator follows it (T48.2), else it ends at the
+/// first space or colon (T48.8); then the rest up to the next space,
+/// closing bracket or the end.
 final _userPath = RegExp(
-  r'(?:[A-Za-z]:[\\/]Users[\\/]|/Users/|/home/)[^\\/\n]*'
-  r'(?:[\\/][^\s)\]]*)?',
+  r'(?:[A-Za-z]:[\\/]Users[\\/]|/Users/|/home/)'
+  r'(?:[^\\/\n:]{1,64}(?=[\\/])|[^\s\\/:)\]]+)(?:[\\/][^\s)\]]*)?',
   caseSensitive: false,
 );

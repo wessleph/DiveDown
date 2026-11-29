@@ -15,6 +15,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../data/backup/logbook_backup.dart';
 import '../data/diagnostics/file_diagnostic_log.dart';
+import '../data/diagnostics/log_sanitizer.dart' show importLogCategory;
 import '../data/import/divecomputer/plugin_dive_computer_source.dart';
 import '../data/import/fit/fit_dive_parser.dart';
 
@@ -462,7 +463,16 @@ final diveComputerServiceProvider = Provider<dc.DiveComputerService>((ref) {
 
 /// The plugin behind [DiveComputerSource]; tests override it with a fake.
 final diveComputerSourceProvider = Provider<DiveComputerSource>(
-  (ref) => PluginDiveComputerSource(ref.watch(diveComputerServiceProvider)),
+  (ref) => PluginDiveComputerSource(
+    ref.watch(diveComputerServiceProvider),
+    onDropped: (error) => ref
+        .read(diagnosticLogProvider)
+        .log(
+          importLogCategory,
+          LogLevel.warn,
+          'dive skipped: ${error.runtimeType}',
+        ),
+  ),
 );
 
 /// Runtime permissions and the radio (permission_handler, security.md §4).

@@ -4,14 +4,27 @@ import 'dart:typed_data';
 import 'package:libdivecomputer_plugin/libdivecomputer_plugin.dart' as dc;
 
 import '../../../domain/import/dive_computer_source.dart';
+import '../../../domain/import/imported_dive.dart';
 import 'parsed_dive_adapter.dart';
 
 /// [DiveComputerSource] over the libdivecomputer plugin (ADR 0002).
 /// Translates only; dives go through [importedFromParsedDive].
 class PluginDiveComputerSource implements DiveComputerSource {
-  PluginDiveComputerSource(this._service);
+  PluginDiveComputerSource(
+    this._service, {
+    this.adapter = importedFromParsedDive,
+    this.onDropped,
+  });
 
   final dc.DiveComputerService _service;
+
+  /// ParsedDive → ImportedDive; replaceable in tests.
+  final ImportedDive Function(dc.ParsedDive dive, {required String product})
+  adapter;
+
+  /// A dive the adapter could not read was skipped (T48.7): for the
+  /// diagnostic log, the kind of error only.
+  final void Function(Object error)? onDropped;
 
   /// Plugin error codes that mean the connection failed or broke off.
   static const connectionErrorCodes = {
@@ -102,12 +115,10 @@ class PluginDiveComputerSource implements DiveComputerSource {
           // (T48.5, review W10); the others still come.
           try {
             transfer.add(
-              DiveReceived(
-                importedFromParsedDive(dive, product: computer.product),
-              ),
+              DiveReceived(adapter(dive, product: computer.product)),
             );
-          } on Object {
-            // Dropped.
+          } on Object catch (error) {
+            onDropped?.call(error);
           }
         case dc.PinCodeRequestEvent():
           transfer.add(const PinRequested());

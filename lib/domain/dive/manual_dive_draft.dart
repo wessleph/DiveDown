@@ -310,8 +310,11 @@ class ManualDiveDraft {
       avgDepthM: value(avgDepth, before?.avgDepth, original?.avgDepthM),
       minTemperatureC: minTemperature,
       // Never below the minimum (T48.4).
+      // Raised only when the minimum was changed (T48.9).
       maxTemperatureC: switch ((minTemperature, original?.maxTemperatureC)) {
-        (final min?, final max?) when min > max => min,
+        (final min?, final max?)
+            when min > max && temperature != before?.temperature =>
+          min,
         (_, final max) => max,
       },
       waterType: waterType,
