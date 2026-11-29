@@ -12,8 +12,8 @@ import '../../domain/diagnostics/diagnostic_log.dart';
 import '../../domain/dive/dive.dart';
 import '../../domain/share/share_card.dart';
 import '../../l10n/app_localizations.dart';
-import 'share_card_painter.dart';
 import '../common/load_error_card.dart';
+import 'share_card_painter.dart';
 
 /// „Tauchgang teilen“ (ui-spec §5.16, T43): a photo from the gallery with
 /// the dive's card on it, handed to the system share dialog as a PNG.

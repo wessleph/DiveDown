@@ -43,6 +43,11 @@ class _ProfileFullscreenScreenState
     super.dispose();
   }
 
+  /// Back where it came from; opened directly, to the dive.
+  void _close() => context.canPop()
+      ? context.pop()
+      : context.go(DiveDetailScreen.pathFor(widget.diveId));
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -70,7 +75,7 @@ class _ProfileFullscreenScreenState
                           child: IconButton(
                             icon: const Icon(Icons.close),
                             tooltip: l10n.profileFullscreenClose,
-                            onPressed: () => context.pop(),
+                            onPressed: _close,
                           ),
                         ),
                       ],
@@ -85,7 +90,7 @@ class _ProfileFullscreenScreenState
                         IconButton(
                           icon: const Icon(Icons.close),
                           tooltip: l10n.profileFullscreenClose,
-                          onPressed: () => context.pop(),
+                          onPressed: _close,
                         ),
                         const SizedBox(width: 4),
                         Expanded(

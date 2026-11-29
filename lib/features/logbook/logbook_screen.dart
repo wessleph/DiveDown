@@ -10,13 +10,13 @@ import '../../domain/dive/dive.dart';
 import '../../domain/units/unit_formatter.dart';
 import '../../l10n/app_localizations.dart';
 import '../import/import_screen.dart';
+import '../common/load_error_card.dart';
 import 'dive_detail_screen.dart';
 import 'dive_texts.dart';
 import '../settings/backup_flows.dart';
 import 'manual_dive_screen.dart';
 import 'sparkline.dart';
 import 'statistics_screen.dart';
-import '../common/load_error_card.dart';
 
 /// Logbuch (ui-spec §5.2): dives of the active diver by month, newest first.
 class LogbookScreen extends ConsumerWidget {

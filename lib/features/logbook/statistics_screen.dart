@@ -10,8 +10,8 @@ import '../../domain/dive/dive.dart';
 import '../../domain/metrics/logbook_stats.dart';
 import '../../domain/units/unit_formatter.dart';
 import '../../l10n/app_localizations.dart';
-import 'dive_detail_screen.dart';
 import '../common/load_error_card.dart';
+import 'dive_detail_screen.dart';
 
 const _units = UnitFormatter.metric();
 

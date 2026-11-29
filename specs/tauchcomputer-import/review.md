@@ -538,3 +538,43 @@ Keine.
 
 ### Urteil
 Keine kritischen Befunde. Die Kernfehler W8, W9 (2, 3), W10, W11 sind richtig und mit echten Tests geschlossen; W1 und W2 sind ausgeführt, haben aber zwei Fehler der neuen Regexe (Paarregel zu breit, Benutzerpfad frisst Zeilenrest), die nützliche Diagnose zerstören, und W1 lässt Thread-Pool/Einzelslot ungenannt offen. Vor dem Mergen: Wichtig 1-3 beheben (Regex-Anpassung, Log beim verworfenen Tauchgang) und Wichtig 4 als Entscheidung dokumentieren; die Plattform-Tests (Kotlin/Swift) bleiben bis W19 ohne Ausführungsnachweis.
+
+## Review T49 (Paket 3b aus review-antigravity.md), 2026-11-29
+
+Gegenstand: `df48c4f..322dd2d` (ohne `review.md`) und der rote Test-Commit `89b6f77`. Frischer Reviewer, nichts am Quelltext geändert.
+
+### Geprüft
+- `flutter analyze`: keine Befunde. `flutter test`: 700/700 grün (tasks.md nennt 699; der Unterschied ist belanglos).
+- Diff gelesen: `providers.dart`, `load_error_card.dart`, Detail, Teilen, Statistik, Logbuch, Vollbild-Profil, Diagnose, Backup-Flow, `profile_chart.dart`, `manual_dive_screen.dart`, `app_de.arb` und die erzeugten Lokalisierungen.
+- `share_plus` 13.3.1 im Pub-Cache gelesen (Android `Share.kt`, `ShareSuccessManager.kt`; iOS-Plugin; Plattform-Interface), um die Rückgabewerte zu prüfen.
+- Rote Tests gelesen: Jeder prüft das neue Verhalten, nicht nur „läuft durch“.
+
+### Kritisch
+Keine.
+
+### Wichtig
+Keine, die den Merge blockieren.
+
+### Nice-to-have
+1. `lib/features/logbook/profile_fullscreen_screen.dart:73` und `:88`: `context.pop()` wirft in go_router, wenn nichts auf dem Stapel liegt. Die Route wird in der App nur per `push` geöffnet (`dive_detail_screen.dart:230`), also heute nicht erreichbar. Fix: `context.canPop() ? context.pop() : context.go(LogbookScreen.path)`.
+2. `profile_fullscreen_screen.dart:46-92`: Im Fehler- und Nicht-gefunden-Zustand bleibt die Seite im erzwungenen Querformat (`initState` setzt es vor dem Laden). Das ist harmlos, `dispose` setzt `setPreferredOrientations(const [])` zurück, aber der Hinweistext erscheint im Querformat. Außerdem hat der Fehlerzustand kein „Erneut versuchen“ (nur ✕). Fix: optional `LoadErrorCard` mit Retry verwenden.
+3. `lib/app/providers.dart:198`: `status != dismissed` zählt `unavailable` als Erfolg. Das ist die richtige Richtung (ein erfolgreiches Teilen soll nie verworfen werden). Auf Android liefert share_plus 13.3.1 nach dem Chooser `""` = `dismissed`, wenn kein Ziel gewählt wurde, sonst den Komponentennamen = `success`; `unavailable` nur ohne Activity oder bei einem zweiten, nicht abgewarteten Aufruf. iOS: `completed` = `success`, sonst `dismissed`. Der Erfolg bleibt unscharf: Ein Ziel, das der Nutzer danach selbst abbricht (Mail-Entwurf verworfen), zählt als gesichert, und wenn ein Hersteller-Chooser den Rückruf nicht auslöst, würde eine echte Sicherung als abgebrochen gelten (nur: Erinnerung bleibt, kein Datenverlust). Fix: kein Code nötig; ein Satz in `docs/` oder im Kommentar („Teilen heißt Ziel gewählt, nicht gespeichert“) und ein Test auf dem Gerät beim nächsten Release-Check (Android: Chooser mit Zurück schließen, dann „Dateien“ wählen).
+4. `lib/features/logbook/share_dive_screen.dart:111`: Der Rückgabewert wird ignoriert. Das ist hier richtig (abgebrochenes Teilen ist kein Fehler, `_busy` wird im `finally` zurückgesetzt, kein Snackbar). Kein Fix.
+5. `lib/features/common/load_error_card.dart:5`: `common` importiert `settings/diagnostics_screen.dart` (Feature importiert Feature). `logbook_screen.dart` importierte `settings/backup_flows.dart` schon vorher, also kein neuer Bruch; die Zyklusgefahr ist gering. Fix (optional): Pfadkonstante in `lib/app/` ablegen.
+6. `load_error_card.dart:44`: `context.push(DiagnosticsScreen.path)`: Die Route liegt auf oberster Ebene mit `parentNavigatorKey: _rootNavigatorKey` (`router.dart:53-57`), funktioniert also aus Logbuch, Statistik, Detail und Teilen-Seite. Kein Test für den Tipp auf „Logs an Entwickler senden“ (die Tests prüfen nur, dass der Button da ist). Fix: ein Test `tap` + `currentLocation == '/diagnostics'`.
+7. `test/features/logbook/dive_detail_test.dart` (T49.5): Der Retry-Test prüft nur, dass der Fehlertext verschwindet, nicht, dass der Tauchgang erscheint. Fix: eine Erwartung auf einen Wert aus `exampleDive`.
+8. `test/l10n/plurals_test.dart:11`: Deckt 1 und 3 ab, nicht 0 und nicht die Tausenderzahl; `diagnostics_test.dart:67` prüft nur „50“. Dass „1.234“ weiter gilt, folgt aus dem erzeugten Code (`NumberFormat.decimalPattern('de')`), ist aber ohne Test. Fix: `expect(l10n.diagnosticsMore(1234), '… 1.234 weitere Zeilen')`.
+9. Import-Reihenfolge: `import '../common/load_error_card.dart';` steht in vier Dateien nach den Geschwister-Imports (`dive_detail_screen.dart:19`, `logbook_screen.dart:19`, `share_dive_screen.dart:16`, `statistics_screen.dart:14`). Der Analyzer meldet nichts; rein kosmetisch.
+10. `app_de.arb:68` `reminderLast` („vor {days} Tagen“) hat keinen Plural. Die Karte erscheint erst nach der Fälligkeitsgrenze (mehrere Tage), 1 Tag ist praktisch unerreichbar. `lastUsedDaysAgo` (`:429`) deckt „gestern“ separat ab. Kein Handlungsbedarf, aber bei einer Änderung der Grenze mit prüfen.
+
+### Fragen aus dem Auftrag
+1. **Schließt jede Korrektur den Befund?** Ja. Plurale: `=1{…} other{…}` ist korrektes Deutsch (0 wird „0 weitere Zeilen“/„0 Minuten“, wie im Deutschen üblich). `diagnosticsMore` ist jetzt `int` mit `format: decimalPattern`; der erzeugte Code (`app_localizations_de.dart:77-`) nutzt `NumberFormat.decimalPattern(localeName)` mit `de`, also weiterhin „1.234“. `restoreSummary` behält Datum und Zahl. Offene Plurale bleiben nirgends sonst in der `.arb` (Stichprobe über alle `{count}`-Texte).
+2. **share_plus:** siehe Nice 3; Android und iOS zählen ein echtes Teilen als Erfolg. Alle drei Aufrufer: Diagnose (`diagnostics_screen.dart:38`, ignoriert den Wert, sinnvoll), Teilen-Bild (`share_dive_screen.dart:111`, ignoriert, sinnvoll), Sicherung (`backup_flows.dart:66`, prüft; bei Abbruch `return` ohne `lastBackupAt` und ohne Snackbar, passt).
+3. **LoadErrorCard:** Siehe Nice 5 und 6. Der Karteninhalt ist jetzt in `SingleChildScrollView`, damit er im Querformat/mit großer Schrift nicht überläuft; gut.
+4. **Fehlerbehandlung Detail/Teilen/Vollbild:** `ref.invalidate(diveDetailProvider(id))` ist bei `autoDispose.family` korrekt: Der Provider wird neu aufgebaut, der Test zeigt es. Vollbild: `isLoading` zeigt leer, danach Text und ✕; `pop` funktioniert, weil per `push` auf dem Root-Navigator geöffnet (Nice 1). Der Querformat-Reset in `dispose` bleibt wie vorher.
+5. **Info-Snackbar, signed, `minuteRows`, TextPainter:** Alles richtig. Snackbar nutzt `hideCurrentSnackBar` zuerst. `signed: true` nur für die Wassertemperatur. `minuteRows` liefert die erste Probe jeder Minute, bei lückenhafter Reihenfolge nur bei aufsteigender Zeit korrekt (Proben sind sortiert). `TextPainter.dispose()` wird nach `paint` aufgerufen, der Painter wird nicht wiederverwendet (`painter` ist lokal), keine Regression.
+6. **Offen/bewusst nicht (T49):** Angemessen. Die Skeleton-Zeilen (lokale DB) und die deutschen Texte in `lib/domain/` (nur Deutsch, Konstitution §2) sind nachvollziehbar. Paket 3c (Logs senden bei FIT/Health/Tauchcomputer, Warn-Ereignisse, Druckachse, Fortschritt Wiederherstellen, `mounted`) ist sichtbar, aber kein Datenverlust; nichts davon muss vor dem Merge sein. Eine klare Folge: Wer bei einem Importfehler „Logs senden“ erwartet (ui-spec §5.7), bekommt es erst mit 3c.
+7. **Tests:** Echter Nachweis, jeder Test war vorher rot (`89b6f77`) und ist jetzt grün; Schwächen in Nice 6 bis 8.
+
+### Urteil
+Keine kritischen und keine wichtigen Befunde; W12, W13 (Teile) und W17 sind wie beschrieben geschlossen. Mergefähig. Die Nice-to-haves 1, 6, 7 und 8 sind kleine Test- und Robustheitsnachträge und können mit Paket 3c kommen.

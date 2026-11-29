@@ -13,11 +13,11 @@ import '../../domain/sites/site_suggestions.dart';
 import '../../l10n/app_localizations.dart';
 import '../settings/equipment_edit_screen.dart';
 import '../settings/equipment_texts.dart';
+import '../common/save_failed_dialog.dart';
 import 'dive_detail_screen.dart';
 import 'dive_texts.dart';
 import 'logbook_screen.dart';
 import 'site_field.dart';
-import '../common/save_failed_dialog.dart';
 
 /// Manuell eintragen / Bearbeiten (ui-spec §5.4).
 class ManualDiveScreen extends ConsumerStatefulWidget {

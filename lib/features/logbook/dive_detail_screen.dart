@@ -10,13 +10,13 @@ import '../../domain/metrics/sac_calculator.dart';
 import '../../domain/units/unit_formatter.dart';
 import '../../l10n/app_localizations.dart';
 import '../settings/equipment_texts.dart';
+import '../common/load_error_card.dart';
 import 'dive_texts.dart';
 import 'logbook_screen.dart';
 import 'manual_dive_screen.dart';
 import 'profile_chart.dart';
 import 'profile_fullscreen_screen.dart';
 import 'share_dive_screen.dart';
-import '../common/load_error_card.dart';
 
 const _units = UnitFormatter.metric();
 
