@@ -1076,3 +1076,35 @@ Tests: `test/domain/share/share_card_test.dart` (T43.1–T43.3), `test/data/loca
 - Gesamt: `flutter test` 606/606, `flutter analyze` ohne Befund, Format sauber. Offen: Review (Phase 60), T43.13 am S25 und iPhone.
 
 **Review (Phase 60, 2026-11-27, `review.md`):** keine kritischen Befunde, 3 wichtige (W1 Seite bei kleinem Handy und großer Schrift, W2 Lade-/Fehlerzustand, W3 Testlücken), 7 kleine. EXIF-Orientierung vom Prüfer nachgemessen: richtig. Behoben W1–W3, N1–N5, N7, jeweils mit Test (Einzelheiten in `review.md`); N6 bleibt. `flutter test` 618/618.
+
+## T44: Nur iPhone (ADR 0005; Entscheidung vom 2026-11-29)
+
+Für den App Store verlangt Apple Screenshots für jedes unterstützte Gerät. Das Projekt war für iPhone **und** iPad eingestellt (`TARGETED_DEVICE_FAMILY = "1,2"`), also wären iPad-Screenshots in 13 Zoll nötig gewesen. Entschieden: **nur iPhone**. Auf dem iPad läuft die App weiter, im iPhone-Format.
+
+| Nr. | Ausgangslage | Aktion | Erwartet | Status |
+|---|---|---|---|---|
+| T44.1 | `ios/Runner.xcodeproj/project.pbxproj` | gelesen | jede `TARGETED_DEVICE_FAMILY` ist `1` (iPhone) |✅ 2026-11-29: rot, `1,2` |
+| T44.2 | `ios/Runner/Info.plist` | gelesen | kein `UISupportedInterfaceOrientations~ipad` mehr (gilt nur fürs iPad) |✅ 2026-11-29: rot, Schlüssel vorhanden |
+
+Test: `test/ios/ios_config_test.dart`.
+
+## T45: App-Store-Screenshots im Simulator (Entscheidung vom 2026-11-29)
+
+Screenshots für den Store kommen nicht vom Handy, sondern aus der CI: ein eigener Workflow `screenshots.yml` (nur von Hand, `workflow_dispatch`) startet einen iPhone-Simulator der größten Klasse („Pro Max“, 6,9 Zoll), füllt die App mit **erfundenen** Beispiel-Tauchgängen und nimmt fünf Bilder auf. Ergebnis als Artefakt `app-store-screenshots`. Keine echten Daten, keine echten Namen.
+
+Werkzeug: `flutter drive` mit `test_driver/screenshots.dart` (`integrationDriver`, schreibt die PNGs) und `integration_test/screenshots/app_store.dart` (außerhalb des Musters `*_test.dart`, läuft also nicht bei den normalen Integrationstests). `flutter_driver` kommt aus dem Flutter-SDK (BSD-3) und war schon über `integration_test` im Projekt; neu ist nur der direkte Eintrag als Entwicklungs-Abhängigkeit.
+
+| Nr. | Ausgangslage | Aktion | Erwartet | Status |
+|---|---|---|---|---|
+| T45.1 | Beispiel-Logbuch `integration_test/screenshots/demo_logbook.dart` | in eine leere Datenbank schreiben | Taucher „Lena“, mindestens 12 Tauchgänge über 2025 und 2026 an mindestens 5 Plätzen, mit Profil, gemessenem Druck, Temperatur und Bedingungen, dazu Ausrüstung; alle bestehen die Plausibilitätsprüfung (T1) |✅ 2026-11-29: rot wegen `UnimplementedError` |
+| T45.2 | `.github/workflows/screenshots.yml` | gelesen | nur `workflow_dispatch`; Job auf `xcode-27` mit `select_xcode.sh`, `install_flutter.sh`, `boot_simulator.sh "Pro Max"`, `flutter drive` mit Treiber und Ziel von oben, Prüfung `check_screenshots.sh`, Upload als `app-store-screenshots`; erfüllt W1–W9 (T19.12) |✅ 2026-11-29: rot, Workflow fehlt |
+| T45.3 | `boot_simulator.sh`, `check_screenshots.sh` | gelesen | ein optionaler Namensfilter wählt den Simulator; die Prüfung verlangt genau 5 PNGs in 1320 × 2868 oder 1290 × 2796 Pixel |✅ 2026-11-29: rot, kein Namensfilter, Prüfskript fehlt |
+| T45.4 | `integration_test/screenshots/app_store.dart`, `test_driver/screenshots.dart` | gelesen | Aufnahmen `01-logbuch`, `02-tauchgang`, `03-statistik`, `04-eintragen`, `05-importieren`; der Treiber schreibt nach `build/screenshots/` |✅ 2026-11-29: rot, Dateien fehlen |
+| T45.5 | von Hand | Workflow starten, Artefakt laden | fünf Bilder in der richtigen Größe, Inhalt lesbar und ohne private Daten | |
+
+Tests: `test/tool/screenshots_test.dart` (T45.1–T45.4).
+
+**Umgesetzt (2026-11-29), T44, T45.1–T45.4:**
+- [x] T44: `TARGETED_DEVICE_FAMILY = 1` in allen drei Konfigurationen von Runner, `UISupportedInterfaceOrientations~ipad` entfernt → T44.1, T44.2 grün.
+- [x] T45: Beispiel-Logbuch (Taucherin „Lena“, 14 erfundene Tauchgänge 2025/2026 an 8 Plätzen mit Profil alle 20 s, Druck, Temperatur, Bedingungen, Blei, Bewertung; 5 Ausrüstungsteile), Aufnahme-Ziel `integration_test/screenshots/app_store.dart` (feste Uhrzeit 02.12.2026 19:30, In-Memory-Datenbank), Treiber `test_driver/screenshots.dart`, `boot_simulator.sh` mit Namensfilter, `check_screenshots.sh`, Workflow `screenshots.yml` → T45.1–T45.4 grün; `flutter_driver` als direkte Entwicklungs-Abhängigkeit (SDK, war transitiv da).
+- Gesamt: `flutter test` 625/625, `flutter analyze` ohne Befund. Offen: T45.5 (Workflow läuft erst, wenn die Datei auf `main` ist; GitHub startet `workflow_dispatch` nur für Workflows auf dem Standard-Branch).
