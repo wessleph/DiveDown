@@ -3,6 +3,15 @@ import 'dart:typed_data';
 import 'imported_dive.dart';
 
 /// A dive computer the app has downloaded from before (ADR 0004).
+/// The serial a device reported, or null when it reported none: empty,
+/// blanks or only zeros mean „none“ in many drivers, and would make all such
+/// devices of one brand look like one (K3, T47.2).
+String? normalizeSerial(String? serial) {
+  final s = serial?.trim();
+  if (s == null || s.isEmpty || RegExp(r'^0+$').hasMatch(s)) return null;
+  return s;
+}
+
 class KnownDiveComputer {
   const KnownDiveComputer({
     required this.id,
@@ -116,6 +125,7 @@ class DiveComputerRegistry {
     String? serial,
     String? firmware,
   }) async {
+    serial = normalizeSerial(serial);
     final known =
         session.known ??
         (serial == null
@@ -147,10 +157,17 @@ class DiveComputerRegistry {
   }) async {
     if (!completed || savedDives.isEmpty) return const FingerprintKept();
     final fingerprint = _newest(savedDives).fingerprint;
+    serial = normalizeSerial(serial);
 
     final known = session.known;
     if (known != null) {
-      final stored = known.serial;
+      // Stored before T47 as "" or "0": that is no serial either (T47.10).
+      final stored = normalizeSerial(known.serial);
+      if (stored != null && serial == null) {
+        // Known with a serial, but none this time: the device cannot prove
+        // it is the same one, so the fingerprint stays (K3, T47.1).
+        return const FingerprintKept();
+      }
       if (serial != null && stored != null && serial != stored) {
         return SerialMismatch(known, serial);
       }

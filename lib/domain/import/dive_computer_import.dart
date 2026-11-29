@@ -7,6 +7,9 @@ import 'imported_dive.dart';
 enum DownloadEnd { completed, cancelled, connectionLost, failed }
 
 /// Everything one download delivered, for the preview (§5.9).
+/// Most dives taken from one download (security.md D).
+const maxDivesPerDownload = 2000;
+
 class DownloadResult {
   const DownloadResult({
     required this.session,
@@ -82,10 +85,12 @@ class DiveComputerImport {
       onEvent?.call(event);
       switch (event) {
         case DiveReceived(:final dive):
-          dives.add(dive);
+          // The newest come first; older ones beyond the limit are dropped
+          // (security.md D, K7, T47.3).
+          if (dives.length < maxDivesPerDownload) dives.add(dive);
         case TransferCompleted():
           end = DownloadEnd.completed;
-          serial = event.serial;
+          serial = normalizeSerial(event.serial);
           firmware = event.firmware;
         case TransferCancelled():
           end = DownloadEnd.cancelled;
@@ -99,7 +104,7 @@ class DiveComputerImport {
       }
     }
 
-    final stored = session.known?.serial;
+    final stored = normalizeSerial(session.known?.serial);
     return DownloadResult(
       session: session,
       dives: dives,

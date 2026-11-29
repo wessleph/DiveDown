@@ -89,16 +89,17 @@ PlausibilityResult checkPlausibility(ImportedDive dive) {
   for (final s in sorted) {
     final duplicate = kept.isNotEmpty && kept.last.timeS == s.timeS;
     final temp = s.temperatureC;
-    final badTemp =
-        temp != null &&
-        (temp < minTemperatureLimitC || temp > maxTemperatureLimitC);
-    if (duplicate || !_depthOk(s.depthM) || badTemp) {
+    // Written as „not inside“, so NaN is caught too (K11, T47.6).
+    final badTemp = temp != null && !_temperatureOk(temp);
+    if (duplicate || s.timeS < 0 || !_depthOk(s.depthM) || badTemp) {
       dropped++;
       continue;
     }
+    // One value per tank and time: the database allows no second (T47.6).
+    final tanksSeen = <int>{};
     final pressures = [
       for (final p in s.pressures)
-        if (p.pressureBar >= 0 && p.pressureBar <= maxPressureLimitBar) p,
+        if (_pressureOk(p.pressureBar) && tanksSeen.add(p.tankIndex)) p,
     ];
     pressuresDropped += s.pressures.length - pressures.length;
     kept.add(
@@ -119,7 +120,7 @@ PlausibilityResult checkPlausibility(ImportedDive dive) {
   }
 
   return Plausible(
-    dive.copyWith(samples: kept),
+    _withCheckedHeader(dive, kept),
     warnings: PlausibilityWarnings(
       samplesDropped: dropped,
       pressuresDropped: pressuresDropped,
@@ -129,6 +130,53 @@ PlausibilityResult checkPlausibility(ImportedDive dive) {
 }
 
 bool _depthOk(double m) => m >= 0 && m <= maxDepthLimitM;
+
+bool _temperatureOk(double c) =>
+    c >= minTemperatureLimitC && c <= maxTemperatureLimitC;
+
+bool _pressureOk(double bar) => bar >= 0 && bar <= maxPressureLimitBar;
+
+/// Largest tank volume taken as plausible (twin sets and sidemount stay).
+const maxTankVolumeL = 50.0;
+
+/// [dive] with [samples], and header and tank values that are out of range
+/// replaced (K11, T47.6): temperatures from the kept samples, else none;
+/// mean depth and tank values out of range are left empty.
+ImportedDive _withCheckedHeader(ImportedDive dive, List<DiveSample> samples) {
+  final temps = [for (final s in samples) ?s.temperatureC];
+  double? temperature(double? header, bool min) {
+    if (header != null && _temperatureOk(header)) return header;
+    if (temps.isEmpty) return null;
+    return temps.reduce((a, b) => min ? (a < b ? a : b) : (a > b ? a : b));
+  }
+
+  final avg = dive.avgDepthM;
+  return dive.checked(
+    samples: samples,
+    avgDepthM: avg != null && _depthOk(avg) ? avg : null,
+    minTemperatureC: temperature(dive.minTemperatureC, true),
+    maxTemperatureC: temperature(dive.maxTemperatureC, false),
+    tanks: [
+      for (final t in dive.tanks)
+        DiveTank(
+          index: t.index,
+          volumeL: switch (t.volumeL) {
+            final v? when v > 0 && v <= maxTankVolumeL => v,
+            _ => null,
+          },
+          startPressureBar: switch (t.startPressureBar) {
+            final b? when _pressureOk(b) => b,
+            _ => null,
+          },
+          endPressureBar: switch (t.endPressureBar) {
+            final b? when _pressureOk(b) => b,
+            _ => null,
+          },
+          gas: t.gas,
+        ),
+    ],
+  );
+}
 
 bool _inFuture(ImportedDive dive) {
   final now = clock.now().toUtc();

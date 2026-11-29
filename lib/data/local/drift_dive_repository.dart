@@ -110,37 +110,15 @@ class DriftDiveRepository implements DiveRepository, DiveNumbering {
     String? siteCatalogueId,
     String? excludeDiveId,
   }) async {
-    final name = siteName?.trim().toLowerCase() ?? '';
-    final byCatalogue = siteCatalogueId != null && siteCatalogueId.isNotEmpty;
-    if (name.isEmpty && !byCatalogue) return null;
-    final t = _db.dives;
-    final rows =
-        await (_db.select(t)
-              ..where((d) {
-                // Without a name there is nothing to say „Zuletzt bei …“ (K9).
-                var where =
-                    d.diverId.equals(diverId) &
-                    d.deletedAt.isNull() &
-                    d.siteName.isNotNull() &
-                    d.weightKg.isNotNull();
-                if (excludeDiveId != null) {
-                  where = where & d.id.equals(excludeDiveId).not();
-                }
-                final sameName = d.siteName.trim().lower().equals(name);
-                return where &
-                    (byCatalogue
-                        ? (d.siteCatalogueId.equals(siteCatalogueId) |
-                              (name.isEmpty ? const Constant(false) : sameName))
-                        : sameName);
-              })
-              ..orderBy([
-                (d) => OrderingTerm.desc(d.startLocal),
-                (d) => OrderingTerm.desc(d.diveNumber),
-              ])
-              ..limit(1))
-            .getSingleOrNull();
-    if (rows == null) return null;
-    return (weightKg: rows.weightKg!, siteName: rows.siteName!.trim());
+    final row = await _newestAtSite(
+      diverId,
+      siteName: siteName,
+      siteCatalogueId: siteCatalogueId,
+      excludeDiveId: excludeDiveId,
+      noted: (d) => d.weightKg.isNotNull(),
+    );
+    if (row == null) return null;
+    return (weightKg: row.weightKg!, siteName: row.siteName!.trim());
   }
 
   @override
@@ -178,34 +156,40 @@ class DriftDiveRepository implements DiveRepository, DiveNumbering {
     String? siteCatalogueId,
     String? excludeDiveId,
     required Expression<bool> Function($DivesTable d) noted,
-  }) {
+  }) async {
     final name = siteName?.trim().toLowerCase() ?? '';
     final byCatalogue = siteCatalogueId != null && siteCatalogueId.isNotEmpty;
-    if (name.isEmpty && !byCatalogue) return Future.value();
-    return (_db.select(_db.dives)
-          ..where((d) {
-            // Without a name there is nothing to say „Zuletzt bei …“ (K9).
-            var where =
-                d.diverId.equals(diverId) &
-                d.deletedAt.isNull() &
-                d.siteName.isNotNull() &
-                noted(d);
-            if (excludeDiveId != null) {
-              where = where & d.id.equals(excludeDiveId).not();
-            }
-            final sameName = d.siteName.trim().lower().equals(name);
-            return where &
-                (byCatalogue
-                    ? (d.siteCatalogueId.equals(siteCatalogueId) |
-                          (name.isEmpty ? const Constant(false) : sameName))
-                    : sameName);
-          })
-          ..orderBy([
-            (d) => OrderingTerm.desc(d.startLocal),
-            (d) => OrderingTerm.desc(d.diveNumber),
-          ])
-          ..limit(1))
-        .getSingleOrNull();
+    if (name.isEmpty && !byCatalogue) return null;
+    final rows =
+        await (_db.select(_db.dives)
+              ..where((d) {
+                // Without a name there is nothing to say „Zuletzt bei …“ (K9).
+                var where =
+                    d.diverId.equals(diverId) &
+                    d.deletedAt.isNull() &
+                    d.siteName.isNotNull() &
+                    noted(d);
+                if (excludeDiveId != null) {
+                  where = where & d.id.equals(excludeDiveId).not();
+                }
+                // Names are compared here in Dart: SQLite's LOWER() only
+                // knows ASCII, „Ü“ would stay „Ü“ (W7, T47.7).
+                return name.isEmpty
+                    ? where & d.siteCatalogueId.equals(siteCatalogueId!)
+                    : where;
+              })
+              ..orderBy([
+                (d) => OrderingTerm.desc(d.startLocal),
+                (d) => OrderingTerm.desc(d.diveNumber),
+              ]))
+            .get();
+    for (final row in rows) {
+      if (byCatalogue && row.siteCatalogueId == siteCatalogueId) return row;
+      if (name.isNotEmpty && row.siteName!.trim().toLowerCase() == name) {
+        return row;
+      }
+    }
+    return null;
   }
 
   /// [Dive.equipmentIds] null: a new dive gets the standard set, an existing

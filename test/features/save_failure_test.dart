@@ -44,6 +44,18 @@ class _FailingDives extends DriftDiveRepository {
   Future<SaveDiveResult> save(Dive dive) async => throw error;
 }
 
+/// Saves the first [ok] dives, then the disk is full.
+class _FailingAfter extends DriftDiveRepository {
+  _FailingAfter(super.db, this.ok);
+  int ok;
+
+  @override
+  Future<SaveDiveResult> save(Dive dive) async {
+    if (ok-- > 0) return super.save(dive);
+    throw _diskFull;
+  }
+}
+
 class _FailingEquipment extends DriftEquipmentRepository {
   _FailingEquipment(super.db, this.error);
   final Object error;
@@ -272,6 +284,35 @@ void main() {
     // Leaving is allowed again: the page is no longer locked while saving.
     final scope = find.byWidgetPredicate((w) => w is PopScope);
     expect((tester.widget(scope.last) as PopScope).canPop, isTrue);
+  });
+
+  testWidgets('T47.8 import: some saved, some not: both are said (W6)', (
+    tester,
+  ) async {
+    final db = await _db();
+    final source = FakeFileDiveSource()
+      ..result = FileDives([fitDive(14), fitDive(15), fitDive(16)]);
+    await pumpTestApp(
+      tester,
+      db: db,
+      location: ImportScreen.path,
+      overrides: [
+        importFilePickerProvider.overrideWithValue(FakeFilePicker()),
+        sharedFilesProvider.overrideWithValue(FakeSharedFiles()),
+        fileDiveSourceProvider.overrideWithValue(source),
+        diveRepositoryProvider.overrideWithValue(_FailingAfter(db, 1)),
+      ],
+    );
+    await tester.tap(find.text('FIT-Datei'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('3 Tauchgänge importieren'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(
+      find.text('1 Tauchgang importiert, 2 konnten nicht gespeichert werden.'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('T46.10 FIT: an unexpected error while reading is shown', (

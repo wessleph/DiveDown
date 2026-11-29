@@ -247,7 +247,7 @@ Tests: `test/domain/metrics/sac_calculator_test.dart`. Annahme: Oberflächendruc
 | T8.1 | leere DB | Tauchgang mit 1.800 Samples gespeichert und gelesen | identisch (Rundung ≤ 1e-6) | ✅ 2026-11-20: rot wegen `UnimplementedError` (Repository fehlt), Testaufbau ok |
 | T8.2 | Tauchgang gespeichert | gelöscht | `deleted_at` gesetzt, nicht mehr in Liste, über „Rückgängig“ wiederherstellbar | ✅ 2026-11-20: rot wegen `UnimplementedError` (Repository fehlt), Testaufbau ok |
 | T8.3 | IDs | neue Datensätze | UUID v4, nie Autoincrement | ✅ 2026-11-20: rot wegen `UnimplementedError` (Repository fehlt), Testaufbau ok |
-| T8.4 | Schema v1 mit Daten | Migration auf v2 (sobald es eine gibt) | Daten unverändert. Vor der Migration existiert eine Kopie. | ⏸ entfällt bis Schema v2: Es gibt noch keine Migration. Test entsteht zusammen mit v2. |
+| T8.4 | Schema v1 mit Daten | Migration auf v2 (sobald es eine gibt) | Daten unverändert. Vor der Migration existiert eine Kopie. | ✅ Kopie seit 2026-11-29 mit T47.4 (Review Antigravity K5: war beim Schema v2 vergessen worden) |
 | T8.5 | Taucher mit `first_dive_number = 101`, keine Tauchgänge | 2 Tauchgänge importiert | Nummern 101, 102 | ✅ 2026-11-20: rot wegen `UnimplementedError` (Repository fehlt), Testaufbau ok |
 | T8.6 | Tauchgänge #1–#5 | manuell #3 doppelt vergeben | gespeichert, Hinweis `duplicateNumber`, nicht blockiert | ✅ 2026-11-20: rot wegen `UnimplementedError` (Repository fehlt), Testaufbau ok |
 | T8.7 | Katalog-Datei Version V1 geladen | App-Start mit gleicher Version | `catalogue_sites` nicht neu befüllt | ✅ 2026-11-20: rot wegen `UnimplementedError` (CatalogueLoader fehlt), Testaufbau ok |
@@ -1143,3 +1143,37 @@ Tests: `test/data/diagnostics/log_sanitizer_test.dart` (T46.1, T46.5), `test/plu
 - Gesamt: `flutter test` 642/642, `flutter analyze` ohne Befund, Format sauber. Offen: Review (Phase 60).
 
 **Review (Phase 60, 2026-11-29, `review.md`, Abschnitt „Review T46“):** keine kritischen Befunde, 8 wichtige. Behoben mit Test (T46.11–T46.13 und Nachtrag zu T46.3/T46.4): W1 `isStorageFull` packt `DriftRemoteException`/`DriftWrappedException` aus (sonst nie erkannt, die Datenbank läuft im Hintergrund-Isolate); W2 `restore` wirft nie, auch nicht beim Schließen oder Zurückkopieren; W3 Neustart nach `RestoreFailed` im `finally`, `restartAppProvider` und Protokoll vor dem Schließen gelesen, Neustart auch, wenn die Seite weg ist; W4 `DESCRIBE_EXCEPTION` statt `ExceptionDescribe` (im Release leer); W5 PIN speichern meldet immer `SUCCESS`; W7 Willkommen legt beim zweiten Versuch keine zweite Taucherin an; W8 `security.md` §7 und R5, ADR 0005, ADR 0008 („Empfehlung“ als überholt markiert). Dazu N: `restore failed` protokolliert nur die Fehlerart, verwaister Kommentar in `store_health_dive_source.dart` entfernt. **Offen:** W6 (ein teilweise gescheiterter Import meldet die gescheiterten nicht) → Paket 2; Android-Release-Build und Kotlin-Test laufen erst beim nächsten Release bzw. mit W19. `flutter test` 646/646.
+
+## T47: Review Antigravity, Paket 2 (Import und Sicherung robuster; `review-antigravity.md`, 2026-11-29)
+
+Befunde K3, K5, K6, K7, K11, W6 (aus dem Review von T46), W7. Jeder vorher im Code nachgeprüft.
+
+| Nr. | Ausgangslage | Aktion | Erwartet | Status |
+|---|---|---|---|---|
+| T47.1 | Tauchcomputer mit gespeicherter Seriennummer meldet diesmal keine (K3, A1) | Download speichern | Fingerprint bleibt, Seriennummer bleibt; die Tauchgänge werden gespeichert (beim nächsten Mal als Duplikate erkannt) | ✅ 2026-11-29: rot, Fingerprint überschrieben |
+| T47.2 | Seriennummer `""`, Leerzeichen, `"0"`, `"00000000"` (K3) | `normalizeSerial`, Download | gilt als keine Seriennummer; sonst ohne äußere Leerzeichen | ✅ 2026-11-29: rot, `normalizeSerial` fehlt |
+| T47.3 | 2.005 Tauchgänge in einem Download (K7, security.md D) | Download | nur die ersten 2.000 (`maxDivesPerDownload`) | ✅ 2026-11-29: rot, Grenze fehlt |
+| T47.4 | Datenbank in Schema v1 auf der Platte; neue Installation (K5, G4, T8.4) | App-Start | vor der Migration `db/before-migration.sqlite` mit v1 und den Daten; ohne Migration keine Kopie | ✅ 2026-11-29: rot, keine Kopie |
+| T47.5 | Sicherung, die entpackt über der Grenze liegt; `user_version` anders als im Manifest; SQLite-Kopf mit kaputtem Inhalt; `schemaVersion` 0 oder `diveCount` < 0 (K6) | prüfen und wiederherstellen | `tooLarge` (ohne zu entpacken), `corrupt`, `corrupt`, `invalid`; das Logbuch wird nicht angefasst | ✅ 2026-11-29: rot, Grenze `maxUnpackedBytes` fehlt |
+| T47.6 | Temperatur `NaN`/unendlich, negative Zeit, zwei Drücke einer Flasche zur selben Zeit, Kopfwerte außerhalb der Grenzen, Flaschenwerte außerhalb (K11) | Plausibilität | Samples verworfen; erster Druck bleibt; Kopf-Temperaturen aus den behaltenen Samples, Ø-Tiefe sonst leer; unplausible Flaschenwerte leer | ✅ 2026-11-29: rot, kommen durch |
+| T47.7 | Tauchplatz „ Überlingen “ (W7) | „Zuletzt bei …“ mit „ÜBERLINGEN“, „überlingen“ | gefunden (SQLite `LOWER()` kennt keine Umlaute) | ✅ 2026-11-29: rot, nicht gefunden |
+| T47.8 | Import von 3 Tauchgängen, nur der erste lässt sich speichern (W6 aus Review T46) | importieren | „1 Tauchgang importiert, 2 konnten nicht gespeichert werden.“ | ✅ 2026-11-29: rot, nur „1 Tauchgang importiert“ |
+| T47.9 | `libdc_download.c`, `HealthDiveChannel.swift` (K7) | gelesen | höchstens 100.000 Samples pro Tauchgang und 2.000 Tauchgänge schon im C-Code; Apple Health höchstens 2.000 Trainings pro Suche | ✅ 2026-11-29: rot, unbegrenzt |
+| T47.10 | Gespeicherte Seriennummer `"0"` aus der Zeit vor T47; jetzt meldet das Gerät `S` (Review T47, Wichtig 2) | speichern | gilt als keine gespeicherte Nummer: Fingerprint und `S` werden geschrieben | ✅ 2026-11-29: rot, `SerialMismatch` |
+| T47.4 (Nachtrag) | Die Kopie vor der Migration scheitert (Speicher voll; Review T47, Wichtig 3) | App-Start | die App öffnet trotzdem, die letzte gute Kopie bleibt (erst `….part`, dann umbenennen) | ✅ 2026-11-29: rot, Start scheitert |
+| T47.9 (Nachtrag) | Tauchgang mit mehr als 100.000 Samples (Review T47, Wichtig 1) | C-Code | C kappt erst nach 100.001, damit Dart ablehnt statt ein gekürztes Profil zu behalten | ✅ 2026-11-29: rot, kappt bei 100.000 |
+
+Tests: `test/domain/import/dive_computer_registry_test.dart` (T47.1, T47.2, T47.10), `test/domain/import/dive_computer_import_test.dart` (T47.2, T47.3), `test/app/startup_test.dart` (T47.4), `test/data/backup/logbook_backup_test.dart` (T47.5), `test/domain/import/plausibility_test.dart` (T47.6), `test/data/local/conditions_data_test.dart` (T47.7), `test/features/save_failure_test.dart` (T47.8), `test/plugin/native_limits_test.dart` (T47.9).
+
+**Umgesetzt (2026-11-29), T47.1–T47.9:**
+- [x] `normalizeSerial` (leer, Leerzeichen, nur Nullen → keine); `DiveComputerRegistry.finish`: bekanntes Gerät mit Seriennummer, aber diesmal keine → `FingerprintKept` → T47.1, T47.2 grün.
+- [x] `maxDivesPerDownload = 2000` in `DiveComputerImport.download`; in `libdc_download.c` `DIVEDOWN_MAX_SAMPLES 100000` (`push_sample` hört auf zu wachsen) und `DIVEDOWN_MAX_DIVES 2000` (`dive_callback` beendet die Aufzählung); `HealthDiveChannel.maxWorkouts = 2000` statt `HKObjectQueryNoLimit` → T47.3, T47.9 grün.
+- [x] `copyBeforeMigration` in `openAppDatabase`: liest `user_version` aus dem SQLite-Kopf, kopiert bei älterem Schema nach `db/before-migration.sqlite` → T47.4 grün; T8.4 nachgetragen.
+- [x] `LogbookBackup._read`: Summe der entpackten Größen aus dem ZIP-Verzeichnis gegen `maxUnpackedBackupBytes` (512 MB) vor dem Entpacken; `schemaVersion ≥ 1`, `diveCount ≥ 0`; `user_version` im Kopf gleich Manifest; `PRAGMA quick_check` auf einer temporären Kopie `db/restore-check.sqlite` → T47.5 grün.
+- [x] `checkPlausibility`: Temperatur als „nicht innerhalb“ (fängt NaN), negative Zeiten, ein Druck je Flasche und Zeit; `ImportedDive.checked` setzt Kopf-Temperaturen aus den behaltenen Samples, unplausible Ø-Tiefe und Flaschenwerte (Volumen 0–50 l, Druck 0–400 bar) leer → T47.6 grün.
+- [x] `_newestAtSite` (jetzt auch für `lastWeightAt`) vergleicht Namen in Dart statt mit SQLite `LOWER()` → T47.7 grün.
+- [x] `PartlySaved` aus `savedIdsOrThrow`; die Vorschau meldet „N importiert, M konnten nicht gespeichert werden.“ (`importNotSaved`) → T47.8 grün.
+- Nicht umgesetzt aus K11: verworfene Samples protokollieren (G1) und eine eigene Obergrenze für FIT-Datensätze (A2, die Datei ist schon auf 10 MB begrenzt) → Paket 3.
+- Gesamt: `flutter test` 665/665, `flutter analyze` ohne Befund. Offen: Review (Phase 60).
+
+**Review (Phase 60, 2026-11-29, `review.md`, Abschnitt „Review T47“):** keine kritischen Befunde, 4 wichtige. Behoben mit Test: W1 C kappt erst nach 100.001 Samples, damit Dart den Tauchgang ablehnt (T47.9); W2 gespeicherte Seriennummer wird ebenfalls normalisiert, Altdaten `"0"` blockieren nichts mehr (T47.10); W3 Kopie vor der Migration erst als `….part`, dann umbenannt, ein Fehler hält den Start nicht auf (T47.4). W4 (keine Warnung, wenn ein bekanntes Gerät keine Seriennummer meldet): **Spec angepasst** statt Warnung, `security.md` A1 mit Nachtrag; es gibt nichts zu vergleichen, und nichts geht verloren. Nice-to-have bleibt für Paket 3 (u. a. `quick_check` im UI-Isolate, Hinweis bei 2.000 Tauchgängen, Ursache bei Teilerfolg). `flutter test` 667/667.

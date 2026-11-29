@@ -30,11 +30,51 @@ Future<AppDatabase> openAppDatabase({
     // Offline-first wins: the logbook opens even if the flag cannot be set.
     // It is set again on the next start (T16.2).
   }
-  return AppDatabase(
-    NativeDatabase.createInBackground(
-      File(p.join(folder.path, databaseFileName)),
-    ),
-  );
+  final file = File(p.join(folder.path, databaseFileName));
+  await copyBeforeMigration(file);
+  return AppDatabase(NativeDatabase.createInBackground(file));
+}
+
+/// Copy of the database from before the last schema migration, next to it
+/// and so excluded from backups like it (security.md G4, T8.4, T47.4).
+const beforeMigrationFileName = 'before-migration.sqlite';
+
+/// Copies [database] to [beforeMigrationFileName] when its schema is older
+/// than this app's, before Drift migrates it. Reads `user_version` from the
+/// SQLite header (bytes 60-63); the app does not use WAL, so the header is
+/// current once the database is closed.
+Future<void> copyBeforeMigration(File database) async {
+  if (!database.existsSync()) return;
+  final RandomAccessFile raf;
+  try {
+    raf = await database.open();
+  } on FileSystemException {
+    return;
+  }
+  final int version;
+  try {
+    final header = await raf.read(64);
+    if (header.length < 64) return;
+    version = ByteData.sublistView(header).getUint32(60);
+  } finally {
+    await raf.close();
+  }
+  if (version <= 0 || version >= AppDatabase.latestSchemaVersion) return;
+  // First a part file, then renamed: a copy that fails half-way (storage
+  // full) never replaces the last good one, and the app still opens; the
+  // migration itself runs in a transaction (review T47).
+  final target = p.join(database.parent.path, beforeMigrationFileName);
+  final part = File('$target.part');
+  try {
+    await database.copy(part.path);
+    await part.rename(target);
+  } on FileSystemException {
+    try {
+      if (part.existsSync()) await part.delete();
+    } on FileSystemException {
+      // Overwritten by the next copy.
+    }
+  }
 }
 
 /// Loads the bundled site catalogue when its version changed (T16.3, T8.7).

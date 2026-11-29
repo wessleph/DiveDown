@@ -151,11 +151,23 @@ static dc_descriptor_t *find_descriptor(const char *vendor, const char *product,
     return match;
 }
 
+// DiveDown: limits before a broken or manipulated device fills the memory
+// (security.md D, G1; T47.9).
+#define DIVEDOWN_MAX_SAMPLES 100000
+#define DIVEDOWN_MAX_DIVES 2000
+
 static void push_sample(sample_state_t *state) {
     if (!state->has_pending_sample) {
         return;
     }
     libdc_parsed_dive_t *dive = state->dive;
+
+    // One more than allowed: Dart then rejects the dive (tooManySamples)
+    // instead of keeping a cut profile.
+    if (dive->sample_count > DIVEDOWN_MAX_SAMPLES) {
+        state->has_pending_sample = 0;
+        return;
+    }
 
     if (dive->sample_count >= dive->sample_capacity) {
         unsigned int new_cap = dive->sample_capacity == 0 ? 256 :
@@ -724,6 +736,10 @@ static int dive_callback(const unsigned char *data, unsigned int size,
     download_state_t *state = (download_state_t *)userdata;
 
     if (cancel_flag_get(&state->session->cancelled)) {
+        return 0;
+    }
+    // DiveDown: newest first, so the 2,000 newest are kept (T47.9).
+    if (state->dive_count >= DIVEDOWN_MAX_DIVES) {
         return 0;
     }
 

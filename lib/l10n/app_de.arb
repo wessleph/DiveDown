@@ -438,6 +438,10 @@
   "@importedSnack": {
     "placeholders": { "count": { "type": "int" } }
   },
+  "importNotSaved": "{count, plural, =1{1 konnte} other{{count} konnten}} nicht gespeichert werden.",
+  "@importNotSaved": {
+    "placeholders": { "count": { "type": "int" } }
+  },
 
   "fitReading": "Datei wird gelesen …",
   "fitTooLarge": "Die Datei ist zu groß (max. 10 MB).",

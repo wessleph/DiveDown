@@ -20,22 +20,32 @@ import 'compare_sheet.dart';
 
 /// Saves the dives at [selected] (indices into [dives], the previewed dives
 /// with the sites set in the preview), those in [confirmed] although they
-/// need confirmation. Returns how many were saved.
-/// Saves the selected dives; returns the ids of the dives saved.
+/// need confirmation. Returns the ids of the dives saved; throws
+/// [PartlySaved] when only some could be saved.
 typedef SaveSelected = Future<Set<String>> Function(
   Set<int> selected,
   Set<int> confirmed,
   List<ImportedDive> dives,
 );
 
+/// Some dives were saved, [failed] others not (W6, T47.8).
+class PartlySaved implements Exception {
+  const PartlySaved(this.saved, this.failed);
+
+  final Set<String> saved;
+  final int failed;
+}
+
 /// Ids of the dives in [results] that were saved. When none was saved and
 /// at least one failed, that error is thrown, so the preview shows it
-/// instead of „0 Tauchgänge importiert“ (K10, T46.9).
+/// instead of „0 Tauchgänge importiert“ (K10, T46.9); when only some
+/// failed, [PartlySaved] (T47.8).
 Set<String> savedIdsOrThrow(List<ImportResult> results) {
   final saved = {for (final r in results.whereType<Saved>()) r.saved.id!};
   final failed = results.whereType<Failed>();
-  if (saved.isEmpty && failed.isNotEmpty) throw failed.first.error;
-  return saved;
+  if (failed.isEmpty) return saved;
+  if (saved.isEmpty) throw failed.first.error;
+  throw PartlySaved(saved, failed.length);
 }
 
 /// The import preview for every source (ui-spec §5.9): duplicates marked,
@@ -108,7 +118,8 @@ class _ImportPreviewState extends ConsumerState<ImportPreview> {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
     setState(() => _saving = true);
-    final Set<String> saved;
+    Set<String> saved;
+    var failed = 0;
     try {
       saved = await widget.onSave(
         {..._selected},
@@ -118,6 +129,9 @@ class _ImportPreviewState extends ConsumerState<ImportPreview> {
         },
         [..._dives],
       );
+    } on PartlySaved catch (partly) {
+      saved = partly.saved;
+      failed = partly.failed;
     } on Object catch (error) {
       // Nothing was saved; the page can be left or tried again (K10, T46.9).
       if (!mounted) return;
@@ -129,8 +143,13 @@ class _ImportPreviewState extends ConsumerState<ImportPreview> {
     // Highlighted once in the logbook (ui-spec §5.2, T32).
     ref.read(recentlyImportedProvider.notifier).mark(saved);
     if (!mounted) return;
+    final text = l10n.importedSnack(saved.length);
     messenger.showSnackBar(
-      SnackBar(content: Text(l10n.importedSnack(saved.length))),
+      SnackBar(
+        content: Text(
+          failed == 0 ? text : '$text, ${l10n.importNotSaved(failed)}',
+        ),
+      ),
     );
     context.go(LogbookScreen.path);
   }
