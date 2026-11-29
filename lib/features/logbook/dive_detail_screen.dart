@@ -16,6 +16,7 @@ import 'manual_dive_screen.dart';
 import 'profile_chart.dart';
 import 'profile_fullscreen_screen.dart';
 import 'share_dive_screen.dart';
+import '../common/load_error_card.dart';
 
 const _units = UnitFormatter.metric();
 
@@ -117,7 +118,11 @@ class DiveDetailScreen extends ConsumerWidget {
           onEdit: () => _edit(context),
         ),
         AsyncData() => Center(child: Text(l10n.detailNotFound)),
-        AsyncError() => Center(child: Text(l10n.detailNotFound)),
+        // A read error is not „gone“ (T49.5).
+        AsyncError() => LoadErrorCard(
+          message: l10n.detailLoadError,
+          onRetry: () => ref.invalidate(diveDetailProvider(diveId)),
+        ),
         _ => const SizedBox.shrink(),
       },
     );
@@ -519,7 +524,11 @@ class _Metrics extends StatelessWidget {
           ? IconButton(
               tooltip: l10n.sacNeedsPressure,
               icon: const Icon(Icons.info_outline),
-              onPressed: () {},
+              // A tooltip alone needs a long press; a tap says it too
+              // (T49.3).
+              onPressed: () => ScaffoldMessenger.of(context)
+                ..hideCurrentSnackBar()
+                ..showSnackBar(SnackBar(content: Text(l10n.sacNeedsPressure))),
             )
           : null,
     );

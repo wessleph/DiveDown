@@ -13,6 +13,7 @@ import '../../domain/dive/dive.dart';
 import '../../domain/share/share_card.dart';
 import '../../l10n/app_localizations.dart';
 import 'share_card_painter.dart';
+import '../common/load_error_card.dart';
 
 /// „Tauchgang teilen“ (ui-spec §5.16, T43): a photo from the gallery with
 /// the dive's card on it, handed to the system share dialog as a PNG.
@@ -129,11 +130,15 @@ class _ShareDiveScreenState extends ConsumerState<ShareDiveScreen> {
       appBar: AppBar(title: Text(l10n.shareTitle)),
       body: switch (detail) {
         AsyncData(value: final d?) => _body(l10n, d.dive),
-        AsyncData() || AsyncError() => Center(
+        AsyncData() => Center(
           child: Padding(
             padding: const EdgeInsets.all(24),
             child: Text(l10n.detailNotFound, textAlign: TextAlign.center),
           ),
+        ),
+        AsyncError() => LoadErrorCard(
+          message: l10n.detailLoadError,
+          onRetry: () => ref.invalidate(diveDetailProvider(widget.diveId)),
         ),
         _ => const Center(child: CircularProgressIndicator()),
       },

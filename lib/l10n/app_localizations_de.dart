@@ -74,8 +74,18 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diagnosticsEmpty => 'Noch keine Einträge im Protokoll.';
 
   @override
-  String diagnosticsMore(String count) {
-    return '… $count weitere Zeilen';
+  String diagnosticsMore(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '… $countString weitere Zeilen',
+      one: '… 1 weitere Zeile',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -115,7 +125,13 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String restoreSummary(String date, int count) {
-    return 'Sicherung vom $date · $count Tauchgänge';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Sicherung vom $date · $count Tauchgänge',
+      one: 'Sicherung vom $date · 1 Tauchgang',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -216,7 +232,13 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String settingsRenumbered(int count) {
-    return '$count Tauchgänge neu nummeriert';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Tauchgänge neu nummeriert',
+      one: '1 Tauchgang neu nummeriert',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -346,7 +368,13 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String durationSpoken(int minutes) {
-    return '$minutes Minuten';
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes Minuten',
+      one: '1 Minute',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -389,6 +417,13 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get detailNotFound => 'Diesen Tauchgang gibt es nicht mehr.';
+
+  @override
+  String get detailLoadError => 'Der Tauchgang konnte nicht geladen werden.';
+
+  @override
+  String get diagnosticsReadError =>
+      'Das Protokoll konnte nicht gelesen werden.';
 
   @override
   String get metricMaxDepth => 'Max. Tiefe';

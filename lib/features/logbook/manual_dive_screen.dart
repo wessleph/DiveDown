@@ -609,6 +609,7 @@ class _ManualDiveScreenState extends ConsumerState<ManualDiveScreen> {
       String label, {
       bool required = false,
       bool decimal = false,
+      bool signed = false,
     }) {
       final error = _errors[f];
       return Padding(
@@ -617,7 +618,7 @@ class _ManualDiveScreenState extends ConsumerState<ManualDiveScreen> {
           controller: _controllers[f],
           focusNode: _focus[f],
           keyboardType: decimal
-              ? const TextInputType.numberWithOptions(decimal: true)
+              ? TextInputType.numberWithOptions(decimal: true, signed: signed)
               : TextInputType.number,
           textInputAction: TextInputAction.next,
           onChanged: (_) => _changed(),
@@ -738,6 +739,8 @@ class _ManualDiveScreenState extends ConsumerState<ManualDiveScreen> {
                     ManualDiveField.temperature,
                     l10n.fieldTemperature,
                     decimal: true,
+                    // Down to −5 °C: iOS shows the minus only so (T49.2).
+                    signed: true,
                   ),
                   field(
                     ManualDiveField.tankVolume,

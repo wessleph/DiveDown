@@ -54,6 +54,18 @@ class _DiagnosticsScreenState extends ConsumerState<DiagnosticsScreen> {
       body: FutureBuilder<List<String>>(
         future: _lines,
         builder: (context, snapshot) {
+          if (snapshot.hasError) {
+            // Not an empty page (T49.7).
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Text(
+                  l10n.diagnosticsReadError,
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            );
+          }
           final lines = snapshot.data;
           if (lines == null) return const SizedBox.shrink();
           final shown = lines.take(DiagnosticsScreen.previewLines).toList();
@@ -101,10 +113,7 @@ class _DiagnosticsScreenState extends ConsumerState<DiagnosticsScreen> {
                                     Padding(
                                       padding: const EdgeInsets.only(top: 6),
                                       child: Text(
-                                        l10n.diagnosticsMore(
-                                          NumberFormat.decimalPattern('de')
-                                              .format(more),
-                                        ),
+                                        l10n.diagnosticsMore(more),
                                         style: TextStyle(
                                           color: colors.onSurfaceMuted,
                                         ),

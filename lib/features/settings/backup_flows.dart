@@ -62,7 +62,8 @@ Future<void> showCreateBackup(BuildContext context, WidgetRef ref) async {
   final messenger = ScaffoldMessenger.of(context);
   try {
     final file = await ref.read(backupActionsProvider).create();
-    await ref.read(shareFileProvider)(file.name, file.bytes);
+    // Closed without a target: nothing was saved anywhere (T49.4).
+    if (!await ref.read(shareFileProvider)(file.name, file.bytes)) return;
     await ref.read(appSettingsProvider).setLastBackupAt(clock.now().toUtc());
     ref.invalidate(backupReminderProvider);
     messenger.showSnackBar(SnackBar(content: Text(l10n.backupCreated)));

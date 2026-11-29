@@ -35,9 +35,9 @@
   "diagnosticsTitle": "Diagnose-Logs teilen",
   "diagnosticsInfo": "Hilf bei der Fehlersuche: Schicke das Protokoll an den Entwickler. Es enthält keine Orte, Namen oder Gesundheitswerte.",
   "diagnosticsEmpty": "Noch keine Einträge im Protokoll.",
-  "diagnosticsMore": "… {count} weitere Zeilen",
+  "diagnosticsMore": "{count, plural, =1{… 1 weitere Zeile} other{… {count} weitere Zeilen}}",
   "@diagnosticsMore": {
-    "placeholders": {"count": {"type": "String"}}
+    "placeholders": {"count": {"type": "int", "format": "decimalPattern"}}
   },
   "diagnosticsShare": "Teilen",
   "diagnosticsHint": "Am besten per Mail.",
@@ -50,7 +50,7 @@
   "backupCreate": "Sicherung erstellen",
   "backupCreated": "Sicherung erstellt",
   "backupFailed": "Die Sicherung konnte nicht erstellt werden.",
-  "restoreSummary": "Sicherung vom {date} · {count} Tauchgänge",
+  "restoreSummary": "{count, plural, =1{Sicherung vom {date} · 1 Tauchgang} other{Sicherung vom {date} · {count} Tauchgänge}}",
   "@restoreSummary": {
     "placeholders": {"date": {"type": "String"}, "count": {"type": "int"}}
   },
@@ -99,7 +99,7 @@
     "placeholders": {"start": {"type": "int"}}
   },
   "settingsRenumberAction": "Neu nummerieren",
-  "settingsRenumbered": "{count} Tauchgänge neu nummeriert",
+  "settingsRenumbered": "{count, plural, =1{1 Tauchgang neu nummeriert} other{{count} Tauchgänge neu nummeriert}}",
   "@settingsRenumbered": {
     "placeholders": {"count": {"type": "int"}}
   },
@@ -164,7 +164,7 @@
   "@depthSpoken": {
     "placeholders": { "depth": { "type": "String" } }
   },
-  "durationSpoken": "{minutes} Minuten",
+  "durationSpoken": "{minutes, plural, =1{1 Minute} other{{minutes} Minuten}}",
   "@durationSpoken": {
     "placeholders": { "minutes": { "type": "int" } }
   },
@@ -185,6 +185,8 @@
   "detailEdit": "Bearbeiten",
   "detailAddSite": "Tauchplatz hinzufügen",
   "detailNotFound": "Diesen Tauchgang gibt es nicht mehr.",
+  "detailLoadError": "Der Tauchgang konnte nicht geladen werden.",
+  "diagnosticsReadError": "Das Protokoll konnte nicht gelesen werden.",
   "metricMaxDepth": "Max. Tiefe",
   "metricDuration": "Dauer",
   "metricAvgDepth": "Ø-Tiefe",

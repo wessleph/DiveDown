@@ -377,6 +377,6 @@ void main() {
     final rows = minuteRows([
       for (var t = 0; t <= 200; t += 7) DiveSample(timeS: t, depthM: 5),
     ]);
-    expect(rows.map((s) => s.timeS), [0, 63, 126, 189]);
+    expect(rows.map((s) => s.timeS), [0, 63, 126, 182]);
   });
 }

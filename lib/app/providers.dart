@@ -179,21 +179,23 @@ final backupActionsProvider = Provider<BackupActions>(
 );
 
 /// Opens the system share dialog for a file (`share_plus`). The file stays
-/// in `<cache>/share/` until the next share or app start (T11.16).
+/// in `<cache>/share/` until the next share or app start (T11.16). False
+/// when the dialog was closed without a target (T49.4).
 final shareFileProvider =
-    Provider<Future<void> Function(String name, Uint8List bytes)>(
+    Provider<Future<bool> Function(String name, Uint8List bytes)>(
       (ref) => (name, bytes) async {
         final file = await prepareShareFile(
           await getTemporaryDirectory(),
           name,
           bytes,
         );
-        await SharePlus.instance.share(
+        final result = await SharePlus.instance.share(
           ShareParams(
             files: [XFile(file.path, mimeType: shareMimeType(file.path))],
             fileNameOverrides: [p.basename(file.path)],
           ),
         );
+        return result.status != ShareResultStatus.dismissed;
       },
     );
 
