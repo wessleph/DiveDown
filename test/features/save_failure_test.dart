@@ -5,6 +5,7 @@ import 'dart:io';
 
 import 'package:divedown/app/providers.dart';
 import 'package:divedown/data/local/database.dart';
+import 'package:divedown/data/local/drift_app_settings.dart';
 import 'package:divedown/data/local/drift_dive_repository.dart';
 import 'package:divedown/data/local/drift_equipment_repository.dart';
 import 'package:divedown/domain/dive/dive.dart';
@@ -57,6 +58,19 @@ class _FailingDivers extends DriftDiverRepository {
 
   @override
   Future<Diver> create(Diver diver) async => throw error;
+}
+
+/// The first „Lena ist aktiv“ fails, the second works.
+class _FailingOnce extends DriftAppSettings {
+  _FailingOnce(super.db);
+  var _failed = false;
+
+  @override
+  Future<void> setActiveDiverId(String id) async {
+    if (_failed) return super.setActiveDiverId(id);
+    _failed = true;
+    throw const FileSystemException('io');
+  }
 }
 
 class _ThrowingSource extends FakeFileDiveSource {
@@ -201,6 +215,30 @@ void main() {
       location: WelcomeScreen.path,
       offersLogs: false,
     );
+  });
+
+  testWidgets('T46.13 Willkommen: after a failed step no second diver', (
+    tester,
+  ) async {
+    final db = await _db(diver: false);
+    final settings = _FailingOnce(db);
+    await pumpTestApp(
+      tester,
+      db: db,
+      overrides: [appSettingsProvider.overrideWithValue(settings)],
+    );
+    await tester.enterText(find.byType(TextField), 'Lena');
+    await tester.pump();
+    await tester.tap(find.text('Los geht’s'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'OK'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Los geht’s'));
+    await tester.pumpAndSettle();
+
+    expect(currentLocation(tester), isNot(WelcomeScreen.path));
+    expect(await DriftDiverRepository(db).list(), hasLength(1));
   });
 
   testWidgets('T46.9 Import-Vorschau: nothing saved, the page can be left', (

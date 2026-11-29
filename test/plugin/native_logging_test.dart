@@ -41,6 +41,13 @@ void main() {
     expect(direct, 1, reason: 'only the LOGCAT macro may call it');
     expect(jni, contains('#ifdef DIVEDOWN_NO_LOGCAT'));
     expect(jni, contains('#define LOGCAT(...) ((void)0)'));
+    // ExceptionDescribe prints the Java stack to logcat (review T46, W4).
+    expect(
+      'env->ExceptionDescribe();'.allMatches(jni).length,
+      0,
+      reason: 'use DESCRIBE_EXCEPTION, empty in release',
+    );
+    expect(jni, contains('#define DESCRIBE_EXCEPTION(env) ((void)0)'));
     expect(
       _read(_cmake),
       contains(
@@ -60,6 +67,12 @@ void main() {
       expect(
         _after(jni, 'env->CallVoidMethod(ctx->ioHandler, method, jAddress', 4),
         contains('clear_jni_exception(env, "setAccessCode")'),
+      );
+      // Storing the PIN is optional: a failure must not end the download
+      // (review T46, W5).
+      expect(
+        _after(jni, 'clear_jni_exception(env, "setAccessCode")', 4),
+        isNot(contains('LIBDC_STATUS_IO')),
       );
     });
 
