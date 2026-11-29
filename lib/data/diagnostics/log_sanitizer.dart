@@ -51,10 +51,11 @@ String sanitizeLogText(String text) => text
     .replaceAllMapped(_uuid, (m) => '••${m[1]}')
     .replaceAllMapped(_mac, (m) => '••:${m[1]}:${m[2]}')
     .replaceAllMapped(_serial, (m) {
-      final value = m[2]!;
+      final value = m[2]!.replaceAll('-', '');
       final tail = value.length <= 3 ? '' : value.substring(value.length - 4);
       return '${m[1]}••$tail';
     })
+    .replaceAll(_degrees, '[Ort entfernt]')
     .replaceAll(_coordinatePair, '[Ort entfernt]')
     .replaceAll(_coordinate, '[Ort entfernt]');
 
@@ -78,26 +79,41 @@ final _mac = RegExp(
   r'\b(?:[0-9A-Fa-f]{2}[:-]){4}([0-9A-Fa-f]{2})[:-]([0-9A-Fa-f]{2})\b',
 );
 
-/// `serial=…` / `serial: …` / `sn=…`, hex or decimal, optional `0x`.
+/// `serial=…` / `serial: …` / `serialNumber=…` / `serial_number=…` /
+/// `sn=…`, hex or decimal, optional `0x`, groups with dashes (T48.2).
 final _serial = RegExp(
-  r'\b((?:serial|sn)\s*[=:]\s*)(?:0x)?([0-9A-Za-z]+)',
+  r'\b((?:serial(?:_?number)?|sn)\s*[=:]\s*)(?:0x)?'
+  r'([0-9A-Za-z]+(?:-[0-9A-Za-z]+)*)',
   caseSensitive: false,
 );
 
-/// Decimal degrees with at least four decimals: depths (18.4), durations
-/// and versions (1.2.3) have fewer and stay.
-final _coordinate = RegExp(r'-?\b\d{1,3}\.\d{4,}\b');
+/// Decimal degrees with at least four decimals, with point or comma and an
+/// optional N/S/E/W: depths (18.4), durations and versions (1.2.3) have
+/// fewer and stay (T10.5, T48.2).
+final _coordinate = RegExp(r'-?\b\d{1,3}[.,]\d{4,}(?!\d)[NSEWnsew]?');
 
-/// „27.8123, 33.9201“ is one place, so it becomes one marker.
+/// „27.8123, 33.9201“ is one place, so it becomes one marker; as a pair,
+/// three decimals (about 100 m) are enough.
 final _coordinatePair = RegExp(
-  r'-?\b\d{1,3}\.\d{4,}\s*[,;]\s*-?\d{1,3}\.\d{4,}\b',
+  r'-?\b\d{1,3}\.\d{3,}[NSEWnsew]?\s*[,;]?\s*-?\d{1,3}\.\d{3,}(?!\d)'
+  r'[NSEWnsew]?',
+);
+
+/// Degrees, minutes, seconds: `27°48'44"N`, `27° 48′ 44.5″ N`.
+final _degrees = RegExp(
+  r'\d{1,3}°\s*\d{1,2}['
+  "'"
+  r'′]\s*(?:\d{1,2}(?:[.,]\d+)?["″]?)?\s*'
+  r'[NSEWnsew]?',
 );
 
 final _email = RegExp(r'[\w.+-]+@[\w-]+(?:\.[\w-]+)+');
 
-/// Windows, macOS and Linux paths below a user folder, up to the next
-/// space, closing bracket or the end.
+/// Windows, macOS and Linux paths below a user folder: the user name up to
+/// the next separator (it may hold spaces, T48.2), then the rest up to the
+/// next space, closing bracket or the end.
 final _userPath = RegExp(
-  r'(?:[A-Za-z]:[\\/]Users[\\/]|/Users/|/home/)[^\s)\]]*',
+  r'(?:[A-Za-z]:[\\/]Users[\\/]|/Users/|/home/)[^\\/\n]*'
+  r'(?:[\\/][^\s)\]]*)?',
   caseSensitive: false,
 );

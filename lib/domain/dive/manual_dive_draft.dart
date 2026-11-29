@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:clock/clock.dart';
 
 import '../units/unit_formatter.dart';
@@ -75,7 +77,9 @@ class ManualDiveDraft {
       siteLat: dive.siteLat,
       siteLon: dive.siteLon,
       start: dive.start,
-      duration: (dive.durationS / 60).round().toString(),
+      // At least 1: shorter imports stay editable; unchanged, the exact
+      // seconds are kept (T48.4).
+      duration: math.max(1, (dive.durationS / 60).round()).toString(),
       maxDepth: num(dive.maxDepthM, 1),
       avgDepth: num(dive.avgDepthM, 1),
       temperature: num(dive.minTemperatureC, 1),
@@ -271,9 +275,18 @@ class ManualDiveDraft {
         ? oldTank?.gas
         : _parse(o2) == null
         ? null
-        : GasMix(o2: _parse(o2)! / 100, he: oldTank?.gas?.he ?? 0);
+        : GasMix(
+            o2: _parse(o2)! / 100,
+            // O₂ and He together stay ≤ 100 % (T48.4).
+            he: math.min(oldTank?.gas?.he ?? 0, 1 - _parse(o2)! / 100),
+          );
     final hasTank =
         volume != null || startBar != null || endBar != null || gas != null;
+    final minTemperature = value(
+      temperature,
+      before?.temperature,
+      original?.minTemperatureC,
+    );
 
     return Dive(
       id: original?.id,
@@ -295,12 +308,12 @@ class ManualDiveDraft {
           : (_parse(duration)! * 60).round(),
       maxDepthM: value(maxDepth, before?.maxDepth, original?.maxDepthM)!,
       avgDepthM: value(avgDepth, before?.avgDepth, original?.avgDepthM),
-      minTemperatureC: value(
-        temperature,
-        before?.temperature,
-        original?.minTemperatureC,
-      ),
-      maxTemperatureC: original?.maxTemperatureC,
+      minTemperatureC: minTemperature,
+      // Never below the minimum (T48.4).
+      maxTemperatureC: switch ((minTemperature, original?.maxTemperatureC)) {
+        (final min?, final max?) when min > max => min,
+        (_, final max) => max,
+      },
       waterType: waterType,
       notes: notes.trim().isEmpty ? null : notes,
       rating: rating,

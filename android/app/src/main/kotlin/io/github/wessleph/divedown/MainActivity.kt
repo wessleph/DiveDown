@@ -85,9 +85,20 @@ class MainActivity : FlutterActivity() {
         } ?: return
         // Handled once, not again after a rotation.
         setIntent(Intent(Intent.ACTION_MAIN))
+        if (!SharedFileIntake.acceptsScheme(uri.scheme)) {
+            deliver(
+                mapOf("name" to SharedFileIntake.displayName(null), "error" to "unreadable"),
+            )
+            return
+        }
         Thread {
             val result = try {
-                val (name, size) = describe(uri)
+                // A provider without the name columns still gets its file read.
+                val (name, size) = try {
+                    describe(uri)
+                } catch (e: Exception) {
+                    Pair(uri.lastPathSegment, null)
+                }
                 contentResolver.openInputStream(uri).use { SharedFileIntake.read(name, size, it) }
             } catch (e: Exception) {
                 SharedFileIntake.Result.Failed(SharedFileIntake.displayName(null), "unreadable")
@@ -96,15 +107,18 @@ class MainActivity : FlutterActivity() {
                 is SharedFileIntake.Result.Ok -> mapOf("name" to result.name, "bytes" to result.bytes)
                 is SharedFileIntake.Result.Failed -> mapOf("name" to result.name, "error" to result.reason)
             }
-            runOnUiThread {
-                val channel = shareChannel
-                if (channel != null && dartListening) {
-                    channel.invokeMethod("shared", payload)
-                } else {
-                    pendingShare = payload
-                }
-            }
+            runOnUiThread { deliver(payload) }
         }.start()
+    }
+
+    private fun deliver(payload: Map<String, Any>) {
+        if (isFinishing || isDestroyed) return
+        val channel = shareChannel
+        if (channel != null && dartListening) {
+            channel.invokeMethod("shared", payload)
+        } else {
+            pendingShare = payload
+        }
     }
 
     private fun describe(uri: Uri): Pair<String?, Long?> {

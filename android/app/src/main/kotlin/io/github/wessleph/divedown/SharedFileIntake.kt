@@ -19,9 +19,18 @@ object SharedFileIntake {
         data class Failed(val name: String, val reason: String) : Result()
     }
 
+    /**
+     * Only files the system hands over as `content://` (T48.1, review W1):
+     * a `file://` URI could point into this app's own storage or `/dev`.
+     */
+    fun acceptsScheme(scheme: String?): Boolean = scheme == "content"
+
     /** The last path segment of the sender's name, for display only. */
     fun displayName(raw: String?): String =
-        raw?.split('/', '\\')?.last()?.trim()?.takeIf { it.isNotEmpty() && it != ".." }
+        raw?.split('/', '\\')?.last()
+            ?.filter { !it.isISOControl() }
+            ?.trim()
+            ?.takeIf { it.isNotEmpty() && it != ".." && it != "." }
             ?: "Datei"
 
     fun read(rawName: String?, declaredSize: Long?, input: InputStream?, max: Int = MAX_BYTES): Result {

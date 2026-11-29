@@ -28,8 +28,10 @@ abstract interface class DiverRepository {
 
 /// Dive numbers of one diver (ui-spec §5.11, decision of 2026-11-22).
 abstract interface class DiveNumbering {
-  /// Adds [delta] to every dive number of the diver.
-  Future<void> shiftNumbers(String diverId, int delta);
+  /// Adds [delta] to every dive number of the diver; with
+  /// [firstDiveNumber] the diver's start number changes in the same
+  /// transaction (T48.3).
+  Future<void> shiftNumbers(String diverId, int delta, {int? firstDiveNumber});
 
   /// Gives the diver's dives the numbers start, start + 1, … by start time
   /// (ties: old number). Returns how many dives were numbered.

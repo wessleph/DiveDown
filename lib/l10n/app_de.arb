@@ -78,6 +78,14 @@
   "settingsStartNumberInvalid": "Bitte eine Zahl von 1 bis 9999 eingeben.",
   "settingsShiftTitle": "Nummern verschieben?",
   "settingsShiftBody": "Aus #{from}–#{to} werden #{newFrom}–#{newTo}.",
+  "settingsShiftBelowOne": "Dann bekäme Tauchgang #{number} die Nummer {newNumber}. Wähle als Start mindestens {minStart}.",
+  "@settingsShiftBelowOne": {
+    "placeholders": {
+      "number": { "type": "int" },
+      "newNumber": { "type": "String" },
+      "minStart": { "type": "int" }
+    }
+  },
   "@settingsShiftBody": {
     "placeholders": {
       "from": {"type": "int"}, "to": {"type": "int"},

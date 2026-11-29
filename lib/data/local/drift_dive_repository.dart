@@ -315,19 +315,33 @@ class DriftDiveRepository implements DiveRepository, DiveNumbering {
   Future<int> nextNumber(String diverId) => _nextNumber(diverId);
 
   @override
-  Future<void> shiftNumbers(String diverId, int delta) async {
-    if (delta == 0) return;
-    await _db.customUpdate(
-      'UPDATE dives SET dive_number = dive_number + ?, updated_at = ? '
-      'WHERE diver_id = ? AND deleted_at IS NULL',
-      variables: [
-        Variable.withInt(delta),
-        Variable.withDateTime(clock.now().toUtc()),
-        Variable.withString(diverId),
-      ],
-      updates: {_db.dives},
-    );
-  }
+  Future<void> shiftNumbers(
+    String diverId,
+    int delta, {
+    int? firstDiveNumber,
+  }) => _db.transaction(() async {
+    final now = clock.now().toUtc();
+    if (delta != 0) {
+      await _db.customUpdate(
+        'UPDATE dives SET dive_number = dive_number + ?, updated_at = ? '
+        'WHERE diver_id = ? AND deleted_at IS NULL',
+        variables: [
+          Variable.withInt(delta),
+          Variable.withDateTime(now),
+          Variable.withString(diverId),
+        ],
+        updates: {_db.dives},
+      );
+    }
+    if (firstDiveNumber != null) {
+      await (_db.update(_db.divers)..where((t) => t.id.equals(diverId))).write(
+        DiversCompanion(
+          firstDiveNumber: Value(firstDiveNumber),
+          updatedAt: Value(now),
+        ),
+      );
+    }
+  });
 
   /// Live dives of the diver by start time, ties by old number.
   Future<List<DiveRow>> _byDate(String diverId) =>

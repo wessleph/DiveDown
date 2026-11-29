@@ -225,6 +225,28 @@ class _DiverGroup extends ConsumerWidget {
     if (dives.isNotEmpty) {
       final numbers = [for (final d in dives) d.number!]..sort();
       if (!context.mounted) return;
+      // No dive may end up below #1 (T48.3, review W8).
+      if (numbers.first + delta < 1) {
+        await showDialog<void>(
+          context: context,
+          builder: (context) => AlertDialog(
+            content: Text(
+              l10n.settingsShiftBelowOne(
+                numbers.first,
+                (numbers.first + delta).toString().replaceFirst('-', '−'),
+                start - (numbers.first + delta) + 1,
+              ),
+            ),
+            actions: [
+              FilledButton(
+                onPressed: () => Navigator.pop(context),
+                child: Text(l10n.ok),
+              ),
+            ],
+          ),
+        );
+        return;
+      }
       final ok = await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
@@ -250,11 +272,14 @@ class _DiverGroup extends ConsumerWidget {
         ),
       );
       if (ok != true) return;
-      await ref.read(diveNumberingProvider).shiftNumbers(diver.id!, delta);
+      await ref
+          .read(diveNumberingProvider)
+          .shiftNumbers(diver.id!, delta, firstDiveNumber: start);
+    } else {
+      await ref
+          .read(diverRepositoryProvider)
+          .update(diver.copyWith(firstDiveNumber: start));
     }
-    await ref
-        .read(diverRepositoryProvider)
-        .update(diver.copyWith(firstDiveNumber: start));
     ref.invalidate(activeDiverProvider);
     ref.invalidate(numbersFollowDatesProvider);
     ref.refreshDives();

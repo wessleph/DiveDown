@@ -1192,3 +1192,18 @@ Befunde W1, W2, W8, W9, W10, W11, dazu N5 (Name `.`). Jeder vorher im Code nachg
 | T48.6 | Health-Reihe zu kurz, NaN oder unendlich; Health-Dialog ohne Kanal; `sdkInt` ohne Antwort; Teilen-Nachricht keine Map (W11) | Kanal | `HealthReadFailure` bzw. 0 bzw. `unreadable`, kein Absturz | ✅ 2026-11-29: rot |
 
 Tests: `SharedFileIntakeTest.kt`, `UnsupportedComputersTest.kt` (laufen erst mit W19 in der CI), `test/plugin/platform_intake_test.dart` (T48.1, T48.5), `test/data/diagnostics/log_sanitizer_test.dart` (T48.2), `test/data/local/settings_data_test.dart`, `test/features/settings/settings_test.dart` (T48.3), `test/domain/import/import_service_test.dart`, `test/domain/dive/manual_dive_draft_test.dart` (T48.4), `test/data/import/divecomputer/parsed_dive_adapter_test.dart` (T48.5), `test/data/platform/health_channel_test.dart`, `share_channel_test.dart`, `device_channel_test.dart` (T48.6).
+
+**Umgesetzt (2026-11-29), T48.1–T48.6:**
+- [x] `SharedFileIntake.acceptsScheme` (nur `content`), `MainActivity` prüft vor dem Lesen, `describe` mit Rückfall auf den letzten Pfadteil, Zustellung nur an eine lebende Activity; `displayName` ohne Steuerzeichen und ohne `.` → T48.1 grün (Kotlin-Teil mit W19).
+- [x] Log-Filter: `serialNumber`/`serial_number`, Bindestriche; Koordinaten mit Komma, Himmelsrichtung, als Paar ab drei Nachkommastellen, in Grad/Minuten/Sekunden; Benutzername mit Leerzeichen → T48.2 grün.
+- [x] `shiftNumbers(…, firstDiveNumber:)` in einer Transaktion; Einstellungen lehnen eine Startnummer ab, die eine Nummer unter 1 ergäbe (`settingsShiftBelowOne`) → T48.3 grün.
+- [x] `_replace`: Koordinaten gehören zum Namen; `ManualDiveDraft`: Dauer mindestens „1“, Maximum ≥ Minimum, He ≤ 100 % − O₂ → T48.4 grün.
+- [x] Suunto Ocean `S19 hhhh LE` in `UnsupportedComputers.kt` und `BleScanner.isSuuntoOceanName`; `_hexToBytes` mit `tryParse`; ein Tauchgang, den der Adapter nicht lesen kann, wird übersprungen statt den Download aufzuhängen → T48.5 grün.
+- [x] Kanäle: Health fängt jede `Error`-Art und nicht endliche Werte, Dialog ohne Kanal → `no_channel`; `sdkInt` → 0; Teilen-Nachricht ohne Map → `unreadable` → T48.6 grün.
+- **Bewusst nicht umgesetzt:**
+  - W3 (`NSFileProtectionComplete`, Keychain `WhenUnlocked`): Sperrt jemand das iPhone während Download oder Import, könnte SQLite keine Journal-Datei mehr anlegen und das Speichern schlüge fehl. Es bleibt der iOS-Standard (geschützt bis zur ersten Entsperrung nach dem Start), die Datenbank liegt außerhalb jeder Sicherung. security.md A5 sagt „wo machbar“; hier ist es nicht ohne Datenverlust-Risiko machbar.
+  - W4 teilweise: `before-restore.sqlite` bleibt absichtlich liegen, sie ist der einzige Weg zurück nach einer falschen Sicherung und liegt im ausgeschlossenen Ordner `db/`. Die iOS-Inbox räumt Dart nach dem Lesen auf; ein Absturz genau dazwischen ist selten. `share/` und der Cache des Dateiauswahl-Dialogs kommen mit Paket 3c.
+  - W5: Doku statt Code, ADR 0004 Nachtrag 2026-11-29 (die Sicherung ist bewusst die ganze Datei).
+  - W9 Teil 1 (zwei ähnliche Tauchgänge im selben Download): von einem Tauchcomputer praktisch ausgeschlossen; der zweite wird nicht gelöscht, sondern als „Bitte bestätigen“ übersprungen.
+- Ohne eigenen Test: Mail-Versand fängt weiter nur `FlutterEmailSenderException` (W11, Rest).
+- Gesamt: `flutter test` 683/683, `flutter analyze` ohne Befund. Offen: Review (Phase 60).

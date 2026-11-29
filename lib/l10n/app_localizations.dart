@@ -424,6 +424,12 @@ abstract class AppLocalizations {
   /// **'Aus #{from}–#{to} werden #{newFrom}–#{newTo}.'**
   String settingsShiftBody(int from, int to, int newFrom, int newTo);
 
+  /// No description provided for @settingsShiftBelowOne.
+  ///
+  /// In de, this message translates to:
+  /// **'Dann bekäme Tauchgang #{number} die Nummer {newNumber}. Wähle als Start mindestens {minStart}.'**
+  String settingsShiftBelowOne(int number, String newNumber, int minStart);
+
   /// No description provided for @settingsShift.
   ///
   /// In de, this message translates to:

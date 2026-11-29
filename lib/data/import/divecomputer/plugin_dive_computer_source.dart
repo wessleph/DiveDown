@@ -98,11 +98,17 @@ class PluginDiveComputerSource implements DiveComputerSource {
         case dc.DownloadProgressEvent(:final progress):
           transfer.add(TransferProgress(progress.current, progress.total));
         case dc.DiveDownloadedEvent(:final dive):
-          transfer.add(
-            DiveReceived(
-              importedFromParsedDive(dive, product: computer.product),
-            ),
-          );
+          // One dive the adapter cannot read must not hang the download
+          // (T48.5, review W10); the others still come.
+          try {
+            transfer.add(
+              DiveReceived(
+                importedFromParsedDive(dive, product: computer.product),
+              ),
+            );
+          } on Object {
+            // Dropped.
+          }
         case dc.PinCodeRequestEvent():
           transfer.add(const PinRequested());
         case dc.DownloadCompleteEvent():

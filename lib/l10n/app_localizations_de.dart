@@ -196,6 +196,11 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String settingsShiftBelowOne(int number, String newNumber, int minStart) {
+    return 'Dann bekäme Tauchgang #$number die Nummer $newNumber. Wähle als Start mindestens $minStart.';
+  }
+
+  @override
   String get settingsShift => 'Verschieben';
 
   @override
