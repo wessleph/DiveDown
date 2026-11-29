@@ -240,12 +240,13 @@ class LogbookBackup {
     if (read is BackupRejected) return RestoreRejected(read.problem);
     final (manifest, data) = read as (BackupManifest, Uint8List);
 
-    await closeDatabase();
     final live = File(p.join(folder.path, databaseFileName));
     final previous = File(p.join(folder.path, previousDatabaseName));
-    final hadLive = live.existsSync();
+    final bool hadLive;
     // Without a copy of the old logbook nothing is replaced (K4, T46.7).
     try {
+      await closeDatabase();
+      hadLive = live.existsSync();
       if (hadLive) await live.copy(previous.path);
     } on Object catch (error) {
       return RestoreFailed(error);
@@ -259,10 +260,15 @@ class LogbookBackup {
       await writeDatabase(live, data);
       return Restored(manifest);
     } on Object catch (error) {
-      if (hadLive) {
-        await previous.copy(live.path);
-      } else if (live.existsSync()) {
-        live.deleteSync();
+      try {
+        if (hadLive) {
+          await previous.copy(live.path);
+        } else if (live.existsSync()) {
+          live.deleteSync();
+        }
+      } on Object {
+        // Never thrown on (T46.12); the old logbook is still in
+        // [previousDatabaseName] if the copy back failed.
       }
       return RestoreFailed(error);
     }

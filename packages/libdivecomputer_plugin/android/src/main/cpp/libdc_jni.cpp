@@ -20,8 +20,10 @@ extern "C" {
 // code states then stay off the system log.
 #ifdef DIVEDOWN_NO_LOGCAT
 #define LOGCAT(...) ((void)0)
+#define DESCRIBE_EXCEPTION(env) ((void)0)
 #else
 #define LOGCAT(...) __android_log_print(__VA_ARGS__)
+#define DESCRIBE_EXCEPTION(env) (env)->ExceptionDescribe()
 #endif
 
 static bool clear_jni_exception(JNIEnv *env, const char *context) {
@@ -29,7 +31,7 @@ static bool clear_jni_exception(JNIEnv *env, const char *context) {
 
     LOGCAT(ANDROID_LOG_ERROR, TAG,
         "JNI exception while %s", context);
-    env->ExceptionDescribe();
+    DESCRIBE_EXCEPTION(env);
     env->ExceptionClear();
     return true;
 }
@@ -380,7 +382,7 @@ static int jni_io_read(void *userdata, void *data, size_t size, size_t *actual) 
     // normal operation, so this path is serial-specific in practice while the
     // partial-read SUCCESS semantics below stay intact for BLE.)
     if (env->ExceptionCheck()) {
-        env->ExceptionDescribe();
+        DESCRIBE_EXCEPTION(env);
         env->ExceptionClear();
         *actual = 0;
         if (attached) ctx->jvm->DetachCurrentThread();
@@ -651,9 +653,11 @@ static int jni_io_ioctl(void *userdata, unsigned int request,
             env->SetByteArrayRegion(jCode, 0, (jsize)size,
                 reinterpret_cast<const jbyte *>(data));
             env->CallVoidMethod(ctx->ioHandler, method, jAddress, jCode);
-            const bool failed = clear_jni_exception(env, "setAccessCode");
+            // Storing the PIN is optional: a failure (Keystore) only means
+            // it is asked for again next time, the download goes on.
+            clear_jni_exception(env, "setAccessCode");
             env->DeleteLocalRef(jCode);
-            status = failed ? LIBDC_STATUS_IO : LIBDC_STATUS_SUCCESS;
+            status = LIBDC_STATUS_SUCCESS;
             LOGCAT(ANDROID_LOG_DEBUG, TAG,
                 "ioctl BLE_SET_ACCESSCODE -> stored (%zu bytes)", size);
         }

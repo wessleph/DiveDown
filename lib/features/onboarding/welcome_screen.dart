@@ -22,6 +22,7 @@ class WelcomeScreen extends ConsumerStatefulWidget {
 class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
   final _name = TextEditingController();
   bool _saving = false;
+  Diver? _created;
 
   @override
   void dispose() {
@@ -32,9 +33,14 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
   Future<void> _start() async {
     setState(() => _saving = true);
     try {
-      final diver = await ref
-          .read(diverRepositoryProvider)
-          .create(Diver(name: _name.text.trim()));
+      // Created on an earlier try whose second step failed (T46.13).
+      final name = _name.text.trim();
+      final created = _created;
+      final diver = created != null && created.name == name
+          ? created
+          : _created = await ref
+                .read(diverRepositoryProvider)
+                .create(Diver(name: name));
       await ref.read(appSettingsProvider).setActiveDiverId(diver.id!);
     } on Object catch (error) {
       // The name stays; „Los geht’s“ works again (K10, T46.9).

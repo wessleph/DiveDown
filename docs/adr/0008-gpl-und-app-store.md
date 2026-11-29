@@ -34,6 +34,8 @@ Ohne Tests und generierten Code sind das rund **15.000 Zeilen** verteiltes Produ
 4. **Plugin neu schreiben** (BLE-Transport und C-Wrapper für Android und iOS, ~15.000 Zeilen). Aufwand: mehrere Wochen bis Monate. Außerdem verlieren wir die Geräte-Sonderfälle, die in Submersion stecken. Das ist bis Weihnachten nicht machbar.
 
 ## Empfehlung (zur Entscheidung durch den Projektinhaber)
+> **Überholt** durch die Entscheidung vom 2026-11-29 (siehe Nachtrag unten): App Store ohne Anfrage. Die Empfehlung bleibt zur Nachvollziehbarkeit stehen.
+
 - **Jetzt, für TestFlight an Familie und Freunde:** Option 1, aber zusammen mit **Option 2 sofort anstoßen**. Eine freundliche Anfrage beim Maintainer von Submersion, Text-Entwurf siehe unten. Der Projektinhaber schickt sie selbst ab.
 - **Vor einem Eintrag im App Store (auch nicht gelistet):** Erst wenn die Erlaubnis da ist. Ohne Erlaubnis bleibt es bei TestFlight, und wir entscheiden neu: Option 3 + 4 oder ganz ohne App Store.
 - **Vor dem ersten Release unabhängig davon:** Den vollen Text der GPL-3 als `LICENSE-GPL-3.0.txt` beilegen. Das ist noch offen laut `LICENSE`, und die Datei in `submersion-referenz/` enthält nur einen Kurzhinweis, nicht den vollen Text.

@@ -164,26 +164,39 @@ Future<void> runRestore(BuildContext context, WidgetRef ref) async {
   );
   if (ok != true || !context.mounted) return;
 
+  // Read before the database closes: afterwards the page may be gone.
+  final restart = ref.read(restartAppProvider);
+  final log = ref.read(diagnosticLogProvider);
   final result = await actions.restore(file.bytes);
-  await ref
-      .read(diagnosticLogProvider)
-      .log(backupLogCategory, LogLevel.info, 'restore: ${result.runtimeType}');
-  if (!context.mounted) return;
+  await log.log(
+    backupLogCategory,
+    LogLevel.info,
+    'restore: ${result.runtimeType}',
+  );
+  if (!context.mounted) {
+    // Replaced or tried: the closed database must be opened again (T46.8).
+    if (result is! RestoreRejected) restart();
+    return;
+  }
   switch (result) {
     case Restored():
-      final restart = ref.read(restartAppProvider);
       await tell(l10n.restoreDone);
       // The database was replaced: open it again with fresh providers.
       restart();
     case RestoreRejected(:final problem):
       await tell(problemText(problem));
     case RestoreFailed(:final error):
-      await ref
-          .read(diagnosticLogProvider)
-          .log(backupLogCategory, LogLevel.error, 'restore failed: $error');
-      // The database was closed for the attempt: open it again (K4, T46.8).
-      final restart = ref.read(restartAppProvider);
-      if (context.mounted) await tell(l10n.restoreFailed, offerLogs: true);
-      restart();
+      // The database was closed for the attempt: open it again (K4, T46.8),
+      // whatever happens below. The kind of error only, no paths.
+      try {
+        await log.log(
+          backupLogCategory,
+          LogLevel.error,
+          'restore failed: ${error.runtimeType}',
+        );
+        if (context.mounted) await tell(l10n.restoreFailed, offerLogs: true);
+      } finally {
+        restart();
+      }
   }
 }
