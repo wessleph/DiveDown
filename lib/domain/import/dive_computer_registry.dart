@@ -161,7 +161,8 @@ class DiveComputerRegistry {
 
     final known = session.known;
     if (known != null) {
-      final stored = known.serial;
+      // Stored before T47 as "" or "0": that is no serial either (T47.10).
+      final stored = normalizeSerial(known.serial);
       if (stored != null && serial == null) {
         // Known with a serial, but none this time: the device cannot prove
         // it is the same one, so the fingerprint stays (K3, T47.1).

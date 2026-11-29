@@ -60,7 +60,21 @@ Future<void> copyBeforeMigration(File database) async {
     await raf.close();
   }
   if (version <= 0 || version >= AppDatabase.latestSchemaVersion) return;
-  await database.copy(p.join(database.parent.path, beforeMigrationFileName));
+  // First a part file, then renamed: a copy that fails half-way (storage
+  // full) never replaces the last good one, and the app still opens; the
+  // migration itself runs in a transaction (review T47).
+  final target = p.join(database.parent.path, beforeMigrationFileName);
+  final part = File('$target.part');
+  try {
+    await database.copy(part.path);
+    await part.rename(target);
+  } on FileSystemException {
+    try {
+      if (part.existsSync()) await part.delete();
+    } on FileSystemException {
+      // Overwritten by the next copy.
+    }
+  }
 }
 
 /// Loads the bundled site catalogue when its version changed (T16.3, T8.7).

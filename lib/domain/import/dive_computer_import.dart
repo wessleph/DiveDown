@@ -104,7 +104,7 @@ class DiveComputerImport {
       }
     }
 
-    final stored = session.known?.serial;
+    final stored = normalizeSerial(session.known?.serial);
     return DownloadResult(
       session: session,
       dives: dives,
