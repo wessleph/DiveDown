@@ -401,6 +401,13 @@ void main() {
       expect(dive.maxTemperatureC, 25);
     });
 
+    test('T48.9 unchanged temperature keeps a stored max as it was', () {
+      final odd = imported.copyWith(minTemperatureC: 24, maxTemperatureC: 22);
+      final draft = ManualDiveDraft.fromDive(odd);
+      final dive = draft.toDive(diverId: 'diver-1', original: odd);
+      expect((dive.minTemperatureC, dive.maxTemperatureC), (24, 22));
+    });
+
     test('more oxygen in trimix: helium shrinks, the sum stays ≤ 100 %', () {
       final dive = _valid(
         duration: '1',

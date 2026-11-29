@@ -209,4 +209,35 @@ void main() {
       );
     });
   });
+
+  group('T48.8 what the filter must leave alone (review T48)', () {
+    for (final line in [
+      'avg 12.345 13.456',
+      'temp 21.500 22.250',
+      '/home/max failed: code 5',
+      'at 10:00:00.123456 read',
+      'fw 1.0.1234 ok',
+      'took 12.3456s',
+      '2026-11-29T10:00:00.000Z start',
+    ]) {
+      test(line, () {
+        final out = _clean(line, category: 'error');
+        if (line.startsWith('/home/')) {
+          expect(out, '[entfernt] failed: code 5');
+        } else {
+          expect(out, line);
+        }
+      });
+    }
+
+    test('still removed: pair with letters, decimal minutes, JSON serials', () {
+      expect(
+        _clean('at 27.812N 33.920E', category: 'import'),
+        'at [Ort entfernt]',
+      );
+      expect(_clean("at 27°48.7'N", category: 'import'), 'at [Ort entfernt]');
+      expect(_clean('{"serial":"12345678"}'), '{"serial":"••5678"}');
+      expect(_clean('Serial 87654321 ok'), 'Serial ••4321 ok');
+    });
+  });
 }
