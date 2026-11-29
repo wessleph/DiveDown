@@ -1103,3 +1103,8 @@ Werkzeug: `flutter drive` mit `test_driver/screenshots.dart` (`integrationDriver
 | T45.5 | von Hand | Workflow starten, Artefakt laden | fünf Bilder in der richtigen Größe, Inhalt lesbar und ohne private Daten | |
 
 Tests: `test/tool/screenshots_test.dart` (T45.1–T45.4).
+
+**Umgesetzt (2026-11-29), T44, T45.1–T45.4:**
+- [x] T44: `TARGETED_DEVICE_FAMILY = 1` in allen drei Konfigurationen von Runner, `UISupportedInterfaceOrientations~ipad` entfernt → T44.1, T44.2 grün.
+- [x] T45: Beispiel-Logbuch (Taucherin „Lena“, 14 erfundene Tauchgänge 2025/2026 an 8 Plätzen mit Profil alle 20 s, Druck, Temperatur, Bedingungen, Blei, Bewertung; 5 Ausrüstungsteile), Aufnahme-Ziel `integration_test/screenshots/app_store.dart` (feste Uhrzeit 02.12.2026 19:30, In-Memory-Datenbank), Treiber `test_driver/screenshots.dart`, `boot_simulator.sh` mit Namensfilter, `check_screenshots.sh`, Workflow `screenshots.yml` → T45.1–T45.4 grün; `flutter_driver` als direkte Entwicklungs-Abhängigkeit (SDK, war transitiv da).
+- Gesamt: `flutter test` 625/625, `flutter analyze` ohne Befund. Offen: T45.5 (Workflow läuft erst, wenn die Datei auf `main` ist; GitHub startet `workflow_dispatch` nur für Workflows auf dem Standard-Branch).
