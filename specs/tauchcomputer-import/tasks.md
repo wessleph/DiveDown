@@ -1244,3 +1244,15 @@ Tests: `test/l10n/plurals_test.dart` (T49.1), `test/features/logbook/manual_dive
 - Gesamt: `flutter test` 699/699, `flutter analyze` ohne Befund. Offen: Review (Phase 60).
 
 **Review (Phase 60, 2026-11-29, `review.md`, Abschnitt „Review T49“):** keine kritischen, keine wichtigen Befunde. share_plus geprüft: Android meldet `dismissed`/`success`, iOS `success`/`dismissed`, ein echtes Teilen zählt auf beiden als gesichert. Aus den Nice-to-haves übernommen: Vollbild schließt mit `canPop()`, sonst zum Tauchgang; Import-Reihenfolge von `load_error_card.dart`. Bleibt: Tests für die Navigation von „Logs an Entwickler senden“ und für Plural 0 und „1.234“ (Paket 3c, W20).
+
+## T50: Review Antigravity, Paket 3c (CI, Lieferkette, Rest; `review-antigravity.md`, 2026-11-29)
+
+| Nr. | Ausgangslage | Aktion | Erwartet | Status |
+|---|---|---|---|---|
+| T50.1 | Kotlin-Unit-Tests von App und Plugin (W19) | CI, Android-Job | laufen mit `./gradlew :app:testDebugUnitTest :libdivecomputer_plugin:testDebugUnitTest` | ✅ 2026-11-29: rot, laufen nie |
+| T50.2 | Flutter wird per Tag geklont (W19) | `install_flutter.sh` | Commit gegen `.github/flutter-commit.txt` geprüft (Tags lassen sich verschieben) | ✅ 2026-11-29: rot, keine Prüfung |
+| T50.3 | `ios-release.yml` (W19) | gelesen | prüft die `permission_handler`-Makros wie `ci.yml`; kein ungenutztes `--dart-define=GIT_SHA` | ✅ 2026-11-29: rot |
+| T50.4 | `contents: write`/`id-token: write` oben, `secrets['…']`, `toJSON(secrets)`, Bedingung mit `\|\| true`, `${{ github.ref_name }}`/`${{ inputs.* }}` in `run:` (W19) | Policy W3, W4, W5, W7 | jeweils gemeldet | ✅ 2026-11-29: rot, nicht erkannt |
+| T50.5 | `<uses-permission-sdk-23>` mit INTERNET; leeres `dataExtractionRules` (W19) | Manifest-Policy | M1 bzw. M5 | ✅ 2026-11-29: rot |
+
+Tests: `test/tool/workflow_policy_test.dart` (T50.1–T50.4), `test/tool/android_manifest_policy_test.dart` (T50.5).

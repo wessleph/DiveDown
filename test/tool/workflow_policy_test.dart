@@ -204,6 +204,96 @@ void main() {
     });
   });
 
+  group('T50.4 gaps in the policy check (review W19)', () {
+    test('W3 write permissions at the top, id-token anywhere', () {
+      expect(_rules(_good(permissions: 'permissions:\n  contents: write\n')), [
+        'W3',
+      ]);
+      expect(_rules(_good(permissions: 'permissions:\n  id-token: write\n')), [
+        'W3',
+      ]);
+    });
+
+    test('W4 secrets by index or as a whole', () {
+      final indexed = _good(
+        jobExtra: '    timeout-minutes: 30\n',
+        steps:
+            '''
+      - uses: actions/checkout@$_sha
+        with:
+          persist-credentials: false
+      - run: echo "\$A \$B"
+        env:
+          A: \${{ secrets['ASC_KEY_ID'] }}
+          B: \${{ toJSON(secrets) }}
+''',
+      );
+      expect(_rules(indexed), ['W4']);
+    });
+
+    test('W5 a guard that can be bypassed with || true', () {
+      final bypass = _good(
+        jobExtra: '''
+    environment: release
+    if: github.repository == 'wessleph/DiveDown' && (startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/main') || true
+    timeout-minutes: 30
+''',
+      );
+      expect(_rules(bypass), ['W5']);
+    });
+
+    test('W7 ref name and inputs inside run:', () {
+      final injected = _good(
+        steps:
+            '''
+      - uses: actions/checkout@$_sha
+        with:
+          persist-credentials: false
+      - run: echo "\${{ github.ref_name }}"
+      - run: echo "\${{ inputs.tag }}"
+''',
+      );
+      expect(_rules(injected), ['W7', 'W7']);
+    });
+  });
+
+  group('T50.1-T50.3 CI and release (review W19)', () {
+    File wf(String name) => File(p.join('.github', 'workflows', name));
+    YamlMap load(String name) =>
+        loadYaml(wf(name).readAsStringSync()) as YamlMap;
+    String text(String name) => wf(name).readAsStringSync();
+
+    test('T50.1 the Android job runs the Kotlin unit tests', () {
+      final android = (load('ci.yml')['jobs'] as YamlMap)['android'] as YamlMap;
+      expect(
+        android.toString(),
+        contains(
+          './gradlew :app:testDebugUnitTest '
+          ':libdivecomputer_plugin:testDebugUnitTest',
+        ),
+      );
+    });
+
+    test('T50.2 the Flutter clone is checked against a commit', () {
+      final script = File('tool/ci/install_flutter.sh').readAsStringSync();
+      expect(script, contains('.github/flutter-commit.txt'));
+      expect(script, contains('git -C "\$dir" rev-parse HEAD'));
+      expect(
+        File('.github/flutter-commit.txt').readAsStringSync().trim(),
+        matches(RegExp(r'^[0-9a-f]{40}$')),
+      );
+    });
+
+    test('T50.3 the release checks the permission macros too; no dead '
+        'GIT_SHA', () {
+      expect(
+        text('ios-release.yml'),
+        contains('Check permission_handler macros'),
+      );
+      expect(text('ios-release.yml'), isNot(contains('GIT_SHA')));
+    });
+  });
+
   group('T19.12 workflows in this repo', () {
     final dir = Directory('.github/workflows');
     File wf(String name) => File(p.join(dir.path, name));
