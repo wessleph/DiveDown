@@ -257,6 +257,79 @@ void main() {
     });
   });
 
+  group('T50.15 more gaps (review T50)', () {
+    String job(String steps, {String extra = '    timeout-minutes: 30\n'}) =>
+        _good(jobExtra: extra, steps: steps);
+    const checkout = '''
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+''';
+
+    test('upper case and other spellings', () {
+      expect(
+        _rules(
+          job('$checkout      - run: echo "\${{ SECRETS.ASC_KEY_ID }}"\n'),
+        ),
+        contains('W4'),
+      );
+      expect(
+        _rules(
+          job(
+            '$checkout      - run: echo "\${{ GitHub.Event.issue.title }}"\n',
+          ),
+        ),
+        contains('W7'),
+      );
+      expect(
+        _rules(
+          job(
+            "$checkout      - run: echo \"\${{ github['event'].issue.title }}\"\n",
+          ),
+        ),
+        contains('W7'),
+      );
+    });
+
+    test('secrets by expression, with spaces, bare, or inherited', () {
+      for (final expr in ["secrets[matrix.k]", "secrets [ 'X' ]", 'secrets']) {
+        expect(
+          _rules(
+            job(
+              '$checkout      - run: echo "\$A"\n        env:\n          A: \${{ $expr }}\n',
+            ),
+          ),
+          contains('W4'),
+          reason: expr,
+        );
+      }
+      final inherit = '''
+name: sample
+on:
+  push:
+permissions:
+  contents: read
+jobs:
+  call:
+    uses: ./.github/workflows/other.yml
+    secrets: inherit
+''';
+      expect(_rules(inherit), contains('W4'));
+    });
+
+    test('write permission on a job outside release; id-token in a comment '
+        'is no finding', () {
+      final writes = _good(
+        jobExtra: '    timeout-minutes: 30\n    permissions:\n      contents: write\n',
+      );
+      expect(_rules(writes), contains('W3'));
+      final comment = _good(
+        permissions: 'permissions:\n  contents: read # never id-token: write\n',
+      );
+      expect(_rules(comment), isNot(contains('W3')));
+    });
+  });
+
   group('T50.1-T50.3 CI and release (review W19)', () {
     File wf(String name) => File(p.join('.github', 'workflows', name));
     YamlMap load(String name) =>

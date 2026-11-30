@@ -55,4 +55,30 @@ void main() {
       expect(list.singleWhere((d) => d.durationS == 60).samples, hasLength(3));
     },
   );
+
+  test(
+    'T50.14 a flat bottom at max depth stays thin too (review T50)',
+    () async {
+      final db = newTestDatabase();
+      addTearDown(db.close);
+      final anna = await seedActiveDiver(db);
+      final repo = DriftDiveRepository(db);
+      await repo.save(
+        Dive(
+          diverId: anna.id!,
+          source: DiveSource.diveComputer,
+          start: DateTime.utc(2026, 9, 5, 8),
+          durationS: 3600,
+          maxDepthM: 18,
+          samples: [
+            for (var t = 0; t < 3600; t++)
+              DiveSample(timeS: t, depthM: t > 600 && t < 3000 ? 18 : 6),
+          ],
+        ),
+      );
+      final samples = (await repo.listForDiver(anna.id!)).single.samples;
+      expect(samples.length, lessThanOrEqualTo(121));
+      expect(samples.map((s) => s.timeS), contains(601));
+    },
+  );
 }
