@@ -554,6 +554,12 @@ class _DiveComputerScreenState extends ConsumerState<DiveComputerScreen> {
           ],
           const SizedBox(height: 12),
           reconnect(),
+          // T50.9 (ui-spec §5.7).
+          const SizedBox(height: 8),
+          TextButton(
+            onPressed: () => context.push(DiagnosticsScreen.path),
+            child: Text(l10n.sendLogs),
+          ),
         ],
       ),
       DownloadEnd.failed || DownloadEnd.cancelled => _message(

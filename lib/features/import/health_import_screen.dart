@@ -4,6 +4,7 @@ import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../app/bottom_action.dart';
 import '../../app/providers.dart';
@@ -13,6 +14,7 @@ import '../../domain/import/health_import.dart';
 import '../../domain/import/import_service.dart';
 import '../../domain/import/imported_dive.dart';
 import '../../l10n/app_localizations.dart';
+import '../settings/diagnostics_screen.dart';
 import 'import_preview.dart';
 
 /// Dives of the Apple Watch from Apple Health (ui-spec §5.10, T6.8, T6.9):
@@ -224,6 +226,14 @@ class _HealthImportScreenState extends ConsumerState<HealthImportScreen> {
               icon: Icons.error_outline,
               color: theme.colorScheme.error,
               lines: [l10n.healthFailed],
+            ),
+            // T50.9 (ui-spec §4).
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton(
+                onPressed: () => context.push(DiagnosticsScreen.path),
+                child: Text(l10n.sendLogs),
+              ),
             ),
           ],
           if (!_searching && result != null && result.dives.isEmpty) ...[
