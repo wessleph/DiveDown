@@ -39,14 +39,21 @@ class PolicyViolation {
 const releaseRepository = 'wessleph/DiveDown';
 
 final _pinned = RegExp(r'^[^@\s]+@[0-9a-f]{40}$');
+// Expressions are case-insensitive in GitHub Actions (T50.15).
 final _secret = RegExp(
-  r'''secrets(?:\.([A-Za-z_][A-Za-z0-9_]*)|\[\s*['"]([A-Za-z_][A-Za-z0-9_]*)['"]\s*\])''',
+  r'''\bsecrets\s*(?:\.\s*([A-Za-z_][A-Za-z0-9_]*)|\[\s*['"]([A-Za-z_][A-Za-z0-9_]*)['"]\s*\])''',
+  caseSensitive: false,
 );
 
-/// `toJSON(secrets)` and similar: every secret at once (T50.4).
-final _allSecrets = RegExp(r'\(\s*secrets\s*\)');
+/// Every secret at once or chosen at run time: `toJSON(secrets)`,
+/// `${{ secrets }}`, `secrets[matrix.k]` (T50.4, T50.15).
+final _allSecrets = RegExp(
+  r'''\(\s*secrets\s*\)|\$\{\{\s*secrets\s*\}\}|\bsecrets\s*\[\s*[^'"\s]''',
+  caseSensitive: false,
+);
 final _injection = RegExp(
-  r'\$\{\{[^}]*\b(github\.event\.|github\.head_ref|github\.ref_name|inputs\.)',
+  r'''\$\{\{[^}]*\b(github\s*\.\s*(event\b|head_ref|ref_name)|github\s*\[\s*['"](event|head_ref|ref_name)['"]|inputs\s*\.)''',
+  caseSensitive: false,
 );
 
 const _ref =
@@ -88,9 +95,8 @@ List<PolicyViolation> checkWorkflow(String fileName, String source) {
       )) {
     add('W3', fileName, 'write permission at the top');
   }
-  if (source.contains(RegExp(r'id-token:\s*write'))) {
-    add('W3', fileName, 'id-token: write');
-  }
+  // From the parsed YAML, so a comment is no finding (T50.15).
+  if (_grants(doc, 'id-token')) add('W3', fileName, 'id-token: write');
 
   // W4: secrets outside jobs (workflow-level env).
   for (final name in _secretsIn(doc['env'])) {
@@ -107,9 +113,20 @@ List<PolicyViolation> checkWorkflow(String fileName, String source) {
     if (job['permissions'] == 'write-all') {
       add('W3', where, 'permissions: write-all');
     }
-
     final environment = _environmentName(job['environment']);
-    final secrets = _secretsIn(job).toSet();
+    final jobPermissions = job['permissions'];
+    if (environment != 'release' &&
+        jobPermissions is YamlMap &&
+        jobPermissions.entries.any(
+          (e) => e.key != 'id-token' && e.value.toString() == 'write',
+        )) {
+      add('W3', where, 'write permission outside release');
+    }
+    final secrets = {
+      ..._secretsIn(job),
+      // A reusable workflow call that passes every secret (T50.15).
+      if (job['secrets'] == 'inherit') '*',
+    };
     if (secrets.isNotEmpty) {
       if (environment != 'release') {
         add('W4', where, 'secrets ${secrets.join(', ')} outside release');
@@ -210,3 +227,16 @@ Iterable<String> _secretsIn(Object? node) sync* {
       }
   }
 }
+
+/// Whether some `permissions:` below [node] grants [scope] `write`.
+bool _grants(Object? node, String scope) => switch (node) {
+  YamlMap m => m.entries.any(
+    (e) =>
+        (e.key == 'permissions' &&
+            e.value is YamlMap &&
+            (e.value as YamlMap)[scope]?.toString() == 'write') ||
+        _grants(e.value, scope),
+  ),
+  YamlList l => l.any((e) => _grants(e, scope)),
+  _ => false,
+};

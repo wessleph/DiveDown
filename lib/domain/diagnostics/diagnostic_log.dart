@@ -2,7 +2,6 @@
 
 enum LogLevel { debug, info, warn, error }
 
-/// One line of the diagnostic log.
 /// Log categories of the app (security.md A4); the filter in
 /// `data/diagnostics/log_sanitizer.dart` keeps only these and the plugin's.
 /// Here, so features need nothing from `data/` (T50.8).
@@ -14,6 +13,7 @@ const errorLogCategory = 'error';
 /// Counts of the Apple Health import, never values (T6.12, T46.5).
 const healthLogCategory = 'health';
 
+/// One line of the diagnostic log.
 class LogEntry {
   const LogEntry({
     required this.time,

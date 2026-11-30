@@ -221,6 +221,9 @@ class _DiverGroup extends ConsumerWidget {
     if (text == null || !context.mounted) return;
     final start = int.parse(text.trim());
     final container = ProviderScope.containerOf(context, listen: false);
+    // Read before any await: the page may be gone afterwards (review T50).
+    final numbering = ref.read(diveNumberingProvider);
+    final divers = ref.read(diverRepositoryProvider);
     final delta = start - diver.firstDiveNumber;
     if (delta == 0) return;
 
@@ -275,13 +278,9 @@ class _DiverGroup extends ConsumerWidget {
         ),
       );
       if (ok != true) return;
-      await ref
-          .read(diveNumberingProvider)
-          .shiftNumbers(diver.id!, delta, firstDiveNumber: start);
+      await numbering.shiftNumbers(diver.id!, delta, firstDiveNumber: start);
     } else {
-      await ref
-          .read(diverRepositoryProvider)
-          .update(diver.copyWith(firstDiveNumber: start));
+      await divers.update(diver.copyWith(firstDiveNumber: start));
     }
     container
       ..invalidate(activeDiverProvider)

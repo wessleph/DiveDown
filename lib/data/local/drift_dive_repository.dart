@@ -316,12 +316,14 @@ class DriftDiveRepository implements DiveRepository, DiveNumbering {
             ' SELECT dive_id, time_s, depth_m,'
             '  ROW_NUMBER() OVER w AS rn,'
             '  COUNT(*) OVER (PARTITION BY dive_id) AS n,'
-            '  MAX(depth_m) OVER (PARTITION BY dive_id) AS deepest'
+            // Only the first deepest point: a flat bottom stays thin.
+            '  ROW_NUMBER() OVER (PARTITION BY dive_id'
+            '   ORDER BY depth_m DESC, time_s) AS deep_rn'
             ' FROM dive_samples WHERE dive_id IN ($marks)'
             ' WINDOW w AS (PARTITION BY dive_id ORDER BY time_s)'
             ') WHERE (rn - 1) % MAX(1, (n + ${sparklinePoints - 2}) / '
             '${sparklinePoints - 1}) = 0'
-            ' OR rn = n OR depth_m = deepest'
+            ' OR rn = n OR deep_rn = 1'
             ' ORDER BY dive_id, time_s',
             variables: [for (final id in chunk) Variable.withString(id)],
             readsFrom: {_db.diveSamples},
