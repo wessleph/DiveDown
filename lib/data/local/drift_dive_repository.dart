@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:clock/clock.dart';
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
@@ -71,6 +73,9 @@ class DriftDiverRepository implements DiverRepository {
     ];
   }
 }
+
+/// Points per dive in the logbook sparkline (T50.12).
+const sparklinePoints = 120;
 
 class DriftDiveRepository implements DiveRepository, DiveNumbering {
   DriftDiveRepository(this._db);
@@ -289,24 +294,41 @@ class DriftDiveRepository implements DiveRepository, DiveNumbering {
   }
 
   /// Time and depth only, for the logbook sparklines (ui-spec §5.2, T21.14).
+  /// Thinned in SQLite to about [sparklinePoints] per dive, always with the
+  /// first, the last and the deepest sample (T50.12): a long logbook would
+  /// otherwise hold every sample of every dive in memory.
   Future<Map<String, List<DiveSample>>> _loadProfiles(List<String> ids) async {
     if (ids.isEmpty) return const {};
-    final t = _db.diveSamples;
-    final rows =
-        await (_db.selectOnly(t)
-              ..addColumns([t.diveId, t.timeS, t.depthM])
-              ..where(t.diveId.isIn(ids))
-              ..orderBy([
-                OrderingTerm.asc(t.diveId),
-                OrderingTerm.asc(t.timeS),
-              ]))
-            .get();
     final out = <String, List<DiveSample>>{};
-    for (final r in rows) {
-      final String id = r.read(t.diveId)!;
-      (out[id] ??= []).add(
-        DiveSample(timeS: r.read(t.timeS)!, depthM: r.read(t.depthM)!),
-      );
+    // SQLite allows 32,766 variables; chunks keep far below.
+    for (var from = 0; from < ids.length; from += 500) {
+      final chunk = ids.sublist(from, math.min(from + 500, ids.length));
+      final marks = List.filled(chunk.length, '?').join(', ');
+      final rows = await _db
+          .customSelect(
+            'SELECT dive_id, time_s, depth_m FROM ('
+            ' SELECT dive_id, time_s, depth_m,'
+            '  ROW_NUMBER() OVER w AS rn,'
+            '  COUNT(*) OVER (PARTITION BY dive_id) AS n,'
+            '  MAX(depth_m) OVER (PARTITION BY dive_id) AS deepest'
+            ' FROM dive_samples WHERE dive_id IN ($marks)'
+            ' WINDOW w AS (PARTITION BY dive_id ORDER BY time_s)'
+            ') WHERE (rn - 1) % MAX(1, (n + ${sparklinePoints - 2}) / '
+            '${sparklinePoints - 1}) = 0'
+            ' OR rn = n OR depth_m = deepest'
+            ' ORDER BY dive_id, time_s',
+            variables: [for (final id in chunk) Variable.withString(id)],
+            readsFrom: {_db.diveSamples},
+          )
+          .get();
+      for (final r in rows) {
+        (out[r.read<String>('dive_id')] ??= []).add(
+          DiveSample(
+            timeS: r.read<int>('time_s'),
+            depthM: r.read<double>('depth_m'),
+          ),
+        );
+      }
     }
     return out;
   }
