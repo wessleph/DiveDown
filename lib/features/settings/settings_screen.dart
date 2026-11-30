@@ -193,11 +193,13 @@ class _DiverGroup extends ConsumerWidget {
         validate: (v) => v.trim().isEmpty ? l10n.welcomeNameMissing : null,
       ),
     );
-    if (name == null) return;
+    if (name == null || !context.mounted) return;
+    // The page may be gone after the await; a dead ref throws (W14).
+    final container = ProviderScope.containerOf(context, listen: false);
     await ref
         .read(diverRepositoryProvider)
         .update(diver.copyWith(name: name.trim()));
-    ref.invalidate(activeDiverProvider);
+    container.invalidate(activeDiverProvider);
   }
 
   Future<void> _startNumber(BuildContext context, WidgetRef ref) async {
@@ -218,6 +220,7 @@ class _DiverGroup extends ConsumerWidget {
     );
     if (text == null || !context.mounted) return;
     final start = int.parse(text.trim());
+    final container = ProviderScope.containerOf(context, listen: false);
     final delta = start - diver.firstDiveNumber;
     if (delta == 0) return;
 
@@ -280,9 +283,10 @@ class _DiverGroup extends ConsumerWidget {
           .read(diverRepositoryProvider)
           .update(diver.copyWith(firstDiveNumber: start));
     }
-    ref.invalidate(activeDiverProvider);
-    ref.invalidate(numbersFollowDatesProvider);
-    ref.refreshDives();
+    container
+      ..invalidate(activeDiverProvider)
+      ..invalidate(numbersFollowDatesProvider);
+    refreshDivesIn(container);
   }
 
   Future<void> _renumber(BuildContext context, WidgetRef ref) async {
@@ -305,11 +309,12 @@ class _DiverGroup extends ConsumerWidget {
     );
     if (ok != true || !context.mounted) return;
     final messenger = ScaffoldMessenger.of(context);
+    final container = ProviderScope.containerOf(context, listen: false);
     final count = await ref
         .read(diveNumberingProvider)
         .renumberByDate(diver.id!, start: diver.firstDiveNumber);
-    ref.invalidate(numbersFollowDatesProvider);
-    ref.refreshDives();
+    container.invalidate(numbersFollowDatesProvider);
+    refreshDivesIn(container);
     messenger.showSnackBar(
       SnackBar(content: Text(l10n.settingsRenumbered(count))),
     );
@@ -509,11 +514,15 @@ class _Devices extends ConsumerWidget {
                     ],
                   ),
                 );
-                if (ok != true) return;
+                if (ok != true || !context.mounted) return;
+                final container = ProviderScope.containerOf(
+                  context,
+                  listen: false,
+                );
                 await ref
                     .read(diveComputerRepositoryProvider)
                     .forget(computer.id);
-                ref.invalidate(knownComputersProvider);
+                container.invalidate(knownComputersProvider);
               },
             ),
           ),

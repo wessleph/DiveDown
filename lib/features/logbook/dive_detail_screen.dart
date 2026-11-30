@@ -60,8 +60,8 @@ class DiveDetailScreen extends ConsumerWidget {
     // The snackbar outlives this screen, so it must not use [ref].
     final container = ProviderScope.containerOf(context, listen: false);
     await repository.delete(diveId);
-    ref.refreshDives();
     if (!context.mounted) return;
+    ref.refreshDives();
     context.go(LogbookScreen.path);
     // Soft delete makes the undo possible (ADR 0004).
     messenger.showSnackBar(
