@@ -1259,8 +1259,9 @@ Tests: `test/l10n/plurals_test.dart` (T49.1), `test/features/logbook/manual_dive
 | T50.8 | `lib/features/` (W18, design.md §2) | Imports | nichts aus `data/` außer den zwei begründeten Ausnahmen (Sicherungs-Typen, Foto-Lader); Log-Kategorien kommen aus der Domäne | ✅ 2026-11-30: rot, `data/diagnostics` in 5 Dateien |
 | T50.9 | Verbindung zum Tauchcomputer abgebrochen; Apple Health nicht lesbar; FIT-Datei unerwartet nicht lesbar oder Zeitüberschreitung (W12, ui-spec §4, §5.7, §5.8) | Fehleranzeige | zusätzlich „Logs an Entwickler senden“; nicht bei „zu groß“ und „kein Tauchgang“ | ✅ 2026-11-30: rot, fehlt |
 | T50.10 | Import-Vorschau, „importieren“ läuft (W13.6) | Auswahl | Kästchen gesperrt, bis gespeichert ist | ✅ 2026-11-30: rot, bedienbar |
+| T50.11 | Text in `primary`, `onSurfaceMuted`, `onSurface` auf `surfaceTint`, `surface`, `surfaceRaised`, hell und dunkel (W15) | Kontrast | jeweils ≥ 4,5 : 1 (WCAG AA) | ✅ 2026-11-30: rot, hell `primary` auf `surfaceTint` 4,30 : 1 |
 
-Tests: `test/tool/workflow_policy_test.dart` (T50.1–T50.4), `test/tool/android_manifest_policy_test.dart` (T50.5), `test/tool/provenance_test.dart` (T50.6–T50.8), `dive_computer_screen_test`, `health_import_test`, `fit_import_test` (T50.9), `test/features/save_failure_test.dart` (T50.10).
+Tests: `test/tool/workflow_policy_test.dart` (T50.1–T50.4), `test/tool/android_manifest_policy_test.dart` (T50.5), `test/tool/provenance_test.dart` (T50.6–T50.8), `dive_computer_screen_test`, `health_import_test`, `fit_import_test` (T50.9), `test/features/save_failure_test.dart` (T50.10), `test/app/theme_test.dart` (T50.11).
 
 **Umgesetzt (2026-11-29), T50.1–T50.5:**
 - [x] `ci.yml`, Android-Job: Schritt „Kotlin unit tests“ (`:app:testDebugUnitTest`, `:libdivecomputer_plugin:testDebugUnitTest`) → T50.1 grün; damit laufen auch die Kotlin-Tests aus T46.4, T48.1, T48.5 zum ersten Mal.

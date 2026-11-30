@@ -123,4 +123,33 @@ void main() {
     expect(shape?.side.color, const Color(0xFFD6E7E8));
     expect(theme.cardTheme.elevation, 0);
   });
+
+  test('T50.11 text on surfaceTint meets WCAG AA 4.5:1 (W15)', () {
+    double ratio(Color a, Color b) {
+      final (x, y) = (a.computeLuminance(), b.computeLuminance());
+      final (hi, lo) = x > y ? (x, y) : (y, x);
+      return (hi + 0.05) / (lo + 0.05);
+    }
+
+    for (final theme in [buildLightTheme(), buildDarkTheme()]) {
+      final dive = theme.extension<DiveColors>()!;
+      for (final (name, color) in [
+        ('primary', theme.colorScheme.primary),
+        ('onSurfaceMuted', dive.onSurfaceMuted),
+        ('onSurface', theme.colorScheme.onSurface),
+      ]) {
+        for (final (bgName, bg) in [
+          ('surfaceTint', dive.surfaceTint),
+          ('surface', theme.colorScheme.surface),
+          ('surfaceRaised', dive.surfaceRaised),
+        ]) {
+          expect(
+            ratio(color, bg),
+            greaterThanOrEqualTo(4.5),
+            reason: '${theme.brightness.name}: $name on $bgName',
+          );
+        }
+      }
+    }
+  });
 }
