@@ -222,7 +222,8 @@ class ShareCardLayout {
   /// The stored text; anything unreadable gives the default.
   static ShareCardLayout decode(String? text) {
     final parts = (text ?? '').split(',').map(double.tryParse).toList();
-    if (parts.length != 4 || parts.contains(null)) {
+    // NaN survives clamp, so it is no layout either (T50.13).
+    if (parts.length != 4 || parts.any((v) => v == null || !v.isFinite)) {
       return const ShareCardLayout();
     }
     return ShareCardLayout._clamped(

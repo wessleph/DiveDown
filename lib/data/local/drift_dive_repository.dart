@@ -265,9 +265,15 @@ class DriftDiveRepository implements DiveRepository, DiveNumbering {
 
   @override
   Future<List<Dive>> listWithTanksForDiver(String diverId) async {
-    final rows = await (_db.select(
-      _db.dives,
-    )..where((t) => t.diverId.equals(diverId) & t.deletedAt.isNull())).get();
+    final rows =
+        await (_db.select(_db.dives)
+              ..where((t) => t.diverId.equals(diverId) & t.deletedAt.isNull())
+              // Newest first, like listForDiver (T50.13).
+              ..orderBy([
+                (t) => OrderingTerm.desc(t.startLocal),
+                (t) => OrderingTerm.desc(t.diveNumber),
+              ]))
+            .get();
     if (rows.isEmpty) return const [];
     // One query for the tanks of all dives.
     final tankRows =

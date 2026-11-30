@@ -227,7 +227,8 @@ class _ProfileChartState extends ConsumerState<ProfileChart> {
               label: Text(_label(layer, l10n)),
               selected: on.contains(layer),
               onSelected: (_) => _toggle(layer, l10n),
-              showCheckmark: false,
+              // On/off by a tick too, not by colour alone (T50.13, ui-spec §7).
+              showCheckmark: true,
             ),
         ],
       ),
