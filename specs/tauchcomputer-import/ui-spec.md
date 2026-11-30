@@ -20,8 +20,8 @@ Gewählt aus zwei Entwürfen („Tiefsee“ dunkel, „Riff“ hell) am 2026-11-
 | `surfaceTint` | `#DDEFF0` | `#123139` | nur Fläche (Verlauf im Detail-Kopf); darauf nur Text in `onSurface` |
 | `outline` | `#D6E7E8` | `#21393F` | Kartenränder, Trennlinien, Gitter |
 | `onSurface` | `#13303A` | `#E3F1F2` | Text |
-| `onSurfaceMuted` | `#55727A` | `#9BB5BA` | Nebentext |
-| `primary` | `#0B7A80` | `#4CC9CE` | Aktionen, aktive Navigation, Nummern, Tiefenkurve |
+| `onSurfaceMuted` | `#4A666E` (bis 2026-11-29 `#55727A`) | `#9BB5BA` | Nebentext |
+| `primary` | `#0A6D72` (bis 2026-11-29 `#0B7A80`; Kontrast auf `surfaceTint` ≥ 4,5 : 1, T50.11) | `#4CC9CE` | Aktionen, aktive Navigation, Nummern; die Tiefenkurve (`depth`) bleibt `#0B7A80` |
 | `accent` | `#B9412A` | `#FF8D6E` | Koralle: Knopf „Manuell eintragen“, Luft im Diagramm |
 | `depth` | = `primary` | = `primary` | Tiefenkurve, Sparkline |
 | `temperature` | `#A35C00` | `#F2B14C` | Temperaturkurve (Bernstein) |

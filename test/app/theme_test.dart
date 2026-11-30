@@ -18,7 +18,7 @@ void main() {
     test('maps the colour tokens onto the ColorScheme', () {
       expect(scheme.surface, const Color(0xFFF2F8F8));
       expect(scheme.onSurface, const Color(0xFF13303A));
-      expect(scheme.primary, const Color(0xFF0B7A80));
+      expect(scheme.primary, const Color(0xFF0A6D72));
       expect(scheme.error, const Color(0xFFB42318));
     });
 
@@ -27,7 +27,7 @@ void main() {
       expect(dive!.surfaceRaised, const Color(0xFFFFFFFF));
       expect(dive.surfaceTint, const Color(0xFFDDEFF0));
       expect(dive.outline, const Color(0xFFD6E7E8));
-      expect(dive.onSurfaceMuted, const Color(0xFF55727A));
+      expect(dive.onSurfaceMuted, const Color(0xFF4A666E));
       expect(dive.accent, const Color(0xFFB9412A));
       expect(dive.depth, const Color(0xFF0B7A80));
       expect(dive.temperature, const Color(0xFFA35C00));
