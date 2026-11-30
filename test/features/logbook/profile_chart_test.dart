@@ -379,4 +379,12 @@ void main() {
     ]);
     expect(rows.map((s) => s.timeS), [0, 63, 126, 182]);
   });
+
+  testWidgets('T50.13 layer chips show on/off by a tick, not colour alone '
+      '(W15)', (tester) async {
+    await _open(tester, exampleDive);
+    final chips = tester.widgetList<FilterChip>(find.byType(FilterChip));
+    expect(chips, isNotEmpty);
+    expect(chips.map((c) => c.showCheckmark), everyElement(isTrue));
+  });
 }

@@ -1261,8 +1261,9 @@ Tests: `test/l10n/plurals_test.dart` (T49.1), `test/features/logbook/manual_dive
 | T50.10 | Import-Vorschau, „importieren“ läuft (W13.6) | Auswahl | Kästchen gesperrt, bis gespeichert ist | ✅ 2026-11-30: rot, bedienbar |
 | T50.11 | Text in `primary`, `onSurfaceMuted`, `onSurface` auf `surfaceTint`, `surface`, `surfaceRaised`, hell und dunkel (W15) | Kontrast | jeweils ≥ 4,5 : 1 (WCAG AA) | ✅ 2026-11-30: rot, hell `primary` auf `surfaceTint` 4,30 : 1 |
 | T50.12 | Tauchgang mit 3.600 Samples (1 h, jede Sekunde) und ein kurzer mit 3 (W16) | Logbuch-Liste laden | höchstens 121 Punkte je Tauchgang, mit Anfang, Ende und tiefstem Punkt, zeitlich sortiert; kurze Profile ganz | ✅ 2026-11-30: rot, 3.600 |
+| T50.13 | Teilen-Layout `NaN,…`/`…,Infinity,…` (N3); Liste für die Statistik (N4); Ebenen-Chips im Profil (W15.2) | lesen bzw. anzeigen | Standard-Layout; neueste zuerst wie `listForDiver`; Chips mit Häkchen, nicht nur Farbe | ✅ 2026-11-30: rot |
 
-Tests: `test/tool/workflow_policy_test.dart` (T50.1–T50.4), `test/tool/android_manifest_policy_test.dart` (T50.5), `test/tool/provenance_test.dart` (T50.6–T50.8), `dive_computer_screen_test`, `health_import_test`, `fit_import_test` (T50.9), `test/features/save_failure_test.dart` (T50.10), `test/app/theme_test.dart` (T50.11), `test/data/local/list_profile_test.dart` (T50.12).
+Tests: `test/tool/workflow_policy_test.dart` (T50.1–T50.4), `test/tool/android_manifest_policy_test.dart` (T50.5), `test/tool/provenance_test.dart` (T50.6–T50.8), `dive_computer_screen_test`, `health_import_test`, `fit_import_test` (T50.9), `test/features/save_failure_test.dart` (T50.10), `test/app/theme_test.dart` (T50.11), `test/data/local/list_profile_test.dart` (T50.12), `share_card_test`, `dive_repository_test`, `profile_chart_test` (T50.13).
 
 **Umgesetzt (2026-11-29), T50.1–T50.5:**
 - [x] `ci.yml`, Android-Job: Schritt „Kotlin unit tests“ (`:app:testDebugUnitTest`, `:libdivecomputer_plugin:testDebugUnitTest`) → T50.1 grün; damit laufen auch die Kotlin-Tests aus T46.4, T48.1, T48.5 zum ersten Mal.
