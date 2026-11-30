@@ -175,9 +175,17 @@ class BleScanner: NSObject, CBCentralManagerDelegate {
         onDeviceDiscovered?(device)
     }
 
+    /// A real Suunto Ocean advertises "S19 hhhh LE" (libdc_wrapper.c, T48.5).
+    static func isSuuntoOceanName(_ lowercased: String) -> Bool {
+        let parts = lowercased.split(separator: " ", omittingEmptySubsequences: false)
+        return parts.count == 3 && parts[0] == "s19" && parts[2] == "le"
+            && parts[1].count == 4 && parts[1].allSatisfy(\.isHexDigit)
+    }
+
     // DiveDown: dive computers libdivecomputer cannot read (ui-spec §5.6).
     static func unsupportedProduct(_ advertisedName: String) -> String? {
         let name = advertisedName.trimmingCharacters(in: .whitespaces).lowercased()
+        if isSuuntoOceanName(name) { return "Ocean" }
         for product in ["Ocean", "Nautic"] {
             let p = product.lowercased()
             if name == p || name == "suunto \(p)" || name.hasPrefix("suunto \(p) ") {

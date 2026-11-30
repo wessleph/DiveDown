@@ -198,8 +198,10 @@ class ImportService {
         siteCatalogueId: old.siteName != null
             ? old.siteCatalogueId
             : fresh.siteCatalogueId,
-        siteLat: old.siteLat ?? fresh.siteLat,
-        siteLon: old.siteLon ?? fresh.siteLon,
+        // Coordinates belong to the name: a named site keeps its own,
+        // also none, instead of another place's (T48.4).
+        siteLat: old.siteName != null ? old.siteLat : fresh.siteLat,
+        siteLon: old.siteName != null ? old.siteLon : fresh.siteLon,
         diveComputerId: fresh.diveComputerId,
         source: fresh.source,
         sourceId: fresh.sourceId,

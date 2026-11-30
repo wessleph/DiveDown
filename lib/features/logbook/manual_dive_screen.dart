@@ -13,11 +13,11 @@ import '../../domain/sites/site_suggestions.dart';
 import '../../l10n/app_localizations.dart';
 import '../settings/equipment_edit_screen.dart';
 import '../settings/equipment_texts.dart';
+import '../common/save_failed_dialog.dart';
 import 'dive_detail_screen.dart';
 import 'dive_texts.dart';
 import 'logbook_screen.dart';
 import 'site_field.dart';
-import '../common/save_failed_dialog.dart';
 
 /// Manuell eintragen / Bearbeiten (ui-spec §5.4).
 class ManualDiveScreen extends ConsumerStatefulWidget {
@@ -609,6 +609,7 @@ class _ManualDiveScreenState extends ConsumerState<ManualDiveScreen> {
       String label, {
       bool required = false,
       bool decimal = false,
+      bool signed = false,
     }) {
       final error = _errors[f];
       return Padding(
@@ -617,7 +618,7 @@ class _ManualDiveScreenState extends ConsumerState<ManualDiveScreen> {
           controller: _controllers[f],
           focusNode: _focus[f],
           keyboardType: decimal
-              ? const TextInputType.numberWithOptions(decimal: true)
+              ? TextInputType.numberWithOptions(decimal: true, signed: signed)
               : TextInputType.number,
           textInputAction: TextInputAction.next,
           onChanged: (_) => _changed(),
@@ -738,6 +739,8 @@ class _ManualDiveScreenState extends ConsumerState<ManualDiveScreen> {
                     ManualDiveField.temperature,
                     l10n.fieldTemperature,
                     decimal: true,
+                    // Down to −5 °C: iOS shows the minus only so (T49.2).
+                    signed: true,
                   ),
                   field(
                     ManualDiveField.tankVolume,

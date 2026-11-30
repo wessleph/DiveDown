@@ -60,4 +60,19 @@ void main() {
     expect((result as PickFailed).reason, FileImportFailure.unreadable);
     expect(outside.existsSync(), isTrue);
   });
+
+  test('T48.6 a message that is no map: unreadable, no crash (W11)', () async {
+    expect(
+      ChannelSharedFiles.decode('nonsense'),
+      isA<PickFailed>().having(
+        (f) => f.reason,
+        'reason',
+        FileImportFailure.unreadable,
+      ),
+    );
+    expect(
+      ChannelSharedFiles.decode({'name': 7, 'bytes': 'x'}),
+      isA<PickFailed>(),
+    );
+  });
 }

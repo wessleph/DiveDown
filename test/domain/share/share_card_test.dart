@@ -268,6 +268,10 @@ void main() {
       for (final broken in [null, '', 'kaputt', '1,2', 'a,b,c,d']) {
         _expectLayout(ShareCardLayout.decode(broken));
       }
+      // T50.13 (review N3): NaN and infinity are no layout either.
+      for (final broken in ['NaN,1,0.5,0.5', '1,Infinity,0.5,0.5']) {
+        _expectLayout(ShareCardLayout.decode(broken));
+      }
       // Stored by a hand-edited or newer app: still kept in range.
       _expectLayout(
         ShareCardLayout.decode('9,9,9,9'),

@@ -223,8 +223,8 @@ abstract class AppLocalizations {
   /// No description provided for @diagnosticsMore.
   ///
   /// In de, this message translates to:
-  /// **'… {count} weitere Zeilen'**
-  String diagnosticsMore(String count);
+  /// **'{count, plural, =1{… 1 weitere Zeile} other{… {count} weitere Zeilen}}'**
+  String diagnosticsMore(int count);
 
   /// No description provided for @diagnosticsShare.
   ///
@@ -295,7 +295,7 @@ abstract class AppLocalizations {
   /// No description provided for @restoreSummary.
   ///
   /// In de, this message translates to:
-  /// **'Sicherung vom {date} · {count} Tauchgänge'**
+  /// **'{count, plural, =1{Sicherung vom {date} · 1 Tauchgang} other{Sicherung vom {date} · {count} Tauchgänge}}'**
   String restoreSummary(String date, int count);
 
   /// No description provided for @restoreReplaceInfo.
@@ -424,6 +424,12 @@ abstract class AppLocalizations {
   /// **'Aus #{from}–#{to} werden #{newFrom}–#{newTo}.'**
   String settingsShiftBody(int from, int to, int newFrom, int newTo);
 
+  /// No description provided for @settingsShiftBelowOne.
+  ///
+  /// In de, this message translates to:
+  /// **'Dann bekäme Tauchgang #{number} die Nummer {newNumber}. Wähle als Start mindestens {minStart}.'**
+  String settingsShiftBelowOne(int number, String newNumber, int minStart);
+
   /// No description provided for @settingsShift.
   ///
   /// In de, this message translates to:
@@ -451,7 +457,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsRenumbered.
   ///
   /// In de, this message translates to:
-  /// **'{count} Tauchgänge neu nummeriert'**
+  /// **'{count, plural, =1{1 Tauchgang neu nummeriert} other{{count} Tauchgänge neu nummeriert}}'**
   String settingsRenumbered(int count);
 
   /// No description provided for @settingsNoDevices.
@@ -649,7 +655,7 @@ abstract class AppLocalizations {
   /// No description provided for @durationSpoken.
   ///
   /// In de, this message translates to:
-  /// **'{minutes} Minuten'**
+  /// **'{minutes, plural, =1{1 Minute} other{{minutes} Minuten}}'**
   String durationSpoken(int minutes);
 
   /// No description provided for @sourceDiveComputer.
@@ -729,6 +735,18 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Diesen Tauchgang gibt es nicht mehr.'**
   String get detailNotFound;
+
+  /// No description provided for @detailLoadError.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Tauchgang konnte nicht geladen werden.'**
+  String get detailLoadError;
+
+  /// No description provided for @diagnosticsReadError.
+  ///
+  /// In de, this message translates to:
+  /// **'Das Protokoll konnte nicht gelesen werden.'**
+  String get diagnosticsReadError;
 
   /// No description provided for @metricMaxDepth.
   ///

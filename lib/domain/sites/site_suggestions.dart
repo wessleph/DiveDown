@@ -177,9 +177,14 @@ const _plain = {
   'ž': 'z',
 };
 
-String _cut(String name) => name.length <= maxSiteNameLength
-    ? name
-    : name.substring(0, maxSiteNameLength);
+/// Never cuts an emoji or other surrogate pair in half (N2).
+String _cut(String name) {
+  if (name.length <= maxSiteNameLength) return name;
+  var end = maxSiteNameLength;
+  final last = name.codeUnitAt(end - 1);
+  if (last >= 0xD800 && last <= 0xDBFF) end--;
+  return name.substring(0, end);
+}
 
 /// 0 = name starts with [query], 1 = a word starts with it, null = no match.
 int? _matchRank(String normalizedName, String query) {
@@ -203,7 +208,8 @@ double _distanceKm(GeoPoint a, double lat, double lon) {
       math.cos(rad(a.lat)) *
           math.cos(rad(lat)) *
           math.pow(math.sin(dLon / 2), 2);
-  return 2 * r * math.asin(math.sqrt(h));
+  // Rounding can push h just above 1 for antipodes; asin would be NaN (N2).
+  return 2 * r * math.asin(math.sqrt(h.clamp(0.0, 1.0)));
 }
 
 /// Searches own names and the catalogue. Build once per catalogue version

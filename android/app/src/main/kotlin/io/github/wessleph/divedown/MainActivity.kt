@@ -15,9 +15,12 @@ import io.flutter.plugin.common.MethodChannel
 class MainActivity : FlutterActivity() {
     private var shareChannel: MethodChannel? = null
 
-    /** A share that arrived before Dart listened (cold start). */
-    private var pendingShare: Map<String, Any>? = null
+    /** Shares that arrived before Dart listened (cold start), oldest first. */
+    private val pendingShares = mutableListOf<Map<String, Any>>()
     private var dartListening = false
+
+    /** One file after the other, never a thread per share (T48.1). */
+    private val reader = java.util.concurrent.Executors.newSingleThreadExecutor()
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -27,8 +30,10 @@ class MainActivity : FlutterActivity() {
                 setMethodCallHandler { call, result ->
                     if (call.method == "initial") {
                         dartListening = true
-                        result.success(pendingShare)
-                        pendingShare = null
+                        result.success(pendingShares.removeFirstOrNull())
+                        val rest = pendingShares.toList()
+                        pendingShares.clear()
+                        rest.forEach { invokeMethod("shared", it) }
                     } else {
                         result.notImplemented()
                     }
@@ -85,9 +90,20 @@ class MainActivity : FlutterActivity() {
         } ?: return
         // Handled once, not again after a rotation.
         setIntent(Intent(Intent.ACTION_MAIN))
-        Thread {
+        if (!SharedFileIntake.acceptsScheme(uri.scheme)) {
+            deliver(
+                mapOf("name" to SharedFileIntake.displayName(null), "error" to "unreadable"),
+            )
+            return
+        }
+        reader.execute {
             val result = try {
-                val (name, size) = describe(uri)
+                // A provider without the name columns still gets its file read.
+                val (name, size) = try {
+                    describe(uri)
+                } catch (e: Exception) {
+                    Pair(uri.lastPathSegment, null)
+                }
                 contentResolver.openInputStream(uri).use { SharedFileIntake.read(name, size, it) }
             } catch (e: Exception) {
                 SharedFileIntake.Result.Failed(SharedFileIntake.displayName(null), "unreadable")
@@ -96,15 +112,23 @@ class MainActivity : FlutterActivity() {
                 is SharedFileIntake.Result.Ok -> mapOf("name" to result.name, "bytes" to result.bytes)
                 is SharedFileIntake.Result.Failed -> mapOf("name" to result.name, "error" to result.reason)
             }
-            runOnUiThread {
-                val channel = shareChannel
-                if (channel != null && dartListening) {
-                    channel.invokeMethod("shared", payload)
-                } else {
-                    pendingShare = payload
-                }
-            }
-        }.start()
+            runOnUiThread { deliver(payload) }
+        }
+    }
+
+    /** To Dart, or kept until Dart listens; never lost (T48.1). */
+    private fun deliver(payload: Map<String, Any>) {
+        val channel = shareChannel
+        if (channel != null && dartListening && !isDestroyed) {
+            channel.invokeMethod("shared", payload)
+        } else {
+            pendingShares.add(payload)
+        }
+    }
+
+    override fun onDestroy() {
+        reader.shutdown()
+        super.onDestroy()
     }
 
     private fun describe(uri: Uri): Pair<String?, Long?> {

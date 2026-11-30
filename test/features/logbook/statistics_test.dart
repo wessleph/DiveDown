@@ -178,6 +178,8 @@ void main() {
       findsOneWidget,
     );
     expect(find.byIcon(Icons.error_outline), findsOneWidget);
+    // T49.5 (review W12, ui-spec §4): the second way out.
+    expect(find.text('Logs an Entwickler senden'), findsOneWidget);
 
     fail = false;
     await tester.tap(find.text('Erneut versuchen'));

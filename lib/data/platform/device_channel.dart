@@ -11,8 +11,8 @@ class DeviceChannel {
 
   final MethodChannel _channel;
 
-  /// Android API level.
-  Future<int> sdkInt() async => (await _channel.invokeMethod<int>('sdkInt'))!;
+  /// Android API level; 0 when the platform does not say (T48.6).
+  Future<int> sdkInt() async => await _channel.invokeMethod<int>('sdkInt') ?? 0;
 
   /// Android: whether the Bluetooth radio is on.
   Future<bool> isBluetoothOn() async =>

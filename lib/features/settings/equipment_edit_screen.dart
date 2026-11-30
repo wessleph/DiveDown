@@ -6,8 +6,8 @@ import '../../app/bottom_action.dart';
 import '../../app/providers.dart';
 import '../../domain/equipment/equipment.dart';
 import '../../l10n/app_localizations.dart';
-import 'equipment_texts.dart';
 import '../common/save_failed_dialog.dart';
+import 'equipment_texts.dart';
 
 /// „Ausrüstung hinzufügen“ / „Ausrüstung bearbeiten“ (ui-spec §5.11, T30).
 class EquipmentEditScreen extends ConsumerStatefulWidget {

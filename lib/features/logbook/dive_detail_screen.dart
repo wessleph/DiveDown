@@ -10,6 +10,7 @@ import '../../domain/metrics/sac_calculator.dart';
 import '../../domain/units/unit_formatter.dart';
 import '../../l10n/app_localizations.dart';
 import '../settings/equipment_texts.dart';
+import '../common/load_error_card.dart';
 import 'dive_texts.dart';
 import 'logbook_screen.dart';
 import 'manual_dive_screen.dart';
@@ -59,9 +60,10 @@ class DiveDetailScreen extends ConsumerWidget {
     // The snackbar outlives this screen, so it must not use [ref].
     final container = ProviderScope.containerOf(context, listen: false);
     await repository.delete(diveId);
-    ref.refreshDives();
-    if (!context.mounted) return;
-    context.go(LogbookScreen.path);
+    // Through the container: the list is refreshed and the undo offered
+    // even when this page is already gone (review T50).
+    refreshDivesIn(container, diveId: diveId);
+    if (context.mounted) context.go(LogbookScreen.path);
     // Soft delete makes the undo possible (ADR 0004).
     messenger.showSnackBar(
       SnackBar(
@@ -117,7 +119,11 @@ class DiveDetailScreen extends ConsumerWidget {
           onEdit: () => _edit(context),
         ),
         AsyncData() => Center(child: Text(l10n.detailNotFound)),
-        AsyncError() => Center(child: Text(l10n.detailNotFound)),
+        // A read error is not „gone“ (T49.5).
+        AsyncError() => LoadErrorCard(
+          message: l10n.detailLoadError,
+          onRetry: () => ref.invalidate(diveDetailProvider(diveId)),
+        ),
         _ => const SizedBox.shrink(),
       },
     );
@@ -519,7 +525,11 @@ class _Metrics extends StatelessWidget {
           ? IconButton(
               tooltip: l10n.sacNeedsPressure,
               icon: const Icon(Icons.info_outline),
-              onPressed: () {},
+              // A tooltip alone needs a long press; a tap says it too
+              // (T49.3).
+              onPressed: () => ScaffoldMessenger.of(context)
+                ..hideCurrentSnackBar()
+                ..showSnackBar(SnackBar(content: Text(l10n.sacNeedsPressure))),
             )
           : null,
     );

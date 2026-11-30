@@ -5,12 +5,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/providers.dart';
-import '../../data/diagnostics/log_sanitizer.dart';
 import '../../domain/diagnostics/diagnostic_log.dart';
 import '../../domain/import/file_import.dart';
 import '../../domain/import/import_service.dart';
 import '../../domain/import/imported_dive.dart';
 import '../../l10n/app_localizations.dart';
+import '../settings/diagnostics_screen.dart';
 import 'import_preview.dart';
 import 'import_screen.dart';
 
@@ -193,6 +193,15 @@ class _FitImportScreenState extends ConsumerState<FitImportScreen> {
           onPressed: () => context.go(ImportScreen.path),
           child: Text(l10n.transferDone),
         ),
+        // Unexpected for the app, not the user's mistake (T50.9).
+        if (failure != FileImportFailure.tooLarge &&
+            failure != FileImportFailure.noDive) ...[
+          const SizedBox(height: 8),
+          TextButton(
+            onPressed: () => context.push(DiagnosticsScreen.path),
+            child: Text(l10n.sendLogs),
+          ),
+        ],
       ],
     );
   }

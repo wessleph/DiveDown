@@ -6,7 +6,6 @@ import 'package:go_router/go_router.dart';
 import '../../app/providers.dart';
 import '../../app/theme.dart';
 import '../../data/backup/logbook_backup.dart';
-import '../../data/diagnostics/log_sanitizer.dart';
 import '../../domain/diagnostics/diagnostic_log.dart';
 import '../../domain/import/file_import.dart';
 import '../../l10n/app_localizations.dart';
@@ -62,7 +61,8 @@ Future<void> showCreateBackup(BuildContext context, WidgetRef ref) async {
   final messenger = ScaffoldMessenger.of(context);
   try {
     final file = await ref.read(backupActionsProvider).create();
-    await ref.read(shareFileProvider)(file.name, file.bytes);
+    // Closed without a target: nothing was saved anywhere (T49.4).
+    if (!await ref.read(shareFileProvider)(file.name, file.bytes)) return;
     await ref.read(appSettingsProvider).setLastBackupAt(clock.now().toUtc());
     ref.invalidate(backupReminderProvider);
     messenger.showSnackBar(SnackBar(content: Text(l10n.backupCreated)));

@@ -1,5 +1,13 @@
 import '../../domain/diagnostics/diagnostic_log.dart';
 
+export '../../domain/diagnostics/diagnostic_log.dart'
+    show
+        appLogCategory,
+        importLogCategory,
+        backupLogCategory,
+        errorLogCategory,
+        healthLogCategory;
+
 /// Categories that may be written (positive list, security.md A4, T10.7).
 /// Plugin: `BLE`, `SER`, `LDC`. App: see the constants below.
 const allowedLogCategories = {
@@ -12,14 +20,6 @@ const allowedLogCategories = {
   errorLogCategory,
   healthLogCategory,
 };
-
-const appLogCategory = 'app';
-const importLogCategory = 'import';
-const backupLogCategory = 'backup';
-const errorLogCategory = 'error';
-
-/// Counts of the Apple Health import, never values (T6.12, T46.5).
-const healthLogCategory = 'health';
 
 /// Applies the rules of security.md A4 and §3 to one entry; null when it
 /// must not be written at all.
@@ -51,10 +51,11 @@ String sanitizeLogText(String text) => text
     .replaceAllMapped(_uuid, (m) => '••${m[1]}')
     .replaceAllMapped(_mac, (m) => '••:${m[1]}:${m[2]}')
     .replaceAllMapped(_serial, (m) {
-      final value = m[2]!;
+      final value = m[2]!.replaceAll('-', '');
       final tail = value.length <= 3 ? '' : value.substring(value.length - 4);
       return '${m[1]}••$tail';
     })
+    .replaceAll(_degrees, '[Ort entfernt]')
     .replaceAll(_coordinatePair, '[Ort entfernt]')
     .replaceAll(_coordinate, '[Ort entfernt]');
 
@@ -78,26 +79,46 @@ final _mac = RegExp(
   r'\b(?:[0-9A-Fa-f]{2}[:-]){4}([0-9A-Fa-f]{2})[:-]([0-9A-Fa-f]{2})\b',
 );
 
-/// `serial=…` / `serial: …` / `sn=…`, hex or decimal, optional `0x`.
+/// `serial=…`, `serial: …`, `serialNumber=…`, `serial_number=…`, `sn=…`,
+/// JSON `"serial":"…"` and `Serial 123…`; hex or decimal, optional `0x`,
+/// groups with dashes; the value holds a digit (T48.2, T48.8).
 final _serial = RegExp(
-  r'\b((?:serial|sn)\s*[=:]\s*)(?:0x)?([0-9A-Za-z]+)',
+  r'''\b((?:serial(?:_?number)?|sn)["']?(?:\s*[=:]\s*|\s+)["']?)(?:0x)?'''
+  r'(?=[0-9A-Za-z-]*\d)([0-9A-Za-z]+(?:-[0-9A-Za-z]+)*)',
   caseSensitive: false,
 );
 
-/// Decimal degrees with at least four decimals: depths (18.4), durations
-/// and versions (1.2.3) have fewer and stay.
-final _coordinate = RegExp(r'-?\b\d{1,3}\.\d{4,}\b');
+/// Decimal degrees with at least four decimals, with point or comma and an
+/// optional N/S/E/W (capitals: `12.3456s` is seconds). Depths (18.4), versions (1.0.1234), clock times
+/// (10:00:00.123456) and values with a unit (12.3456s) stay (T10.5, T48.8).
+final _coordinate = RegExp(
+  r'(?<![\d.:])-?\b\d{1,3}[.,]\d{4,}(?:[NSEW]\b|(?![\dA-Za-z.]))',
+);
 
-/// „27.8123, 33.9201“ is one place, so it becomes one marker.
+/// „27.812, 33.920“ is one place (three decimals, about 100 m), so it
+/// becomes one marker; without comma only with N/S/E/W. Two plain values
+/// like „12.345 13.456“ stay (T48.8).
 final _coordinatePair = RegExp(
-  r'-?\b\d{1,3}\.\d{4,}\s*[,;]\s*-?\d{1,3}\.\d{4,}\b',
+  r'(?<![\d.:])-?\b(?:\d{1,3}\.\d{3,}\s*[,;]\s*-?\d{1,3}\.\d{3,}'
+  r'(?![\dA-Za-z.])|\d{1,3}\.\d{3,}[NSEW]\s*[,;]?\s*-?\d{1,3}\.\d{3,}'
+  r'[NSEW]\b)',
+);
+
+/// Degrees with minutes, decimal minutes or seconds: `27°48'44"N`,
+/// `27° 48′ 44.5″ N`, `27°48.7'N`.
+final _degrees = RegExp(
+  r'''\d{1,3}°\s*\d{1,2}(?:[.,]\d+)?['′]\s*(?:\d{1,2}(?:[.,]\d+)?["″]?)?\s*'''
+  r'[NSEWnsew]?',
 );
 
 final _email = RegExp(r'[\w.+-]+@[\w-]+(?:\.[\w-]+)+');
 
-/// Windows, macOS and Linux paths below a user folder, up to the next
-/// space, closing bracket or the end.
+/// Windows, macOS and Linux paths below a user folder. The user name may
+/// hold spaces when a separator follows it (T48.2), else it ends at the
+/// first space or colon (T48.8); then the rest up to the next space,
+/// closing bracket or the end.
 final _userPath = RegExp(
-  r'(?:[A-Za-z]:[\\/]Users[\\/]|/Users/|/home/)[^\s)\]]*',
+  r'(?:[A-Za-z]:[\\/]Users[\\/]|/Users/|/home/)'
+  r'(?:[^\\/\n:]{1,64}(?=[\\/])|[^\s\\/:)\]]+)(?:[\\/][^\s)\]]*)?',
   caseSensitive: false,
 );

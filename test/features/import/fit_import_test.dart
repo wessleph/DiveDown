@@ -157,6 +157,15 @@ void main() {
 
         expect(find.text(text), findsOneWidget);
         expect(find.text('Aus Datei: Tauchgang.fit'), findsOneWidget);
+        // T50.9 (ui-spec §5.8, review W12): for unexpected errors only;
+        // „too large“ and „no dive“ are no fault of the app.
+        expect(
+          find.text('Logs an Entwickler senden'),
+          reason == FileImportFailure.tooLarge ||
+                  reason == FileImportFailure.noDive
+              ? findsNothing
+              : findsOneWidget,
+        );
         expect(
           await DriftDiveRepository(h.db).listForDiver(h.anna.id!),
           isEmpty,

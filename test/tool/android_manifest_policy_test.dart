@@ -101,4 +101,28 @@ void main() {
     expect(problems, hasLength(2));
     expect(problems.every((p) => p.startsWith('M5')), isTrue);
   });
+
+  test('T50.5 uses-permission-sdk-23 counts too; empty backup rules fail '
+      '(review W19)', () {
+    expect(
+      checkAndroidManifest(
+        _manifest(
+          permissions:
+              '<uses-permission-sdk-23 '
+              'android:name="android.permission.INTERNET" />',
+        ),
+      ),
+      ['M1 android.permission.INTERNET is not allowed'],
+    );
+    expect(
+      checkAndroidManifest(
+        _manifest(
+          app:
+              '<application android:dataExtractionRules="" '
+              'android:fullBackupContent="@xml/backup_rules" />',
+        ),
+      ),
+      ['M5 application needs android:dataExtractionRules'],
+    );
+  });
 }

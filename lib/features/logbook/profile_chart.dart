@@ -30,6 +30,22 @@ String clockText(int seconds) =>
 /// The plot (`ValueKey('profile-plot')`) maps the visible time range (the
 /// whole dive unless zoomed) onto its full width; the panel has
 /// `ValueKey('profile-values')`.
+/// The first sample of every minute, for the minute table (T49.8): also
+/// for samples at odd intervals (Apple Watch, FIT), not only those on a
+/// full minute.
+List<DiveSample> minuteRows(List<DiveSample> samples) {
+  final rows = <DiveSample>[];
+  var minute = -1;
+  for (final s in samples) {
+    final m = s.timeS ~/ 60;
+    if (m != minute) {
+      rows.add(s);
+      minute = m;
+    }
+  }
+  return rows;
+}
+
 class ProfileChart extends ConsumerStatefulWidget {
   const ProfileChart({
     super.key,
@@ -211,7 +227,8 @@ class _ProfileChartState extends ConsumerState<ProfileChart> {
               label: Text(_label(layer, l10n)),
               selected: on.contains(layer),
               onSelected: (_) => _toggle(layer, l10n),
-              showCheckmark: false,
+              // On/off by a tick too, not by colour alone (T50.13, ui-spec §7).
+              showCheckmark: true,
             ),
         ],
       ),
@@ -409,10 +426,7 @@ class _ProfileChartState extends ConsumerState<ProfileChart> {
 
   void _showTable(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final rows = [
-      for (final s in _samples)
-        if (s.timeS % 60 == 0) s,
-    ];
+    final rows = minuteRows(_samples);
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -977,7 +991,10 @@ class _ProfilePainter extends CustomPainter {
     final dx = right
         ? at.dx - painter.width
         : (center ? at.dx - painter.width / 2 : at.dx);
-    painter.paint(canvas, Offset(dx, at.dy - painter.height / 2));
+    painter
+      ..paint(canvas, Offset(dx, at.dy - painter.height / 2))
+      // Frees the native paragraph at once, not at garbage collection.
+      ..dispose();
   }
 
   @override

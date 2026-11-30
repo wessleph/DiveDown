@@ -18,7 +18,7 @@ void main() {
     test('maps the colour tokens onto the ColorScheme', () {
       expect(scheme.surface, const Color(0xFFF2F8F8));
       expect(scheme.onSurface, const Color(0xFF13303A));
-      expect(scheme.primary, const Color(0xFF0B7A80));
+      expect(scheme.primary, const Color(0xFF0A6D72));
       expect(scheme.error, const Color(0xFFB42318));
     });
 
@@ -27,7 +27,7 @@ void main() {
       expect(dive!.surfaceRaised, const Color(0xFFFFFFFF));
       expect(dive.surfaceTint, const Color(0xFFDDEFF0));
       expect(dive.outline, const Color(0xFFD6E7E8));
-      expect(dive.onSurfaceMuted, const Color(0xFF55727A));
+      expect(dive.onSurfaceMuted, const Color(0xFF4A666E));
       expect(dive.accent, const Color(0xFFB9412A));
       expect(dive.depth, const Color(0xFF0B7A80));
       expect(dive.temperature, const Color(0xFFA35C00));
@@ -122,5 +122,34 @@ void main() {
     expect(shape?.borderRadius, BorderRadius.circular(20));
     expect(shape?.side.color, const Color(0xFFD6E7E8));
     expect(theme.cardTheme.elevation, 0);
+  });
+
+  test('T50.11 text on surfaceTint meets WCAG AA 4.5:1 (W15)', () {
+    double ratio(Color a, Color b) {
+      final (x, y) = (a.computeLuminance(), b.computeLuminance());
+      final (hi, lo) = x > y ? (x, y) : (y, x);
+      return (hi + 0.05) / (lo + 0.05);
+    }
+
+    for (final theme in [buildLightTheme(), buildDarkTheme()]) {
+      final dive = theme.extension<DiveColors>()!;
+      for (final (name, color) in [
+        ('primary', theme.colorScheme.primary),
+        ('onSurfaceMuted', dive.onSurfaceMuted),
+        ('onSurface', theme.colorScheme.onSurface),
+      ]) {
+        for (final (bgName, bg) in [
+          ('surfaceTint', dive.surfaceTint),
+          ('surface', theme.colorScheme.surface),
+          ('surfaceRaised', dive.surfaceRaised),
+        ]) {
+          expect(
+            ratio(color, bg),
+            greaterThanOrEqualTo(4.5),
+            reason: '${theme.brightness.name}: $name on $bgName',
+          );
+        }
+      }
+    }
   });
 }

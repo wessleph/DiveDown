@@ -160,10 +160,14 @@ List<DiveTank> _tanks(dc.ParsedDive dive) {
   ];
 }
 
+/// Null when [hex] is no even run of hex digits (T48.5).
 Uint8List? _hexToBytes(String hex) {
   if (hex.isEmpty || hex.length.isOdd) return null;
-  return Uint8List.fromList([
-    for (var i = 0; i < hex.length; i += 2)
-      int.parse(hex.substring(i, i + 2), radix: 16),
-  ]);
+  final bytes = <int>[];
+  for (var i = 0; i < hex.length; i += 2) {
+    final b = int.tryParse(hex.substring(i, i + 2), radix: 16);
+    if (b == null) return null;
+    bytes.add(b);
+  }
+  return Uint8List.fromList(bytes);
 }

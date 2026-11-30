@@ -14,8 +14,12 @@ object UnsupportedComputers {
 
     private val products = listOf("Ocean", "Nautic")
 
+    /** A real Suunto Ocean advertises "S19 hhhh LE" (libdc_wrapper.c, T48.5). */
+    private val oceanName = Regex("^s19 [0-9a-f]{4} le$")
+
     fun match(advertisedName: String): Match? {
         val name = advertisedName.trim().lowercase()
+        if (oceanName.matches(name)) return Match("Suunto", "Ocean")
         for (product in products) {
             val p = product.lowercase()
             if (name == p || name == "suunto $p" || name.startsWith("suunto $p ")) {

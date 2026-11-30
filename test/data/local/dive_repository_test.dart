@@ -187,6 +187,20 @@ void main() {
     expect(listed.map((d) => d.id), [id]);
   });
 
+  test(
+    'T50.13 the statistics list is newest first, like listForDiver (N4)',
+    () async {
+      final diver = await divers.create(const Diver(name: 'Anna'));
+      for (final day in [3, 20, 11]) {
+        await dives.save(
+          _dive(diver.id!, start: DateTime.utc(2026, 11, day, 9), number: day),
+        );
+      }
+      final listed = await dives.listWithTanksForDiver(diver.id!);
+      expect(listed.map((d) => d.start.day), [20, 11, 3]);
+    },
+  );
+
   test('T39.8 the list for the statistics has the tanks, no samples', () async {
     final diver = await divers.create(const Diver(name: 'Anna'));
     final a = await dives.save(_fullDive(diver.id!));

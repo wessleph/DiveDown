@@ -836,7 +836,7 @@ class DiveComputerHostApiImpl(
             callback(Result.failure(FlutterError(
                 "native_library_unavailable",
                 "Dive computer support could not be loaded on this device " +
-                    "(${loadError.javaClass.simpleName}). Please update Submersion " +
+                    "(${loadError.javaClass.simpleName}). Please update DiveDown " +
                     "to the latest version.",
                 null)))
             return
@@ -915,7 +915,7 @@ class DiveComputerHostApiImpl(
         reportError(
             "native_library_unavailable",
             "Dive computer support could not be loaded on this device " +
-                "(${err.javaClass.simpleName}). Please update Submersion to the " +
+                "(${err.javaClass.simpleName}). Please update DiveDown to the " +
                 "latest version."
         )
         return false

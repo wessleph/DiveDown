@@ -6,12 +6,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/bottom_action.dart';
 import '../../app/providers.dart';
-import '../../data/diagnostics/log_sanitizer.dart' show appLogCategory;
 import '../../data/platform/share_photo.dart';
 import '../../domain/diagnostics/diagnostic_log.dart';
 import '../../domain/dive/dive.dart';
 import '../../domain/share/share_card.dart';
 import '../../l10n/app_localizations.dart';
+import '../common/load_error_card.dart';
 import 'share_card_painter.dart';
 
 /// „Tauchgang teilen“ (ui-spec §5.16, T43): a photo from the gallery with
@@ -129,11 +129,15 @@ class _ShareDiveScreenState extends ConsumerState<ShareDiveScreen> {
       appBar: AppBar(title: Text(l10n.shareTitle)),
       body: switch (detail) {
         AsyncData(value: final d?) => _body(l10n, d.dive),
-        AsyncData() || AsyncError() => Center(
+        AsyncData() => Center(
           child: Padding(
             padding: const EdgeInsets.all(24),
             child: Text(l10n.detailNotFound, textAlign: TextAlign.center),
           ),
+        ),
+        AsyncError() => LoadErrorCard(
+          message: l10n.detailLoadError,
+          onRetry: () => ref.invalidate(diveDetailProvider(widget.diveId)),
         ),
         _ => const Center(child: CircularProgressIndicator()),
       },

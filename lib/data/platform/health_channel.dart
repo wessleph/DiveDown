@@ -37,6 +37,8 @@ class ChannelHealthStore implements HealthStore {
       await _channel.invokeMethod<void>('requestReadAccess');
     } on PlatformException catch (e) {
       throw HealthReadFailure(e.code);
+    } on MissingPluginException {
+      throw const HealthReadFailure('no_channel');
     }
   }
 
@@ -56,7 +58,8 @@ class ChannelHealthStore implements HealthStore {
     if (raw is! List) throw const HealthReadFailure('bad_data');
     try {
       return [for (final w in raw) _workout(w as Map)];
-    } on TypeError {
+    } on Error {
+      // Wrong types, short lists, NaN times (T48.6): never a crash.
       throw const HealthReadFailure('bad_data');
     }
   }
@@ -66,8 +69,14 @@ class ChannelHealthStore implements HealthStore {
 
   static List<HealthPoint> _series(Object? raw) => [
     for (final p in (raw as List?) ?? const [])
-      HealthPoint(_time((p as List)[0]), (p[1] as num).toDouble()),
+      HealthPoint(_time((p as List)[0]), _finite(p[1])),
   ];
+
+  static double _finite(Object? v) {
+    final d = (v as num).toDouble();
+    if (!d.isFinite) throw ArgumentError.value(v);
+    return d;
+  }
 
   static HealthWorkout _workout(Map w) => HealthWorkout(
     uuid: w['uuid'] as String,

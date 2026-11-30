@@ -42,7 +42,7 @@ class SerialDownloadRunner(private val context: Context) {
         NativeTrace.init(context)
         if (LibdcWrapper.loadError != null) {
             cb.onError("native_unavailable",
-                "The dive-computer engine failed to load. Please update Submersion.")
+                "The dive-computer engine failed to load. Please update DiveDown.")
             return
         }
         val session = LibdcWrapper.nativeDownloadSessionNew()

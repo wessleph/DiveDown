@@ -352,6 +352,8 @@ void main() {
       expect(find.text('Die Verbindung wurde unterbrochen.'), findsOneWidget);
       expect(find.text('2 Tauchgänge wurden übertragen.'), findsOneWidget);
       expect(find.text('Erneut verbinden'), findsOneWidget);
+      // T50.9 (ui-spec §5.7, review W12).
+      expect(find.text('Logs an Entwickler senden'), findsOneWidget);
 
       await _tapText(tester, 'Übertragene prüfen');
       expect(find.text('2 Tauchgänge importieren'), findsOneWidget);

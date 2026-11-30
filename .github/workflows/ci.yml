@@ -71,6 +71,10 @@ jobs:
         run: |
           (cd android && ./gradlew :app:processReleaseMainManifest)
           dart run tool/check_android_manifest.dart
+      # Kotlin rules without a phone: share intake, access codes, BLE logs,
+      # unsupported computers (T50.1).
+      - name: Kotlin unit tests
+        run: (cd android && ./gradlew :app:testDebugUnitTest :libdivecomputer_plugin:testDebugUnitTest)
 
   ios:
     name: iOS build and tests (simulator, unsigned)

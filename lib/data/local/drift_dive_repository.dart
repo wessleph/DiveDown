@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:clock/clock.dart';
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
@@ -71,6 +73,9 @@ class DriftDiverRepository implements DiverRepository {
     ];
   }
 }
+
+/// Points per dive in the logbook sparkline (T50.12).
+const sparklinePoints = 120;
 
 class DriftDiveRepository implements DiveRepository, DiveNumbering {
   DriftDiveRepository(this._db);
@@ -260,9 +265,15 @@ class DriftDiveRepository implements DiveRepository, DiveNumbering {
 
   @override
   Future<List<Dive>> listWithTanksForDiver(String diverId) async {
-    final rows = await (_db.select(
-      _db.dives,
-    )..where((t) => t.diverId.equals(diverId) & t.deletedAt.isNull())).get();
+    final rows =
+        await (_db.select(_db.dives)
+              ..where((t) => t.diverId.equals(diverId) & t.deletedAt.isNull())
+              // Newest first, like listForDiver (T50.13).
+              ..orderBy([
+                (t) => OrderingTerm.desc(t.startLocal),
+                (t) => OrderingTerm.desc(t.diveNumber),
+              ]))
+            .get();
     if (rows.isEmpty) return const [];
     // One query for the tanks of all dives.
     final tankRows =
@@ -289,24 +300,43 @@ class DriftDiveRepository implements DiveRepository, DiveNumbering {
   }
 
   /// Time and depth only, for the logbook sparklines (ui-spec §5.2, T21.14).
+  /// Thinned in SQLite to about [sparklinePoints] per dive, always with the
+  /// first, the last and the deepest sample (T50.12): a long logbook would
+  /// otherwise hold every sample of every dive in memory.
   Future<Map<String, List<DiveSample>>> _loadProfiles(List<String> ids) async {
     if (ids.isEmpty) return const {};
-    final t = _db.diveSamples;
-    final rows =
-        await (_db.selectOnly(t)
-              ..addColumns([t.diveId, t.timeS, t.depthM])
-              ..where(t.diveId.isIn(ids))
-              ..orderBy([
-                OrderingTerm.asc(t.diveId),
-                OrderingTerm.asc(t.timeS),
-              ]))
-            .get();
     final out = <String, List<DiveSample>>{};
-    for (final r in rows) {
-      final String id = r.read(t.diveId)!;
-      (out[id] ??= []).add(
-        DiveSample(timeS: r.read(t.timeS)!, depthM: r.read(t.depthM)!),
-      );
+    // SQLite allows 32,766 variables; chunks keep far below.
+    for (var from = 0; from < ids.length; from += 500) {
+      final chunk = ids.sublist(from, math.min(from + 500, ids.length));
+      final marks = List.filled(chunk.length, '?').join(', ');
+      final rows = await _db
+          .customSelect(
+            'SELECT dive_id, time_s, depth_m FROM ('
+            ' SELECT dive_id, time_s, depth_m,'
+            '  ROW_NUMBER() OVER w AS rn,'
+            '  COUNT(*) OVER (PARTITION BY dive_id) AS n,'
+            // Only the first deepest point: a flat bottom stays thin.
+            '  ROW_NUMBER() OVER (PARTITION BY dive_id'
+            '   ORDER BY depth_m DESC, time_s) AS deep_rn'
+            ' FROM dive_samples WHERE dive_id IN ($marks)'
+            ' WINDOW w AS (PARTITION BY dive_id ORDER BY time_s)'
+            ') WHERE (rn - 1) % MAX(1, (n + ${sparklinePoints - 2}) / '
+            '${sparklinePoints - 1}) = 0'
+            ' OR rn = n OR deep_rn = 1'
+            ' ORDER BY dive_id, time_s',
+            variables: [for (final id in chunk) Variable.withString(id)],
+            readsFrom: {_db.diveSamples},
+          )
+          .get();
+      for (final r in rows) {
+        (out[r.read<String>('dive_id')] ??= []).add(
+          DiveSample(
+            timeS: r.read<int>('time_s'),
+            depthM: r.read<double>('depth_m'),
+          ),
+        );
+      }
     }
     return out;
   }
@@ -315,19 +345,33 @@ class DriftDiveRepository implements DiveRepository, DiveNumbering {
   Future<int> nextNumber(String diverId) => _nextNumber(diverId);
 
   @override
-  Future<void> shiftNumbers(String diverId, int delta) async {
-    if (delta == 0) return;
-    await _db.customUpdate(
-      'UPDATE dives SET dive_number = dive_number + ?, updated_at = ? '
-      'WHERE diver_id = ? AND deleted_at IS NULL',
-      variables: [
-        Variable.withInt(delta),
-        Variable.withDateTime(clock.now().toUtc()),
-        Variable.withString(diverId),
-      ],
-      updates: {_db.dives},
-    );
-  }
+  Future<void> shiftNumbers(
+    String diverId,
+    int delta, {
+    int? firstDiveNumber,
+  }) => _db.transaction(() async {
+    final now = clock.now().toUtc();
+    if (delta != 0) {
+      await _db.customUpdate(
+        'UPDATE dives SET dive_number = dive_number + ?, updated_at = ? '
+        'WHERE diver_id = ? AND deleted_at IS NULL',
+        variables: [
+          Variable.withInt(delta),
+          Variable.withDateTime(now),
+          Variable.withString(diverId),
+        ],
+        updates: {_db.dives},
+      );
+    }
+    if (firstDiveNumber != null) {
+      await (_db.update(_db.divers)..where((t) => t.id.equals(diverId))).write(
+        DiversCompanion(
+          firstDiveNumber: Value(firstDiveNumber),
+          updatedAt: Value(now),
+        ),
+      );
+    }
+  });
 
   /// Live dives of the diver by start time, ties by old number.
   Future<List<DiveRow>> _byDate(String diverId) =>

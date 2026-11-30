@@ -43,16 +43,43 @@ class _ProfileFullscreenScreenState
     super.dispose();
   }
 
+  /// Back where it came from; opened directly, to the dive.
+  void _close() => context.canPop()
+      ? context.pop()
+      : context.go(DiveDetailScreen.pathFor(widget.diveId));
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final detail = ref.watch(diveDetailProvider(widget.diveId)).value;
-    final dive = detail?.dive;
+    final state = ref.watch(diveDetailProvider(widget.diveId));
+    final dive = state.value?.dive;
     return Scaffold(
       key: const ValueKey('profile-fullscreen'),
       body: SafeArea(
         child: dive == null
-            ? const SizedBox.shrink()
+            // Gone or unreadable: say so and offer the way back (T49.6).
+            ? (state.isLoading
+                  ? const SizedBox.shrink()
+                  : Stack(
+                      children: [
+                        Center(
+                          child: Text(
+                            state.hasError
+                                ? l10n.detailLoadError
+                                : l10n.detailNotFound,
+                            textAlign: TextAlign.center,
+                          ),
+                        ),
+                        Align(
+                          alignment: Alignment.topLeft,
+                          child: IconButton(
+                            icon: const Icon(Icons.close),
+                            tooltip: l10n.profileFullscreenClose,
+                            onPressed: _close,
+                          ),
+                        ),
+                      ],
+                    ))
             : Padding(
                 padding: const EdgeInsets.fromLTRB(4, 4, 12, 8),
                 child: Column(
@@ -63,7 +90,7 @@ class _ProfileFullscreenScreenState
                         IconButton(
                           icon: const Icon(Icons.close),
                           tooltip: l10n.profileFullscreenClose,
-                          onPressed: () => context.pop(),
+                          onPressed: _close,
                         ),
                         const SizedBox(width: 4),
                         Expanded(

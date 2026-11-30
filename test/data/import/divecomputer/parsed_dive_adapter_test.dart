@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:libdivecomputer_plugin/libdivecomputer_plugin.dart' as dc;
 
 dc.ParsedDive _parsed({
+  String fingerprint = '5576006a',
   int? tzOffset,
   double avgDepth = 10,
   double? minTemp = 21,
@@ -16,7 +17,7 @@ dc.ParsedDive _parsed({
   List<dc.GasMix> gasMixes = const [],
   List<dc.DiveEvent> events = const [],
 }) => dc.ParsedDive(
-  fingerprint: '5576006a',
+  fingerprint: fingerprint,
   dateTimeYear: 2026,
   dateTimeMonth: 11,
   dateTimeDay: 14,
@@ -298,4 +299,15 @@ void main() {
     expect(deco.decoCeilingM, 3);
     expect(deco.decoTimeS, 180);
   });
+
+  test(
+    'T48.5 a fingerprint that is no hex: no fingerprint, no crash (W10)',
+    () {
+      final d = importedFromParsedDive(
+        _parsed(fingerprint: 'zz12'),
+        product: 'EON Core',
+      );
+      expect(d.fingerprint, isNull);
+    },
+  );
 }

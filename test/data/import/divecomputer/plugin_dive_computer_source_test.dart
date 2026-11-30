@@ -1,6 +1,7 @@
 // T18.1-T18.8: the libdivecomputer plugin as DiveComputerSource (ADR 0002).
 import 'dart:typed_data';
 
+import 'package:divedown/data/import/divecomputer/parsed_dive_adapter.dart';
 import 'package:divedown/data/import/divecomputer/plugin_dive_computer_source.dart';
 import 'package:divedown/domain/import/dive_computer_source.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -246,4 +247,31 @@ void main() {
     );
     expect(ios.shortId, '3A2B');
   });
+
+  test(
+    'T48.7 a dive the adapter cannot read: skipped and logged (review T48)',
+    () async {
+      final log = <String>[];
+      final source = PluginDiveComputerSource(
+        service,
+        adapter: (dive, {required product}) {
+          if (dive.fingerprint == 'bad') throw const FormatException('x');
+          return importedFromParsedDive(dive, product: product);
+        },
+        onDropped: (error) => log.add('${error.runtimeType}'),
+      );
+      final events = <TransferEvent>[];
+      final done = source.download(_computer).forEach(events.add);
+      await pumpEventQueue();
+
+      service.onDiveDownloaded(_parsed('bad'));
+      service.onDiveDownloaded(_parsed('5576006a'));
+      service.onDownloadComplete(2, '1234', '4.0.1131', null, null, null);
+      await done;
+
+      expect(events.whereType<DiveReceived>(), hasLength(1));
+      expect(events.last, isA<TransferCompleted>());
+      expect(log, ['FormatException']);
+    },
+  );
 }

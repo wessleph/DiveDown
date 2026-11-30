@@ -362,4 +362,62 @@ void main() {
       expect(saved.siteLat, isNull);
     });
   });
+
+  group('T48.4 values from an import the form cannot show (W9)', () {
+    final imported = Dive(
+      id: 'd1',
+      diverId: 'diver-1',
+      number: 6,
+      source: DiveSource.diveComputer,
+      start: DateTime(2026, 11, 14, 10, 42),
+      durationS: 20,
+      maxDepthM: 1.2,
+      minTemperatureC: 20,
+      maxTemperatureC: 22,
+      tanks: const [
+        DiveTank(index: 0, volumeL: 12, gas: GasMix(o2: 0.21, he: 0.45)),
+      ],
+    );
+
+    test('a dive under 30 s can be edited and keeps its duration', () {
+      final draft = ManualDiveDraft.fromDive(imported);
+      expect(draft.duration, '1');
+      expect(draft.validate(), isEmpty);
+      expect(
+        draft.toDive(diverId: 'diver-1', original: imported).durationS,
+        20,
+      );
+    });
+
+    test('a colder minimum raises the maximum with it', () {
+      final dive = _valid(
+        duration: '1',
+        maxDepth: '1,2',
+        temperature: '25',
+        o2: '21',
+        tankVolume: '12',
+      ).toDive(diverId: 'diver-1', original: imported);
+      expect(dive.minTemperatureC, 25);
+      expect(dive.maxTemperatureC, 25);
+    });
+
+    test('T48.9 unchanged temperature keeps a stored max as it was', () {
+      final odd = imported.copyWith(minTemperatureC: 24, maxTemperatureC: 22);
+      final draft = ManualDiveDraft.fromDive(odd);
+      final dive = draft.toDive(diverId: 'diver-1', original: odd);
+      expect((dive.minTemperatureC, dive.maxTemperatureC), (24, 22));
+    });
+
+    test('more oxygen in trimix: helium shrinks, the sum stays ≤ 100 %', () {
+      final dive = _valid(
+        duration: '1',
+        maxDepth: '1,2',
+        o2: '60',
+        tankVolume: '12',
+      ).toDive(diverId: 'diver-1', original: imported);
+      final gas = dive.tanks.single.gas!;
+      expect(gas.o2, closeTo(0.60, 1e-9));
+      expect(gas.he, closeTo(0.40, 1e-9));
+    });
+  });
 }

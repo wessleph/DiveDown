@@ -85,13 +85,18 @@ void main() {
         tester.widget<TextField>(_field(label)).keyboardType;
     expect(keyboard('Nr.'), TextInputType.number);
     expect(keyboard('Dauer'), TextInputType.number);
-    for (final label in ['Max. Tiefe', 'Ø-Tiefe', 'Wassertemp.', 'Flasche']) {
+    for (final label in ['Max. Tiefe', 'Ø-Tiefe', 'Flasche']) {
       expect(
         keyboard(label),
         const TextInputType.numberWithOptions(decimal: true, signed: false),
         reason: label,
       );
     }
+    // T49.2: down to −5 °C, so iOS must offer the minus (review W13).
+    expect(
+      keyboard('Wassertemp.'),
+      const TextInputType.numberWithOptions(decimal: true, signed: true),
+    );
   });
 
   testWidgets('T15.12 missing required fields: focus on the first', (

@@ -10,6 +10,7 @@ import '../../domain/dive/dive.dart';
 import '../../domain/units/unit_formatter.dart';
 import '../../l10n/app_localizations.dart';
 import '../import/import_screen.dart';
+import '../common/load_error_card.dart';
 import 'dive_detail_screen.dart';
 import 'dive_texts.dart';
 import '../settings/backup_flows.dart';
@@ -115,30 +116,10 @@ class _LoadError extends StatelessWidget {
   final VoidCallback onRetry;
 
   @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return Center(
-      child: Card(
-        margin: const EdgeInsets.all(24),
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                Icons.error_outline,
-                color: Theme.of(context).colorScheme.error,
-              ),
-              const SizedBox(height: 8),
-              Text(l10n.logbookLoadError, textAlign: TextAlign.center),
-              const SizedBox(height: 16),
-              FilledButton(onPressed: onRetry, child: Text(l10n.retry)),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => LoadErrorCard(
+    message: AppLocalizations.of(context).logbookLoadError,
+    onRetry: onRetry,
+  );
 }
 
 class _DiveList extends ConsumerStatefulWidget {

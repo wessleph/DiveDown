@@ -224,7 +224,9 @@ class _ImportPreviewState extends ConsumerState<ImportPreview> {
   ) {
     final colors = theme.extension<DiveColors>()!;
     final check = widget.checks[i];
-    final selectable = check is Saved || check is NeedsConfirmation;
+    // Locked while saving: the choice is already on its way (T50.10).
+    final selectable =
+        !_saving && (check is Saved || check is NeedsConfirmation);
     final similar = _similar[i];
     final note = switch (check) {
       NeedsConfirmation(reason: ConfirmReason.sameIdDifferentContent) =>

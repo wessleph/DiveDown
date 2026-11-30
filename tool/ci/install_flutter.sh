@@ -11,6 +11,13 @@ if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
 fi
 dir="${RUNNER_TEMP:?}/flutter"
 git clone --quiet --depth 1 --branch "$version" https://github.com/flutter/flutter.git "$dir"
+# A tag can be moved; the commit cannot (T50.2, security.md G6).
+expected="$(tr -d '[:space:]' < .github/flutter-commit.txt)"
+actual="$(git -C "$dir" rev-parse HEAD)"
+if [[ "$actual" != "$expected" ]]; then
+  echo "Flutter $version is $actual, expected $expected" >&2
+  exit 1
+fi
 echo "$dir/bin" >> "${GITHUB_PATH:?}"
 "$dir/bin/flutter" --disable-analytics >/dev/null
 "$dir/bin/flutter" --version

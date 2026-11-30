@@ -119,4 +119,48 @@ void main() {
       );
     }
   });
+
+  test(
+    'T48.6 short, NaN or wrong readings: bad_data, no crash (W11)',
+    () async {
+      for (final series in [
+        [
+          [ms],
+        ],
+        [
+          [ms, double.nan],
+        ],
+        [
+          [double.infinity, 1],
+        ],
+      ]) {
+        answer = (_) => [
+          {
+            'uuid': 'W',
+            'start': ms,
+            'end': ms,
+            'utcOffsetS': 0,
+            'depth': series,
+          },
+        ];
+        await expectLater(
+          store.diveWorkouts(start, start),
+          throwsA(isA<HealthReadFailure>()),
+          reason: '$series',
+        );
+      }
+    },
+  );
+
+  test(
+    'T48.6 permission dialog without a channel: HealthReadFailure',
+    () async {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, null);
+      await expectLater(
+        store.requestReadAccess(),
+        throwsA(isA<HealthReadFailure>()),
+      );
+    },
+  );
 }

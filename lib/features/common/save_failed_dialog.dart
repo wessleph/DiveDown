@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../app/providers.dart';
 import '../../app/storage_full.dart';
-import '../../data/diagnostics/log_sanitizer.dart';
 import '../../domain/diagnostics/diagnostic_log.dart';
 import '../../l10n/app_localizations.dart';
 import '../settings/diagnostics_screen.dart';

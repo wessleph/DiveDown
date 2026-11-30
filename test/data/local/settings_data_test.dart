@@ -66,6 +66,18 @@ void main() {
     expect(await dives.nextNumber(anna.id!), 103);
   });
 
+  test('T48.3 shift and new start number in one step (W8)', () async {
+    final anna = await divers.create(const Diver(name: 'Anna'));
+    await dives.save(
+      _dive(anna.id!, number: 1, start: DateTime.utc(2026, 3, 1)),
+    );
+
+    await dives.shiftNumbers(anna.id!, 100, firstDiveNumber: 101);
+
+    expect(await numbersByDate(anna.id!), [101]);
+    expect((await divers.findById(anna.id!))!.firstDiveNumber, 101);
+  });
+
   group('T23.3 renumber by date', () {
     test('gives start, start + 1, … from the oldest dive', () async {
       final anna = await divers.create(const Diver(name: 'Anna'));

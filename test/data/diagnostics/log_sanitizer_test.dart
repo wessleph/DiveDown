@@ -166,4 +166,78 @@ void main() {
       '2 workouts, 1 dives, 1 without depth, 340 samples',
     );
   });
+
+  group('T48.2 more ways a serial, place or user name slips through (W2)', () {
+    test('serial number spellings and dashes', () {
+      expect(_clean('serialNumber=12345678'), 'serialNumber=••5678');
+      expect(_clean('serial_number: 87654321'), 'serial_number: ••4321');
+      expect(_clean('serial=1234-5678-9012 fw=2'), 'serial=••9012 fw=2');
+    });
+
+    test('coordinates with letters, three decimals, commas or degrees', () {
+      for (final line in [
+        'at 27.8123N 33.9201E',
+        'at 27.812, 33.920',
+        'at 27,8123',
+        'at 27°48\'44"N',
+        'at 27° 48′ 44.5″ N',
+      ]) {
+        expect(
+          _clean(line, category: 'import'),
+          isNot(matches(RegExp(r'\d{2}[.,°]'))),
+          reason: line,
+        );
+      }
+      // Depths, durations and versions stay.
+      expect(
+        _clean('dive 18.4 m, 47 min, fw 1.2.3', category: 'import'),
+        'dive 18.4 m, 47 min, fw 1.2.3',
+      );
+    });
+
+    test('a user folder with a space in its name', () {
+      expect(
+        _clean(
+          r'at C:\Users\Anna Mueller\app\x.dart line 3',
+          category: 'error',
+        ),
+        'at [entfernt] line 3',
+      );
+      expect(
+        _clean('at /Users/Anna Mueller/x.dart:12', category: 'error'),
+        isNot(contains('Mueller')),
+      );
+    });
+  });
+
+  group('T48.8 what the filter must leave alone (review T48)', () {
+    for (final line in [
+      'avg 12.345 13.456',
+      'temp 21.500 22.250',
+      '/home/max failed: code 5',
+      'at 10:00:00.123456 read',
+      'fw 1.0.1234 ok',
+      'took 12.3456s',
+      '2026-11-29T10:00:00.000Z start',
+    ]) {
+      test(line, () {
+        final out = _clean(line, category: 'error');
+        if (line.startsWith('/home/')) {
+          expect(out, '[entfernt] failed: code 5');
+        } else {
+          expect(out, line);
+        }
+      });
+    }
+
+    test('still removed: pair with letters, decimal minutes, JSON serials', () {
+      expect(
+        _clean('at 27.812N 33.920E', category: 'import'),
+        'at [Ort entfernt]',
+      );
+      expect(_clean("at 27°48.7'N", category: 'import'), 'at [Ort entfernt]');
+      expect(_clean('{"serial":"12345678"}'), '{"serial":"••5678"}');
+      expect(_clean('Serial 87654321 ok'), 'Serial ••4321 ok');
+    });
+  });
 }

@@ -3,7 +3,6 @@ import 'package:flutter/services.dart' show PlatformException;
 import '../../../domain/diagnostics/diagnostic_log.dart';
 import '../../../domain/import/health_import.dart';
 import '../../../domain/import/imported_dive.dart';
-import '../../diagnostics/log_sanitizer.dart' show healthLogCategory;
 import 'health_dive_mapper.dart';
 
 /// [HealthDiveSource] on top of the platform [HealthStore] (T6.6).

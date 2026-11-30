@@ -1,6 +1,7 @@
 // T46.9, T46.10: a write that fails does not lock the page (ui-spec §4,
 // review K10). Unexpected error: dialog with „Logs an Entwickler senden“;
 // full storage: the §4 dialog. The input stays, the button works again.
+import 'dart:async';
 import 'dart:io';
 
 import 'package:divedown/app/providers.dart';
@@ -42,6 +43,18 @@ class _FailingDives extends DriftDiveRepository {
 
   @override
   Future<SaveDiveResult> save(Dive dive) async => throw error;
+}
+
+/// Holds every save until [gate] completes.
+class _SlowDives extends DriftDiveRepository {
+  _SlowDives(super.db);
+  final gate = Completer<void>();
+
+  @override
+  Future<SaveDiveResult> save(Dive dive) async {
+    await gate.future;
+    return super.save(dive);
+  }
 }
 
 /// Saves the first [ok] dives, then the disk is full.
@@ -313,6 +326,35 @@ void main() {
       find.text('1 Tauchgang importiert, 2 konnten nicht gespeichert werden.'),
       findsOneWidget,
     );
+  });
+
+  testWidgets('T50.10 while saving, the selection is locked (W13)', (
+    tester,
+  ) async {
+    final db = await _db();
+    final slow = _SlowDives(db);
+    await pumpTestApp(
+      tester,
+      db: db,
+      location: ImportScreen.path,
+      overrides: [
+        importFilePickerProvider.overrideWithValue(FakeFilePicker()),
+        sharedFilesProvider.overrideWithValue(FakeSharedFiles()),
+        fileDiveSourceProvider.overrideWithValue(FakeFileDiveSource()),
+        diveRepositoryProvider.overrideWithValue(slow),
+      ],
+    );
+    await tester.tap(find.text('FIT-Datei'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('1 Tauchgang importieren'));
+    await tester.pump();
+
+    expect(
+      tester.widget<Checkbox>(find.byType(Checkbox).first).onChanged,
+      isNull,
+    );
+    slow.gate.complete();
+    await tester.pumpAndSettle();
   });
 
   testWidgets('T46.10 FIT: an unexpected error while reading is shown', (

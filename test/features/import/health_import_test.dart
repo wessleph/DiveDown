@@ -186,6 +186,8 @@ void main() {
         find.text('Apple Health konnte nicht gelesen werden.'),
         findsOneWidget,
       );
+      // T50.9 (ui-spec §4, review W12).
+      expect(find.text('Logs an Entwickler senden'), findsOneWidget);
       health
         ..fail = false
         ..dives = [elphinstoneImported()];

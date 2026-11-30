@@ -50,12 +50,16 @@ class ChannelSharedFiles implements SharedFiles {
   /// [inboxDirs]; without them every path is refused. Anything else goes
   /// to [decode].
   Future<PickResult> _read(Object? arguments) async {
-    final map = (arguments as Map).cast<String, Object?>();
+    if (arguments is! Map) return decode(arguments);
+    final map = arguments.cast<String, Object?>();
     final path = map['path'];
     if (path is! String) return decode(map);
     final dirs = await inboxDirs?.call() ?? const <Directory>[];
     final result = await readSharedFile(path, allowedDirs: dirs);
-    final name = map['name'] as String?;
+    final name = switch (map['name']) {
+      final String n => n,
+      _ => null,
+    };
     // The name from the platform side wins for display; it is never a path.
     return switch (result) {
       Picked(:final file) when name != null => Picked(
@@ -67,9 +71,16 @@ class ChannelSharedFiles implements SharedFiles {
   }
 
   /// `{name, bytes}` or `{name, error}` from the platform side.
+  /// Anything else is `unreadable`, never a crash (T48.6).
   static PickResult decode(Object? arguments) {
-    final map = (arguments as Map).cast<String, Object?>();
-    final name = map['name'] as String? ?? '';
+    if (arguments is! Map) {
+      return const PickFailed('', FileImportFailure.unreadable);
+    }
+    final map = arguments.cast<String, Object?>();
+    final name = switch (map['name']) {
+      final String n => n,
+      _ => '',
+    };
     final bytes = map['bytes'];
     if (bytes is Uint8List) return Picked(ImportFile(name, bytes));
     final error = FileImportFailure.values.asNameMap()[map['error']];
