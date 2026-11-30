@@ -6,7 +6,6 @@ import 'package:go_router/go_router.dart';
 import '../../app/providers.dart';
 import '../../app/theme.dart';
 import '../../data/backup/logbook_backup.dart';
-import '../../data/diagnostics/log_sanitizer.dart';
 import '../../domain/diagnostics/diagnostic_log.dart';
 import '../../domain/import/file_import.dart';
 import '../../l10n/app_localizations.dart';

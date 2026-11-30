@@ -6,7 +6,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/bottom_action.dart';
 import '../../app/providers.dart';
-import '../../data/diagnostics/log_sanitizer.dart' show appLogCategory;
 import '../../data/platform/share_photo.dart';
 import '../../domain/diagnostics/diagnostic_log.dart';
 import '../../domain/dive/dive.dart';

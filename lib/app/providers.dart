@@ -15,7 +15,6 @@ import 'package:share_plus/share_plus.dart';
 
 import '../data/backup/logbook_backup.dart';
 import '../data/diagnostics/file_diagnostic_log.dart';
-import '../data/diagnostics/log_sanitizer.dart' show importLogCategory;
 import '../data/import/divecomputer/plugin_dive_computer_source.dart';
 import '../data/import/fit/fit_dive_parser.dart';
 

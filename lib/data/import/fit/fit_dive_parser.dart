@@ -1,3 +1,5 @@
+// Derived from Submersion (https://github.com/submersion-app/submersion), commit e78a87cb, GPL-3.0. Modified for DiveDown.
+
 import 'dart:async';
 import 'dart:isolate';
 import 'dart:typed_data';

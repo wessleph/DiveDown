@@ -8,7 +8,6 @@ import 'package:intl/intl.dart';
 import '../../app/bottom_action.dart';
 import '../../app/providers.dart';
 import '../../app/theme.dart';
-import '../../data/diagnostics/log_sanitizer.dart' show healthLogCategory;
 import '../../domain/diagnostics/diagnostic_log.dart';
 import '../../domain/import/health_import.dart';
 import '../../domain/import/import_service.dart';

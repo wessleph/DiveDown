@@ -1,5 +1,13 @@
 import '../../domain/diagnostics/diagnostic_log.dart';
 
+export '../../domain/diagnostics/diagnostic_log.dart'
+    show
+        appLogCategory,
+        importLogCategory,
+        backupLogCategory,
+        errorLogCategory,
+        healthLogCategory;
+
 /// Categories that may be written (positive list, security.md A4, T10.7).
 /// Plugin: `BLE`, `SER`, `LDC`. App: see the constants below.
 const allowedLogCategories = {
@@ -12,14 +20,6 @@ const allowedLogCategories = {
   errorLogCategory,
   healthLogCategory,
 };
-
-const appLogCategory = 'app';
-const importLogCategory = 'import';
-const backupLogCategory = 'backup';
-const errorLogCategory = 'error';
-
-/// Counts of the Apple Health import, never values (T6.12, T46.5).
-const healthLogCategory = 'health';
 
 /// Applies the rules of security.md A4 and §3 to one entry; null when it
 /// must not be written at all.

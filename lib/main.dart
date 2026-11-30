@@ -10,7 +10,6 @@ import 'app/licenses.dart';
 import 'app/startup.dart';
 import 'app/startup_gate.dart';
 import 'data/diagnostics/file_diagnostic_log.dart';
-import 'data/diagnostics/log_sanitizer.dart';
 import 'data/local/database.dart';
 import 'data/platform/backup_exclusion.dart';
 import 'data/platform/share_folder.dart';

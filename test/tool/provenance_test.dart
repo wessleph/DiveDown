@@ -12,7 +12,17 @@ Iterable<File> _dart(String dir) =>
 
 void main() {
   test('T50.6 every FIT file taken from Submersion says so in line 1', () {
-    for (final f in _dart('lib/data/import/fit')) {
+    // The list in THIRD_PARTY.md; shared_file_reader.dart is DiveDown's own.
+    for (final name in [
+      'fit_constants',
+      'fit_message_access',
+      'fit_profile_extractor',
+      'fit_gas_extractor',
+      'fit_tank_extractor',
+      'fit_time_resolver',
+      'fit_dive_parser',
+    ]) {
+      final f = File('lib/data/import/fit/$name.dart');
       expect(
         f.readAsLinesSync().first,
         startsWith('// Derived from Submersion'),
