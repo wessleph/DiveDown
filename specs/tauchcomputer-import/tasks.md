@@ -1255,7 +1255,10 @@ Tests: `test/l10n/plurals_test.dart` (T49.1), `test/features/logbook/manual_dive
 | T50.4 | `contents: write`/`id-token: write` oben, `secrets['…']`, `toJSON(secrets)`, Bedingung mit `\|\| true`, `${{ github.ref_name }}`/`${{ inputs.* }}` in `run:` (W19) | Policy W3, W4, W5, W7 | jeweils gemeldet | ✅ 2026-11-29: rot, nicht erkannt |
 | T50.5 | `<uses-permission-sdk-23>` mit INTERNET; leeres `dataExtractionRules` (W19) | Manifest-Policy | M1 bzw. M5 | ✅ 2026-11-29: rot |
 
-Tests: `test/tool/workflow_policy_test.dart` (T50.1–T50.4), `test/tool/android_manifest_policy_test.dart` (T50.5).
+| T50.6 | `lib/data/import/fit/*.dart` (W18) | gelesen | jede Datei beginnt mit dem Herkunftskopf; `fit_dive_parser.dart` (Ablauf von `FitParserService`) hatte keinen | ✅ 2026-11-30: rot |
+| T50.7 | Fehlermeldungen des Plugins unter Android (W18) | gelesen | kein „Please update Submersion“ (constitution §3: Name nicht verwenden) | ✅ 2026-11-30: rot, 3 Stellen |
+| T50.8 | `lib/features/` (W18, design.md §2) | Imports | nichts aus `data/` außer den zwei begründeten Ausnahmen (Sicherungs-Typen, Foto-Lader); Log-Kategorien kommen aus der Domäne | ✅ 2026-11-30: rot, `data/diagnostics` in 5 Dateien |
+Tests: `test/tool/workflow_policy_test.dart` (T50.1–T50.4), `test/tool/android_manifest_policy_test.dart` (T50.5), `test/tool/provenance_test.dart` (T50.6–T50.8).
 
 **Umgesetzt (2026-11-29), T50.1–T50.5:**
 - [x] `ci.yml`, Android-Job: Schritt „Kotlin unit tests“ (`:app:testDebugUnitTest`, `:libdivecomputer_plugin:testDebugUnitTest`) → T50.1 grün; damit laufen auch die Kotlin-Tests aus T46.4, T48.1, T48.5 zum ersten Mal.
