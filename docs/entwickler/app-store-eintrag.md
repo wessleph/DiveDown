@@ -104,5 +104,5 @@ Vor dem Einreichen die Wege in den Notizen („Los geht’s“, Knopf „Manuell
 
 ## 6. Einreichen
 1. Screenshots hochladen, Build wählen, Abschnitte 1–5 ausfüllen.
-2. *Versionsfreigabe:* ⚠️ **manuell** (empfohlen: nach der Freigabe durch Apple selbst veröffentlichen, z. B. zu Weihnachten) oder automatisch.
+2. *Versionsfreigabe:* **manuell** (entschieden 2026-12-01): nach der Freigabe durch Apple selbst veröffentlichen, z. B. zu Weihnachten.
 3. *Zur Prüfung einreichen.* Die Prüfung dauert meist 1–2 Tage; rund um die Feiertage länger (Roadmap, harte Termine).
