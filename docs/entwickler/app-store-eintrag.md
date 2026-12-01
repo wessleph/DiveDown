@@ -9,7 +9,7 @@ Längen in Klammern: Grenze von Apple. Felder mit ⚠️ entscheidet der Projekt
 | Name (30) | `DiveDown` (in App Store Connect schon angelegt) |
 | Untertitel (30) | `Tauch-Logbuch, ganz offline` (27) |
 | Hauptkategorie | **Sport** |
-| Zweite Kategorie | *Gesundheit und Fitness* ⚠️ (optional, passt wegen Apple Health) |
+| Zweite Kategorie | **Gesundheit und Fitness** (entschieden 2026-12-01; passt wegen Apple Health) |
 | Datenschutz-URL | https://wessleph.github.io/DiveDown/datenschutz/ |
 | Inhaltsrechte | *Ja, enthält Inhalte Dritter* (Tauchplatz-Katalog aus OpenStreetMap, ODbL, mit Quellenangabe in der App) und *Ja, ich habe die Rechte* |
 | Altersfreigabe | alle Fragen **Nein / Keine** (keine Gewalt, kein Glücksspiel, kein Austausch mit anderen, keine Werbung, kein Webzugang, keine medizinischen Behandlungsinfos) → voraussichtlich **4+**. Das Logbuch zeigt Messwerte, gibt aber keine Ratschläge; deshalb auch bei „Medizinische oder Behandlungsinformationen“ *Nein* |
