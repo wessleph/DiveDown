@@ -1299,3 +1299,9 @@ Der Lauf war grün (5 PNGs in 1320 × 2868, Farben aus T50.11, nur erfundene Dat
 | T51.3 | Statistik, kein Tauchgang an einem Katalog-Platz (ui-spec §5.15) | öffnen | Zeile „Länder“ fehlt; mit Ländern bleibt sie (T39.5) | ✅ 2026-12-01: rot, „Länder 0“ |
 
 Tests: `test/tool/screenshots_test.dart` (T51.1, T51.2), `test/features/logbook/statistics_test.dart` (T51.3).
+
+**Umgesetzt (2026-12-01), T51.1–T51.3:**
+- [x] Das Beispiel-Logbuch legt eigene Katalog-Einträge für seine 8 Plätze an (Ägypten, Schweiz, Österreich; IDs `demo-…`, weil das Aufnahme-Ziel den Start mit dem echten Katalog überspringt) und verknüpft die Tauchgänge samt Koordinaten; der Nachttauchgang im Zürichsee ist jetzt einer im Attersee → T51.1 grün.
+- [x] `WidgetsApp.debugAllowBannerOverride = false` im Aufnahme-Ziel → T51.2 grün.
+- [x] Statistik zeigt „Länder“ nur bei mindestens einem Land; ui-spec §5.15 nachgetragen → T51.3 grün, T39.5 weiter grün.
+- Gesamt: `flutter test` 723/723, `flutter analyze` ohne Befund, Format sauber. Offen: neuer Lauf von `screenshots.yml` und Blick auf die Bilder.

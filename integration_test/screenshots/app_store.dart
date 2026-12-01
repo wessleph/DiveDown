@@ -29,6 +29,8 @@ void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets('App Store screenshots', (tester) async {
+    // flutter drive builds in debug mode; no „DEBUG“ band in the store (T51.2).
+    WidgetsApp.debugAllowBannerOverride = false;
     // A fixed evening after the last demo dive, so dates read naturally.
     await withClock(Clock.fixed(DateTime(2026, 12, 2, 19, 30)), () async {
       final db = AppDatabase(

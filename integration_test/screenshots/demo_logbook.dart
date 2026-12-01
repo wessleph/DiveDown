@@ -11,6 +11,7 @@ import 'package:divedown/domain/dive/diver.dart';
 import 'package:divedown/domain/equipment/equipment.dart';
 import 'package:divedown/domain/import/import_service.dart';
 import 'package:divedown/domain/import/imported_dive.dart';
+import 'package:drift/drift.dart' show Value;
 
 /// What [seedDemoLogbook] wrote.
 class DemoLogbook {
@@ -87,7 +88,7 @@ final _dives = [
     rating: 3,
   ),
   _Demo(
-    'Zürichsee',
+    'Attersee',
     _at(2025, 8, 2, 18, 30),
     15.4,
     38,
@@ -227,6 +228,38 @@ final _dives = [
   ),
 ];
 
+/// Invented catalogue entries for the demo sites (T51.1): the screenshot
+/// target skips the app start, which loads the real catalogue, so the demo
+/// brings its own. Places and countries are real, ids are made up.
+const _sites = {
+  'Walensee': ('CH', 'St. Gallen', 47.12, 9.21),
+  'Attersee': ('AT', 'Oberösterreich', 47.87, 13.54),
+  'Elphinstone': ('EG', 'Rotes Meer', 25.31, 34.86),
+  'Daedalus': ('EG', 'Rotes Meer', 24.92, 35.87),
+  'Brother Islands': ('EG', 'Rotes Meer', 26.31, 34.85),
+  'SS Thistlegorm': ('EG', 'Rotes Meer', 27.81, 33.92),
+  'Ras Mohammed': ('EG', 'Rotes Meer', 27.73, 34.25),
+  'Abu Nuhas': ('EG', 'Rotes Meer', 27.58, 33.93),
+};
+
+String _siteId(String name) =>
+    'demo-${name.toLowerCase().replaceAll(' ', '-')}';
+
+Future<void> _seedSites(AppDatabase db) => db.batch((b) {
+  b.insertAll(db.catalogueSites, [
+    for (final MapEntry(key: name, value: (country, region, lat, lon))
+        in _sites.entries)
+      CatalogueSitesCompanion.insert(
+        id: _siteId(name),
+        name: name,
+        region: Value(region),
+        countryCode: Value(country),
+        lat: lat,
+        lon: lon,
+      ),
+  ]);
+});
+
 /// A square-ish dive profile: down in 3 min, slowly up, a safety stop at
 /// 5 m for 3 min, every 20 s, with water temperature and tank pressure.
 List<DiveSample> _profile(_Demo d) {
@@ -273,6 +306,7 @@ Future<DemoLogbook> seedDemoLogbook(AppDatabase db) async {
       .create(const Diver(name: 'Lena', firstDiveNumber: 1));
   final diverId = diver.id!;
   await DriftAppSettings(db).setActiveDiverId(diverId);
+  await _seedSites(db);
 
   final equipment = DriftEquipmentRepository(db);
   for (final (kind, name, isDefault) in [
@@ -322,10 +356,14 @@ Future<DemoLogbook> seedDemoLogbook(AppDatabase db) async {
       continue;
     }
     final d = _dives[i];
+    final (_, _, lat, lon) = _sites[d.site]!;
     final saved = (await repo.findById(r.saved.id!))!;
     await repo.save(
       saved.copyWith(
         siteName: d.site,
+        siteCatalogueId: _siteId(d.site),
+        siteLat: lat,
+        siteLon: lon,
         waterType: d.water,
         visibility: d.visibility,
         current: d.current,

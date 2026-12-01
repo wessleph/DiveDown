@@ -71,7 +71,9 @@ class StatisticsScreen extends ConsumerWidget {
                 value: _units.temperature(d.minTemperatureC!),
                 dive: d,
               ),
-            if (countries != null)
+            // Only dives at catalogue sites have a country; without any,
+            // „Länder 0“ would mislead (T51.3).
+            if (countries != null && countries.isNotEmpty)
               _Row(label: l10n.statsCountries, value: '${countries.length}'),
             const SizedBox(height: 16),
             _Title(l10n.statsPerYear),
