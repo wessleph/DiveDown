@@ -17,6 +17,7 @@ Future<String> _open(
   bool dives = true,
   List<DiveTank>? tanks,
   String location = LogbookScreen.path,
+  Set<String> countries = const {'EG', 'CH'},
 }) async {
   final db = newTestDatabase();
   addTearDown(db.close);
@@ -61,7 +62,7 @@ Future<String> _open(
     size: const Size(400, 2000),
     location: location,
     overrides: [
-      visitedCountriesProvider.overrideWith((ref) async => {'EG', 'CH'}),
+      visitedCountriesProvider.overrideWith((ref) async => countries),
     ],
   );
   return deepestId ?? '';
@@ -142,6 +143,15 @@ void main() {
       find.textContaining(RegExp(r'^Ø \d+,\d l/min · zuletzt \d+,\d l/min$')),
       findsOneWidget,
     );
+  });
+
+  testWidgets('T51.3 no dive at a catalogue site: no „Länder 0“', (
+    tester,
+  ) async {
+    await _open(tester, location: _statsPath, countries: const {});
+
+    expect(find.text('Tiefster Tauchgang'), findsOneWidget);
+    expect(find.text('Länder'), findsNothing);
   });
 
   testWidgets('T39.4 no dives: the empty text', (tester) async {

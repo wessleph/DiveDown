@@ -1,8 +1,9 @@
-// T45.1-T45.4: App Store screenshots from the iOS simulator.
+// T45.1-T45.4, T51.1, T51.2: App Store screenshots from the iOS simulator.
 import 'dart:io';
 
 import 'package:divedown/data/local/drift_dive_repository.dart';
 import 'package:divedown/data/local/drift_equipment_repository.dart';
+import 'package:divedown/data/local/drift_site_repository.dart';
 import 'package:divedown/domain/dive/dive.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yaml/yaml.dart';
@@ -37,6 +38,28 @@ void main() {
     );
     expect(demo.newestDiveId, newest.id);
     expect(newest.source, DiveSource.diveComputer);
+  });
+
+  test(
+    'T51.1 the demo dives are at catalogue sites in several countries',
+    () async {
+      final db = newTestDatabase();
+      addTearDown(db.close);
+
+      await seedDemoLogbook(db);
+
+      final diver = (await DriftDiverRepository(db).list()).single;
+      final countries = await DriftSiteRepository(db)
+          .visitedCountries(diver.id!);
+      expect(countries, containsAll(['EG', 'CH']));
+      expect(countries.length, greaterThanOrEqualTo(3));
+    },
+  );
+
+  test('T51.2 the screenshots show no DEBUG banner', () {
+    final target = File('integration_test/screenshots/app_store.dart')
+        .readAsStringSync();
+    expect(target, contains('WidgetsApp.debugAllowBannerOverride = false'));
   });
 
   group('T45.2 workflow screenshots.yml', () {

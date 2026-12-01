@@ -1287,3 +1287,15 @@ Tests: `test/tool/workflow_policy_test.dart` (T50.1–T50.4), `test/tool/android
 **Review (Phase 60, 2026-11-30, `review.md`, Abschnitt „Review T50“):** keine kritischen Befunde, 7 wichtige. Behoben: Wichtig 3 nur der **erste** tiefste Punkt kommt extra dazu (`ROW_NUMBER … ORDER BY depth_m DESC, time_s`) → T50.14 grün; Wichtig 4/5 Policy ohne Groß-/Kleinschreibung, `secrets` per Ausdruck, mit Leerzeichen, bloß oder per `inherit`, `github['event']`, `write` an Jobs außerhalb von release, `id-token` aus dem YAML statt aus dem Text → T50.15 grün. Ohne eigenen Test: Wichtig 1 Tauchgang löschen aktualisiert die Liste über den Container und bietet „Rückgängig“ auch, wenn die Seite schon weg ist; Wichtig 2 Startnummer liest beide Repositories vor dem ersten `await`. Wichtig 6: der Kotlin-Schritt lief am 2026-11-29 auf dem Branch grün (Lauf 46289097639), mit allen Kotlin-Tests. Wichtig 7: die Makro-Prüfung im Release nutzt denselben Pfad wie `ci.yml` und scheitert laut, wenn er fehlt; sie zeigt sich beim nächsten Release. Nice-to-have: Doc-Kommentar von `LogEntry` an die richtige Stelle. Die Farben im Teilen-Bild (`share_card_painter.dart`) sind bewusst eigene; die App-Store-Screenshots werden mit dem nächsten Lauf von `screenshots.yml` neu erzeugt. `flutter test` 720/720.
 
 **Release 2026-11-30 (T44–T50):** CI auf `main` grün (Lauf 46511286393, `39dc248`), iOS-Release-Lauf 46520902582 grün: Build 192 auf TestFlight. 2026-12-01: `screenshots.yml` neu gestartet (Lauf 46712733197) für die geänderten Farben aus T50.11; Store-Angaben als Vorlage in `docs/entwickler/app-store-eintrag.md`.
+
+## T51: App-Store-Screenshots nachbessern (Lauf 46712733197 vom 2026-12-01)
+
+Der Lauf war grün (5 PNGs in 1320 × 2868, Farben aus T50.11, nur erfundene Daten), aber auf allen Bildern steht das Band „DEBUG“ (`flutter drive` baut im Debug-Modus), und die Statistik zeigt „Länder 0“. „Länder“ zählt nur Tauchgänge an Katalog-Plätzen; wer Plätze von Hand eintippt, sieht ebenfalls „0“.
+
+| Nr. | Ausgangslage | Aktion | Erwartet | Status |
+|---|---|---|---|---|
+| T51.1 | Beispiel-Logbuch `demo_logbook.dart` | in eine leere Datenbank schreiben | die Tauchgänge hängen an Katalog-Plätzen; `visitedCountries` enthält mindestens 3 Länder, darunter `EG` und `CH` | ✅ 2026-12-01: rot, leere Menge |
+| T51.2 | `integration_test/screenshots/app_store.dart` | gelesen | schaltet das Band „DEBUG“ ab (`WidgetsApp.debugAllowBannerOverride = false`); die App selbst bleibt unverändert | ✅ 2026-12-01: rot, fehlt |
+| T51.3 | Statistik, kein Tauchgang an einem Katalog-Platz (ui-spec §5.15) | öffnen | Zeile „Länder“ fehlt; mit Ländern bleibt sie (T39.5) | ✅ 2026-12-01: rot, „Länder 0“ |
+
+Tests: `test/tool/screenshots_test.dart` (T51.1, T51.2), `test/features/logbook/statistics_test.dart` (T51.3).
