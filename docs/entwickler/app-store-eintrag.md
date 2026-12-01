@@ -73,7 +73,7 @@ Muss neu geprüft werden, sobald Sync über den NAS kommt (Roadmap 12).
 
 **Neuerungen:** bei 1.0 nicht nötig.
 
-**Support-URL:** ⚠️ Apple verlangt eine Webseite mit Kontakt. Vorschlag: neue Seite `docs/support.md` → https://wessleph.github.io/DiveDown/support/ (Kontakt-Mail aus der Datenschutzerklärung, Hinweis auf „Fehler melden“ in der App, Link auf GitHub-Issues).
+**Support-URL:** https://wessleph.github.io/DiveDown/support/ (`docs/support.md`: Kontakt-Mail, „Fehler melden“ in der App, GitHub-Issues, häufige Fragen)
 **Marketing-URL:** leer oder https://github.com/wessleph/DiveDown
 
 **Copyright:** `2026 Philipp Wessler`
