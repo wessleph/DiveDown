@@ -1305,3 +1305,16 @@ Tests: `test/tool/screenshots_test.dart` (T51.1, T51.2), `test/features/logbook/
 - [x] `WidgetsApp.debugAllowBannerOverride = false` im Aufnahme-Ziel → T51.2 grün.
 - [x] Statistik zeigt „Länder“ nur bei mindestens einem Land; ui-spec §5.15 nachgetragen → T51.3 grün, T39.5 weiter grün.
 - Gesamt: `flutter test` 723/723, `flutter analyze` ohne Befund, Format sauber. Offen: neuer Lauf von `screenshots.yml` und Blick auf die Bilder.
+
+## T52: Ereignisse und gelöschte Ausrüstung nicht nur über Farbe (Review Antigravity W13.1, W15.2-Rest; ui-spec §5.3, §6, §7)
+
+Aus „Offen nach Paket 3“ unter T50. Ereignis-Punkte auf der Kurve waren alle in `depth`, Antippen zeigte keinen Text; in der Ereignis-Liste unterschieden sich Warnungen nur über die Punktfarbe; gelöschte Ausrüstung nur über `onSurfaceMuted`. ui-spec §5.3 (Punkte 4 und 5) und §6 (Ereignisse) am 2026-12-01 nachgetragen.
+
+| Nr. | Ausgangslage | Aktion | Erwartet | Status |
+|---|---|---|---|---|
+| T52.1 | Tauchgang mit „Aufstieg zu schnell“ (40:00) und „Sicherheitsstopp“ (45:00); bzw. nur Sicherheitsstopp | Profil zeichnen | Warnung als Dreieck in `error`, sonst Punkt in `primary`; ohne Warnung nichts in `error` | ✅ 2026-12-01: rot, alles als Punkt in `depth` |
+| T52.2 | dito, Zeitpunkt am tiefsten Punkt (23:00) | 60 s neben den Sicherheitsstopp tippen; 30 s neben die Warnung; weit weg (12:00) | Zeitpunkt springt auf 45:00 bzw. 40:00, Werte-Feld zeigt „Sicherheitsstopp“ bzw. „Aufstieg zu schnell“ mit Warn-Dreieck; weit weg keine Ereignis-Zeile | ✅ 2026-12-01: rot, kein Sprung, kein Text |
+| T52.3 | dito | Ereignis-Liste im Detail | Warnung mit Warn-Dreieck, vorgelesen „Warnung: Aufstieg zu schnell“; Sicherheitsstopp ohne Dreieck | ✅ 2026-12-01: rot, nur farbiger Punkt |
+| T52.4 | Tauchgang mit zwei Ausrüstungsteilen, eines gelöscht | Detail; Bearbeiten | am gelöschten Chip „(gelöscht)“, am anderen nicht | ✅ 2026-12-01: rot, kein Zusatz |
+
+Test: `test/features/logbook/dive_events_test.dart` (T52.1–T52.4; der Fall „nur Sicherheitsstopp“ in T52.1 ist eine Absicherung und schon grün).
