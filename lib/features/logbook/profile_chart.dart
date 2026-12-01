@@ -12,6 +12,7 @@ import '../../domain/metrics/sac_calculator.dart';
 import '../../domain/settings/app_settings.dart';
 import '../../domain/units/unit_formatter.dart';
 import '../../l10n/app_localizations.dart';
+import 'dive_texts.dart';
 import 'time_window.dart';
 
 const _units = UnitFormatter.metric();
@@ -81,6 +82,13 @@ class _ProfileChartState extends ConsumerState<ProfileChart> {
   late List<DiveSample> _samples;
   late int _index;
 
+  /// The event the last tap landed next to; its text shows in the value
+  /// panel (ui-spec §6, T52.2).
+  DiveEvent? _event;
+
+  /// How close a tap must be to an event marker to pick it.
+  static const _eventReach = 16.0;
+
   /// The visible time range; the whole dive unless zoomed (T27).
   late TimeWindow _window;
   TimeWindow? _gestureStart;
@@ -108,6 +116,7 @@ class _ProfileChartState extends ConsumerState<ProfileChart> {
     _air = AirProfile(widget.dive);
     _hasPulse = _samples.any((s) => s.heartRate != null);
     _index = 0;
+    _event = null;
     for (var i = 1; i < _samples.length; i++) {
       if (_samples[i].depthM > _samples[_index].depthM) _index = i;
     }
@@ -152,14 +161,29 @@ class _ProfileChartState extends ConsumerState<ProfileChart> {
 
   void _pick(double dx, double width) {
     if (_samples.isEmpty || width <= 0) return;
-    final t = _window.timeAt((dx / width).clamp(0.0, 1.0));
+    var t = _window.timeAt((dx / width).clamp(0.0, 1.0));
+    // A tap next to an event marker jumps onto the event (T52.2).
+    final reachS = _eventReach / width * _window.lengthS;
+    DiveEvent? event;
+    for (final e in widget.dive.events) {
+      final off = (e.timeS - t).abs();
+      if (off <= reachS && (event == null || off < (event.timeS - t).abs())) {
+        event = e;
+      }
+    }
+    if (event != null) t = event.timeS.toDouble();
     var best = 0;
     for (var i = 1; i < _samples.length; i++) {
       if ((_samples[i].timeS - t).abs() < (_samples[best].timeS - t).abs()) {
         best = i;
       }
     }
-    if (best != _index) setState(() => _index = best);
+    if (best != _index || event != _event) {
+      setState(() {
+        _index = best;
+        _event = event;
+      });
+    }
   }
 
   void _scaleStart(ScaleStartDetails d, double width) {
@@ -269,6 +293,8 @@ class _ProfileChartState extends ConsumerState<ProfileChart> {
                     pulse: on.contains(ProfileLayer.pulse),
                     cursorColor: theme.colorScheme.onSurface,
                     background: theme.colorScheme.surface,
+                    eventColor: theme.colorScheme.primary,
+                    warningColor: theme.colorScheme.error,
                   ),
                 ),
               ),
@@ -324,6 +350,7 @@ class _ProfileChartState extends ConsumerState<ProfileChart> {
         : <Widget>[
             _ValuePanel(
               sample: _samples[_index],
+              event: _event,
               dive: widget.dive,
               air: air!,
               onEdit: widget.onEdit,
@@ -483,12 +510,14 @@ class _ProfileChartState extends ConsumerState<ProfileChart> {
 class _ValuePanel extends StatelessWidget {
   const _ValuePanel({
     required this.sample,
+    required this.event,
     required this.dive,
     required this.air,
     required this.onEdit,
   });
 
   final DiveSample sample;
+  final DiveEvent? event;
   final Dive dive;
   final AirAtTime air;
   final VoidCallback onEdit;
@@ -544,6 +573,10 @@ class _ValuePanel extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              if (event case final e?) ...[
+                _EventLine(e),
+                const SizedBox(height: 8),
+              ],
               LayoutBuilder(
                 builder: (context, constraints) {
                   final scale = MediaQuery.textScalerOf(context).scale(1);
@@ -671,6 +704,45 @@ class _AirLine extends StatelessWidget {
   }
 }
 
+/// The event at the picked moment, a warning with its triangle (T52.2).
+class _EventLine extends StatelessWidget {
+  const _EventLine(this.event);
+
+  final DiveEvent event;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final warning = isWarningEvent(event.type);
+    final text = eventLabel(l10n, event.type);
+    return Semantics(
+      label: warning ? l10n.eventWarningSpoken(text) : text,
+      excludeSemantics: true,
+      child: Row(
+        children: [
+          if (warning) ...[
+            Icon(
+              Icons.warning_amber_rounded,
+              size: 18,
+              color: theme.colorScheme.error,
+            ),
+            const SizedBox(width: 8),
+          ],
+          Expanded(
+            child: Text(
+              text,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _ProfilePainter extends CustomPainter {
   _ProfilePainter({
     required this.dive,
@@ -689,6 +761,8 @@ class _ProfilePainter extends CustomPainter {
     required this.pulse,
     required this.cursorColor,
     required this.background,
+    required this.eventColor,
+    required this.warningColor,
   });
 
   final Dive dive;
@@ -709,6 +783,8 @@ class _ProfilePainter extends CustomPainter {
   final bool pulse;
   final Color cursorColor;
   final Color background;
+  final Color eventColor;
+  final Color warningColor;
 
   static const _top = 8.0;
   static const _bottom = 20.0;
@@ -926,17 +1002,26 @@ class _ProfilePainter extends CustomPainter {
       }
     }
 
-    // Event markers.
+    // Event markers: warnings a triangle, the rest a dot, so the shape
+    // tells them apart without colour (ui-spec §6, §7; T52.1).
     for (final e in dive.events) {
       final s = samples.lastWhere(
         (s) => s.timeS <= e.timeS,
         orElse: () => samples.first,
       );
-      canvas.drawCircle(
-        Offset(x(e.timeS), y(s.depthM)),
-        3.5,
-        Paint()..color = colors.depth,
-      );
+      final at = Offset(x(e.timeS), y(s.depthM));
+      if (isWarningEvent(e.type)) {
+        canvas.drawPath(
+          Path()
+            ..moveTo(at.dx, at.dy - 5.5)
+            ..lineTo(at.dx + 5, at.dy + 3.5)
+            ..lineTo(at.dx - 5, at.dy + 3.5)
+            ..close(),
+          Paint()..color = warningColor,
+        );
+      } else {
+        canvas.drawCircle(at, 3.5, Paint()..color = eventColor);
+      }
     }
 
     // Cursor.
@@ -1007,5 +1092,7 @@ class _ProfilePainter extends CustomPainter {
       old.airLayer != airLayer ||
       old.sac != sac ||
       old.pulse != pulse ||
-      old.colors != colors;
+      old.colors != colors ||
+      old.eventColor != eventColor ||
+      old.warningColor != warningColor;
 }

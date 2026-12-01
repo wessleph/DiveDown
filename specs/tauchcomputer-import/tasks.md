@@ -1318,3 +1318,10 @@ Aus „Offen nach Paket 3“ unter T50. Ereignis-Punkte auf der Kurve waren alle
 | T52.4 | Tauchgang mit zwei Ausrüstungsteilen, eines gelöscht | Detail; Bearbeiten | am gelöschten Chip „(gelöscht)“, am anderen nicht | ✅ 2026-12-01: rot, kein Zusatz |
 
 Test: `test/features/logbook/dive_events_test.dart` (T52.1–T52.4; der Fall „nur Sicherheitsstopp“ in T52.1 ist eine Absicherung und schon grün).
+
+**Umgesetzt (2026-12-01), T52.1–T52.4:**
+- [x] Profil: Warnungen als gefülltes Dreieck in `error`, andere Ereignisse als Punkt in `primary` (vorher `depth`) → T52.1 grün. Ein Tipp höchstens 16 dp neben einem Ereignis setzt den Zeitpunkt darauf; das Werte-Feld zeigt oben eine Zeile mit dem Text, bei Warnungen mit `warning_amber_rounded` in `error`, vorgelesen „Warnung: …“ → T52.2 grün. Gilt auch im Vollbild (gleiches `_pick`).
+- [x] Ereignis-Liste: Warn-Dreieck statt rotem Punkt, `semanticsLabel` „Warnung: …“; andere Punkte jetzt in `primary` wie in ui-spec §5.3 → T52.3 grün.
+- [x] `EquipmentName` (in `equipment_texts.dart`) zeigt gelöschte Teile gedämpft mit „(gelöscht)“ als eigenem Text, im Detail und im Formular → T52.4 grün. Neue Texte `eventWarningSpoken`, `equipmentDeletedSuffix`.
+- Test-Anpassung während der Umsetzung: Farben werden per `toARGB32()` verglichen (die Farbe aus dem Theme und die aus `Paint.color` sind nicht `==`, obwohl gleich), und „Warnung: …“ wird ohne `^` gesucht, weil die Zeile die Uhrzeit mit vorliest.
+- Gesamt: `flutter test` 729/729, `flutter analyze` ohne Befund, Format sauber. Damit sind W13.1 und W15.2 aus „Offen nach Paket 3“ (T50) erledigt.

@@ -547,7 +547,6 @@ class _ManualDiveScreenState extends ConsumerState<ManualDiveScreen> {
   /// Filter chips for the equipment (ui-spec §5.4, T31.4).
   Widget _equipmentChips(AppLocalizations l10n) {
     final theme = Theme.of(context);
-    final colors = theme.extension<DiveColors>()!;
     final live = ref.watch(equipmentListProvider).value ?? const [];
     final items = [
       ...live,
@@ -579,12 +578,7 @@ class _ManualDiveScreenState extends ConsumerState<ManualDiveScreen> {
                   avatar: _equipment?.contains(e.id) ?? false
                       ? null
                       : Icon(equipmentKindIcon(e.kind), size: 18),
-                  label: Text(
-                    e.name,
-                    style: e.deleted
-                        ? TextStyle(color: colors.onSurfaceMuted)
-                        : null,
-                  ),
+                  label: EquipmentName(e.name, deleted: e.deleted),
                   selected: _equipment?.contains(e.id) ?? false,
                   onSelected: (on) {
                     final next = {...?_equipment};

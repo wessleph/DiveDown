@@ -65,7 +65,7 @@ PaintPattern _drawn(Symbol method, Color color) => paints
   ..something((m, args) {
     if (m != method) return false;
     final paint = args.whereType<Paint>().firstOrNull;
-    return paint != null && paint.color == color;
+    return paint != null && paint.color.toARGB32() == color.toARGB32();
   });
 
 void main() {
@@ -145,7 +145,7 @@ void main() {
       findsNothing,
     );
     expect(
-      find.bySemanticsLabel(RegExp('^Warnung: Aufstieg zu schnell')),
+      find.bySemanticsLabel(RegExp('Warnung: Aufstieg zu schnell')),
       findsOneWidget,
     );
     semantics.dispose();

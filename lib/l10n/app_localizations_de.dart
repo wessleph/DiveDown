@@ -577,6 +577,14 @@ class AppLocalizationsDe extends AppLocalizations {
   String get eventsTitle => 'Ereignisse';
 
   @override
+  String eventWarningSpoken(String event) {
+    return 'Warnung: $event';
+  }
+
+  @override
+  String get equipmentDeletedSuffix => '(gelöscht)';
+
+  @override
   String get eventGasChange => 'Gaswechsel';
 
   @override

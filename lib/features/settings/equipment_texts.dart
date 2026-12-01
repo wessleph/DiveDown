@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../app/theme.dart';
 import '../../domain/equipment/equipment.dart';
 import '../../l10n/app_localizations.dart';
 
@@ -37,4 +38,29 @@ String formatKg(double kg) {
       ? rounded.toStringAsFixed(0)
       : rounded.toStringAsFixed(1).replaceAll('.', ',');
   return text;
+}
+
+/// The name of a piece of equipment; a deleted one muted and marked
+/// „(gelöscht)“, not by colour alone (ui-spec §5.3, §7; T52.4).
+class EquipmentName extends StatelessWidget {
+  const EquipmentName(this.name, {super.key, required this.deleted});
+
+  final String name;
+  final bool deleted;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!deleted) return Text(name);
+    final muted = TextStyle(
+      color: Theme.of(context).extension<DiveColors>()!.onSurfaceMuted,
+    );
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Flexible(child: Text(name, style: muted)),
+        const SizedBox(width: 4),
+        Text(AppLocalizations.of(context).equipmentDeletedSuffix, style: muted),
+      ],
+    );
+  }
 }

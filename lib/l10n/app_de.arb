@@ -253,6 +253,11 @@
     "placeholders": { "number": { "type": "int" } }
   },
   "eventsTitle": "Ereignisse",
+  "eventWarningSpoken": "Warnung: {event}",
+  "@eventWarningSpoken": {
+    "placeholders": { "event": { "type": "String" } }
+  },
+  "equipmentDeletedSuffix": "(gelöscht)",
   "eventGasChange": "Gaswechsel",
   "eventAscent": "Aufstieg zu schnell",
   "eventSafetyStop": "Sicherheitsstopp",

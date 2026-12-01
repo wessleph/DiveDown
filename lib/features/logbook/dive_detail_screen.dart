@@ -323,16 +323,35 @@ class _EventRow extends StatelessWidget {
                   ),
                 ),
               ),
-              Container(
-                width: 8,
-                height: 8,
-                margin: const EdgeInsetsDirectional.only(end: 10),
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: warning ? theme.colorScheme.error : colors.depth,
+              // Warnings a triangle, the rest a dot: not by colour alone
+              // (ui-spec §5.3, §7; T52.3).
+              if (warning)
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(end: 6),
+                  child: Icon(
+                    Icons.warning_amber_rounded,
+                    size: 16,
+                    color: theme.colorScheme.error,
+                  ),
+                )
+              else
+                Container(
+                  width: 8,
+                  height: 8,
+                  margin: const EdgeInsetsDirectional.only(start: 4, end: 10),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: theme.colorScheme.primary,
+                  ),
+                ),
+              Expanded(
+                child: Text(
+                  eventLabel(l10n, group.type),
+                  semanticsLabel: warning
+                      ? l10n.eventWarningSpoken(eventLabel(l10n, group.type))
+                      : null,
                 ),
               ),
-              Expanded(child: Text(eventLabel(l10n, group.type))),
               if (group.count > 1)
                 Text(
                   '${group.count}×',
@@ -435,12 +454,7 @@ class _EquipmentSection extends ConsumerWidget {
                     size: 18,
                     color: e.deleted ? colors.onSurfaceMuted : colors.depth,
                   ),
-                  label: Text(
-                    e.name,
-                    style: e.deleted
-                        ? TextStyle(color: colors.onSurfaceMuted)
-                        : null,
-                  ),
+                  label: EquipmentName(e.name, deleted: e.deleted),
                 ),
             ],
           ),

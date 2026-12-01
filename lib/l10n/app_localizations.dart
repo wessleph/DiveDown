@@ -1018,6 +1018,18 @@ abstract class AppLocalizations {
   /// **'Ereignisse'**
   String get eventsTitle;
 
+  /// No description provided for @eventWarningSpoken.
+  ///
+  /// In de, this message translates to:
+  /// **'Warnung: {event}'**
+  String eventWarningSpoken(String event);
+
+  /// No description provided for @equipmentDeletedSuffix.
+  ///
+  /// In de, this message translates to:
+  /// **'(gelöscht)'**
+  String get equipmentDeletedSuffix;
+
   /// No description provided for @eventGasChange.
   ///
   /// In de, this message translates to:
