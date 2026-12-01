@@ -1,3 +1,4 @@
+import '../diagnostics/diagnostic_log.dart';
 import '../dive/dive.dart';
 import '../dive/dive_repository.dart';
 import 'imported_dive.dart';
@@ -19,6 +20,9 @@ sealed class ImportResult {
   const ImportResult(this.dive);
 
   final ImportedDive dive;
+
+  /// What the plausibility check removed or sorted (T53.1).
+  PlausibilityWarnings get warnings => throw UnimplementedError();
 }
 
 class Saved extends ImportResult {
@@ -54,7 +58,10 @@ class Failed extends ImportResult {
 
 /// Checks imported dives and saves them (ADR 0003, design.md §3).
 class ImportService {
-  ImportService(this._dives);
+  ImportService(
+    this._dives, {
+    DiagnosticLog log = const DiscardingDiagnosticLog(),
+  });
 
   final DiveRepository _dives;
 

@@ -208,9 +208,10 @@ Knopf unten: **„3 Tauchgänge importieren“**, die Zahl passt sich an die Aus
 | Zustand | Darstellung |
 |---|---|
 | mögliches Duplikat | Eintrag mit `warning`-Markierung: „Ähnlicher Tauchgang vorhanden (12.08., 18,4 m, 47 min)“. Standardmäßig **nicht** ausgewählt, mit der Aktion **„Vergleichen“**: Blatt „Tauchgänge vergleichen“ mit Spalten „Neu“ und „Im Logbuch“ (Datum, Startzeit, Quelle, max. Tiefe, Dauer, Ø-Tiefe, Wassertemp.; abweichende Werte fett) und beiden Profilen in einem Diagramm (neu `depth` als Fläche, vorhandener als `accent`-Linie, gemeinsame Achsen; die Spaltenköpfe mit Farbmuster sind die Legende). Unten **„Importieren“** (wählt aus) und **„Nicht importieren“** (wählt ab). *(Ausgestaltet 2026-11-23, T26.)* |
+| mögliches Duplikat, Vergleichs-Tauchgang noch nicht geladen oder nicht mehr da | „Ähnlicher Tauchgang vorhanden“ ohne Klammer, nie „Gleiche Kennung …“ *(T53.4)* |
 | exaktes Duplikat (gleiche Quelle + ID, gleicher Inhalt) | ausgegraut: „Bereits im Logbuch“, nicht auswählbar |
 | gleiche ID, anderer Inhalt | wie mögliches Duplikat, Text: „Gleiche Kennung, aber abweichende Daten“ |
-| ungültige Werte verworfen | Info-Zeile: „Bei 1 Tauchgang wurden unplausible Messwerte entfernt.“ |
+| ungültige Werte verworfen | Info-Zeile unter der Quelle: „Bei 1 Tauchgang wurden unplausible Messwerte entfernt.“ Gezählt werden Tauchgänge der Vorschau (außer „Bereits im Logbuch“), bei denen Messpunkte oder Druckwerte entfernt wurden; nur umsortierte zählen nicht. Ohne solche Tauchgänge keine Zeile. *(Ergänzt 2026-12-01, T53.3.)* |
 | nichts ausgewählt | Knopf deaktiviert: „Nichts ausgewählt“ |
 | Speichern läuft | Knopf zeigt Fortschritt. Zurück ist erst danach möglich. |
 | Erfolg | Zurück zum Logbuch, Snackbar (§5.2) |

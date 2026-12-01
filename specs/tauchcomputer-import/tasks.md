@@ -1325,3 +1325,16 @@ Test: `test/features/logbook/dive_events_test.dart` (T52.1–T52.4; der Fall „
 - [x] `EquipmentName` (in `equipment_texts.dart`) zeigt gelöschte Teile gedämpft mit „(gelöscht)“ als eigenem Text, im Detail und im Formular → T52.4 grün. Neue Texte `eventWarningSpoken`, `equipmentDeletedSuffix`.
 - Test-Anpassung während der Umsetzung: Farben werden per `toARGB32()` verglichen (die Farbe aus dem Theme und die aus `Paint.color` sind nicht `==`, obwohl gleich), und „Warnung: …“ wird ohne `^` gesucht, weil die Zeile die Uhrzeit mit vorliest.
 - Gesamt: `flutter test` 729/729, `flutter analyze` ohne Befund, Format sauber. Damit sind W13.1 und W15.2 aus „Offen nach Paket 3“ (T50) erledigt.
+
+## T53: Hinweis auf entfernte Messwerte und Protokoll (Review Antigravity W13.6, K11-Rest; ui-spec §5.9, security.md G1)
+
+Aus „Offen nach Paket 3“ unter T50. `checkPlausibility` zählt entfernte Messpunkte und Druckwerte (`PlausibilityWarnings`), aber die Zahl geht verloren: die Vorschau zeigt den Hinweis aus §5.9 nicht, und entgegen G1 wird nichts geloggt. Außerdem zeigt die Vorschau bei einem ähnlichen Tauchgang „Gleiche Kennung, aber abweichende Daten“, solange der Vergleichs-Tauchgang nicht geladen ist. ui-spec §5.9 und security.md G1 am 2026-12-01 nachgetragen. Die Sperre während des Speicherns aus W13.6 ist seit T50.10 erledigt.
+
+| Nr. | Ausgangslage | Aktion | Erwartet | Status |
+|---|---|---|---|---|
+| T53.1 | Tauchgang mit einem 80-°C-Messpunkt und einem Druck von 999 bar; ein sauberer | `ImportService.preview`, `importDives` | Ergebnis nennt `samplesDropped` 1, `pressuresDropped` 1; beim sauberen leer; auch für den gespeicherten | ✅ 2026-12-01: rot wegen `UnimplementedError` |
+| T53.2 | dito | importieren; nur Vorschau | eine Zeile `INFO import implausible values removed: samples 1, pressures 1`, ohne die Werte 80 und 999; die Vorschau loggt nichts | ✅ 2026-12-01: rot, keine Zeile (Vorschau: Absicherung, grün) |
+| T53.3 | FIT-Vorschau mit 2 von 3 bzw. 1 von 2 Tauchgängen mit entferntem Messpunkt; ohne; nur ein exaktes Duplikat | öffnen | „Bei 2 Tauchgängen …“ bzw. „Bei 1 Tauchgang wurden unplausible Messwerte entfernt.“; sonst keine Zeile | ✅ 2026-12-01: rot, keine Zeile (die beiden „keine Zeile“-Fälle: Absicherung, grün) |
+| T53.4 | Vorschau mit ähnlichem Tauchgang, der nicht (mehr) zu laden ist | öffnen | „Ähnlicher Tauchgang vorhanden“, nie „Gleiche Kennung, aber abweichende Daten“ | ✅ 2026-12-01: rot, „Gleiche Kennung …“ |
+
+Tests: `test/domain/import/import_warnings_test.dart` (T53.1, T53.2), `test/features/import/implausible_preview_test.dart` (T53.3, T53.4).
