@@ -19,7 +19,7 @@ Längen in Klammern: Grenze von Apple. Felder mit ⚠️ entscheidet der Projekt
 | Feld | Wert |
 |---|---|
 | Preis | **Kostenlos** |
-| Länder | ⚠️ alle, oder nur Schweiz, EU, UK (die App ist nur auf Deutsch) |
+| Länder | **alle** (entschieden 2026-12-01). Die App ist nur auf Deutsch; die Beschreibung ist ebenfalls deutsch |
 | EU: Händlerstatus (DSA) | **Kein Händler** (kostenlos, privat, ohne Einnahmen; wie in der Play Console, Roadmap 15). Ändert sich das, werden Adresse, Telefon und E-Mail öffentlich |
 | Vorbestellung | aus |
 
