@@ -1304,7 +1304,8 @@ Tests: `test/tool/screenshots_test.dart` (T51.1, T51.2), `test/features/logbook/
 - [x] Das Beispiel-Logbuch legt eigene Katalog-Einträge für seine 8 Plätze an (Ägypten, Schweiz, Österreich; IDs `demo-…`, weil das Aufnahme-Ziel den Start mit dem echten Katalog überspringt) und verknüpft die Tauchgänge samt Koordinaten; der Nachttauchgang im Zürichsee ist jetzt einer im Attersee → T51.1 grün.
 - [x] `WidgetsApp.debugAllowBannerOverride = false` im Aufnahme-Ziel → T51.2 grün.
 - [x] Statistik zeigt „Länder“ nur bei mindestens einem Land; ui-spec §5.15 nachgetragen → T51.3 grün, T39.5 weiter grün.
-- Gesamt: `flutter test` 723/723, `flutter analyze` ohne Befund, Format sauber. Offen: neuer Lauf von `screenshots.yml` und Blick auf die Bilder.
+- Gesamt: `flutter test` 723/723, `flutter analyze` ohne Befund, Format sauber.
+- 2026-12-01: `screenshots.yml` Lauf 46719006002 (`7d153fc`) grün: 5 PNGs in 1320 × 2868, kein Band „DEBUG“, Statistik „Länder 3“, nur erfundene Daten. Damit sind die Bilder für den Store fertig (Artefakt bis 31.12.2026).
 
 ## T52: Ereignisse und gelöschte Ausrüstung nicht nur über Farbe (Review Antigravity W13.1, W15.2-Rest; ui-spec §5.3, §6, §7)
 
