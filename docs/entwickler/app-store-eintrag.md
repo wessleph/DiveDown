@@ -85,18 +85,18 @@ Muss neu geprüft werden, sobald Sync über den NAS kommt (Roadmap 12).
 ## 5. Hinweise für Apples Prüfung (App Review Information, Englisch)
 - Anmeldung nötig: **Nein**.
 - Kontakt: Name, Telefon, Mail des Projektinhabers (nur für Apple sichtbar).
-- ⚠️ **Demo-Video:** Apps, deren Kern an fremder Hardware hängt, fragt Apple oft danach (Richtlinie 2.1). Vorschlag: kurze Bildschirmaufnahme vom iPhone, wie ein Tauchgang vom EON Core geladen wird, als nicht gelistetes Video verlinken.
+- **Demo-Video:** keins (2026-12-01: kein iPhone zur Hand). Stattdessen bekommt Apple eine FIT-Beispieldatei, damit sich ein Import ohne Hardware prüfen lässt. Fragt Apple trotzdem nach einem Video (Richtlinie 2.1, „Information Needed“), ein iPhone aus der Familie mit TestFlight leihen und das Laden vom EON Core aufnehmen.
 - Notizen:
 
 > DiveDown is a free, offline dive log. No account, no server, no tracking.
 >
 > How to test without a dive computer: on first start enter any name and tap "Los geht’s". In the logbook tap the button "Manuell eintragen" (manual entry) to log a dive (the app is in German only). The logbook, dive profile, statistics and "share dive as image" all work with manually entered dives.
 >
-> Bluetooth: used only to download dives from a dive computer (tested with Suunto EON Core). A screen recording of a download is here: <LINK>.
+> Bluetooth: used only to download dives from a dive computer (tested with Suunto EON Core). Without a dive computer the app finds no device; this is expected.
 >
 > Apple Health (HealthKit): read-only. DiveDown imports underwater dives recorded by an Apple Watch (depth, water temperature, heart rate). It never writes to Apple Health and stores everything on the device. Without such dives in Health the import shows "no dives found".
 >
-> FIT files: dives exported from the Suunto or Garmin apps can be opened via the Files app.
+> FIT files: dives exported from the Suunto or Garmin apps can be imported. Sample file to test the import without hardware (download in Safari, then Import > "FIT-Datei" and pick it in Files): https://github.com/wessleph/DiveDown/raw/main/test/fixtures/fit/005_oc-trimix-two-deco-gases.fit
 >
 > Source code (GPL-3.0): https://github.com/wessleph/DiveDown
 
