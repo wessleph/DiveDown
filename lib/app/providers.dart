@@ -534,7 +534,10 @@ final healthAvailabilityProvider = FutureProvider<HealthAvailability>(
 );
 
 final importServiceProvider = Provider<ImportService>(
-  (ref) => ImportService(ref.watch(diveRepositoryProvider)),
+  (ref) => ImportService(
+    ref.watch(diveRepositoryProvider),
+    log: ref.watch(diagnosticLogProvider),
+  ),
 );
 
 /// The file the FIT screen works on: picked in §5.5 or shared.

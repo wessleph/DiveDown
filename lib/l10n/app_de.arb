@@ -417,7 +417,12 @@
       "duration": { "type": "String" }
     }
   },
+  "previewSimilarPlain": "Ähnlicher Tauchgang vorhanden",
   "previewSameIdOtherData": "Gleiche Kennung, aber abweichende Daten",
+  "previewValuesRemoved": "{count, plural, =1{Bei 1 Tauchgang wurden unplausible Messwerte entfernt.} other{Bei {count} Tauchgängen wurden unplausible Messwerte entfernt.}}",
+  "@previewValuesRemoved": {
+    "placeholders": { "count": { "type": "int" } }
+  },
   "previewAlreadyThere": "Bereits im Logbuch",
   "previewRejected": "Unplausible Werte, kann nicht importiert werden.",
   "previewImport": "{count, plural, =1{1 Tauchgang importieren} other{{count} Tauchgänge importieren}}",

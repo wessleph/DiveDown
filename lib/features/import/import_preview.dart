@@ -166,6 +166,11 @@ class _ImportPreviewState extends ConsumerState<ImportPreview> {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final numbers = _numbers();
+    // Exact duplicates are not imported, so what was removed there does
+    // not matter (ui-spec §5.9, T53.3).
+    final cleaned = widget.checks
+        .where((c) => c is! SkippedDuplicate && c.warnings.removedValues)
+        .length;
     return PopScope(
       canPop: !_saving,
       child: Column(
@@ -183,6 +188,23 @@ class _ImportPreviewState extends ConsumerState<ImportPreview> {
                       for (final note in widget.notes) ...[
                         const SizedBox(height: 8),
                         Text(note),
+                      ],
+                      if (cleaned > 0) ...[
+                        const SizedBox(height: 8),
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Icon(
+                              Icons.info_outline,
+                              size: 18,
+                              color: theme.colorScheme.primary,
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(l10n.previewValuesRemoved(cleaned)),
+                            ),
+                          ],
+                        ),
                       ],
                     ],
                   ),
@@ -236,7 +258,8 @@ class _ImportPreviewState extends ConsumerState<ImportPreview> {
         _units.depth(similar.maxDepthM),
         _units.duration(similar.durationS),
       ),
-      NeedsConfirmation() => l10n.previewSameIdOtherData,
+      // Not loaded yet or gone meanwhile: never „Gleiche Kennung …“ (T53.4).
+      NeedsConfirmation() => l10n.previewSimilarPlain,
       SkippedDuplicate() => l10n.previewAlreadyThere,
       Rejected() || Failed() => l10n.previewRejected,
       Saved() => null,

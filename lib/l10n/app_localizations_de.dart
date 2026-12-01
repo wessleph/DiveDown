@@ -971,8 +971,22 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get previewSimilarPlain => 'Ähnlicher Tauchgang vorhanden';
+
+  @override
   String get previewSameIdOtherData =>
       'Gleiche Kennung, aber abweichende Daten';
+
+  @override
+  String previewValuesRemoved(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Bei $count Tauchgängen wurden unplausible Messwerte entfernt.',
+      one: 'Bei 1 Tauchgang wurden unplausible Messwerte entfernt.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get previewAlreadyThere => 'Bereits im Logbuch';

@@ -1338,3 +1338,9 @@ Aus „Offen nach Paket 3“ unter T50. `checkPlausibility` zählt entfernte Mes
 | T53.4 | Vorschau mit ähnlichem Tauchgang, der nicht (mehr) zu laden ist | öffnen | „Ähnlicher Tauchgang vorhanden“, nie „Gleiche Kennung, aber abweichende Daten“ | ✅ 2026-12-01: rot, „Gleiche Kennung …“ |
 
 Tests: `test/domain/import/import_warnings_test.dart` (T53.1, T53.2), `test/features/import/implausible_preview_test.dart` (T53.3, T53.4).
+
+**Umgesetzt (2026-12-01), T53.1–T53.4:**
+- [x] `ImportResult.warnings` (aus `checkPlausibility`) an `Saved`, `SkippedDuplicate`, `NeedsConfirmation`, `Failed`; `PlausibilityWarnings.removedValues` (Messpunkte oder Drücke entfernt, Sortieren zählt nicht) → T53.1 grün.
+- [x] `ImportService` bekommt das Diagnose-Log (`importServiceProvider`) und schreibt beim Speichern je betroffenem Tauchgang `implausible values removed: samples N, pressures M`; die Vorschau loggt nichts → T53.2 grün.
+- [x] Vorschau: Info-Zeile mit `previewValuesRemoved` (Einzahl/Mehrzahl) unter der Quelle, exakte Duplikate zählen nicht → T53.3 grün. Ähnlicher Tauchgang ohne geladenen Vergleich: `previewSimilarPlain` „Ähnlicher Tauchgang vorhanden“ → T53.4 grün.
+- Gesamt: `flutter test` 738/738, `flutter analyze` ohne Befund, Format sauber. Damit ist W13.6 aus „Offen nach Paket 3“ (T50) erledigt, ebenso das Protokoll verworfener Samples (K11-Rest).

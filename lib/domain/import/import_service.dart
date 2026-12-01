@@ -17,28 +17,33 @@ enum ConfirmReason {
 }
 
 sealed class ImportResult {
-  const ImportResult(this.dive);
+  const ImportResult(this.dive, {this.warnings = const PlausibilityWarnings()});
 
   final ImportedDive dive;
 
   /// What the plausibility check removed or sorted (T53.1).
-  PlausibilityWarnings get warnings => throw UnimplementedError();
+  final PlausibilityWarnings warnings;
 }
 
 class Saved extends ImportResult {
-  const Saved(super.dive, this.saved);
+  const Saved(super.dive, this.saved, {super.warnings});
 
   final Dive saved;
 }
 
 class SkippedDuplicate extends ImportResult {
-  const SkippedDuplicate(super.dive, this.existingId);
+  const SkippedDuplicate(super.dive, this.existingId, {super.warnings});
 
   final String existingId;
 }
 
 class NeedsConfirmation extends ImportResult {
-  const NeedsConfirmation(super.dive, this.reason, this.possibleMatchId);
+  const NeedsConfirmation(
+    super.dive,
+    this.reason,
+    this.possibleMatchId, {
+    super.warnings,
+  });
 
   final ConfirmReason reason;
   final String possibleMatchId;
@@ -51,19 +56,19 @@ class Rejected extends ImportResult {
 }
 
 class Failed extends ImportResult {
-  const Failed(super.dive, this.error);
+  const Failed(super.dive, this.error, {super.warnings});
 
   final Object error;
 }
 
 /// Checks imported dives and saves them (ADR 0003, design.md §3).
 class ImportService {
-  ImportService(
-    this._dives, {
-    DiagnosticLog log = const DiscardingDiagnosticLog(),
-  });
+  ImportService(this._dives, {this._log = const DiscardingDiagnosticLog()});
 
   final DiveRepository _dives;
+
+  /// Gets the counts of removed values, never the values (G1, T53.2).
+  final DiagnosticLog _log;
 
   /// What [importDives] would do, without saving: for the preview.
   /// Dives that would be saved come back as [Saved] without an id.
@@ -79,15 +84,15 @@ class ImportService {
         results.add(Rejected(dive, check.reason));
         continue;
       }
-      final clean = (check as Plausible).dive;
+      final Plausible(dive: clean, :warnings) = check as Plausible;
       if (!inBatch.add('${clean.source.name}:${clean.sourceId}')) {
         // Twice in one download; the first one decides.
         results.add(SkippedDuplicate(dive, ''));
         continue;
       }
       results.add(
-        await _classify(diverId, dive, clean) ??
-            Saved(dive, clean.toDive(diverId: diverId)),
+        await _classify(diverId, dive, clean, warnings) ??
+            Saved(dive, clean.toDive(diverId: diverId), warnings: warnings),
       );
     }
     return results;
@@ -109,11 +114,15 @@ class ImportService {
         results.add(Rejected(dive, check.reason));
         continue;
       }
-      final clean = (check as Plausible).dive;
+      final Plausible(dive: clean, :warnings) = check as Plausible;
       try {
-        final found = await _classify(diverId, dive, clean);
-        results.add(switch (found) {
-          null => Saved(dive, await _save(clean, diverId, diveComputerId)),
+        final found = await _classify(diverId, dive, clean, warnings);
+        final result = switch (found) {
+          null => Saved(
+            dive,
+            await _save(clean, diverId, diveComputerId),
+            warnings: warnings,
+          ),
           NeedsConfirmation(:final reason, :final possibleMatchId)
               when confirmed.contains(i) =>
             Saved(
@@ -121,12 +130,24 @@ class ImportService {
               reason == ConfirmReason.sameIdDifferentContent
                   ? await _replace(possibleMatchId, clean, diveComputerId)
                   : await _save(clean, diverId, diveComputerId),
+              warnings: warnings,
             ),
           _ => found,
-        });
+        };
+        results.add(result);
+        if (result is Saved && warnings.removedValues) {
+          // Counts only; the values could tell where and how deep (G1).
+          await _log.log(
+            importLogCategory,
+            LogLevel.info,
+            'implausible values removed: '
+            'samples ${warnings.samplesDropped}, '
+            'pressures ${warnings.pressuresDropped}',
+          );
+        }
       } on Object catch (e) {
         // One broken dive must not stop the others (T2.8).
-        results.add(Failed(dive, e));
+        results.add(Failed(dive, e, warnings: warnings));
       }
     }
     return results;
@@ -137,15 +158,17 @@ class ImportService {
     String diverId,
     ImportedDive original,
     ImportedDive dive,
+    PlausibilityWarnings warnings,
   ) async {
     final same = await _dives.findBySource(diverId, dive.source, dive.sourceId);
     if (same != null) {
       return _sameContent(same, dive)
-          ? SkippedDuplicate(original, same.id!)
+          ? SkippedDuplicate(original, same.id!, warnings: warnings)
           : NeedsConfirmation(
               original,
               ConfirmReason.sameIdDifferentContent,
               same.id!,
+              warnings: warnings,
             );
     }
     final near = await _dives.listStartingBetween(
@@ -156,7 +179,12 @@ class ImportService {
     for (final other in near) {
       if ((other.maxDepthM - dive.maxDepthM).abs() <=
           duplicateDepthToleranceM) {
-        return NeedsConfirmation(original, ConfirmReason.similar, other.id!);
+        return NeedsConfirmation(
+          original,
+          ConfirmReason.similar,
+          other.id!,
+          warnings: warnings,
+        );
       }
     }
     return null;

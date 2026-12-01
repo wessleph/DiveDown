@@ -42,6 +42,10 @@ class PlausibilityWarnings {
 
   bool get isEmpty =>
       samplesDropped == 0 && pressuresDropped == 0 && !samplesReordered;
+
+  /// Samples or pressure values were taken out; sorting alone is not
+  /// (ui-spec §5.9, T53.3).
+  bool get removedValues => samplesDropped > 0 || pressuresDropped > 0;
 }
 
 sealed class PlausibilityResult {

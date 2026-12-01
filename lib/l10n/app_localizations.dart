@@ -1696,11 +1696,23 @@ abstract class AppLocalizations {
   /// **'Ähnlicher Tauchgang vorhanden ({date}, {depth}, {duration})'**
   String previewSimilar(String date, String depth, String duration);
 
+  /// No description provided for @previewSimilarPlain.
+  ///
+  /// In de, this message translates to:
+  /// **'Ähnlicher Tauchgang vorhanden'**
+  String get previewSimilarPlain;
+
   /// No description provided for @previewSameIdOtherData.
   ///
   /// In de, this message translates to:
   /// **'Gleiche Kennung, aber abweichende Daten'**
   String get previewSameIdOtherData;
+
+  /// No description provided for @previewValuesRemoved.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{Bei 1 Tauchgang wurden unplausible Messwerte entfernt.} other{Bei {count} Tauchgängen wurden unplausible Messwerte entfernt.}}'**
+  String previewValuesRemoved(int count);
 
   /// No description provided for @previewAlreadyThere.
   ///
