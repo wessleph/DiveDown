@@ -152,7 +152,10 @@
   "logbookManualEntry": "Manuell eintragen",
   "logbookLoadError": "Das Logbuch konnte nicht geladen werden.",
   "noSite": "Ohne Tauchplatz",
-  "logbookTileDives": "Tauchgänge",
+  "logbookTileDives": "{count, plural, =1{Tauchgang} other{Tauchgänge}}",
+  "@logbookTileDives": {
+    "placeholders": { "count": { "type": "int" } }
+  },
   "logbookTileUnderwater": "unter Wasser",
   "diveNumber": "#{number}",
   "@diveNumber": {

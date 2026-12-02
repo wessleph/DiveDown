@@ -201,48 +201,65 @@ class _Years extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final most = perYear.values.fold(1, math.max);
-    // Grows with the text size, so nothing breaks (T58.1).
-    final scaler = MediaQuery.textScalerOf(context);
-    return Column(
+    // Year and number as wide as their text: Android does not scale all
+    // sizes alike, so no width worked out from the scale fits (T65.1).
+    Widget cell(Widget child, {String? spoken}) => Semantics(
+      container: spoken != null,
+      label: spoken,
+      excludeSemantics: true,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: child,
+      ),
+    );
+    return Table(
+      columnWidths: const {
+        0: IntrinsicColumnWidth(),
+        1: FlexColumnWidth(),
+        2: IntrinsicColumnWidth(),
+      },
+      defaultVerticalAlignment: TableCellVerticalAlignment.middle,
       children: [
         for (final MapEntry(key: year, value: count) in perYear.entries)
-          Semantics(
-            container: true,
-            label: l10n.statsYearSpoken('$year', count),
-            excludeSemantics: true,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 4),
-              child: Row(
-                children: [
-                  SizedBox(width: scaler.scale(52), child: Text('$year')),
-                  Expanded(
-                    child: LayoutBuilder(
-                      builder: (context, c) => Align(
-                        alignment: Alignment.centerLeft,
-                        child: Container(
-                          height: 14,
-                          width: math.max(4, c.maxWidth * count / most),
-                          decoration: BoxDecoration(
-                            color: theme.colorScheme.primary,
-                            borderRadius: BorderRadius.circular(7),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  SizedBox(
-                    width: scaler.scale(40),
-                    child: Text(
-                      '$count',
-                      textAlign: TextAlign.end,
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ),
-                ],
+          TableRow(
+            children: [
+              // Speaks for the row.
+              cell(
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(end: 16),
+                  child: Text('$year', softWrap: false),
+                ),
+                spoken: l10n.statsYearSpoken('$year', count),
               ),
-            ),
+              cell(
+                LayoutBuilder(
+                  builder: (context, c) => Align(
+                    alignment: Alignment.centerLeft,
+                    child: Container(
+                      height: 14,
+                      width: math.max(4, c.maxWidth * count / most),
+                      decoration: BoxDecoration(
+                        color: theme.colorScheme.primary,
+                        borderRadius: BorderRadius.circular(7),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              cell(
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(start: 16),
+                  child: Text(
+                    '$count',
+                    softWrap: false,
+                    textAlign: TextAlign.end,
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
       ],
     );

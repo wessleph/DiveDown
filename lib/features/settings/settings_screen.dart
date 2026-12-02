@@ -428,11 +428,13 @@ class _EquipmentGroup extends ConsumerWidget {
           ListTile(
             leading: Icon(equipmentKindIcon(e.kind), color: colors.depth),
             title: Text(e.name),
-            subtitle: Row(
+            // „Standard“ moves below when there is no room (T65.2).
+            subtitle: Wrap(
+              spacing: 8,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                Flexible(child: Text(equipmentKindLabel(l10n, e.kind))),
-                if (e.isDefault) ...[
-                  const SizedBox(width: 8),
+                Text(equipmentKindLabel(l10n, e.kind)),
+                if (e.isDefault)
                   Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 6,
@@ -450,7 +452,6 @@ class _EquipmentGroup extends ConsumerWidget {
                       ),
                     ),
                   ),
-                ],
               ],
             ),
             trailing: const Icon(Icons.chevron_right),

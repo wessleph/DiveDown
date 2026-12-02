@@ -345,7 +345,15 @@ class AppLocalizationsDe extends AppLocalizations {
   String get noSite => 'Ohne Tauchplatz';
 
   @override
-  String get logbookTileDives => 'Tauchgänge';
+  String logbookTileDives(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Tauchgänge',
+      one: 'Tauchgang',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get logbookTileUnderwater => 'unter Wasser';

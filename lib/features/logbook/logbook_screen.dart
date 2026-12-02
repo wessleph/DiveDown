@@ -487,22 +487,26 @@ class _SummaryTiles extends StatelessWidget {
         child: InkWell(
           borderRadius: BorderRadius.circular(14),
           onTap: () => context.go(StatisticsScreen.path),
-          child: Row(
-            children: [
-              Expanded(
-                child: _Tile(
-                  value: '${dives.length}',
-                  label: l10n.logbookTileDives,
+          // Both tiles as high as the higher one (T65.5).
+          child: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: _Tile(
+                    value: '${dives.length}',
+                    label: l10n.logbookTileDives(dives.length),
+                  ),
                 ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: _Tile(
-                  value: _units.underwater(total),
-                  label: l10n.logbookTileUnderwater,
+                const SizedBox(width: 8),
+                Expanded(
+                  child: _Tile(
+                    value: _units.underwater(total),
+                    label: l10n.logbookTileUnderwater,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

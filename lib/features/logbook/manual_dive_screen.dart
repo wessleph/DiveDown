@@ -648,8 +648,12 @@ class _ManualDiveScreenState extends ConsumerState<ManualDiveScreen> {
       },
       child: Scaffold(
         appBar: AppBar(
-          title: Text(
-            widget.diveId == null ? l10n.formNewTitle : l10n.formEditTitle,
+          // Smaller rather than cut off with large text (T65.3).
+          title: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              widget.diveId == null ? l10n.formNewTitle : l10n.formEditTitle,
+            ),
           ),
         ),
         bottomNavigationBar: !loaded

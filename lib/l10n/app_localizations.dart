@@ -637,8 +637,8 @@ abstract class AppLocalizations {
   /// No description provided for @logbookTileDives.
   ///
   /// In de, this message translates to:
-  /// **'Tauchgänge'**
-  String get logbookTileDives;
+  /// **'{count, plural, =1{Tauchgang} other{Tauchgänge}}'**
+  String logbookTileDives(int count);
 
   /// No description provided for @logbookTileUnderwater.
   ///

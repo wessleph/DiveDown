@@ -1536,3 +1536,7 @@ Die Statistik war mit T58.1 nur für gleichmäßige Vergrößerung behoben. Andr
 | T65.5 | 360 dp, 200 % | Logbuch | beide Kacheln gleich hoch | ✅ 2026-12-02: rot, bis 44 dp Unterschied |
 
 Test: `test/features/phone_test_findings_test.dart`.
+
+**Umgesetzt (2026-12-02), T65.1–T65.5:**
+- [x] „PRO JAHR“ als Tabelle mit Spalten so breit wie ihr Text → T65.1 grün, T58.1 weiter grün. „Standard“ rückt bei Platzmangel nach unten → T65.2 grün. Formular-Titel wird kleiner statt abgeschnitten → T65.3 grün. „Tauchgang“/„Tauchgänge“ → T65.4 grün. Kacheln gleich hoch → T65.5 grün.
+- Gesamt: `flutter test` 850/850, `flutter analyze` ohne Befund, Format sauber. Offen: am Handy nachprüfen, Review (Phase 60) von T61 und T63–T65.
