@@ -110,3 +110,4 @@ Vor dem Einreichen die Wege in den Notizen („Los geht’s“, Knopf „Manuell
 ## 7. Stand
 - 2026-12-02: Version 1.0 mit Build 238 eingereicht, „Waiting for Review“ (laut Projektinhaber). Versionsfreigabe manuell. Altersfreigabe 4+. Am iPhone nicht geprüft; ein Tester prüft Build 238 in TestFlight vor der Veröffentlichung.
 - Screenshots: Lauf 46972066518, zweiter Versuch (beim ersten kam der Simulator-Build nicht zustande). Vor dem Hochladen den Alphakanal entfernt; hochgeladen im Media Manager unter 6,9 Zoll.
+- 2026-12-03: Apple hat Version 1.0 (Build 238) genehmigt, vom Projektinhaber veröffentlicht, Status „Ready for Distribution“ (laut Projektinhaber). Ein Test auf dem iPhone ist nicht gemeldet.
