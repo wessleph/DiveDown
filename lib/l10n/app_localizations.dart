@@ -352,6 +352,12 @@ abstract class AppLocalizations {
   /// **'Wiederherstellen fehlgeschlagen. Dein bisheriges Logbuch ist unverändert.'**
   String get restoreFailed;
 
+  /// No description provided for @restoreFailedDamaged.
+  ///
+  /// In de, this message translates to:
+  /// **'Wiederherstellen fehlgeschlagen. Dein bisheriges Logbuch konnte nicht zurückgeholt werden. Eine Kopie liegt noch auf diesem Gerät. Lösche die App nicht und melde dich beim Entwickler.'**
+  String get restoreFailedDamaged;
+
   /// No description provided for @saveFailed.
   ///
   /// In de, this message translates to:

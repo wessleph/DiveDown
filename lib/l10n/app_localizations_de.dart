@@ -168,6 +168,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Wiederherstellen fehlgeschlagen. Dein bisheriges Logbuch ist unverändert.';
 
   @override
+  String get restoreFailedDamaged =>
+      'Wiederherstellen fehlgeschlagen. Dein bisheriges Logbuch konnte nicht zurückgeholt werden. Eine Kopie liegt noch auf diesem Gerät. Lösche die App nicht und melde dich beim Entwickler.';
+
+  @override
   String get saveFailed =>
       'Speichern fehlgeschlagen. Deine Eingaben sind noch da. Versuch es erneut.';
 

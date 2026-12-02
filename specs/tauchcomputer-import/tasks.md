@@ -1515,3 +1515,8 @@ Test: `test/features/small_display_test.dart`.
 | T64.8 | Schreiben und Zurückholen scheitern | wiederherstellen | `oldLogbookKept` falsch, eigene Meldung | ✅ 2026-12-02: rot, „unverändert“ |
 
 Tests: `test/features/layout_review_test.dart`, `test/app/backup_actions_test.dart`, `test/data/backup/logbook_backup_test.dart`, `test/features/settings/backup_test.dart`.
+
+**Umgesetzt (2026-12-02), T64.1–T64.8:**
+- [x] Vollbild: Ebenen-Chips in einer verschiebbaren Zeile neben dem Titel → T64.1 grün. Der T38-Test schiebt den Chip jetzt erst ins Bild. Ausrüstung: Auswahl nutzt die Breite → T64.2 grün. Abstand → T64.3 grün. `HintRow` mit fester Lesereihenfolge → T64.4 grün.
+- [x] `AppBackupActions.restore` schließt nach jedem `RestoreFailed` → T64.6 grün. `RestoreFailed.oldLogbookKept` und eigene Meldung → T64.8 grün.
+- Gesamt: `flutter test` 844/844, `flutter analyze` ohne Befund, Format sauber. Vollbild als Bild geprüft, nicht am Gerät. Offen: Review (Phase 60) von T61, T63, T64. Bekannt: Nach einem Doppelfehler würde ein weiterer Versuch die Kopie `before-restore.sqlite` überschreiben.

@@ -336,6 +336,11 @@ void main() {
       await tester.ensureVisible(find.text('Vollbild'));
       await tester.tap(find.text('Vollbild'));
       await tester.pumpAndSettle();
+      // The chips are in one line that moves sideways (T64.1).
+      await tester.ensureVisible(
+        find.widgetWithText(FilterChip, 'Luftverbrauch'),
+      );
+      await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(FilterChip, 'Luftverbrauch'));
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Schließen'));

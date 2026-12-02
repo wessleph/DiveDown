@@ -82,43 +82,36 @@ class _ProfileFullscreenScreenState
                     ))
             : Padding(
                 padding: const EdgeInsets.fromLTRB(4, 4, 12, 8),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Row(
-                      children: [
-                        IconButton(
-                          icon: const Icon(Icons.close),
-                          tooltip: l10n.profileFullscreenClose,
-                          onPressed: _close,
-                        ),
-                        const SizedBox(width: 4),
-                        Expanded(
-                          child: Text(
-                            [
-                              if (dive.number case final n?) l10n.diveNumber(n),
-                              ?dive.siteName,
-                            ].join(' · '),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: Theme.of(context).textTheme.titleMedium,
-                          ),
-                        ),
-                      ],
-                    ),
-                    Expanded(
-                      child: ProfileChart(
-                        dive: dive,
-                        fullscreen: true,
-                        // The form is not made for landscape: close first.
-                        onEdit: () {
-                          final router = GoRouter.of(context);
-                          router.pop();
-                          router.push(ManualDiveScreen.editPathFor(dive.id!));
-                        },
+                child: ProfileChart(
+                  dive: dive,
+                  fullscreen: true,
+                  header: Row(
+                    children: [
+                      IconButton(
+                        icon: const Icon(Icons.close),
+                        tooltip: l10n.profileFullscreenClose,
+                        onPressed: _close,
                       ),
-                    ),
-                  ],
+                      const SizedBox(width: 4),
+                      Expanded(
+                        child: Text(
+                          [
+                            if (dive.number case final n?) l10n.diveNumber(n),
+                            ?dive.siteName,
+                          ].join(' · '),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
+                      ),
+                    ],
+                  ),
+                  // The form is not made for landscape: close first.
+                  onEdit: () {
+                    final router = GoRouter.of(context);
+                    router.pop();
+                    router.push(ManualDiveScreen.editPathFor(dive.id!));
+                  },
                 ),
               ),
       ),

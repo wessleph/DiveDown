@@ -55,6 +55,7 @@ class ProfileChart extends ConsumerStatefulWidget {
     required this.onEdit,
     this.onFullscreen,
     this.fullscreen = false,
+    this.header,
   });
 
   final Dive dive;
@@ -68,6 +69,9 @@ class ProfileChart extends ConsumerStatefulWidget {
   /// Full-screen layout: plot over the full height, values beside it,
   /// two fingers zoom and move the time axis, double tap resets (T27).
   final bool fullscreen;
+
+  /// Full screen: „Schließen“ and the title, left of the layer chips.
+  final Widget? header;
 
   @override
   ConsumerState<ProfileChart> createState() => _ProfileChartState();
@@ -259,23 +263,27 @@ class _ProfileChartState extends ConsumerState<ProfileChart> {
     final on = _layersOn(ref.watch(profileLayersProvider).value);
     final deepest = _samples.isEmpty ? null : _samples[_deepestIndex()];
 
+    final chipList = [
+      for (final layer in layers)
+        FilterChip(
+          label: Text(_label(layer, l10n)),
+          selected: on.contains(layer),
+          onSelected: (_) => _toggle(layer, l10n),
+          // On/off by a tick too, not by colour alone (T50.13, ui-spec §7).
+          showCheckmark: true,
+        ),
+    ];
     final chips = Semantics(
       label: l10n.chipLayersSpoken,
       container: true,
-      child: Wrap(
-        spacing: 8,
-        runSpacing: 8,
-        children: [
-          for (final layer in layers)
-            FilterChip(
-              label: Text(_label(layer, l10n)),
-              selected: on.contains(layer),
-              onSelected: (_) => _toggle(layer, l10n),
-              // On/off by a tick too, not by colour alone (T50.13, ui-spec §7).
-              showCheckmark: true,
-            ),
-        ],
-      ),
+      // Full screen: one line that moves sideways, so the chips take no
+      // height from the profile (T64.1).
+      child: widget.fullscreen
+          ? SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(spacing: 8, children: chipList),
+            )
+          : Wrap(spacing: 8, runSpacing: 8, children: chipList),
     );
 
     final plot = Semantics(
@@ -402,7 +410,6 @@ class _ProfileChartState extends ConsumerState<ProfileChart> {
       final graph = Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (!estimatedProfile) chips,
           ?range,
           Expanded(child: plot),
         ],
@@ -413,7 +420,7 @@ class _ProfileChartState extends ConsumerState<ProfileChart> {
           children: values,
         ),
       );
-      return LayoutBuilder(
+      final body = LayoutBuilder(
         builder: (context, constraints) =>
             constraints.maxWidth > constraints.maxHeight
             ? Row(
@@ -433,6 +440,22 @@ class _ProfileChartState extends ConsumerState<ProfileChart> {
                 ],
               ),
       );
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              if (widget.header case final header?)
+                Expanded(flex: 2, child: header),
+              if (!estimatedProfile) ...[
+                const SizedBox(width: 8),
+                Expanded(flex: 3, child: chips),
+              ],
+            ],
+          ),
+          Expanded(child: body),
+        ],
+      );
     }
 
     return Column(
@@ -446,6 +469,7 @@ class _ProfileChartState extends ConsumerState<ProfileChart> {
         if (!estimatedProfile)
           Wrap(
             spacing: 8,
+            runSpacing: 8,
             children: [
               TextButton(
                 onPressed: () => _showTable(context),

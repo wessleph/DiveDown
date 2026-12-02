@@ -219,6 +219,8 @@ class _EquipmentEditScreenState extends ConsumerState<EquipmentEditScreen> {
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
                   children: [
                     DropdownButtonFormField<EquipmentKind>(
+                      // Long names wrap into the width (T64.2).
+                      isExpanded: true,
                       initialValue: _kind,
                       decoration: InputDecoration(
                         labelText: l10n.requiredField(l10n.equipmentKindField),
@@ -232,7 +234,12 @@ class _EquipmentEditScreenState extends ConsumerState<EquipmentEditScreen> {
                               children: [
                                 Icon(equipmentKindIcon(k), size: 20),
                                 const SizedBox(width: 12),
-                                Text(equipmentKindLabel(l10n, k)),
+                                Expanded(
+                                  child: Text(
+                                    equipmentKindLabel(l10n, k),
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
                               ],
                             ),
                           ),

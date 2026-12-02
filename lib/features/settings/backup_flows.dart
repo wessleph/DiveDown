@@ -233,7 +233,7 @@ Future<void> runRestore(BuildContext context, WidgetRef ref) async {
       restart();
     case RestoreRejected(:final problem):
       await tell(problemText(problem));
-    case RestoreFailed(:final error):
+    case RestoreFailed(:final error, :final oldLogbookKept):
       // The database was closed for the attempt: open it again (K4, T46.8),
       // whatever happens below. The kind of error only, no paths.
       try {
@@ -242,7 +242,12 @@ Future<void> runRestore(BuildContext context, WidgetRef ref) async {
           LogLevel.error,
           'restore failed: ${error.runtimeType}',
         );
-        if (context.mounted) await tell(l10n.restoreFailed, offerLogs: true);
+        if (context.mounted) {
+          await tell(
+            oldLogbookKept ? l10n.restoreFailed : l10n.restoreFailedDamaged,
+            offerLogs: true,
+          );
+        }
       } finally {
         restart();
       }

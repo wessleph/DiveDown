@@ -315,6 +315,7 @@ class LogbookBackup {
       await writeDatabase(live, data);
       return Restored(manifest);
     } on Object catch (error) {
+      var kept = true;
       try {
         if (hadLive) {
           await previous.copy(live.path);
@@ -324,8 +325,9 @@ class LogbookBackup {
       } on Object {
         // Never thrown on (T46.12); the old logbook is still in
         // [previousDatabaseName] if the copy back failed.
+        kept = !hadLive;
       }
-      return RestoreFailed(error);
+      return RestoreFailed(error, oldLogbookKept: kept);
     }
   }
 }
