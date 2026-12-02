@@ -1,5 +1,6 @@
 // T11.11-T11.15: Logbuch sichern / wiederherstellen and the reminder
 // (ui-spec §5.2, §5.12, one diver per app).
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:divedown/app/providers.dart';
@@ -29,6 +30,12 @@ class _FakeBackup implements BackupActions {
   int created = 0;
   int restored = 0;
 
+  /// Keeps [restore] waiting (T57).
+  Completer<void>? pending;
+
+  /// Runs when [restore] is called, before anything else.
+  void Function()? onRestore;
+
   @override
   Future<BackupFile> create() async {
     created++;
@@ -44,6 +51,8 @@ class _FakeBackup implements BackupActions {
   @override
   Future<RestoreResult> restore(Uint8List bytes) async {
     restored++;
+    onRestore?.call();
+    await pending?.future;
     return result ?? Restored((check as BackupReadable).manifest);
   }
 }
@@ -379,6 +388,133 @@ void main() {
       await _open(tester, db, location: null);
 
       expect(find.text('Jetzt sichern'), findsNothing);
+    });
+  });
+
+  group('T57 progress while restoring (W13.7)', () {
+    const text = 'Logbuch wird wiederhergestellt …';
+
+    /// Up to the running restore; it waits for [_FakeBackup.pending].
+    Future<_FakeBackup> start(
+      WidgetTester tester, {
+      void Function()? restart,
+      void Function()? onRestore,
+    }) async {
+      final db = newTestDatabase();
+      addTearDown(db.close);
+      await seedActiveDiver(db);
+      final (backup, _, _) = await _open(tester, db, restart: restart ?? () {});
+      backup
+        ..pending = Completer<void>()
+        ..onRestore = onRestore;
+      await tester.tap(find.text('Logbuch wiederherstellen'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Wiederherstellen'));
+      // The circle never settles.
+      for (var i = 0; i < 5; i++) {
+        await tester.pump(const Duration(milliseconds: 200));
+      }
+      return backup;
+    }
+
+    testWidgets('T57.1 a text and a circle, then „Wiederhergestellt“', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      final backup = await start(tester);
+
+      expect(backup.restored, 1);
+      expect(find.text(text), findsOneWidget);
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(
+        tester.getSemantics(find.text(text)),
+        isSemantics(isLiveRegion: true),
+        reason: 'read out when it appears',
+      );
+
+      backup.pending!.complete();
+      await tester.pumpAndSettle();
+      expect(find.text(text), findsNothing);
+      expect(find.text('Wiederhergestellt'), findsOneWidget);
+      semantics.dispose();
+    });
+
+    testWidgets('T57.2 it is on screen before the work begins', (tester) async {
+      // Reading the file blocks the app; a later frame would be too late.
+      var visible = false;
+      await start(
+        tester,
+        onRestore: () => visible = find.text(text).evaluate().isNotEmpty,
+      );
+
+      expect(visible, isTrue);
+    });
+
+    testWidgets('T57.3 locked: back and tapping beside it do nothing', (
+      tester,
+    ) async {
+      final backup = await start(tester);
+
+      await tester.binding.handlePopRoute();
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.tapAt(const Offset(5, 5));
+      await tester.pump(const Duration(milliseconds: 400));
+
+      expect(find.text(text), findsOneWidget);
+      expect(currentLocation(tester), SettingsScreen.path);
+      expect(backup.restored, 1);
+    });
+
+    for (final (name, result, message) in [
+      (
+        'failed',
+        const RestoreFailed('disk full'),
+        'Wiederherstellen fehlgeschlagen. '
+            'Dein bisheriges Logbuch ist unverändert.',
+      ),
+      (
+        'rejected',
+        const RestoreRejected(BackupProblem.corrupt),
+        'Die Sicherung ist beschädigt und kann nicht verwendet werden.',
+      ),
+    ]) {
+      testWidgets('T57.4 $name: the lock goes, the message comes', (
+        tester,
+      ) async {
+        final backup = await start(tester);
+        expect(find.text(text), findsOneWidget);
+        backup.result = result;
+        backup.pending!.complete();
+        await tester.pumpAndSettle();
+
+        expect(find.text(text), findsNothing);
+        expect(find.text(message), findsOneWidget);
+        await tester.tap(find.widgetWithText(FilledButton, 'OK'));
+        await tester.pumpAndSettle();
+        expect(find.text('Logbuch wiederherstellen'), findsOneWidget);
+      });
+    }
+
+    testWidgets('T57.5 an unexpected error: never locked for good', (
+      tester,
+    ) async {
+      var restarts = 0;
+      final backup = await start(tester, restart: () => restarts++);
+      expect(find.text(text), findsOneWidget);
+      backup.pending!.completeError(StateError('unexpected'));
+      await tester.pumpAndSettle();
+
+      expect(find.text(text), findsNothing);
+      expect(
+        find.text(
+          'Wiederherstellen fehlgeschlagen. '
+          'Dein bisheriges Logbuch ist unverändert.',
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(find.widgetWithText(FilledButton, 'OK'));
+      await tester.pumpAndSettle();
+      expect(restarts, 1);
     });
   });
 }

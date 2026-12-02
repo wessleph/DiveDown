@@ -1404,3 +1404,17 @@ Tests: `test/features/logbook/profile_review_test.dart`.
 - [x] `AirProfile` sucht per Halbierung; Druck je Messpunkt einmal für Achse und Kurve → T56.3 grün, T56.4 weiter grün.
 - [x] Gezoomt nur sichtbare Ereignisse → T56.5 grün. Rand rechts 66 dp → T56.6 grün. `EquipmentName` mit „…“ → T56.7 grün.
 - Gesamt: `flutter test` 771/771, `flutter analyze` ohne Befund, Format sauber. Als Bild geprüft (375 dp, hell), nicht am Gerät. Kein weiteres Review.
+
+## T57: Fortschritt beim Wiederherstellen (Review Antigravity W13.7; ui-spec §5.12)
+
+Nach „Wiederherstellen“ passiert bis zum Ergebnis nichts Sichtbares, und die App bleibt bedienbar, obwohl die Datenbank geschlossen ist. (Der abgebrochene Teilen-Dialog aus W13.7 ist seit T49.4 erledigt.)
+
+| Nr. | Ausgangslage | Aktion | Erwartet | Status |
+|---|---|---|---|---|
+| T57.1 | Wiederherstellen läuft | warten | „Logbuch wird wiederhergestellt …“ mit Kreis, vorgelesen; danach „Wiederhergestellt“ | ✅ 2026-12-02: rot, nichts zu sehen |
+| T57.2 | dito | Beginn der Arbeit | Dialog ist vorher sichtbar | ✅ 2026-12-02: rot |
+| T57.3 | dito | Zurück; daneben tippen | Dialog bleibt, nur ein Versuch | ✅ 2026-12-02: rot |
+| T57.4 | Ersetzen scheitert; Datei abgelehnt | Ergebnis | Dialog weg, Meldung da, App bedienbar | ✅ 2026-12-02: rot |
+| T57.5 | unerwarteter Fehler | Ergebnis | Dialog weg, „Wiederherstellen fehlgeschlagen …“, App startet neu | ✅ 2026-12-02: rot |
+
+Tests: `test/features/settings/backup_test.dart`.

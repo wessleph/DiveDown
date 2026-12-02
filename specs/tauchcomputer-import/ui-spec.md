@@ -254,6 +254,7 @@ Warnung (`warning`): „Die Datei ist nicht verschlüsselt und enthält Gesundhe
 
 | Zustand | Text |
 |---|---|
+| Wiederherstellen läuft | Dialog mit Kreis und „Logbuch wird wiederhergestellt …“, wird vorgelesen. Er erscheint, bevor die Arbeit beginnt, und lässt sich nicht schließen; danach verschwindet er in jedem Fall *(T57)* |
 | keine/fehlerhafte Sicherungsdatei | „Diese Datei ist keine gültige DiveDown-Sicherung.“ |
 | Prüfsumme falsch | „Die Sicherung ist beschädigt und kann nicht verwendet werden.“ |
 | neuere App-Version | „Diese Sicherung stammt aus einer neueren DiveDown-Version. Bitte aktualisiere die App zuerst.“ |
