@@ -1540,3 +1540,4 @@ Test: `test/features/phone_test_findings_test.dart`.
 **Umgesetzt (2026-12-02), T65.1–T65.5:**
 - [x] „PRO JAHR“ als Tabelle mit Spalten so breit wie ihr Text → T65.1 grün, T58.1 weiter grün. „Standard“ rückt bei Platzmangel nach unten → T65.2 grün. Formular-Titel wird kleiner statt abgeschnitten → T65.3 grün. „Tauchgang“/„Tauchgänge“ → T65.4 grün. Kacheln gleich hoch → T65.5 grün.
 - Gesamt: `flutter test` 850/850, `flutter analyze` ohne Befund, Format sauber. Offen: am Handy nachprüfen, Review (Phase 60) von T61 und T63–T65.
+- 2026-12-02 am S25 nachgeprüft (Build 230, `ca0b07f`): T65.1–T65.5 bei 200 % Schrift in Ordnung, Logbuch erhalten. Zoom im Vollbild und TalkBack in der Minutentabelle vom Nutzer geprüft („Beides klappt“). Offen: Druck, Luftverbrauch, Ereignisse, Import-Vorschau, Vergleich, Sicherungs-Erinnerung, „Zuletzt bei …“, Wiederherstellen.
