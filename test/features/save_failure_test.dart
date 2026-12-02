@@ -357,6 +357,60 @@ void main() {
     await tester.pumpAndSettle();
   });
 
+  testWidgets('T68.11 while saving, rows and „Vergleichen“ are locked', (
+    tester,
+  ) async {
+    final db = await _db();
+    final diver = (await DriftDiverRepository(db).list()).single;
+    await seedDive(
+      db,
+      exampleDive(
+        diver.id!,
+        number: 1,
+        source: DiveSource.manual,
+        samples: const [],
+        start: DateTime.utc(2026, 11, 14, 9),
+      ).copyWith(maxDepthM: 18, durationS: 2700),
+    );
+    final slow = _SlowDives(db);
+    await pumpTestApp(
+      tester,
+      db: db,
+      size: const Size(400, 2400),
+      location: ImportScreen.path,
+      overrides: [
+        importFilePickerProvider.overrideWithValue(FakeFilePicker()),
+        sharedFilesProvider.overrideWithValue(FakeSharedFiles()),
+        fileDiveSourceProvider.overrideWithValue(
+          FakeFileDiveSource()..result = FileDives([fitDive(14), fitDive(15)]),
+        ),
+        diveRepositoryProvider.overrideWithValue(slow),
+      ],
+    );
+    await tester.tap(find.text('FIT-Datei'));
+    await tester.pumpAndSettle();
+    VoidCallback? compare() => tester
+        .widget<ButtonStyleButton>(
+          find.ancestor(
+            of: find.text('Vergleichen'),
+            matching: find.bySubtype<ButtonStyleButton>(),
+          ),
+        )
+        .onPressed;
+    bool? on() => tester.widget<Checkbox>(find.byType(Checkbox).first).value;
+    expect(compare(), isNotNull);
+    expect(on(), isFalse);
+    await tester.tap(find.text('1 Tauchgang importieren'));
+    await tester.pump();
+
+    expect(compare(), isNull);
+    await tester.tap(find.textContaining('14.11.2026').first);
+    await tester.pump();
+    expect(on(), isFalse);
+    slow.gate.complete();
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('T46.10 FIT: an unexpected error while reading is shown', (
     tester,
   ) async {

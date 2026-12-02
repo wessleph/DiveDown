@@ -150,4 +150,54 @@ void main() {
     );
     semantics.dispose();
   });
+
+  testWidgets('T68.8 „Vergleichen“ is 8 dp away from both rows', (
+    tester,
+  ) async {
+    await _open(tester, similar: true);
+
+    Rect row(int i) => tester.getRect(
+      find
+          .ancestor(
+            of: find.byType(Checkbox).at(i),
+            matching: find.byType(InkWell),
+          )
+          .first,
+    );
+    final button = tester.getRect(
+      find.widgetWithText(TextButton, 'Vergleichen'),
+    );
+    expect(button.top - row(0).bottom, greaterThanOrEqualTo(8));
+    expect(row(1).top - button.bottom, greaterThanOrEqualTo(8));
+  });
+
+  testWidgets('T68.9 „Vergleichen“ is read on its own, not with the row', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await _open(tester, similar: true);
+
+    expect(find.bySemanticsLabel('Vergleichen'), findsOneWidget);
+    expect(
+      // With everything merged into the row.
+      tester.getSemantics(find.byType(Checkbox).first).getSemanticsData().label,
+      isNot(contains('Vergleichen')),
+    );
+    semantics.dispose();
+  });
+
+  testWidgets('T68.10 a tap on the text of a row selects the dive', (
+    tester,
+  ) async {
+    await _open(tester);
+    bool? on() => tester.widget<Checkbox>(find.byType(Checkbox).first).value;
+    expect(on(), isTrue);
+
+    await tester.tap(find.textContaining('14.11.2026'));
+    await tester.pumpAndSettle();
+    expect(on(), isFalse);
+    await tester.tap(find.textContaining('14.11.2026'));
+    await tester.pumpAndSettle();
+    expect(on(), isTrue);
+  });
 }

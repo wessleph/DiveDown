@@ -732,3 +732,39 @@ Keine. W1 ist der schwerste Befund: echter Datenverlust, aber nur bei beschädig
 
 ### Nicht geprüft
 Echtes Gerät, Android und iOS (Umbenennen, Dateischutz, Stromausfall, volle Platte), TalkBack/VoiceOver, sehr große Sicherungen, nichtlineare Schrift nur über die Tests von T65.
+
+## Review T67 (altes Logbuch beim Wiederherstellen, Vorlesen der Import-Vorschau), 2026-12-02
+
+Frischer Agent (Opus) über `8b839d2..main`. Selbst ausgeführt: `flutter analyze` ohne Befund, `dart format` 220 Dateien ohne Änderung, `flutter test` 872/872. Keine Stubs, neue Texte deutsch, erzeugte l10n passt zur arb. Die Abläufe aus W1, W2, W3 (a) und N5 sind behoben. „Nachgestellt“ heißt: mit einem Test in einer Kopie gezeigt.
+
+### Kritisch
+Keine.
+
+### Wichtig
+1. W1 `logbook_backup.dart:322–326` (T67.1, K4): **Die zweite Kopie wird ohne Prüfung überschrieben. Dabei kann das letzte Exemplar eines Logbuchs verloren gehen.** Zwei Abläufe, beide nachgestellt:
+   - (a) Alte gute Kopie da, Logbuch mit 5 Tauchgängen leicht beschädigt. Die Nutzerin stellt aus Versehen eine Sicherung ohne Tauchgänge wieder her: Das Logbuch liegt jetzt als zweite Kopie da. Sie stellt die richtige Sicherung wieder her: Das Logbuch ohne Tauchgänge überschreibt die zweite Kopie. Die 5 Tauchgänge sind nirgends mehr. (Dasselbe, wenn später ein anderes Logbuch beschädigt ist.)
+   - (b) Erste Kopie unlesbar, in der zweiten ein leicht beschädigtes, lesbares Logbuch. Das neue Logbuch wird 0 Byte groß. Der nächste Versuch überschreibt die zweite Kopie mit 0 Byte, auch wenn das Wiederherstellen scheitert.
+   - Vorschlag: nie ein Logbuch mit Tauchgängen überschreiben. Einfach: ein Logbuch ohne Tauchgänge, das lesbar ist, nur kopieren, wenn es noch keine zweite Kopie gibt; ein beschädigtes unter einem Namen mit Zeitpunkt ablegen. Dann festlegen, wie viele bleiben (auch N1 vom letzten Review).
+2. W2 `logbook_backup.dart:346–350`, `backup_flows.dart:246` (T67.6, T67.7): **Bei einem leicht beschädigten, aber lesbaren Logbuch ist die Meldung falsch.** Ablauf: `quick_check` meldet einen kleinen Schaden, das Schreiben scheitert (z. B. Speicher voll). Das Logbuch ist unverändert, alle 5 Tauchgänge öffnen sich danach normal. Gemeldet wird ohne andere Kopie „Dein bisheriges Logbuch kann nicht gelesen werden“, mit alter Kopie „konnte nicht zurückgeholt werden. Eine Kopie liegt noch …“ (die ist ein anderes, älteres Logbuch). Beides nachgestellt. Es geht nichts verloren, die Meldung macht nur unnötig Angst. Vorschlag: für `oldLogbookKept` und `copyKept` prüfen, ob sich `divers` und `dives` lesen lassen; `quick_check` nur für die Frage, ob die Kopie ersetzt wird.
+
+### Nice-to-have
+- N1 `logbook_backup.dart:328–330`: Scheitert schon das Kopieren, heißt es immer „Dein bisheriges Logbuch ist unverändert“, ohne Prüfung. Bei unlesbarem Logbuch fehlt so „Lösche die App nicht“. Nachgestellt. Passt auch nicht zum Kommentar an `oldLogbookKept`. Vorschlag: dort ebenso prüfen.
+- N2 `logbook_backup.dart:346`: Logbuch fehlt, gute Kopie liegt da, Schreiben scheitert: gemeldet wird „unverändert“, kein Hinweis auf die Kopie. Nachgestellt, durch T67.4 ohne Kopie so festgelegt.
+- N3 Ein beschädigtes Logbuch **ohne** vorherige Kopie landet in `before-restore.sqlite` und wird beim nächsten Wiederherstellen durch das neue, heile Logbuch ersetzt. Nachgestellt. Das ist das bekannte N1 (zwei Wiederherstellungen), trifft hier aber ein Logbuch, für das T67 eigens eine zweite Kopie anlegt.
+- N4 `import_preview.dart:366–379`: „Vergleichen“ sitzt 12 dp tiefer als vorher, der Abstand zur eigenen Zeile ist 0 dp, zur nächsten 4 dp; ui-spec §7 verlangt ≥ 8 dp zwischen Zielen. Vorher saß der Knopf in der Zeile, zur nächsten waren es 12 dp. Nachgemessen. Vorschlag: oben 0 und unten 8 dp, dafür unter dem Text weniger; oder die Regel für Listenzeilen ausdrücklich ausnehmen.
+- N5 Wer links oder rechts neben „Vergleichen“ tippt, wählt den Tauchgang nicht mehr aus; vorher ging das. Nachgestellt (Alt-Verhalten gelesen). Folge der Trennung, vertretbar; steht aber nirgends.
+- N6 Testlücken (Code kaputt gemacht, Tests blieben grün): (a) „Vergleichen“ mit in die zusammengefasste Zeile gezogen, obwohl das der Sinn der Trennung ist; (b) Tippen auf die Zeile abgeschaltet; (c) Tippen auf gesperrte Zeilen („Bereits im Logbuch“) erlaubt; (d) „Vergleichen“ beim Speichern nicht gesperrt; (e) gelöschte Tauchgänge zählen nicht mehr in `_hasDives`. T67.8 zählt Beschriftungen, prüft aber weder Knopf noch Antippen per Vorlesefunktion.
+
+### Geprüft und in Ordnung
+- Kopieren scheitert: nichts wird ersetzt. Die Datei, die gerade überschrieben wird, kann dabei kaputtgehen, das Logbuch selbst bleibt; für `before-restore.sqlite` ist das Logbuch dann heil. Für die zweite Kopie gilt W1 (nur gelesen; Durchschreiben auf die Platte: alter Befund N2).
+- Unlesbare erste Kopie und lesbares Logbuch ohne Tauchgänge: landet in der zweiten Kopie. Zweimal mit demselben beschädigten Logbuch, der erste Versuch scheitert: zweite Kopie bleibt richtig, auch nach einer dritten Wiederherstellung mit Tauchgängen.
+- Die zweite Kopie ist nach einem Fehlschlag nie allein lesbar: Sie ist dann gerade mit dem Logbuch überschrieben worden. `copyKept` nur auf die erste zu prüfen, stimmt deshalb außer in W2; schuld ist W1 (b).
+- Vorschau: eine Zeile mit an/aus, Antippen per Vorlesefunktion schaltet genau einmal um, gesperrte Zeile ohne Aktion und als gesperrt gemeldet, „Vergleichen“ als eigener Knopf direkt danach. Hinweis „Ähnlicher Tauchgang …“ wird jetzt mitgelesen.
+- Kein Überlauf bei 320 und 400 dp mit 100, 130, 200 %; Tippziele ≥ 48 dp (`androidTapTargetGuideline`); „Vergleichen“ links bündig mit dem Text (60 dp), in der Breite wie vorher. Kästchen, Text und Höhe der Zeile unverändert; nur Zeilen mit „Vergleichen“ sind 4 dp höher.
+- Gegenproben, die anschlugen (8): ohne `_hasDives`, ohne `_sound`, `copyKept` immer wahr bzw. nie, ohne „es gibt noch keine Kopie“, ohne Zusammenfassen, Kästchen bei Duplikat frei, ohne „Vergleichen“.
+
+### Gehört ins Repo
+- security.md O1 kennt nur „automatische Kopie“. Dass es jetzt bis zu zwei unverschlüsselte Kopien gibt, wann sie ersetzt werden und wann sie verschwinden (heute nie), steht nur in Kommentaren und tasks.md. Der Punkt stand schon im letzten Review.
+
+### Nicht geprüft
+Echtes Gerät (Android, iOS), Stromausfall, volle Platte, TalkBack/VoiceOver, Helligkeit und Farben, Bedienung mit Tastatur, Schriftgrößen über 200 %.

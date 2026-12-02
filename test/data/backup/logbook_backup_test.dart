@@ -830,6 +830,212 @@ void main() {
     }
   });
 
+  group('T68 no copy with dives is lost', () {
+    File liveIn(Directory dir) => File(p.join(dir.path, databaseFileName));
+    File copyIn(Directory dir) =>
+        File(p.join(dir.path, LogbookBackup.previousDatabaseName));
+    File secondIn(Directory dir) =>
+        File(p.join(dir.path, LogbookBackup.secondDatabaseName));
+
+    /// A logbook of [name] with [dives] dives in [dir], closed.
+    Future<void> write(Directory dir, String name, {int dives = 1}) async {
+      final db = open(dir);
+      final diver = await DriftDiverRepository(db).create(Diver(name: name));
+      for (var i = 0; i < dives; i++) {
+        await DriftDiveRepository(db).save(
+          Dive(
+            diverId: diver.id!,
+            source: DiveSource.manual,
+            start: DateTime.utc(2026, 1, 1 + i),
+            durationS: 60,
+            maxDepthM: 3,
+          ),
+        );
+      }
+      await db.close();
+    }
+
+    Future<Uint8List> backupOf(String name, {int dives = 1}) async {
+      final dir = folder('backup-$name');
+      await write(dir, name, dives: dives);
+      final db = open(dir);
+      final bytes = await backupFor(dir).create(db);
+      await db.close();
+      return bytes;
+    }
+
+    /// `name: dives` of the logbook in [file]; null when unreadable.
+    String? content(File file) {
+      final copy = file.copySync(p.join(root.path, 'look.sqlite'));
+      try {
+        final db = sqlite3.open(copy.path);
+        try {
+          final name = db.select('SELECT name FROM divers').first['name'];
+          final n = db.select('SELECT COUNT(*) AS n FROM dives').first['n'];
+          return '$name: $n';
+        } finally {
+          db.close();
+        }
+      } on Object {
+        return null;
+      } finally {
+        copy.deleteSync();
+      }
+    }
+
+    /// What all files in [dir] hold.
+    List<String?> contents(Directory dir) => [
+      for (final f in dir.listSync().whereType<File>()) content(f),
+    ];
+
+    /// A page nobody uses: all can be read, `quick_check` complains.
+    void damageSlightly(File file) {
+      final old = file.readAsBytesSync();
+      final header = ByteData.sublistView(old);
+      final pageSize = header.getUint16(16);
+      header.setUint32(28, header.getUint32(28) + 1);
+      file.writeAsBytesSync([...old, ...Uint8List(pageSize)]);
+    }
+
+    Future<void> full(File _, Uint8List _) async =>
+        throw const FileSystemException('disk full');
+
+    test('T68.1 first the wrong backup, then the right one', () async {
+      final wrong = await backupOf('Wrong', dives: 0);
+      final right = await backupOf('Right');
+      final older = folder('older');
+      await write(older, 'Older');
+      final dir = folder('live');
+      await write(dir, 'Lena', dives: 5);
+      liveIn(older).copySync(copyIn(dir).path);
+      damageSlightly(liveIn(dir));
+
+      for (final bytes in [wrong, right]) {
+        expect(
+          await backupFor(dir).restore(bytes, closeDatabase: () async {}),
+          isA<Restored>(),
+        );
+      }
+
+      expect(content(liveIn(dir)), 'Right: 1');
+      expect(contents(dir), containsAll(['Lena: 5', 'Older: 1']));
+    });
+
+    for (final fails in [true, false]) {
+      test('T68.2 unreadable first copy, empty logbook, restore '
+          '${fails ? 'fails' : 'works'}: the second copy stays', () async {
+        final bytes = await backupOf('Right');
+        final dir = folder('live');
+        await write(dir, 'Lena', dives: 5);
+        damageSlightly(liveIn(dir));
+        liveIn(dir).renameSync(secondIn(dir).path);
+        copyIn(dir).writeAsStringSync('broken');
+        liveIn(dir).writeAsBytesSync(const []);
+
+        await backupFor(
+          dir,
+          w: fails ? full : null,
+        ).restore(bytes, closeDatabase: () async {});
+
+        expect(contents(dir), contains('Lena: 5'));
+      });
+    }
+
+    test('T68.3 the same damaged logbook again: no third copy', () async {
+      final bytes = await backupOf('Right');
+      final dir = folder('live');
+      await write(dir, 'Lena', dives: 5);
+      liveIn(dir).copySync(copyIn(dir).path);
+      damageSlightly(liveIn(dir));
+
+      for (var i = 0; i < 3; i++) {
+        await backupFor(
+          dir,
+          w: full,
+        ).restore(bytes, closeDatabase: () async {});
+      }
+
+      expect(
+        {for (final f in dir.listSync()) p.basename(f.path)},
+        {
+          databaseFileName,
+          LogbookBackup.previousDatabaseName,
+          LogbookBackup.secondDatabaseName,
+        },
+      );
+      expect(content(secondIn(dir)), 'Lena: 5');
+    });
+
+    for (final olderCopy in [false, true]) {
+      test('T68.4 slightly damaged but readable, writing fails, '
+          '${olderCopy ? 'an older' : 'no'} copy: still there', () async {
+        final bytes = await backupOf('Right');
+        final dir = folder('live');
+        await write(dir, 'Lena', dives: 5);
+        if (olderCopy) liveIn(dir).copySync(copyIn(dir).path);
+        damageSlightly(liveIn(dir));
+
+        final result = await backupFor(
+          dir,
+          w: full,
+        ).restore(bytes, closeDatabase: () async {});
+
+        expect(content(liveIn(dir)), 'Lena: 5');
+        expect((result as RestoreFailed).oldLogbookKept, isTrue);
+      });
+    }
+
+    test('T68.5 unreadable logbook, copying fails already: says so', () async {
+      final bytes = await backupOf('Right');
+      final dir = folder('live');
+      await write(dir, 'Lena');
+      liveIn(dir).copySync(copyIn(dir).path);
+      liveIn(dir).writeAsStringSync('broken');
+      // A folder in its place: copying fails like a full disk.
+      Directory(secondIn(dir).path).createSync();
+
+      final result = await backupFor(dir)
+          .restore(bytes, closeDatabase: () async {});
+
+      expect((result as RestoreFailed).oldLogbookKept, isFalse);
+      expect(result.copyKept, isTrue);
+    });
+
+    test('T68.6 only the second copy can be read: counts as a copy', () async {
+      final bytes = await backupOf('Right');
+      final dir = folder('live');
+      await write(dir, 'Lena');
+      liveIn(dir).renameSync(secondIn(dir).path);
+      copyIn(dir).writeAsStringSync('broken');
+      liveIn(dir).writeAsStringSync('broken');
+
+      final result = await backupFor(
+        dir,
+        w: full,
+      ).restore(bytes, closeDatabase: () async {});
+
+      expect((result as RestoreFailed).oldLogbookKept, isFalse);
+      expect(result.copyKept, isTrue);
+      expect(contents(dir), contains('Lena: 1'));
+    });
+
+    test('T68.7 a logbook with only a deleted dive is not empty', () async {
+      final bytes = await backupOf('Right');
+      final older = folder('older');
+      await write(older, 'Older');
+      final dir = folder('live');
+      await write(dir, 'Lena');
+      final db = open(dir);
+      await db.customStatement('UPDATE dives SET deleted_at = 1');
+      await db.close();
+      liveIn(older).copySync(copyIn(dir).path);
+
+      await backupFor(dir).restore(bytes, closeDatabase: () async {});
+
+      expect(content(copyIn(dir)), 'Lena: 1');
+    });
+  });
+
   test('T11.7 larger than the limit: tooLarge before reading', () {
     final backup = backupFor(folder('a'), maxBytes: 1000);
     final check = backup.inspect(Uint8List(1001));

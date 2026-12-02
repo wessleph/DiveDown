@@ -1588,3 +1588,25 @@ Tests: `test/data/backup/logbook_backup_test.dart`, `test/app/backup_actions_tes
 - [x] Das alte Logbuch wird immer kopiert, beschädigt oder ohne Tauchgang nach `before-restore-second.sqlite`, wenn es schon eine Kopie gibt → T67.1–T67.3 grün. `copyKept` und eigene Meldung → T67.6, T67.7 grün (ui-spec §5.12 ergänzt).
 - [x] Import-Vorschau: Kästchen und Text werden als eine Zeile vorgelesen, „Vergleichen“ bleibt ein eigener Knopf darunter → T67.8 grün, T61.1, T61.2 weiter grün.
 - Gegenprobe mit kaputtem Code: sechs Änderungen, jede von einem Test gefunden. `flutter test` 872/872, `flutter analyze` ohne Befund, Format sauber. Offen: Review (Phase 60), am Handy prüfen.
+
+## T68: Befunde aus dem Review T67 (`review.md`, 2026-12-02)
+
+| Nr. | Ausgangslage | Aktion | Erwartet | Status |
+|---|---|---|---|---|
+| T68.1 | Logbuch leicht beschädigt, ältere Kopie da | erst eine Sicherung ohne Tauchgänge, dann die richtige wiederherstellen | beide alten Logbücher noch da | ✅ 2026-12-02: rot, das beschädigte ist weg |
+| T68.2 | erste Kopie unlesbar, zweite lesbar, Logbuch 0 Byte | wiederherstellen (scheitert bzw. gelingt) | zweite Kopie bleibt | ✅ 2026-12-02: rot, überschrieben |
+| T68.3 | dasselbe beschädigte Logbuch | dreimal wiederherstellen, scheitert | keine dritte Kopie | Absicherung, grün; Gegenprobe erst mit der Umsetzung |
+| T68.4 | leicht beschädigt, aber lesbar; ohne bzw. mit älterer Kopie; Schreiben scheitert | wiederherstellen | `oldLogbookKept` wahr | ✅ 2026-12-02: rot, falsch |
+| T68.5 | Logbuch unlesbar, schon das Kopieren scheitert, gute Kopie da | wiederherstellen | `oldLogbookKept` falsch, `copyKept` wahr | ✅ 2026-12-02: rot, „unverändert“ |
+| T68.6 | nur die zweite Kopie lesbar, Schreiben scheitert | wiederherstellen | `copyKept` wahr, zweite Kopie bleibt | ✅ 2026-12-02: rot, falsch |
+| T68.7 | Logbuch nur mit gelöschtem Tauchgang, ältere Kopie da | wiederherstellen | zählt nicht als leer | Absicherung, grün |
+| T68.8 | Import-Vorschau mit „Vergleichen“ | messen | 8 dp zu beiden Zeilen | ✅ 2026-12-02: rot, 0 dp |
+| T68.9 | dito | vorlesen | „Vergleichen“ nicht Teil der Zeile | Absicherung, grün |
+| T68.10 | Import-Vorschau | Text der Zeile antippen | wählt an und ab | Absicherung, grün |
+| T68.11 | Import läuft | Zeile antippen, „Vergleichen“ | beides gesperrt | Absicherung, grün |
+
+Geplant: Ein beschädigtes oder leeres Logbuch überschreibt eine andere Kopie nur, wenn diese leer ist oder denselben Inhalt hat; sonst kommt eine weitere Kopie dazu. Für die Meldung zählt, ob sich Taucher und Tauchgänge lesen lassen, auch wenn schon das Kopieren scheitert; alle Kopien zählen. „Vergleichen“ bekommt 8 dp Abstand.
+
+Zurückgestellt (Review T67): N2, N3, N5 und die Beschreibung der Kopien in security.md O1.
+
+Tests: `test/data/backup/logbook_backup_test.dart`, `test/features/import/import_semantics_test.dart`, `test/features/save_failure_test.dart`. Gegenprobe für T68.7, T68.9 bis T68.11: Tests schlagen an. `flutter test`: 877 grün, 8 rot (nur T68); `flutter analyze` ohne Befund, Format sauber.
