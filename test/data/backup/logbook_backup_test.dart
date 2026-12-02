@@ -459,6 +459,8 @@ void main() {
       ).restore(bytes, closeDatabase: live.close);
 
       expect(result, isA<RestoreFailed>());
+      // T64.8: so nothing claims that the logbook is unchanged.
+      expect((result as RestoreFailed).oldLogbookKept, isFalse);
     },
   );
 

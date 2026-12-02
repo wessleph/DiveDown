@@ -1500,3 +1500,18 @@ Gemessen mit Manrope. Offen bleiben aus W16.3 das Querformat-Detail (60 % / 40 %
 Test: `test/features/small_display_test.dart`.
 
 **Umgesetzt (2026-12-02), T63.1–T63.3:** Kennzahlen unter 360 dp einspaltig → T63.1 grün, T63.2 und T63.3 weiter grün. Querformat-Detail und Tablet-Ansicht nach Entscheidung vom 2026-12-02 bis nach der App-Store-Version zurückgestellt. Offen: Review (Phase 60).
+
+## T64: Befunde aus dem Review T58–T60 (`review.md`, 2026-12-02)
+
+| Nr. | Ausgangslage | Aktion | Erwartet | Status |
+|---|---|---|---|---|
+| T64.1 | Vollbild, 568 × 320 und 667 × 375, 100 % und 200 %, Druck und Puls | öffnen | Diagramm mindestens 150 dp, alle Chips erreichbar | ✅ 2026-12-02: rot, 100, 4 und 125 dp |
+| T64.2 | Ausrüstung, 320 dp, 200 % | öffnen, Art aufklappen | kein Überlauf | ✅ 2026-12-02: rot, 12 px |
+| T64.3 | Detail, 320 dp, 200 % | „Als Tabelle anzeigen“, „Vollbild“ | 8 dp Abstand | ✅ 2026-12-02: rot, 0 dp |
+| T64.4 | Erinnerung, 320 dp, 200 % | vorlesen | „Jetzt sichern“ vor „ausblenden“, 8 dp Abstand | ✅ 2026-12-02: rot |
+| T64.5 | `HintRow` bei 100, 115, 130 %; Ebenen-Chips nebeneinander | messen | Knopf erst ab 130 % darunter; 8 dp | Absicherung, grün |
+| T64.6 | Schließen der Datenbank scheitert einmal | wiederherstellen | zweiter Versuch, `RestoreFailed` | ✅ 2026-12-02: rot, ein Versuch |
+| T64.7 | Datei abgelehnt | wiederherstellen | Datenbank bleibt offen | Absicherung, grün |
+| T64.8 | Schreiben und Zurückholen scheitern | wiederherstellen | `oldLogbookKept` falsch, eigene Meldung | ✅ 2026-12-02: rot, „unverändert“ |
+
+Tests: `test/features/layout_review_test.dart`, `test/app/backup_actions_test.dart`, `test/data/backup/logbook_backup_test.dart`, `test/features/settings/backup_test.dart`.

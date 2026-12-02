@@ -679,3 +679,21 @@ Keine.
 
 ### Nicht geprüft
 Echtes Gerät, VoiceOver/TalkBack, App im Hintergrund, sehr große Sicherungen.
+
+## Review T58–T60 (große Schrift, Abstände, Wiederherstellen), 2026-12-02
+
+Frischer Agent (Sonnet) über `7f6634b..270dcd7`. `flutter analyze` ohne Befund, `flutter test` 788/788, keine Stubs.
+
+### Kritisch
+Keine.
+
+### Wichtig
+1. W1 Vollbild quer: Die Ebenen-Chips nehmen dem Diagramm die Höhe; 568 × 320 bei 200 % mit Druck und Puls bleiben 4 dp. Schon vorher knapp, durch T59 schlimmer. Nachgemessen (T64.1).
+2. W2 Formular „Ausrüstung“: Auswahl der Art läuft bei 320 dp und 200 % um 12 px über. Schon vorher. Nachgemessen (T64.2).
+
+### Nice-to-have
+- „Als Tabelle anzeigen“ und „Vollbild“ ohne Abstand (T64.3); ✕ wird vor „Jetzt sichern“ vorgelesen (T64.4); Lücken in Tests (T64.5); Schließen der Datenbank wird nicht wiederholt (T64.6); Meldung „unverändert“ stimmt beim Doppelfehler nicht, seit T46 (T64.8). Werden behoben.
+- Bleibt: Satz der Erinnerung bei 100–120 % auf 320 dp nur 59–75 dp breit; Icons in der AppBar ohne Abstand (Material-Standard); nichtlineare Schrift ab Android 14 nur gelesen; Abstand der oberen Teilen-Knöpfe ohne Test.
+
+### Nicht geprüft
+Echtes Gerät, TalkBack/VoiceOver, Android 14 mit nichtlinearer Schrift.
