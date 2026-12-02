@@ -1557,3 +1557,8 @@ Offenes Risiko aus T64: Ein zweiter Versuch nach einem Doppelfehler überschreib
 Geplant: zuerst in eine zweite Datei schreiben, dann umbenennen; nur ein lesbares Logbuch ersetzt die Kopie. Dann bleibt in T64.8 (Datenschicht, T46.12) das alte Logbuch erhalten; die Erwartung dort ändert sich zu `oldLogbookKept` wahr. Die Meldung für den Doppelfehler bleibt.
 
 Test: `test/data/backup/logbook_backup_test.dart`.
+
+**Umgesetzt (2026-12-02), T66.1–T66.5:**
+- [x] Neue Datenbank wird nach `divedown….new` geschrieben und dann umbenannt → T66.1, T66.2 grün. Die Kopie wird nur aus einem lesbaren Logbuch erneuert (`quick_check` und Tabelle `divers`) → T66.3 grün, T66.4, T66.5 weiter grün. T46.12 erwartet jetzt ein erhaltenes Logbuch; der Fall „beschädigt“ aus T64.8 hat einen eigenen Test.
+- Gegenprobe mit kaputtem Code (Kopie immer ersetzen; direkt schreiben): Tests schlagen an.
+- `flutter test` 859/859, `flutter analyze` ohne Befund, Format sauber. Offen: am Handy prüfen, Review (Phase 60) von T61 und T63–T66.

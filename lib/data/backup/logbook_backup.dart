@@ -105,8 +105,8 @@ class RestoreFailed extends RestoreResult {
 
   final Object error;
 
-  /// False when the old logbook could not be put back either; it is then
-  /// only in [LogbookBackup.previousDatabaseName] (T64.8).
+  /// False when the old logbook cannot be read afterwards; a copy is then
+  /// in [LogbookBackup.previousDatabaseName] (T64.8, T66).
   final bool oldLogbookKept;
 }
 
@@ -285,8 +285,10 @@ class LogbookBackup {
   }
 
   /// Replaces the live database with the backup in [bytes]. Calls
-  /// [closeDatabase] before touching the file; keeps a copy of the previous
-  /// database next to it and puts it back if writing fails.
+  /// [closeDatabase] before touching the file and keeps a copy of the
+  /// previous database next to it. The new one is written to a file of its
+  /// own and only then takes the place of the old one, so the old logbook
+  /// stays whole whatever happens meanwhile (T66).
   Future<RestoreResult> restore(
     Uint8List bytes, {
     required Future<void> Function() closeDatabase,
@@ -297,37 +299,54 @@ class LogbookBackup {
 
     final live = File(p.join(folder.path, databaseFileName));
     final previous = File(p.join(folder.path, previousDatabaseName));
+    final next = File('${live.path}.new');
     final bool hadLive;
     // Without a copy of the old logbook nothing is replaced (K4, T46.7).
     try {
       await closeDatabase();
       hadLive = live.existsSync();
-      if (hadLive) await live.copy(previous.path);
+      // A damaged logbook must not replace a good copy (T66.3).
+      if (hadLive && (!previous.existsSync() || _sound(live))) {
+        await live.copy(previous.path);
+      }
     } on Object catch (error) {
       return RestoreFailed(error);
     }
     try {
+      await writeDatabase(next, data);
       // Leftovers of the closed database must not be applied to the new one.
       for (final suffix in ['-wal', '-shm', '-journal']) {
         final side = File('${live.path}$suffix');
         if (side.existsSync()) side.deleteSync();
       }
-      await writeDatabase(live, data);
+      await next.rename(live.path);
       return Restored(manifest);
     } on Object catch (error) {
-      var kept = true;
       try {
-        if (hadLive) {
-          await previous.copy(live.path);
-        } else if (live.existsSync()) {
-          live.deleteSync();
-        }
+        if (next.existsSync()) next.deleteSync();
       } on Object {
-        // Never thrown on (T46.12); the old logbook is still in
-        // [previousDatabaseName] if the copy back failed.
-        kept = !hadLive;
+        // Never thrown on (T46.12); the next restore writes it anew.
       }
-      return RestoreFailed(error, oldLogbookKept: kept);
+      return RestoreFailed(error, oldLogbookKept: !hadLive || _sound(live));
+    }
+  }
+
+  /// Whether [file] is a logbook that can be read; never throws. An empty
+  /// file is a valid database for SQLite, but no logbook.
+  static bool _sound(File file) {
+    try {
+      if (!file.existsSync()) return false;
+      final db = sqlite3.open(file.path);
+      try {
+        return db.select('PRAGMA quick_check').single.values.single == 'ok' &&
+            db
+                .select("SELECT 1 FROM sqlite_master WHERE name = 'divers'")
+                .isNotEmpty;
+      } finally {
+        db.close();
+      }
+    } on Object {
+      return false;
     }
   }
 }

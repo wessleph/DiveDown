@@ -459,8 +459,8 @@ void main() {
       ).restore(bytes, closeDatabase: live.close);
 
       expect(result, isA<RestoreFailed>());
-      // T64.8: so nothing claims that the logbook is unchanged.
-      expect((result as RestoreFailed).oldLogbookKept, isFalse);
+      // T66.2: the old logbook is not touched while writing.
+      expect((result as RestoreFailed).oldLogbookKept, isTrue);
     },
   );
 
@@ -539,6 +539,23 @@ void main() {
 
         expect((result as RestoreFailed).oldLogbookKept, isTrue);
         expect(await divers(liveIn(dir)), ['Lena']);
+      },
+    );
+
+    test(
+      'T64.8 the old logbook was damaged and writing fails: says so',
+      () async {
+        final (bytes, dir) = await prepare();
+        liveIn(dir).copySync(copyIn(dir).path);
+        liveIn(dir).writeAsStringSync('broken');
+
+        final result = await backupFor(
+          dir,
+          w: (_, _) async => throw const FileSystemException('disk full'),
+        ).restore(bytes, closeDatabase: () async {});
+
+        expect((result as RestoreFailed).oldLogbookKept, isFalse);
+        expect(await divers(copyIn(dir)), ['Lena']);
       },
     );
 
