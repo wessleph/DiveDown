@@ -313,8 +313,12 @@ class _EventRow extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
           child: Row(
             children: [
-              SizedBox(
-                width: 48,
+              ConstrainedBox(
+                // Grows with the text size, so the time stays on one line
+                // (T54.2).
+                constraints: BoxConstraints(
+                  minWidth: MediaQuery.textScalerOf(context).scale(48),
+                ),
                 child: Text(
                   clockText(group.timeS),
                   style: theme.textTheme.bodyMedium?.copyWith(

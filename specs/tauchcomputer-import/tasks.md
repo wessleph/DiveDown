@@ -1358,3 +1358,10 @@ Tests: `test/domain/import/import_warnings_test.dart` (T53.1, T53.2), `test/feat
 | T54.6 | Vollbild gezoomt, Ereignis knapp links vom Ausschnitt (N1) | linken Rand antippen | keine Ereignis-Zeile | ✅ 2026-12-02: rot, Ereignis gewählt |
 
 Tests: `test/features/logbook/dive_events_review_test.dart` (T54.1–T54.3, T54.5, T54.6), `test/domain/import/import_warnings_test.dart` (T54.4).
+
+**Umgesetzt (2026-12-02), T54.1–T54.6:**
+- [x] `EquipmentName` bricht um (`Wrap`) → T54.1 grün. Uhrzeit mit Mindestbreite, die mit der Schrift wächst → T54.2 grün.
+- [x] Punkte und Dreiecke mit Rand in `surface` → T54.3 grün.
+- [x] Protokollfehler getrennt abgefangen (`_logRemoved`) → T54.4 grün.
+- [x] Werte-Feld zeigt alle Ereignisse am gewählten Messpunkt, jede Art einmal → T54.5 grün. Gezoomt zählen nur sichtbare Ereignisse → T54.6 grün.
+- Gesamt: `flutter test` 749/749, `flutter analyze` ohne Befund, Format sauber. Nicht am Gerät geprüft.

@@ -137,13 +137,7 @@ class ImportService {
         results.add(result);
         if (result is Saved && warnings.removedValues) {
           // Counts only; the values could tell where and how deep (G1).
-          await _log.log(
-            importLogCategory,
-            LogLevel.info,
-            'implausible values removed: '
-            'samples ${warnings.samplesDropped}, '
-            'pressures ${warnings.pressuresDropped}',
-          );
+          await _logRemoved(warnings);
         }
       } on Object catch (e) {
         // One broken dive must not stop the others (T2.8).
@@ -151,6 +145,21 @@ class ImportService {
       }
     }
     return results;
+  }
+
+  /// A failing log must not turn a saved dive into a failed one (T54.4).
+  Future<void> _logRemoved(PlausibilityWarnings warnings) async {
+    try {
+      await _log.log(
+        importLogCategory,
+        LogLevel.info,
+        'implausible values removed: '
+        'samples ${warnings.samplesDropped}, '
+        'pressures ${warnings.pressuresDropped}',
+      );
+    } on Object catch (_) {
+      // The dive is saved; the line is only for finding faults.
+    }
   }
 
   /// A duplicate or a reason to ask; null when the dive is new.

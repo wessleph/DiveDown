@@ -54,11 +54,12 @@ class EquipmentName extends StatelessWidget {
     final muted = TextStyle(
       color: Theme.of(context).extension<DiveColors>()!.onSurfaceMuted,
     );
-    return Row(
-      mainAxisSize: MainAxisSize.min,
+    // Wraps with large text instead of running out of the chip (T54.1);
+    // a chip's own text style allows one line only.
+    return Wrap(
+      spacing: 4,
       children: [
-        Flexible(child: Text(name, style: muted)),
-        const SizedBox(width: 4),
+        Text(name, style: muted, softWrap: true, maxLines: 4),
         Text(AppLocalizations.of(context).equipmentDeletedSuffix, style: muted),
       ],
     );

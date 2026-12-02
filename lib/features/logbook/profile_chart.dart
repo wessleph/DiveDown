@@ -166,24 +166,43 @@ class _ProfileChartState extends ConsumerState<ProfileChart> {
     final reachS = _eventReach / width * _window.lengthS;
     DiveEvent? event;
     for (final e in widget.dive.events) {
+      // Zoomed: what cannot be seen cannot be picked (T54.6).
+      if (e.timeS < _window.startS || e.timeS > _window.endS) continue;
       final off = (e.timeS - t).abs();
       if (off <= reachS && (event == null || off < (event.timeS - t).abs())) {
         event = e;
       }
     }
     if (event != null) t = event.timeS.toDouble();
-    var best = 0;
-    for (var i = 1; i < _samples.length; i++) {
-      if ((_samples[i].timeS - t).abs() < (_samples[best].timeS - t).abs()) {
-        best = i;
-      }
-    }
+    final best = _nearestSample(t);
     if (best != _index || event != _event) {
       setState(() {
         _index = best;
         _event = event;
       });
     }
+  }
+
+  int _nearestSample(num t) {
+    var best = 0;
+    for (var i = 1; i < _samples.length; i++) {
+      if ((_samples[i].timeS - t).abs() < (_samples[best].timeS - t).abs()) {
+        best = i;
+      }
+    }
+    return best;
+  }
+
+  /// The picked event and the others at the same sample, each kind once
+  /// (T54.5).
+  List<DiveEvent> get _pickedEvents {
+    final picked = _event;
+    if (picked == null) return const [];
+    final types = <String>{};
+    return [
+      for (final e in [picked, ...widget.dive.events])
+        if (_nearestSample(e.timeS) == _index && types.add(e.type)) e,
+    ];
   }
 
   void _scaleStart(ScaleStartDetails d, double width) {
@@ -350,7 +369,7 @@ class _ProfileChartState extends ConsumerState<ProfileChart> {
         : <Widget>[
             _ValuePanel(
               sample: _samples[_index],
-              event: _event,
+              events: _pickedEvents,
               dive: widget.dive,
               air: air!,
               onEdit: widget.onEdit,
@@ -510,14 +529,14 @@ class _ProfileChartState extends ConsumerState<ProfileChart> {
 class _ValuePanel extends StatelessWidget {
   const _ValuePanel({
     required this.sample,
-    required this.event,
+    required this.events,
     required this.dive,
     required this.air,
     required this.onEdit,
   });
 
   final DiveSample sample;
-  final DiveEvent? event;
+  final List<DiveEvent> events;
   final Dive dive;
   final AirAtTime air;
   final VoidCallback onEdit;
@@ -573,7 +592,7 @@ class _ValuePanel extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (event case final e?) ...[
+              for (final e in events) ...[
                 _EventLine(e),
                 const SizedBox(height: 8),
               ],
@@ -1011,15 +1030,23 @@ class _ProfilePainter extends CustomPainter {
       );
       final at = Offset(x(e.timeS), y(s.depthM));
       if (isWarningEvent(e.type)) {
+        final triangle = Path()
+          ..moveTo(at.dx, at.dy - 5.5)
+          ..lineTo(at.dx + 5, at.dy + 3.5)
+          ..lineTo(at.dx - 5, at.dy + 3.5)
+          ..close();
+        // The edge sets the marker off from the curve (T54.3).
         canvas.drawPath(
-          Path()
-            ..moveTo(at.dx, at.dy - 5.5)
-            ..lineTo(at.dx + 5, at.dy + 3.5)
-            ..lineTo(at.dx - 5, at.dy + 3.5)
-            ..close(),
-          Paint()..color = warningColor,
+          triangle,
+          Paint()
+            ..color = background
+            ..style = PaintingStyle.stroke
+            ..strokeJoin = StrokeJoin.round
+            ..strokeWidth = 4,
         );
+        canvas.drawPath(triangle, Paint()..color = warningColor);
       } else {
+        canvas.drawCircle(at, 5.5, Paint()..color = background);
         canvas.drawCircle(at, 3.5, Paint()..color = eventColor);
       }
     }
@@ -1094,5 +1121,6 @@ class _ProfilePainter extends CustomPainter {
       old.pulse != pulse ||
       old.colors != colors ||
       old.eventColor != eventColor ||
-      old.warningColor != warningColor;
+      old.warningColor != warningColor ||
+      old.background != background;
 }
