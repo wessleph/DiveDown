@@ -323,6 +323,36 @@ void main() {
     expect(find.text('Logs an Entwickler senden'), findsOneWidget);
   });
 
+  testWidgets('T67.7 no readable copy either: does not promise one', (
+    tester,
+  ) async {
+    final db = newTestDatabase();
+    addTearDown(db.close);
+    await seedActiveDiver(db);
+    final (backup, _, _) = await _open(tester, db, restart: () {});
+    backup.result = const RestoreFailed(
+      'disk full',
+      oldLogbookKept: false,
+      copyKept: false,
+    );
+
+    await tester.tap(find.text('Logbuch wiederherstellen'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Wiederherstellen'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Eine Kopie liegt'), findsNothing);
+    expect(
+      find.text(
+        'Wiederherstellen fehlgeschlagen. Dein bisheriges Logbuch kann '
+        'nicht gelesen werden. Lösche die App nicht und melde dich beim '
+        'Entwickler.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Logs an Entwickler senden'), findsOneWidget);
+  });
+
   testWidgets('T46.8 replacing failed: the app opens the logbook again (K4)', (
     tester,
   ) async {

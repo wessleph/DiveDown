@@ -101,13 +101,20 @@ class RestoreRejected extends RestoreResult {
 
 /// Replacing the database failed; the previous logbook was put back.
 class RestoreFailed extends RestoreResult {
-  const RestoreFailed(this.error, {this.oldLogbookKept = true});
+  const RestoreFailed(
+    this.error, {
+    this.oldLogbookKept = true,
+    this.copyKept = true,
+  });
 
   final Object error;
 
   /// False when the old logbook cannot be read afterwards; a copy is then
   /// in [LogbookBackup.previousDatabaseName] (T64.8, T66).
   final bool oldLogbookKept;
+
+  /// Whether a copy that can be read is there (T67.6).
+  final bool copyKept;
 }
 
 /// Writes the restored database file; replaceable to simulate a failure

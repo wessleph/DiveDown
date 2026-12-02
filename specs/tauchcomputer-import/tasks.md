@@ -1562,3 +1562,24 @@ Test: `test/data/backup/logbook_backup_test.dart`.
 - [x] Neue Datenbank wird nach `divedown….new` geschrieben und dann umbenannt → T66.1, T66.2 grün. Die Kopie wird nur aus einem lesbaren Logbuch erneuert (`quick_check` und Tabelle `divers`) → T66.3 grün, T66.4, T66.5 weiter grün. T46.12 erwartet jetzt ein erhaltenes Logbuch; der Fall „beschädigt“ aus T64.8 hat einen eigenen Test.
 - Gegenprobe mit kaputtem Code (Kopie immer ersetzen; direkt schreiben): Tests schlagen an.
 - `flutter test` 859/859, `flutter analyze` ohne Befund, Format sauber. Offen: am Handy prüfen, Review (Phase 60) von T61 und T63–T66.
+
+## T67: Befunde aus dem Review T61, T63–T66 (`review.md`, 2026-12-02)
+
+| Nr. | Ausgangslage | Aktion | Erwartet | Status |
+|---|---|---|---|---|
+| T67.1 | Logbuch leicht beschädigt, daneben eine gute bzw. unlesbare Kopie | wiederherstellen | Logbuch liegt als zweite Kopie da, die gute Kopie bleibt | ✅ 2026-12-02: rot, keine zweite Kopie |
+| T67.2 | dito, zweite Kopie lässt sich nicht schreiben | wiederherstellen | `RestoreFailed`, nichts ersetzt | ✅ 2026-12-02: rot, `Restored` |
+| T67.3 | Logbuch fehlt bzw. ist leer, gute Kopie da, Wiederherstellen scheitert, App startet neu, neuer Taucher ohne Tauchgang | noch einmal wiederherstellen | gute Kopie bleibt | ✅ 2026-12-02: rot, überschrieben |
+| T67.4 | kein Logbuch, Schreiben scheitert | wiederherstellen | `oldLogbookKept` wahr | Absicherung, grün |
+| T67.5 | `-wal`, `-shm`, `-journal` liegen da | wiederherstellen | entfernt | Absicherung, grün |
+| T67.6 | Logbuch unlesbar, Schreiben scheitert; keine, unlesbare, gute Kopie | wiederherstellen | `copyKept` falsch, falsch, wahr | ✅ 2026-12-02: rot, immer wahr (gute Kopie: Absicherung, grün) |
+| T67.7 | dito ohne lesbare Kopie | Meldung lesen | verspricht keine Kopie | ✅ 2026-12-02: rot, „Eine Kopie liegt noch …“ |
+| T67.8 | Import-Vorschau | vorlesen | Datum, Tiefe, Dauer je Tauchgang einmal | ✅ 2026-12-02: rot, zweimal |
+| T67.9 | Datei abgelehnt (T64.7) | wiederherstellen | Datenbank wird nie geschlossen | Absicherung, grün |
+| T67.10 | Vergleich, ein Wert fehlt | vorlesen | „ohne Angabe“ | Absicherung, grün |
+
+Geplant: Das alte Logbuch wird immer kopiert. Die Kopie `before-restore.sqlite` ersetzt nur ein lesbares Logbuch mit mindestens einem Tauchgang, oder wenn es sie noch nicht gibt. Sonst geht das Logbuch nach `before-restore-second.sqlite`. Maßstab sind Tauchgänge und nicht Taucher (Vorschlag im Review), weil man die Einstellungen erst mit einem Taucher erreicht. Neue Meldung: „Wiederherstellen fehlgeschlagen. Dein bisheriges Logbuch kann nicht gelesen werden. Lösche die App nicht und melde dich beim Entwickler.“ (ui-spec §5.12 wird mit der Umsetzung ergänzt.) Das Logbuch in den T66-Tests hat dafür jetzt einen Tauchgang.
+
+Nicht in T67: N1–N4, N6, N7 und ein Weg, an die Kopie zu kommen (W3 c).
+
+Tests: `test/data/backup/logbook_backup_test.dart`, `test/app/backup_actions_test.dart`, `test/features/settings/backup_test.dart`, `test/features/import/import_semantics_test.dart`. `RestoreFailed.copyKept` gibt es nur als Platzhalter. Gegenprobe für T67.4, T67.5, T67.9, T67.10: Tests schlagen an. `flutter test`: 863 grün, 9 rot (nur T67); `flutter analyze` ohne Befund, Format sauber.

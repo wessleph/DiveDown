@@ -29,6 +29,19 @@ class _StubbornDatabase extends AppDatabase {
   }
 }
 
+/// Counts how often it is closed.
+class _CountingDatabase extends AppDatabase {
+  _CountingDatabase(super.e);
+
+  var closed = 0;
+
+  @override
+  Future<void> close() {
+    closed++;
+    return super.close();
+  }
+}
+
 /// The app's folder is [dir].
 void _usePlatform(Directory dir) {
   PackageInfo.setMockInitialValues(
@@ -99,12 +112,19 @@ void main() {
 
   test('T64.7 a rejected file leaves the logbook open', () async {
     _usePlatform(folder());
-    final db = newTestDatabase();
+    final db = _CountingDatabase(
+      DatabaseConnection(
+        NativeDatabase.memory(),
+        closeStreamsSynchronously: true,
+      ),
+    );
     addTearDown(db.close);
 
     final result = await AppBackupActions(db).restore(Uint8List(10));
 
     expect(result, isA<RestoreRejected>());
+    // T67.9: an in-memory database also answers once closed.
+    expect(db.closed, 0);
     expect(await db.customSelect('SELECT 1').get(), hasLength(1));
   });
 }

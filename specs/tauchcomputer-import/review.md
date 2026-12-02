@@ -697,3 +697,38 @@ Keine.
 
 ### Nicht geprüft
 Echtes Gerät, TalkBack/VoiceOver, Android 14 mit nichtlinearer Schrift.
+
+## Review T61, T63–T66 (Vorlesen, kleine Displays, Handytest, Wiederherstellen), 2026-12-02
+
+Frischer Agent (Opus) über `270dcd7..8b839d2`; T62 ist zurückgestellt. Selbst ausgeführt: `flutter analyze` ohne Befund, `dart format` 220 Dateien ohne Änderung, `flutter test` 859/859, keine Stubs, UI-Texte deutsch, erzeugte l10n passt zur arb. Die Befunde W1, W2 und die zu behebenden nice-to-have aus T58–T60 sind behoben; offen ist nur der Rest in W2 unten und der zahnlose Test T64.7 (N8). „Nachgestellt“ heißt: mit einem Test in einer Kopie gezeigt.
+
+### Kritisch
+Keine. W1 ist der schwerste Befund: echter Datenverlust, aber nur bei beschädigtem Logbuch und schon vorhandener älterer Kopie.
+
+### Wichtig
+1. W1 `logbook_backup.dart:309` (T66): **Ein nur leicht beschädigtes Logbuch wird ohne Kopie ersetzt.** Ablauf: Es gibt eine alte Kopie von einem früheren Wiederherstellen. Das Logbuch hat einen kleinen Schaden, ist aber lesbar; `quick_check` meldet z. B. „Page 27: never used“. Die Nutzerin stellt eine Sicherung wieder her. `_sound` ist falsch, also wird nicht kopiert, und das Umbenennen löscht das Logbuch. Alles seit der letzten Sicherung ist weg. Vor T66 wurde immer kopiert. Widerspricht security.md (O1, „automatische Kopie der aktuellen Datenbank“), dem Text „Vorher wird automatisch eine Kopie angelegt“ und der Regel K4. Dasselbe, wenn die vorhandene Kopie selbst unlesbar ist. Beides nachgestellt. Auch ein vorübergehender Lesefehler in `_sound` führt dorthin (nur gelesen). Vorschlag: beschädigtes Logbuch unter eigenem Namen sichern (z. B. `before-restore-damaged.sqlite`), nie ganz ohne Kopie ersetzen.
+2. W2 `logbook_backup.dart:309, 345` (T66.3, „Bekannt“ aus T64 nur zum Teil gelöst): **Ein leeres Logbuch verdrängt die gute Kopie, sobald die App dazwischen neu gestartet wurde.** Ablauf: `divedown.sqlite` ist 0 Byte groß oder fehlt, die Kopie ist gut, das Wiederherstellen scheitert. Die App startet neu, Drift legt alle Tabellen an, auch `divers`. Beim zweiten Versuch gilt das leere Logbuch als lesbar und überschreibt die Kopie. Nachgestellt für beide Fälle. T66.3 prüft „leer“ nur ohne Neustart. 0 Byte kann z. B. nach Stromausfall oder durch ein altes abgebrochenes Wiederherstellen vorkommen (bis T66 wurde direkt überschrieben). Vorschlag: Kopie nur ersetzen, wenn `divers` mindestens eine Zeile hat.
+3. W3 `logbook_backup.dart:334`, `app_de.arb` `restoreFailedDamaged` (T64.8): **Die Meldung stimmt nicht immer.** (a) Beschädigtes Logbuch ohne vorherige Kopie: „Eine Kopie liegt noch auf diesem Gerät“, die Kopie ist aber die beschädigte Datei. Nachgestellt. (b) Logbuch heil, nur gerade gesperrt: `oldLogbookKept` ist falsch, gemeldet wird „konnte nicht zurückgeholt werden“. Nachgestellt unter Windows, in der App kaum zu erwarten. (c) Kein Code liest `before-restore.sqlite`; aus der installierten Play-/App-Store-Version kommt auch der Entwickler nicht ohne Weiteres heran. Das „melde dich beim Entwickler“ verspricht mehr, als heute geht (gelesen). Vorschlag: Kopie prüfen, bevor sie erwähnt wird; entscheiden, wie man an sie kommt (z. B. „Kopie teilen“).
+
+### Nice-to-have
+- N1 Wer zweimal nacheinander wiederherstellt (erst die falsche, dann die richtige Sicherung), verliert das ursprüngliche Logbuch: Die Kopie enthält danach das erste Ergebnis. Nachgestellt; so gewollt (T66.4), steht aber nirgends. Entscheidung des Menschen, z. B. die letzten zwei Kopien behalten.
+- N2 `logbook_backup.dart:310`: Die Kopie wird direkt über die alte geschrieben und nicht auf die Platte durchgeschrieben. Bei Stromausfall kurz nach dem Umbenennen kann sie leer sein. `copyBeforeMigration` in `startup.dart` macht es schon mit Teil-Datei und Umbenennen. Nur gelesen. Beendet jemand die App mitten im Kopieren, bleibt das Logbuch heil.
+- N3 `logbook_backup.dart:318`: `-journal` wird **vor** dem Umbenennen gelöscht; ohne vorhandene Kopie wird das Logbuch ohne sein Journal kopiert. Läge noch ein unfertiges Journal da, wäre die Kopie unlesbar. Nachgestellt, aber nur künstlich: Nach normalem Öffnen und Schließen gibt es keins. Vorschlag: immer erst mit SQLite öffnen, dann kopieren.
+- N4 Wird die App beim Schreiben beendet, bleibt `divedown.sqlite.new` liegen, bis jemand wieder etwas wiederherstellt. Beim Start räumt nichts auf; die Datei enthält das Logbuch unverschlüsselt und belegt Platz. Ein neuer Versuch überschreibt sie richtig (nachgestellt).
+- N5 `import_preview.dart`: Datum, Uhrzeit, Tiefe und Dauer werden zweimal vorgelesen, einmal am Kästchen, einmal an der Zeile. Nachgestellt.
+- N6 `compare_sheet.dart`, `statistics_screen.dart`: Nur die erste Zelle spricht für die Zeile. Wer mit dem Finger über die Werte oder den Balken tastet, hört nichts. Bei „PRO JAHR“ neu durch T65.1 (vorher die ganze Zeile). Größe der Felder nachgemessen, nicht mit TalkBack geprüft.
+- N7 Vollbild: Der Titel bekommt nur noch 2/5 der Breite, hochkant bei 320 dp 66 dp, also kaum mehr als die Nummer. Hochkant kommt vor, solange sich das Gerät nicht dreht. Nachgemessen.
+- N8 Testlücken (Code kaputt gemacht, Tests blieben grün): `quick_check` in `_sound` entfernt; `-wal`/`-shm`/`-journal` nicht gelöscht; `!hadLive` entfernt; Datenbank auch nach `RestoreRejected` geschlossen (T64.7 merkt es nicht, weil die Speicher-Datenbank danach trotzdem antwortet); „ohne Angabe“ entfernt. T66.2 bis T66.5 schließen die Datenbank nicht selbst, sondern vorher von Hand.
+
+### Geprüft und in Ordnung
+- Umbenennen scheitert (Datei offen, Windows): altes Logbuch heil, kein Rest, Meldung richtig. Schreiben scheitert oder bricht ab: altes Logbuch heil (T66.1, T66.2). Die neue Datei wird mit `flush: true` geschrieben. Erfolg mit der Datenbank wie in der App (`createInBackground`): vor dem Umbenennen geschlossen, `journal_mode` ist `delete`.
+- `quick_check` legt keine leere Datenbank an (`existsSync` davor); nur ein unfertiges Journal würde es zurückrollen. Vom Backup ausgenommen ist der Ordner, nicht die Datei; Umbenennen ändert daran nichts (gelesen).
+- Kein Überlauf auf Logbuch, Detail, Vollbild, Ausrüstung, Statistik, Formular und Einstellungen bei 320, 359, 360 dp mit 100, 130, 150, 200 und 300 %; Vollbild quer behält 230 bis 300 dp Höhe. Der verkleinerte Titel ist auf 320 dp 29 statt 37 dp hoch (100 %: 28) und bleibt als Überschrift vorlesbar.
+- Gegenproben, die anschlugen (20): `_sound` immer wahr, ohne `divers`, Kopie nie erneuern, direkt schreiben, `.new` liegen lassen, `oldLogbookKept` immer wahr, kein zweites Schließen, falsche Meldung, Kästchen ohne Text, ohne „abweichend“, Zellen sprechen einzeln, keine eine Spalte, Chips mehrzeilig, keine Lesereihenfolge, kein Abstand, feste Jahresspalte, Auswahl ohne volle Breite, Titel ohne Verkleinern, Kacheln ohne gleiche Höhe, falsche Einzahl.
+
+### Gehört ins Repo
+- Wann die Kopie ersetzt wird, wie lange sie bleibt und wie man an sie herankommt: gehört in security.md (O1) oder ein ADR; heute nur in Kommentaren und tasks.md.
+- tasks.md T66 sollte sagen, dass das „Bekannt“ aus T64 noch nicht ganz erledigt ist (W2).
+
+### Nicht geprüft
+Echtes Gerät, Android und iOS (Umbenennen, Dateischutz, Stromausfall, volle Platte), TalkBack/VoiceOver, sehr große Sicherungen, nichtlineare Schrift nur über die Tests von T65.

@@ -121,4 +121,33 @@ void main() {
     );
     semantics.dispose();
   });
+
+  testWidgets('T67.8 date, depth and duration of a dive are read once', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await _open(tester);
+
+    for (final text in ['14\\.11\\.2026', '15\\.11\\.2026']) {
+      expect(find.bySemanticsLabel(RegExp(text)), findsOneWidget);
+    }
+    expect(find.bySemanticsLabel(RegExp('18,4 m')), findsNWidgets(2));
+    expect(find.bySemanticsLabel(RegExp('47 min')), findsNWidgets(2));
+    semantics.dispose();
+  });
+
+  testWidgets('T67.10 a missing value in the comparison is said', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await _compare(tester);
+
+    expect(
+      find.bySemanticsLabel(
+        RegExp(r': Neu ohne Angabe, Im Logbuch 10,0 m, abweichend$'),
+      ),
+      findsOneWidget,
+    );
+    semantics.dispose();
+  });
 }
