@@ -1583,3 +1583,8 @@ Geplant: Das alte Logbuch wird immer kopiert. Die Kopie `before-restore.sqlite` 
 Nicht in T67: N1–N4, N6, N7 und ein Weg, an die Kopie zu kommen (W3 c).
 
 Tests: `test/data/backup/logbook_backup_test.dart`, `test/app/backup_actions_test.dart`, `test/features/settings/backup_test.dart`, `test/features/import/import_semantics_test.dart`. `RestoreFailed.copyKept` gibt es nur als Platzhalter. Gegenprobe für T67.4, T67.5, T67.9, T67.10: Tests schlagen an. `flutter test`: 863 grün, 9 rot (nur T67); `flutter analyze` ohne Befund, Format sauber.
+
+**Umgesetzt (2026-12-02), T67.1–T67.10:**
+- [x] Das alte Logbuch wird immer kopiert, beschädigt oder ohne Tauchgang nach `before-restore-second.sqlite`, wenn es schon eine Kopie gibt → T67.1–T67.3 grün. `copyKept` und eigene Meldung → T67.6, T67.7 grün (ui-spec §5.12 ergänzt).
+- [x] Import-Vorschau: Kästchen und Text werden als eine Zeile vorgelesen, „Vergleichen“ bleibt ein eigener Knopf darunter → T67.8 grün, T61.1, T61.2 weiter grün.
+- Gegenprobe mit kaputtem Code: sechs Änderungen, jede von einem Test gefunden. `flutter test` 872/872, `flutter analyze` ohne Befund, Format sauber. Offen: Review (Phase 60), am Handy prüfen.

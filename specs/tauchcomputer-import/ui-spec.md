@@ -260,6 +260,7 @@ Warnung (`warning`): „Die Datei ist nicht verschlüsselt und enthält Gesundhe
 | Prüfsumme falsch | „Die Sicherung ist beschädigt und kann nicht verwendet werden.“ |
 | neuere App-Version | „Diese Sicherung stammt aus einer neueren DiveDown-Version. Bitte aktualisiere die App zuerst.“ |
 | Datei über 200 MB | „Die Datei ist zu groß für eine DiveDown-Sicherung.“ |
+| Fehler beim Ersetzen, altes Logbuch und Kopie nicht lesbar | „Wiederherstellen fehlgeschlagen. Dein bisheriges Logbuch kann nicht gelesen werden. Lösche die App nicht und melde dich beim Entwickler.“ · „Logs an Entwickler senden“ *(T67.7)* |
 | Fehler beim Ersetzen, altes Logbuch auch nicht zurückgeholt | „Wiederherstellen fehlgeschlagen. Dein bisheriges Logbuch konnte nicht zurückgeholt werden. Eine Kopie liegt noch auf diesem Gerät. Lösche die App nicht und melde dich beim Entwickler.“ · „Logs an Entwickler senden“ *(T64.8)* |
 | Fehler beim Ersetzen | „Wiederherstellen fehlgeschlagen. Dein bisheriges Logbuch ist unverändert.“ · „Logs senden“ kommt mit T10 |
 

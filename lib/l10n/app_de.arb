@@ -64,6 +64,7 @@
   "restoreTooLarge": "Die Datei ist zu groß für eine DiveDown-Sicherung.",
   "restoreFailed": "Wiederherstellen fehlgeschlagen. Dein bisheriges Logbuch ist unverändert.",
   "restoreFailedDamaged": "Wiederherstellen fehlgeschlagen. Dein bisheriges Logbuch konnte nicht zurückgeholt werden. Eine Kopie liegt noch auf diesem Gerät. Lösche die App nicht und melde dich beim Entwickler.",
+  "restoreFailedNoCopy": "Wiederherstellen fehlgeschlagen. Dein bisheriges Logbuch kann nicht gelesen werden. Lösche die App nicht und melde dich beim Entwickler.",
   "saveFailed": "Speichern fehlgeschlagen. Deine Eingaben sind noch da. Versuch es erneut.",
   "storageFull": "Nicht genug Speicherplatz. Gib Speicher frei und versuch es erneut.",
   "reminderNever": "Noch keine Sicherung.",

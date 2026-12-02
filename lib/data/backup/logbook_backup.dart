@@ -109,11 +109,11 @@ class RestoreFailed extends RestoreResult {
 
   final Object error;
 
-  /// False when the old logbook cannot be read afterwards; a copy is then
-  /// in [LogbookBackup.previousDatabaseName] (T64.8, T66).
+  /// False when the old logbook cannot be read afterwards (T64.8, T66).
   final bool oldLogbookKept;
 
-  /// Whether a copy that can be read is there (T67.6).
+  /// Whether [LogbookBackup.previousDatabaseName] is a copy that can be
+  /// read; only checked when [oldLogbookKept] is false (T67.6).
   final bool copyKept;
 }
 
@@ -149,6 +149,10 @@ class LogbookBackup {
 
   /// Copy of the database before the last restore, next to the live one.
   static const previousDatabaseName = 'before-restore.sqlite';
+
+  /// Where a logbook goes that must not replace that copy: damaged, or
+  /// without any dive (T67.1, T67.3).
+  static const secondDatabaseName = 'before-restore-second.sqlite';
   static final _sqliteHeader = ascii.encode('SQLite format 3\u0000');
 
   /// The archive of the open database [db] (consistent copy).
@@ -312,9 +316,14 @@ class LogbookBackup {
     try {
       await closeDatabase();
       hadLive = live.existsSync();
-      // A damaged logbook must not replace a good copy (T66.3).
-      if (hadLive && (!previous.existsSync() || _sound(live))) {
-        await live.copy(previous.path);
+      if (hadLive) {
+        // Always copied (T67.1), but a damaged or empty logbook must not
+        // replace a good copy (T66.3, T67.3).
+        final replaces =
+            !previous.existsSync() || (_sound(live) && _hasDives(live));
+        await live.copy(
+          replaces ? previous.path : p.join(folder.path, secondDatabaseName),
+        );
       }
     } on Object catch (error) {
       return RestoreFailed(error);
@@ -334,7 +343,12 @@ class LogbookBackup {
       } on Object {
         // Never thrown on (T46.12); the next restore writes it anew.
       }
-      return RestoreFailed(error, oldLogbookKept: !hadLive || _sound(live));
+      final kept = !hadLive || _sound(live);
+      return RestoreFailed(
+        error,
+        oldLogbookKept: kept,
+        copyKept: kept || _sound(previous),
+      );
     }
   }
 
@@ -349,6 +363,22 @@ class LogbookBackup {
             db
                 .select("SELECT 1 FROM sqlite_master WHERE name = 'divers'")
                 .isNotEmpty;
+      } finally {
+        db.close();
+      }
+    } on Object {
+      return false;
+    }
+  }
+
+  /// Whether the logbook in [file] holds a dive, deleted ones included;
+  /// never throws. Divers do not count: without one the settings, and so a
+  /// restore, cannot be reached (T67.3).
+  static bool _hasDives(File file) {
+    try {
+      final db = sqlite3.open(file.path);
+      try {
+        return db.select('SELECT 1 FROM dives LIMIT 1').isNotEmpty;
       } finally {
         db.close();
       }

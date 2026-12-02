@@ -277,95 +277,106 @@ class _ImportPreviewState extends ConsumerState<ImportPreview> {
     void toggle(bool? on) =>
         setState(() => on == true ? _selected.add(i) : _selected.remove(i));
 
-    return InkWell(
-      onTap: selectable ? () => toggle(!_selected.contains(i)) : null,
-      child: Padding(
-        padding: const EdgeInsetsDirectional.fromSTEB(8, 4, 16, 4),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Checkbox(
-              value: _selected.contains(i),
-              // Which dive it selects (T61.1).
-              semanticLabel: '$title, $depthAndTime',
-              onChanged: selectable ? toggle : null,
-            ),
-            const SizedBox(width: 4),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        color: selectable ? null : colors.onSurfaceMuted,
+    // Read as one: the tick box with what stands next to it, each once
+    // (T61.1, T67.8). „Vergleichen“ stays on its own below.
+    final tile = MergeSemantics(
+      child: InkWell(
+        onTap: selectable ? () => toggle(!_selected.contains(i)) : null,
+        child: Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(8, 4, 16, 4),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Checkbox(
+                value: _selected.contains(i),
+                onChanged: selectable ? toggle : null,
+              ),
+              const SizedBox(width: 4),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          color: selectable ? null : colors.onSurfaceMuted,
+                        ),
                       ),
-                    ),
-                    Text(
-                      depthAndTime,
-                      style: TextStyle(color: colors.onSurfaceMuted),
-                    ),
-                    const SizedBox(height: 6),
-                    DiveSparkline(
-                      dive: dive.toDive(diverId: ''),
-                      color: selectable ? colors.depth : colors.onSurfaceMuted,
-                      height: 28,
-                    ),
-                    const SizedBox(height: 4),
-                    if (dive.siteName case final site?)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 2),
-                        child: Row(
-                          children: [
-                            Icon(
-                              Icons.place_outlined,
-                              size: 18,
-                              color: theme.colorScheme.primary,
-                            ),
-                            const SizedBox(width: 4),
-                            Expanded(
-                              child: Text(
-                                site,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
+                      Text(
+                        depthAndTime,
+                        style: TextStyle(color: colors.onSurfaceMuted),
+                      ),
+                      const SizedBox(height: 6),
+                      DiveSparkline(
+                        dive: dive.toDive(diverId: ''),
+                        color: selectable
+                            ? colors.depth
+                            : colors.onSurfaceMuted,
+                        height: 28,
+                      ),
+                      const SizedBox(height: 4),
+                      if (dive.siteName case final site?)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 2),
+                          child: Row(
+                            children: [
+                              Icon(
+                                Icons.place_outlined,
+                                size: 18,
+                                color: theme.colorScheme.primary,
                               ),
-                            ),
+                              const SizedBox(width: 4),
+                              Expanded(
+                                child: Text(
+                                  site,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      if (note != null)
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            if (check is NeedsConfirmation) ...[
+                              Icon(
+                                Icons.warning_amber_outlined,
+                                size: 18,
+                                color: colors.warning,
+                              ),
+                              const SizedBox(width: 4),
+                            ],
+                            Expanded(child: Text(note)),
                           ],
                         ),
-                      ),
-                    if (note != null)
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          if (check is NeedsConfirmation) ...[
-                            Icon(
-                              Icons.warning_amber_outlined,
-                              size: 18,
-                              color: colors.warning,
-                            ),
-                            const SizedBox(width: 4),
-                          ],
-                          Expanded(child: Text(note)),
-                        ],
-                      ),
-                    if (similar != null && check is NeedsConfirmation)
-                      Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: TextButton.icon(
-                          onPressed: _saving ? null : () => _compare(i),
-                          icon: const Icon(Icons.compare_arrows),
-                          label: Text(l10n.previewCompare),
-                        ),
-                      ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
+    );
+    if (similar == null || check is! NeedsConfirmation) return tile;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        tile,
+        Padding(
+          // Below the texts: the tick box and its padding are 60 wide.
+          padding: const EdgeInsetsDirectional.fromSTEB(60, 0, 16, 4),
+          child: TextButton.icon(
+            onPressed: _saving ? null : () => _compare(i),
+            icon: const Icon(Icons.compare_arrows),
+            label: Text(l10n.previewCompare),
+          ),
+        ),
+      ],
     );
   }
 
