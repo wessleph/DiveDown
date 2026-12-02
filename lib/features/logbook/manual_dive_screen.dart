@@ -13,6 +13,7 @@ import '../../domain/sites/site_suggestions.dart';
 import '../../l10n/app_localizations.dart';
 import '../settings/equipment_edit_screen.dart';
 import '../settings/equipment_texts.dart';
+import '../common/hint_row.dart';
 import '../common/save_failed_dialog.dart';
 import 'dive_detail_screen.dart';
 import 'dive_texts.dart';
@@ -415,26 +416,24 @@ class _ManualDiveScreenState extends ConsumerState<ManualDiveScreen> {
     final colors = Theme.of(context).extension<DiveColors>()!;
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
-      child: Row(
-        children: [
-          Icon(Icons.history, size: 18, color: colors.onSurfaceMuted),
-          const SizedBox(width: 6),
-          Expanded(
-            child: Text(
-              l10n.weightLastAt(last.siteName, formatKg(last.weightKg)),
-              style: TextStyle(color: colors.onSurfaceMuted),
-            ),
-          ),
-          TextButton(
-            onPressed: () {
-              _controllers[ManualDiveField.weight]!.text = formatKg(
-                last.weightKg,
-              );
-              _changed();
-            },
-            child: Text(l10n.weightApply),
-          ),
-        ],
+      child: HintRow(
+        leading: Padding(
+          padding: const EdgeInsetsDirectional.only(end: 6),
+          child: Icon(Icons.history, size: 18, color: colors.onSurfaceMuted),
+        ),
+        text: Text(
+          l10n.weightLastAt(last.siteName, formatKg(last.weightKg)),
+          style: TextStyle(color: colors.onSurfaceMuted),
+        ),
+        action: TextButton(
+          onPressed: () {
+            _controllers[ManualDiveField.weight]!.text = formatKg(
+              last.weightKg,
+            );
+            _changed();
+          },
+          child: Text(l10n.weightApply),
+        ),
       ),
     );
   }
@@ -520,26 +519,24 @@ class _ManualDiveScreenState extends ConsumerState<ManualDiveScreen> {
     final colors = Theme.of(context).extension<DiveColors>()!;
     return Padding(
       padding: const EdgeInsets.only(top: 8),
-      child: Row(
-        children: [
-          Icon(Icons.history, size: 18, color: colors.onSurfaceMuted),
-          const SizedBox(width: 6),
-          Expanded(
-            child: Text(
-              l10n.conditionsLastAt(last.siteName, text),
-              style: TextStyle(color: colors.onSurfaceMuted),
-            ),
-          ),
-          TextButton(
-            onPressed: () {
-              _visibility = last.visibility;
-              _current = last.current;
-              _kinds = {...last.kinds};
-              _changed();
-            },
-            child: Text(l10n.weightApply),
-          ),
-        ],
+      child: HintRow(
+        leading: Padding(
+          padding: const EdgeInsetsDirectional.only(end: 6),
+          child: Icon(Icons.history, size: 18, color: colors.onSurfaceMuted),
+        ),
+        text: Text(
+          l10n.conditionsLastAt(last.siteName, text),
+          style: TextStyle(color: colors.onSurfaceMuted),
+        ),
+        action: TextButton(
+          onPressed: () {
+            _visibility = last.visibility;
+            _current = last.current;
+            _kinds = {...last.kinds};
+            _changed();
+          },
+          child: Text(l10n.weightApply),
+        ),
       ),
     );
   }
@@ -559,14 +556,12 @@ class _ManualDiveScreenState extends ConsumerState<ManualDiveScreen> {
         Text(l10n.fieldEquipment, style: theme.textTheme.bodySmall),
         const SizedBox(height: 4),
         if (items.isEmpty)
-          Row(
-            children: [
-              Expanded(child: Text(l10n.equipmentNoneInForm)),
-              TextButton(
-                onPressed: () => context.push(EquipmentEditScreen.newPath),
-                child: Text(l10n.equipmentCreateLink),
-              ),
-            ],
+          HintRow(
+            text: Text(l10n.equipmentNoneInForm),
+            action: TextButton(
+              onPressed: () => context.push(EquipmentEditScreen.newPath),
+              child: Text(l10n.equipmentCreateLink),
+            ),
           )
         else
           Wrap(

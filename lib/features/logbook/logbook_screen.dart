@@ -10,6 +10,7 @@ import '../../domain/dive/dive.dart';
 import '../../domain/units/unit_formatter.dart';
 import '../../l10n/app_localizations.dart';
 import '../import/import_screen.dart';
+import '../common/hint_row.dart';
 import '../common/load_error_card.dart';
 import 'dive_detail_screen.dart';
 import 'dive_texts.dart';
@@ -577,28 +578,28 @@ class _BackupReminder extends ConsumerWidget {
         ),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(12, 4, 4, 4),
-          child: Row(
-            children: [
-              Icon(Icons.save_alt, color: colors.warning),
-              const SizedBox(width: 10),
-              Expanded(child: Text(text)),
-              TextButton(
-                onPressed: () => showCreateBackup(context, ref),
-                child: Text(l10n.reminderAction),
-              ),
-              IconButton(
-                tooltip: l10n.reminderDismiss,
-                icon: const Icon(Icons.close),
-                onPressed: () async {
-                  await ref
-                      .read(appSettingsProvider)
-                      .setBackupReminderSnoozedUntil(
-                        DateTime.now().toUtc().add(const Duration(days: 7)),
-                      );
-                  ref.invalidate(backupReminderProvider);
-                },
-              ),
-            ],
+          child: HintRow(
+            leading: Padding(
+              padding: const EdgeInsetsDirectional.only(end: 10),
+              child: Icon(Icons.save_alt, color: colors.warning),
+            ),
+            text: Text(text),
+            action: TextButton(
+              onPressed: () => showCreateBackup(context, ref),
+              child: Text(l10n.reminderAction),
+            ),
+            trailing: IconButton(
+              tooltip: l10n.reminderDismiss,
+              icon: const Icon(Icons.close),
+              onPressed: () async {
+                await ref
+                    .read(appSettingsProvider)
+                    .setBackupReminderSnoozedUntil(
+                      DateTime.now().toUtc().add(const Duration(days: 7)),
+                    );
+                ref.invalidate(backupReminderProvider);
+              },
+            ),
           ),
         ),
       ),

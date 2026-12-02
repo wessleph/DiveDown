@@ -201,6 +201,8 @@ class _Years extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final most = perYear.values.fold(1, math.max);
+    // Grows with the text size, so nothing breaks (T58.1).
+    final scaler = MediaQuery.textScalerOf(context);
     return Column(
       children: [
         for (final MapEntry(key: year, value: count) in perYear.entries)
@@ -212,7 +214,7 @@ class _Years extends StatelessWidget {
               padding: const EdgeInsets.symmetric(vertical: 4),
               child: Row(
                 children: [
-                  SizedBox(width: 52, child: Text('$year')),
+                  SizedBox(width: scaler.scale(52), child: Text('$year')),
                   Expanded(
                     child: LayoutBuilder(
                       builder: (context, c) => Align(
@@ -229,7 +231,7 @@ class _Years extends StatelessWidget {
                     ),
                   ),
                   SizedBox(
-                    width: 40,
+                    width: scaler.scale(40),
                     child: Text(
                       '$count',
                       textAlign: TextAlign.end,
