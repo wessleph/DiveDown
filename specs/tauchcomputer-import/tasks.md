@@ -1365,3 +1365,17 @@ Tests: `test/features/logbook/dive_events_review_test.dart` (T54.1–T54.3, T54.
 - [x] Protokollfehler getrennt abgefangen (`_logRemoved`) → T54.4 grün.
 - [x] Werte-Feld zeigt alle Ereignisse am gewählten Messpunkt, jede Art einmal → T54.5 grün. Gezoomt zählen nur sichtbare Ereignisse → T54.6 grün.
 - Gesamt: `flutter test` 749/749, `flutter analyze` ohne Befund, Format sauber. Nicht am Gerät geprüft.
+
+## T55: Achsenbeschriftung und Minutentabelle (Review Antigravity W13.2; ui-spec §6)
+
+Die Druckachse zeigt nur „0 bar“, die Achse für den Luftverbrauch nichts. Die Minutentabelle hat keine Spaltenköpfe und keinen Puls (die Zeilen je Minute sind seit T49.8 erledigt).
+
+| Nr. | Ausgangslage | Aktion | Erwartet | Status |
+|---|---|---|---|---|
+| T55.1 | Druck bis 203,4 bar; Luftverbrauch bis 24,26 l/min; Temperatur; Puls | `rightAxisLabels` | kleinster und größter Wert mit Einheit an der richtigen Höhe; nichts an → nichts | ✅ 2026-12-02: rot wegen `UnimplementedError` |
+| T55.2 | je zwei Achsen gleichzeitig | dito | vier Beschriftungen im Diagramm, mindestens 12 dp auseinander; jede passt in Manrope neben das Diagramm | ✅ 2026-12-02: rot wegen `UnimplementedError` |
+| T55.3 | gemessener Druck | Druck bzw. Luftverbrauch ein- und ausschalten | je zwei Beschriftungen mehr | ✅ 2026-12-02: rot, Druck eine |
+| T55.4 | Tauchgang mit Temperatur und Druck | Minutentabelle | Köpfe „Zeit“, „Tiefe“, „Temperatur“, „Flaschendruck“, kein „Puls“ | ✅ 2026-12-02: rot, keine Köpfe |
+| T55.5 | Tauchgang nur mit Puls | Minutentabelle | „Puls“ mit „95 /min“, keine leeren Spalten | ✅ 2026-12-02: rot, kein Puls |
+
+Tests: `test/features/logbook/profile_axes_test.dart`.
