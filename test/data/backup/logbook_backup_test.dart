@@ -475,6 +475,136 @@ void main() {
     expect(result, isA<RestoreFailed>());
   });
 
+  group('T66 the old logbook survives a failed restore', () {
+    /// A backup of Anna's logbook, and a folder with Lena's, closed.
+    Future<(Uint8List, Directory)> prepare() async {
+      final source = folder('source');
+      final other = await seeded(source);
+      final bytes = await backupFor(source).create(other);
+      await other.close();
+      final dir = folder('live');
+      final live = open(dir);
+      await DriftDiverRepository(live).create(const Diver(name: 'Lena'));
+      await live.close();
+      return (bytes, dir);
+    }
+
+    File liveIn(Directory dir) => File(p.join(dir.path, databaseFileName));
+    File copyIn(Directory dir) =>
+        File(p.join(dir.path, LogbookBackup.previousDatabaseName));
+
+    /// Names of the divers in [file]; a copy is opened, not the file.
+    Future<List<String>> divers(File file) async {
+      final copy = file.copySync(p.join(root.path, 'look.sqlite'));
+      final db = AppDatabase(NativeDatabase(copy));
+      try {
+        return [for (final d in await DriftDiverRepository(db).list()) d.name];
+      } finally {
+        await db.close();
+        copy.deleteSync();
+      }
+    }
+
+    test('T66.1 while writing, the logbook is still the old one', () async {
+      final (bytes, dir) = await prepare();
+      List<String>? during;
+
+      final result = await backupFor(
+        dir,
+        w: (target, data) async {
+          await target.writeAsBytes(data.sublist(0, data.length ~/ 3));
+          during = await divers(liveIn(dir)).onError((_, _) => ['damaged']);
+          await target.writeAsBytes(data);
+        },
+      ).restore(bytes, closeDatabase: () async {});
+
+      expect(during, ['Lena'], reason: 'the app could be closed right now');
+      expect(result, isA<Restored>());
+      expect(await divers(liveIn(dir)), ['Anna']);
+    });
+
+    test(
+      'T66.2 writing fails and the copy is gone: still the old one',
+      () async {
+        final (bytes, dir) = await prepare();
+
+        final result = await backupFor(
+          dir,
+          w: (target, data) async {
+            await target.writeAsBytes(data.sublist(0, data.length ~/ 3));
+            copyIn(dir).deleteSync();
+            throw const FileSystemException('disk full');
+          },
+        ).restore(bytes, closeDatabase: () async {});
+
+        expect((result as RestoreFailed).oldLogbookKept, isTrue);
+        expect(await divers(liveIn(dir)), ['Lena']);
+      },
+    );
+
+    for (final (name, damage) in <(String, void Function(File))>[
+      ('no database', (f) => f.writeAsStringSync('broken')),
+      ('empty', (f) => f.writeAsBytesSync(const [])),
+      (
+        'cut off',
+        (f) {
+          final all = f.readAsBytesSync();
+          f.writeAsBytesSync(all.sublist(0, all.length ~/ 3));
+        },
+      ),
+    ]) {
+      test(
+        'T66.3 a damaged logbook ($name) does not replace the copy',
+        () async {
+          final (bytes, dir) = await prepare();
+          liveIn(dir).copySync(copyIn(dir).path);
+          damage(liveIn(dir));
+
+          final result = await backupFor(dir)
+              .restore(bytes, closeDatabase: () async {});
+
+          expect(result, isA<Restored>());
+          expect(await divers(copyIn(dir)), ['Lena']);
+          expect(await divers(liveIn(dir)), ['Anna']);
+        },
+      );
+    }
+
+    test('T66.4 a sound logbook does replace the copy', () async {
+      final (bytes, dir) = await prepare();
+      copyIn(dir).writeAsStringSync('older copy');
+
+      await backupFor(dir).restore(bytes, closeDatabase: () async {});
+
+      expect(await divers(copyIn(dir)), ['Lena']);
+    });
+
+    for (final fails in [false, true]) {
+      test(
+        'T66.5 ${fails ? 'failed' : 'done'}: no file is left over',
+        () async {
+          final (bytes, dir) = await prepare();
+
+          await backupFor(
+            dir,
+            w: fails
+                ? (target, data) async {
+                    await target.writeAsBytes(data.sublist(0, 100));
+                    throw const FileSystemException('disk full');
+                  }
+                : null,
+          ).restore(bytes, closeDatabase: () async {});
+
+          expect(
+            {for (final f in dir.listSync()) p.basename(f.path)},
+            {databaseFileName, LogbookBackup.previousDatabaseName},
+          );
+          expect(await divers(liveIn(dir)), [fails ? 'Lena' : 'Anna']);
+        },
+      );
+    }
+  });
+
   test('T11.7 larger than the limit: tooLarge before reading', () {
     final backup = backupFor(folder('a'), maxBytes: 1000);
     final check = backup.inspect(Uint8List(1001));

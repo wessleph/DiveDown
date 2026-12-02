@@ -1541,3 +1541,19 @@ Test: `test/features/phone_test_findings_test.dart`.
 - [x] „PRO JAHR“ als Tabelle mit Spalten so breit wie ihr Text → T65.1 grün, T58.1 weiter grün. „Standard“ rückt bei Platzmangel nach unten → T65.2 grün. Formular-Titel wird kleiner statt abgeschnitten → T65.3 grün. „Tauchgang“/„Tauchgänge“ → T65.4 grün. Kacheln gleich hoch → T65.5 grün.
 - Gesamt: `flutter test` 850/850, `flutter analyze` ohne Befund, Format sauber. Offen: am Handy nachprüfen, Review (Phase 60) von T61 und T63–T65.
 - 2026-12-02 am S25 nachgeprüft (Build 230, `ca0b07f`): T65.1–T65.5 bei 200 % Schrift in Ordnung, Logbuch erhalten. Zoom im Vollbild und TalkBack in der Minutentabelle vom Nutzer geprüft („Beides klappt“). Offen: Druck, Luftverbrauch, Ereignisse, Import-Vorschau, Vergleich, Sicherungs-Erinnerung, „Zuletzt bei …“, Wiederherstellen.
+
+## T66: Das alte Logbuch übersteht ein gescheitertes Wiederherstellen
+
+Offenes Risiko aus T64: Ein zweiter Versuch nach einem Doppelfehler überschreibt die letzte gute Kopie (`before-restore.sqlite`). Beim Schreiben der Tests zeigte sich außerdem: Die neue Datenbank wird direkt über die alte geschrieben. Wird die App mittendrin beendet, ist das Logbuch beschädigt.
+
+| Nr. | Ausgangslage | Aktion | Erwartet | Status |
+|---|---|---|---|---|
+| T66.1 | Schreiben ist zu einem Drittel fertig | Logbuch lesen | noch das alte | ✅ 2026-12-02: rot, beschädigt |
+| T66.2 | Schreiben scheitert, die Kopie ist weg | wiederherstellen | altes Logbuch unversehrt, `oldLogbookKept` wahr | ✅ 2026-12-02: rot |
+| T66.3 | Logbuch beschädigt (keine Datenbank, leer, abgeschnitten), gute Kopie da | wiederherstellen | gute Kopie bleibt | ✅ 2026-12-02: rot, überschrieben |
+| T66.4 | Logbuch in Ordnung, ältere Kopie da | wiederherstellen | Kopie wird erneuert | Absicherung, grün |
+| T66.5 | Wiederherstellen gelingt bzw. scheitert | Ordner ansehen | nur Logbuch und Kopie, kein Rest | Absicherung, grün |
+
+Geplant: zuerst in eine zweite Datei schreiben, dann umbenennen; nur ein lesbares Logbuch ersetzt die Kopie. Dann bleibt in T64.8 (Datenschicht, T46.12) das alte Logbuch erhalten; die Erwartung dort ändert sich zu `oldLogbookKept` wahr. Die Meldung für den Doppelfehler bleibt.
+
+Test: `test/data/backup/logbook_backup_test.dart`.
