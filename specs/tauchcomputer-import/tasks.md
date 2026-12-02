@@ -1616,3 +1616,4 @@ Tests: `test/data/backup/logbook_backup_test.dart`, `test/features/import/import
 - [x] Kopiert wird erst in eine Teil-Datei, dann umbenannt. T68.12 (in T68.5): nach einem Fehler bleibt keine Teil-Datei.
 - [x] „Vergleichen“ mit 8 dp Abstand → T68.8 grün.
 - Gegenprobe: sechs Änderungen am Code, jede von einem Test gefunden, auch T68.3. `flutter test` 885/885, `flutter analyze` ohne Befund, Format sauber. Offen: Review (Phase 60), am Handy prüfen.
+- 2026-12-02, Review T68 (`review.md`): nichts Kritisches oder Wichtiges. N1 geschlossen: T68.13 (drei verschiedene beschädigte Logbücher bleiben alle erhalten), Absicherung, grün, Gegenprobe schlägt an. `flutter test` 886/886. Zurückgestellt: N2 bis N7 und die Beschreibung der Kopien in security.md O1. Offen: am Handy prüfen.

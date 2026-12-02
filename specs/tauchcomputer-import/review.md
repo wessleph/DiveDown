@@ -768,3 +768,37 @@ Keine.
 
 ### Nicht geprüft
 Echtes Gerät (Android, iOS), Stromausfall, volle Platte, TalkBack/VoiceOver, Helligkeit und Farben, Bedienung mit Tastatur, Schriftgrößen über 200 %.
+
+## Review T68 (Kopien beim Wiederherstellen, Abstand „Vergleichen“), 2026-12-02
+
+Frischer Agent (Opus) über `d569b93..main` und den Gesamtzustand von `restore()`. Selbst ausgeführt: `flutter analyze` ohne Befund, `dart format` 220 Dateien ohne Änderung, `flutter test` 885/885. Keine Stubs, offline und Deutsch unverändert. W1, W2, N1 und N4 aus dem Review T67 sind behoben. „Nachgestellt“ heißt: mit einem Test in einer Kopie gezeigt.
+
+### Kritisch
+Keine.
+
+### Wichtig
+Keine. Außer den bekannten Fällen (heiles Logbuch ersetzt `before-restore.sqlite`; N3 aus dem Review T67) wurde kein Ablauf gefunden, der ein Logbuch oder eine Kopie mit Tauchgängen verliert.
+
+### Nice-to-have
+- N1 `logbook_backup.dart` `_freeCopyFor` (T68.1): **Testlücke an der wichtigsten Stelle.** Wird die dritte Kopie immer überschrieben (`n > 2 || …`), bleiben alle Tests grün. Nachgestellt. Der Code ist richtig; ein späterer Fehler dort würde aber Tauchgänge kosten, ohne dass es auffällt. Vorschlag: Test mit drei verschiedenen beschädigten Logbüchern, alle drei müssen bleiben.
+- N2 `_readable` (T68.4): **Der Suchindex wird nicht geprüft.** Ist nur der Index `dives_by_diver` kaputt, lassen sich alle Tauchgänge lesen, aber die Abfrage der Logbuch-Liste bricht mit einem Fehler ab. Scheitert dann das Wiederherstellen, heißt es „unverändert“, ohne „Lösche die App nicht“; vor T68 kam die Warnung (Alt-Verhalten gelesen). Nachgestellt; ebenso bei den automatischen Indizes von `divers` und `dive_samples`. Der Satz stimmt, und es geht nichts verloren, aber wer die App jetzt löscht, verliert alles. Sehr selten. Vorschlag: bei lesbar, aber nicht heil eine eigene Meldung mit „Lösche die App nicht“.
+- N3 `_same`/`_freeCopyFor` (T68.3): **Die Zahl der Kopien ist nach oben offen.** Ablauf: beschädigtes Logbuch, Wiederherstellen scheitert, in der App wird etwas geändert, neuer Versuch, und so weiter. Nach sechs Runden lagen sechs Kopien da. Nachgestellt. Bloßes Öffnen in der App ändert die Datei nicht (nachgemessen), dann greift T68.3. Nichts räumt auf. Bei vollem Speicher macht jeder Versuch es schlimmer. Vorschlag: mit der Beschreibung in security.md O1 festlegen, wann Kopien verschwinden.
+- N4 `_copy`: Auch wenn genau diese Kopie schon da liegt, wird noch einmal kopiert, und zwar neben die alte. Das braucht kurz doppelten Platz. Bei fast vollem Speicher scheitert das Wiederherstellen, obwohl nichts zu sichern wäre; es geht nichts verloren. Nur gelesen. Vorschlag: bei gleichem Inhalt das Kopieren überspringen.
+- N5 `_copy`: Wird die App beim Kopieren beendet, bleibt eine `.part`-Datei mit dem Logbuch liegen, bis wieder auf denselben Namen kopiert wird. Nur gelesen. Gleiches Thema wie `.new` (N4 im Review T61, T63–T66). Vorschlag: beim Start beide löschen.
+- N6 `_sound`, `_same`, `_readable` laufen auf dem UI-Isolate. Ein beschädigtes Logbuch mit 92 MB: erster Versuch 0,2 s, jeder weitere 2,1 s auf dem PC, weil Logbuch und Kopie ganz eingelesen werden (beide zugleich im Speicher). Nachgemessen, Tauchprofile liegen in einer anderen Tabelle und werden von `SELECT *` nicht gelesen. So lange steht die Anzeige; am Handy vermutlich länger. Nur bei beschädigtem Logbuch, der Regelfall vergleicht nichts. Vorschlag: höchstens in Blöcken vergleichen oder in `Isolate.run`; kein Muss.
+- N7 Weitere Testlücken (Code kaputt gemacht, `logbook_backup_test.dart` blieb grün): ohne Teil-Datei direkt kopieren; `_copies` zählt nur zwei; 0-Byte-Logbuch wird kopiert; leere Kopie (0 Byte bzw. ohne Tauchgänge) wird nie wiederverwendet; `_readable` ohne `divers`, ohne `dives` oder mit nur einem Tauchgang; `copyKept` ohne `_hasDives` bzw. ohne `_readable`. In den Tests ist ein unlesbares Logbuch immer ganz kaputt, nie teilweise.
+
+### Geprüft und in Ordnung
+- Endlosschleife: nein, die Suche endet beim ersten freien Namen. Lücken ab Nummer 3 entstehen nicht, weil nichts Kopien löscht.
+- Unfertiges Journal: wird vor dem Kopieren zurückgerollt, die Kopie hat alle 5 Tauchgänge (nachgestellt). Die App nutzt kein WAL, das Löschen von `-wal` und `-shm` kostet also nichts.
+- Datenbank noch offen (Windows): Schreibvorgang bzw. volle Sperre, beide Male scheitert das Wiederherstellen sauber, das Logbuch bleibt (nachgestellt). Bei voller Sperre heißt es vorsichtig „konnte nicht zurückgeholt werden“. Auf Android und iOS würde das Umbenennen gelingen; die App schließt aber vorher.
+- Meldungen bei teilweise kaputten Tauchgängen: ehrlich, „kann nicht gelesen werden“ samt „Lösche die App nicht“. Die Kopie davon zählt nicht als Kopie; das ist vorsichtig und richtig (nachgestellt).
+- Je eine Tabelle oder ein Index kaputt gemacht (23 Fälle): Meldung passt überall außer N2.
+- „Vergleichen“: 8 dp zu beiden Zeilen, ui-spec §7 erfüllt. Test schlägt oben wie unten an.
+- Gegenproben, die anschlugen (8): nur Länge verglichen, Teil-Datei bleibt liegen, unlesbare Kopie überschrieben, zweite Kopie überschrieben, ohne Inhaltsvergleich, `renews` ohne `_sound`, dazu „Vergleichen“ oben 0 und unten 0.
+
+### Gehört ins Repo
+- Weiter offen: security.md O1 nennt nur „automatische Kopie“. Jetzt können es beliebig viele unverschlüsselte sein, siehe N3.
+
+### Nicht geprüft
+Echtes Gerät (Android, iOS), Umbenennen dort, Stromausfall, volle Platte, TalkBack/VoiceOver, echte Dauer am Handy.

@@ -966,6 +966,25 @@ void main() {
       expect(content(secondIn(dir)), 'Lena: 5');
     });
 
+    test('T68.13 three different damaged logbooks: all are kept', () async {
+      final bytes = await backupOf('Right');
+      final dir = folder('live');
+      await write(dir, 'Older');
+      liveIn(dir).renameSync(copyIn(dir).path);
+
+      for (final (i, name) in ['Lena', 'Mia', 'Tom'].indexed) {
+        if (liveIn(dir).existsSync()) liveIn(dir).deleteSync();
+        await write(dir, name, dives: i + 2);
+        damageSlightly(liveIn(dir));
+        await backupFor(dir).restore(bytes, closeDatabase: () async {});
+      }
+
+      expect(
+        contents(dir),
+        containsAll(['Older: 1', 'Lena: 2', 'Mia: 3', 'Tom: 4', 'Right: 1']),
+      );
+    });
+
     for (final olderCopy in [false, true]) {
       test('T68.4 slightly damaged but readable, writing fails, '
           '${olderCopy ? 'an older' : 'no'} copy: still there', () async {
