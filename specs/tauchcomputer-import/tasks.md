@@ -1439,3 +1439,15 @@ Tests: `test/features/large_text_test.dart`.
 **Umgesetzt (2026-12-02), T58.1–T58.4:**
 - [x] `HintRow` (`features/common/hint_row.dart`): ab 120 % Schrift steht der Knopf unter dem Satz; genutzt in der Sicherungs-Erinnerung und im Formular → T58.2–T58.4 grün. Spalten in „PRO JAHR“ wachsen mit der Schrift → T58.1 grün.
 - Gesamt: `flutter test` 782/782, `flutter analyze` (lib, test) ohne Befund, Format sauber. Nicht am Gerät geprüft. Offen: Review (Phase 60). Damit ist W15.3 erledigt.
+
+## T59: Abstand zwischen Tippzielen (Review Antigravity W15.4; ui-spec §7: mindestens 8 dp)
+
+| Nr. | Ausgangslage | Aktion | Erwartet | Status |
+|---|---|---|---|---|
+| T59.1 | Formular, 320 dp, fünf Ausrüstungsteile | Chips messen | mindestens 8 dp Abstand | ✅ 2026-12-02: rot, 6 dp |
+| T59.2 | Formular | Sterne messen | mindestens 8 dp, alle fünf auf einer Zeile | ✅ 2026-12-02: rot, kein Abstand |
+| T59.3 | Profil mit drei Ebenen | Chips messen | mindestens 8 dp, auch zwischen den Zeilen | ✅ 2026-12-02: rot, 0 dp |
+| T59.4 | Sicherung fällig | „Jetzt sichern“ und ✕ | mindestens 8 dp | ✅ 2026-12-02: rot, 0 dp |
+| T59.5 | Teilen-Seite, 200 % Schrift | Oben/Mitte/Unten | mindestens 8 dp, auch zwischen den Zeilen | ✅ 2026-12-02: rot, 4 dp |
+
+Test: `test/features/touch_spacing_test.dart`.

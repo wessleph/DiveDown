@@ -662,3 +662,20 @@ Keine.
 
 ### Nicht geprüft
 Echtes Gerät, VoiceOver/TalkBack, Zeiten im Release-Build.
+
+## Review T56/T57 (Review-Befunde, Fortschritt beim Wiederherstellen), 2026-12-02
+
+Frischer Agent (Sonnet) über `0a3f972..7f6634b`. `flutter analyze` ohne Befund, `flutter test` 777/777, keine Stubs.
+
+### Kritisch
+Keine.
+
+### Wichtig
+1. `backup_flows.dart`: Ein Fehler, **bevor** die Datenbank geschlossen ist (z. B. Ordner nicht lesbar), gilt seit T57 als `RestoreFailed` und startet die App neu, obwohl die alte Verbindung noch offen ist. Zwei Verbindungen auf dieselbe Datei sind möglich. Die Meldung stimmt, das Logbuch ist unverändert. Im Code nachgeprüft.
+
+### Nice-to-have
+- Suche per Halbierung: 200.000 Zufallsfälle, bei sortierten Zeiten kein Unterschied; die Datenbank liefert sie sortiert. T56.3 prüft nur den gemessenen Druck, nicht den geschätzten.
+- Marker verschwinden am Rand des Zooms schlagartig. Die Minutentabelle zeigt nicht an, dass man sie schieben kann. Bei großen Sicherungen steht der Kreis kurz still.
+
+### Nicht geprüft
+Echtes Gerät, VoiceOver/TalkBack, App im Hintergrund, sehr große Sicherungen.
