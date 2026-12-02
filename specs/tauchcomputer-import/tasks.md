@@ -1345,3 +1345,16 @@ Tests: `test/domain/import/import_warnings_test.dart` (T53.1, T53.2), `test/feat
 - [x] `ImportService` bekommt das Diagnose-Log (`importServiceProvider`) und schreibt beim Speichern je betroffenem Tauchgang `implausible values removed: samples N, pressures M`; die Vorschau loggt nichts → T53.2 grün.
 - [x] Vorschau: Info-Zeile mit `previewValuesRemoved` (Einzahl/Mehrzahl) unter der Quelle, exakte Duplikate zählen nicht → T53.3 grün. Ähnlicher Tauchgang ohne geladenen Vergleich: `previewSimilarPlain` „Ähnlicher Tauchgang vorhanden“ → T53.4 grün.
 - Gesamt: `flutter test` 738/738, `flutter analyze` ohne Befund, Format sauber. Damit ist W13.6 aus „Offen nach Paket 3“ (T50) erledigt, ebenso das Protokoll verworfener Samples (K11-Rest).
+
+## T54: Befunde aus dem Review T51–T53 (`review.md`, 2026-12-02)
+
+| Nr. | Ausgangslage | Aktion | Erwartet | Status |
+|---|---|---|---|---|
+| T54.1 | gelöschtes Teil, kurzer und langer Name, 320 dp, 200 % Schrift (W1) | Detail; Bearbeiten | kein Überlauf, „(gelöscht)“ ganz im Bild | ✅ 2026-12-02: rot, 63 px zu breit |
+| T54.2 | Warnung bei 40:00, 320 dp, 200 % (W2) | Ereignis-Liste | Uhrzeit in einer Zeile | ✅ 2026-12-02: rot, 200 px hoch |
+| T54.3 | Warnung und Sicherheitsstopp, hell und dunkel (W3, N4) | Profil zeichnen | Punkt mit größerem Kreis in `surface` darunter; genau ein Dreieck, an der Zeit der Warnung | ✅ 2026-12-02: rot, kein Rand (Dreieck: Absicherung, grün) |
+| T54.4 | Protokoll wirft einen Fehler (W4) | importieren | ein `Saved`, kein zusätzliches `Failed` | ✅ 2026-12-02: rot, `Saved` und `Failed` |
+| T54.5 | 40:00 Warnung und Gaswechsel, 40:10 noch eine Warnung (W5) | auf 40:00 tippen | beide Texte, jeder einmal | ✅ 2026-12-02: rot, Gaswechsel fehlt |
+| T54.6 | Vollbild gezoomt, Ereignis knapp links vom Ausschnitt (N1) | linken Rand antippen | keine Ereignis-Zeile | ✅ 2026-12-02: rot, Ereignis gewählt |
+
+Tests: `test/features/logbook/dive_events_review_test.dart` (T54.1–T54.3, T54.5, T54.6), `test/domain/import/import_warnings_test.dart` (T54.4).

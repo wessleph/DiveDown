@@ -616,3 +616,27 @@ Zurückstellbar vor der Einreichung: Achsenbeschriftung Druck/Luftverbrauch, War
 
 ### Urteil
 Der Umfang ist sauber, klein und durch 716 grüne Tests gedeckt; Flutter-Commit, Layer-Verschiebung (Re-Export in `log_sanitizer.dart` hält alle alten Importe lauffähig, Analyzer ohne Befund) und Theme sind korrekt. Keine kritischen Befunde. Vor dem Merge sollten Wichtig 1-3 behoben werden (Regression beim Löschen, halber W14-Fix, Plateau sprengt die Punktgrenze); Wichtig 4-5 sind Härtung der Policy, 6-7 verlangen den ersten CI-Lauf als Beweis.
+
+## Review T51–T53 (Screenshots, Ereignisse, entfernte Messwerte), 2026-12-02
+
+Frischer Agent (Sonnet) über `920639e..71b1681`. `flutter analyze` ohne Befund, `flutter test` 738/738, keine Stubs. „Nachgestellt“ heißt: mit einem Test gezeigt (T54).
+
+### Kritisch
+Keine.
+
+### Wichtig
+1. W1 `equipment_texts.dart` (`EquipmentName`): „(gelöscht)“ läuft bei 200 % Schrift und 320 dp um 63 px über, Detail und Formular. Neu durch T52.4. Nachgestellt (T54.1).
+2. W2 `dive_detail_screen.dart`, Ereignis-Liste: feste Breite 48 für die Uhrzeit, bei 200 % 200 px hoch. Schon vor T52. Nachgestellt (T54.2).
+3. W3 `profile_chart.dart`: Ereignis-Punkte in `primary` auf der Kurve in `depth`, dunkel gleiche Farbe, hell fast gleich. Vorschlag: Rand in `surface` (T54.3).
+4. W4 `import_service.dart`: Wirft das Protokoll, steht ein gespeicherter Tauchgang als `Saved` und `Failed` im Ergebnis. Die Schnittstelle sagt „wirft nie“, also nur Robustheit. Nachgestellt (T54.4).
+5. W5 `profile_chart.dart` (`_pick`): Von mehreren Ereignissen am selben Messpunkt ist nur eines lesbar. Nachgestellt (T54.5).
+
+### Nice-to-have
+- N1 Gezoomt wird ein Ereignis knapp außerhalb des Ausschnitts gewählt. Nachgestellt, wird mit behoben (T54.6).
+- N2 Die Ereignis-Zeile bleibt beim Zoomen stehen, bis man neu tippt. Bleibt.
+- N3 Liegt ein Ereignis zwischen zwei Messpunkten, zeigt das Werte-Feld die Zeit des nächsten Messpunkts. Bleibt.
+- N4 T51.2 und T52.1 prüfen wenig genau. Lage und Anzahl der Dreiecke prüft jetzt T54.3.
+- N6 FIT-Beispieldatei: nachgesehen, Seriennummer ersetzt, runde Position 35,0/18,0, keine Namen oder Mailadressen in den geprüften Feldern.
+
+### Nicht geprüft
+Echtes Gerät, VoiceOver/TalkBack, Vollbild in Bewegung.

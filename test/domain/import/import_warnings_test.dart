@@ -2,6 +2,7 @@
 // the log (review W13.6, K11 rest; ui-spec §5.9, security.md G1).
 import 'package:divedown/data/local/database.dart';
 import 'package:divedown/data/local/drift_dive_repository.dart';
+import 'package:divedown/domain/diagnostics/diagnostic_log.dart';
 import 'package:divedown/domain/dive/dive.dart';
 import 'package:divedown/domain/dive/diver.dart';
 import 'package:divedown/domain/import/import_service.dart';
@@ -92,4 +93,22 @@ void main() {
       expect(log.stored, isEmpty);
     });
   });
+
+  test('T54.4 a failing log leaves a saved dive saved, once', () async {
+    final failing = ImportService(DriftDiveRepository(db), log: _FailingLog());
+
+    final results = await failing.importDives(anna, [
+      _dive('a', dirty: true),
+      _dive('b'),
+    ]);
+
+    expect(results, hasLength(2));
+    expect(results.first, isA<Saved>());
+  });
+}
+
+class _FailingLog extends MemoryDiagnosticLog {
+  @override
+  Future<void> log(String category, LogLevel level, String message) =>
+      throw StateError('log broken');
 }
