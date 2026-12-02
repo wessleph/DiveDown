@@ -278,8 +278,21 @@ class AppBackupActions implements BackupActions {
   ).inspect(bytes);
 
   @override
-  Future<RestoreResult> restore(Uint8List bytes) async =>
-      (await _backup()).restore(bytes, closeDatabase: _db.close);
+  Future<RestoreResult> restore(Uint8List bytes) async {
+    try {
+      final backup = await _backup();
+      return await backup.restore(bytes, closeDatabase: _db.close);
+    } on Object catch (error) {
+      // After a failed restore the app opens the logbook again; without
+      // this there would be two connections to one file (T60.1).
+      try {
+        await _db.close();
+      } on Object {
+        // Already closed or broken; the restart opens a new one anyway.
+      }
+      return RestoreFailed(error);
+    }
+  }
 }
 
 /// The diagnostic log of the app (design.md §9, T10).

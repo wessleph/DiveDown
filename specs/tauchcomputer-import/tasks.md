@@ -1463,3 +1463,7 @@ Test: `test/features/touch_spacing_test.dart`.
 | T60.1 | der Ordner des Logbuchs ist nicht lesbar | `AppBackupActions.restore` | `RestoreFailed`, Datenbank geschlossen | ✅ 2026-12-02: rot, Fehler fliegt durch |
 
 Test: `test/app/backup_actions_test.dart`.
+
+**Umgesetzt (2026-12-02), T60.1:**
+- [x] `AppBackupActions.restore` fängt jeden Fehler ab, schließt die Datenbank und meldet `RestoreFailed` → T60.1 grün.
+- Gesamt: `flutter test` 788/788, `flutter analyze` ohne Befund, Format sauber. Nicht am Gerät geprüft.
