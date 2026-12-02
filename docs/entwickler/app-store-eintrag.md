@@ -68,8 +68,8 @@ Muss neu geprüft werden, sobald Sync über den NAS kommt (Roadmap 12).
 > DiveDown ersetzt keinen Tauchcomputer und keine Tauchausbildung. Plane deine Tauchgänge nicht mit der App.
 
 **Stichwörter (100 Bytes, ohne Leerzeichen nach dem Komma, keine Marken):**
-`Tauchen,Logbuch,Tauchgang,Tauchcomputer,Scuba,Freediving,Tauchprofil,Dive,Tauchplatz,Luftverbrauch`
-(98 Bytes; „Name“ und Kategorie zählen ohnehin mit. Keine Markennamen wie Suunto, Garmin, Apple Watch: Apple lehnt das nach Richtlinie 2.3.7 ab.) ⚠️ „Freediving“ nur lassen, wenn Apnoe-Tauchgänge sinnvoll angezeigt werden.
+`Tauchen,Logbuch,Tauchgang,Tauchcomputer,Scuba,Tauchprofil,Dive,Tauchplatz,Luftverbrauch`
+(87 Bytes; „Name“ und Kategorie zählen ohnehin mit. Keine Markennamen wie Suunto, Garmin, Apple Watch: Apple lehnt das nach Richtlinie 2.3.7 ab.) „Freediving“ gestrichen (2026-12-02): Die App hat nichts für Apnoe.
 
 **Neuerungen:** bei 1.0 nicht nötig.
 
