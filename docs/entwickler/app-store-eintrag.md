@@ -106,3 +106,7 @@ Vor dem Einreichen die Wege in den Notizen („Los geht’s“, Knopf „Manuell
 1. Screenshots hochladen, Build wählen, Abschnitte 1–5 ausfüllen.
 2. *Versionsfreigabe:* **manuell** (entschieden 2026-12-01): nach der Freigabe durch Apple selbst veröffentlichen, z. B. zu Weihnachten.
 3. *Zur Prüfung einreichen.* Die Prüfung dauert meist 1–2 Tage; rund um die Feiertage länger (Roadmap, harte Termine).
+
+## 7. Stand
+- 2026-12-02: Version 1.0 mit Build 238 eingereicht, „Waiting for Review“ (laut Projektinhaber). Versionsfreigabe manuell. Altersfreigabe 4+. Am iPhone nicht geprüft; ein Tester prüft Build 238 in TestFlight vor der Veröffentlichung.
+- Screenshots: Lauf 46972066518, zweiter Versuch (beim ersten kam der Simulator-Build nicht zustande). Vor dem Hochladen den Alphakanal entfernt; hochgeladen im Media Manager unter 6,9 Zoll.
