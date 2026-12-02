@@ -1482,3 +1482,7 @@ Test: `test/features/import/import_semantics_test.dart`.
 **Umgesetzt (2026-12-02), T61.1–T61.4:**
 - [x] Kästchen mit `semanticLabel` (Nummer, Datum, Uhrzeit, Tiefe, Dauer) → T61.1 grün, T61.2 weiter grün. Vergleich: Diagramm beschrieben, Zeilen als Ganzes mit „abweichend“, fehlende Werte „ohne Angabe“ → T61.3, T61.4 grün.
 - Gesamt: `flutter test` 792/792, `flutter analyze` (lib, test) ohne Befund, Format sauber. Nicht mit TalkBack oder VoiceOver geprüft. Offen: Review (Phase 60). Damit ist W15.5 erledigt.
+
+## T62: Großes Logbuch (W16.2) – zurückgestellt
+
+Entscheidung vom 2026-12-02: erst nach der App-Store-Version. Kein Tester hat mehr als ein paar Dutzend Tauchgänge, und die Logbuch-Liste müsste umgebaut werden. Die roten Tests und die Ergänzung der ui-spec liegen auf dem lokalen Zweig `t62-grosses-logbuch` (`7ef4fac`, nicht gepusht).
