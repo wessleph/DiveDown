@@ -640,3 +640,25 @@ Keine.
 
 ### Nicht geprüft
 Echtes Gerät, VoiceOver/TalkBack, Vollbild in Bewegung.
+
+## Review T54/T55 (Review-Befunde, Achsen, Minutentabelle), 2026-12-02
+
+Frischer Agent (Sonnet) über `71b1681..0a3f972`. `flutter analyze` ohne Befund, `flutter test` 761/761, keine Stubs. W1–W5 und N1 aus dem Review T51–T53 sind behoben.
+
+### Kritisch
+Keine.
+
+### Wichtig
+1. Minutentabelle: Köpfe und Werte brechen bei 200 % Schrift um, „101 /min“ bei fünf Spalten schon bei 100 % (mit Manrope nachgestellt, T56.1).
+2. Minutentabelle: Zellen werden einzeln und ohne Spaltennamen vorgelesen. Die losen Zellen gab es schon vor T55 (T56.2).
+3. `AirProfile.at` sucht von vorn; T55 ruft es je Messpunkt zweimal auf. Gemessen vom Prüfer (Test-VM, 14.400 Messpunkte): 105 statt 55 ms je Bild (T56.3).
+4. Die Druckachse bis zum größten Druck war ohne Test (T56.4).
+
+### Nice-to-have
+- Gezoomt werden Ereignisse außerhalb des Ausschnitts gezeichnet (T56.5). Luftverbrauch ab 100 l/min ohne Reserve neben dem Diagramm (T56.6). `EquipmentName` ohne „…“ (T56.7). Werden mit behoben.
+- T55.3 zählt nur die Beschriftungen, nicht ihren Text. Bleibt.
+- Beschriftungen bei sehr kleiner Höhe: mit den höchstens zwei Achsen ragen sie bei 40 dp um 2 dp hinaus (nachgerechnet); so klein wird das Diagramm nicht. Bleibt.
+- Mehrere Flaschen: gezeichnet wird nur die erste, ui-spec §6 verlangt eine Linie je Flasche. Schon vorher so, eigene Aufgabe.
+
+### Nicht geprüft
+Echtes Gerät, VoiceOver/TalkBack, Zeiten im Release-Build.

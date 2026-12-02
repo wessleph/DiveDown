@@ -1384,3 +1384,17 @@ Tests: `test/features/logbook/profile_axes_test.dart`.
 - [x] `rightAxisLabels` (`profile_axes.dart`) berechnet Text und Höhe und rückt Beschriftungen auseinander; Rand rechts 60 statt 34 dp → T55.1–T55.3 grün. Die Druckachse reicht jetzt bis zum größten Druck, nicht nur bis zum Startdruck.
 - [x] Minutentabelle mit Spaltenköpfen, Puls und nur gefüllten Spalten → T55.4, T55.5 grün.
 - Gesamt: `flutter test` 761/761, `flutter analyze` ohne Befund, Format sauber. Als Bild geprüft (375 dp, hell und dunkel), nicht am Gerät. Offen: Review (Phase 60). Damit ist W13.2 erledigt.
+
+## T56: Befunde aus dem Review T54/T55 (`review.md`, 2026-12-02)
+
+| Nr. | Ausgangslage | Aktion | Erwartet | Status |
+|---|---|---|---|---|
+| T56.1 | Temperatur, Druck und Puls; 375 dp mit 100 % und 200 %, 320 dp mit 200 % | Minutentabelle | Köpfe und Werte auf einer Zeile, letzte Spalte erreichbar | ✅ 2026-12-02: rot, Umbruch |
+| T56.2 | Temperatur und Druck | Minutentabelle vorlesen | „Zeit 1:00, Tiefe 10,0 m, Temperatur 21 °C, Flaschendruck 197 bar“ als ein Text | ✅ 2026-12-02: rot, fehlt |
+| T56.3 | 3.600 und 14.400 Messpunkte | `AirProfile.at` für jeden | Zeit wächst weniger als 10-fach | ✅ 2026-12-02: rot, 15-fach |
+| T56.4 | Druck steigt von 150 auf 200 bar | Profil zeichnen | Kurve bleibt im Diagramm | Absicherung, grün; Gegenprobe mit kaputtem Code rot (53 px zu hoch) |
+| T56.5 | Vollbild gezoomt, Ereignisse innerhalb und außerhalb | zeichnen | nur die sichtbaren | ✅ 2026-12-02: rot, alle gezeichnet |
+| T56.6 | Luftverbrauch 100,5, 123,4 und 200 l/min | Beschriftung | passt mit 2 dp Reserve | ✅ 2026-12-02: rot, 62,1 von 60 dp |
+| T56.7 | gelöschtes Teil mit sehr langem Namen, 320 dp, 200 % | Detail | endet mit „…“, „(gelöscht)“ bleibt | ✅ 2026-12-02: rot, ohne „…“ |
+
+Tests: `test/features/logbook/profile_review_test.dart`.
