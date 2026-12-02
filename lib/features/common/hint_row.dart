@@ -30,6 +30,8 @@ class HintRow extends StatelessWidget {
         ?leading,
         Expanded(child: text),
         if (!stacked) action,
+        // Two things to tap, 8 dp apart (ui-spec §7, T59.4).
+        if (trailing != null) const SizedBox(width: 8),
         ?trailing,
       ],
     );
@@ -37,7 +39,7 @@ class HintRow extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
-      children: [row, action],
+      children: [row, if (trailing != null) const SizedBox(height: 8), action],
     );
   }
 }

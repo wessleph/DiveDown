@@ -263,8 +263,8 @@ class _ProfileChartState extends ConsumerState<ProfileChart> {
       label: l10n.chipLayersSpoken,
       container: true,
       child: Wrap(
-        spacing: 6,
-        runSpacing: 0,
+        spacing: 8,
+        runSpacing: 8,
         children: [
           for (final layer in layers)
             FilterChip(

@@ -451,8 +451,8 @@ class _ManualDiveScreenState extends ConsumerState<ManualDiveScreen> {
       children: [
         title(l10n.fieldVisibility),
         Wrap(
-          spacing: 6,
-          runSpacing: 6,
+          spacing: 8,
+          runSpacing: 8,
           children: [
             for (final v in WaterVisibility.values)
               ChoiceChip(
@@ -467,8 +467,8 @@ class _ManualDiveScreenState extends ConsumerState<ManualDiveScreen> {
         ),
         title(l10n.fieldCurrent),
         Wrap(
-          spacing: 6,
-          runSpacing: 6,
+          spacing: 8,
+          runSpacing: 8,
           children: [
             for (final c in WaterCurrent.values)
               ChoiceChip(
@@ -483,8 +483,8 @@ class _ManualDiveScreenState extends ConsumerState<ManualDiveScreen> {
         ),
         title(l10n.fieldDiveKinds),
         Wrap(
-          spacing: 6,
-          runSpacing: 6,
+          spacing: 8,
+          runSpacing: 8,
           children: [
             for (final k in DiveKind.values)
               FilterChip(
@@ -565,8 +565,8 @@ class _ManualDiveScreenState extends ConsumerState<ManualDiveScreen> {
           )
         else
           Wrap(
-            spacing: 6,
-            runSpacing: 6,
+            spacing: 8,
+            runSpacing: 8,
             children: [
               for (final e in items)
                 FilterChip(
@@ -784,6 +784,8 @@ class _ManualDiveScreenState extends ConsumerState<ManualDiveScreen> {
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                   Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
                     children: [
                       for (var i = 1; i <= 5; i++)
                         IconButton(

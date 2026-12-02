@@ -286,7 +286,7 @@ class _ShareDiveScreenState extends ConsumerState<ShareDiveScreen> {
       children: [
         Wrap(
           spacing: 8,
-          runSpacing: 4,
+          runSpacing: 8,
           alignment: WrapAlignment.center,
           children: [
             OutlinedButton.icon(
@@ -331,7 +331,7 @@ class _ShareDiveScreenState extends ConsumerState<ShareDiveScreen> {
           l10n.sharePosition,
           Wrap(
             spacing: 8,
-            runSpacing: 4,
+            runSpacing: 8,
             children: [
               for (final (anchor, label) in [
                 (ShareCardAnchor.top, l10n.sharePositionTop),

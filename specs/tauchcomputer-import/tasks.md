@@ -1451,3 +1451,15 @@ Tests: `test/features/large_text_test.dart`.
 | T59.5 | Teilen-Seite, 200 % Schrift | Oben/Mitte/Unten | mindestens 8 dp, auch zwischen den Zeilen | ✅ 2026-12-02: rot, 4 dp |
 
 Test: `test/features/touch_spacing_test.dart`.
+
+**Umgesetzt (2026-12-02), T59.1–T59.5:**
+- [x] Chips, Sterne, Ebenen-Chips und Teilen-Knöpfe mit 8 dp Abstand, `HintRow` mit 8 dp vor ✕ → T59.1–T59.5 grün. T59.4 misst mit Manrope (die Testschrift passt nicht auf 320 dp).
+- Gesamt: alle Tests außer T60.1 grün (787 von 788), `flutter analyze` ohne Befund, Format sauber. Nicht am Gerät geprüft. Offen: Review (Phase 60). Damit ist W15.4 erledigt.
+
+## T60: Datenbank vor dem Neustart schließen (Review T56/T57, `review.md`)
+
+| Nr. | Ausgangslage | Aktion | Erwartet | Status |
+|---|---|---|---|---|
+| T60.1 | der Ordner des Logbuchs ist nicht lesbar | `AppBackupActions.restore` | `RestoreFailed`, Datenbank geschlossen | ✅ 2026-12-02: rot, Fehler fliegt durch |
+
+Test: `test/app/backup_actions_test.dart`.

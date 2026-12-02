@@ -9,6 +9,7 @@ import 'package:divedown/features/logbook/logbook_screen.dart';
 import 'package:divedown/features/logbook/manual_dive_screen.dart';
 import 'package:divedown/features/logbook/share_dive_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/test_app.dart';
@@ -116,8 +117,15 @@ void main() {
                 .toIso8601String(),
           ),
         );
+    // The real font; the test font is much wider than 320 dp allow.
+    final loader = FontLoader('Manrope');
+    for (final f in ['Medium', 'SemiBold', 'Bold', 'ExtraBold']) {
+      loader.addFont(rootBundle.load('assets/fonts/Manrope-$f.ttf'));
+    }
+    await loader.load();
     await _open(tester, db, LogbookScreen.path);
 
+    expect(tester.takeException(), isNull);
     _expectApart(
       tester,
       find.byWidgetPredicate(
