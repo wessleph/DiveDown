@@ -80,7 +80,7 @@ Muss neu geprüft werden, sobald Sync über den NAS kommt (Roadmap 12).
 
 **Screenshots:** nur 6,9 Zoll nötig (1320 × 2868), Apple verkleinert für kleinere iPhones. Quelle: Artefakt `app-store-screenshots` aus `screenshots.yml` (T45), Reihenfolge 01–05. Kein iPad (T44).
 
-**Build:** der aktuelle aus TestFlight (Stand 2026-12-01: Build 192 aus `39dc248`).
+**Build:** der aktuelle aus TestFlight (Stand 2026-12-02: Build 238 aus `c129739`).
 
 ## 5. Hinweise für Apples Prüfung (App Review Information, Englisch)
 - Anmeldung nötig: **Nein**.
