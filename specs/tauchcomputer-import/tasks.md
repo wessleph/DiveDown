@@ -1422,3 +1422,16 @@ Tests: `test/features/settings/backup_test.dart`.
 **Umgesetzt (2026-12-02), T57.1–T57.5:**
 - [x] `_restoreLocked` (`backup_flows.dart`): nicht schließbarer Dialog, 300 ms Zeit zum Einblenden, dann die Arbeit; der Dialog verschwindet immer, ein unerwarteter Fehler gilt als `RestoreFailed`. Neuer Text `restoreRunning` → T57.1–T57.5 grün.
 - Gesamt: `flutter test` 777/777, `flutter analyze` ohne Befund, Format sauber. Nicht am Gerät geprüft. Offen: Review (Phase 60). Damit ist W13.7 erledigt.
+
+## T58: Große Schrift (Review Antigravity W15.3; ui-spec §4, §7)
+
+Gemessen mit Manrope, 320 dp, 200 % Schrift.
+
+| Nr. | Ausgangslage | Aktion | Erwartet | Status |
+|---|---|---|---|---|
+| T58.1 | 120 Tauchgänge im Jahr 2026 | Statistik, „PRO JAHR“ | Jahr und Anzahl auf einer Zeile | ✅ 2026-12-02: rot, 80 px hoch |
+| T58.2 | Sicherung fällig | Logbuch | Satz mit Platz, Knopf darunter, ✕ im Bild | ✅ 2026-12-02: rot, Satz 5 px breit |
+| T58.3 | „Zuletzt bei …“ für Blei und Bedingungen; keine Ausrüstung | Formular | Satz mit Platz, Knopf darunter | ✅ 2026-12-02: rot, 76 bzw. 4 px breit |
+| T58.4 | normale Schrift, keine Ausrüstung | Formular | Knopf bleibt neben dem Satz | Absicherung, grün |
+
+Tests: `test/features/large_text_test.dart`.

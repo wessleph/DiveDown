@@ -77,7 +77,7 @@ Gespeichert wird immer in SI (ADR 0004). Formatierung zentral (`UnitFormatter`),
 | **Sync ausstehend/Konflikt** | Entfällt in v1.0 (kein Sync). Kommt mit dem Sync-Feature. |
 | **Speicher voll** | Dialog: „Nicht genug Speicherplatz. Gib Speicher frei und versuch es erneut.“ Die Daten bleiben unverändert. |
 | **Tastatur offen** *(neu 2026-11-26, T36)* | Die Hauptaktion einer Seite („Speichern“, „Mail vorbereiten“) bleibt über der Tastatur sichtbar und antippbar. Wischen über die Seite schließt die Tastatur (unter iOS gibt es bei mehrzeiligen Feldern keine Taste dafür). |
-| **Große Schrift (bis 200 %)** | Layouts brechen um statt abzuschneiden. Kennzahlen-Raster wird einspaltig. |
+| **Große Schrift (bis 200 %)** | Layouts brechen um statt abzuschneiden. Passt ein Knopf nicht mehr neben seinen Satz, rückt er darunter (Sicherungs-Erinnerung, „Zuletzt bei …“, „Noch keine Ausrüstung …“; T58). Kennzahlen-Raster wird einspaltig. |
 
 ## 5. Bildschirme
 
