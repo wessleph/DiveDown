@@ -1486,3 +1486,15 @@ Test: `test/features/import/import_semantics_test.dart`.
 ## T62: Großes Logbuch (W16.2) – zurückgestellt
 
 Entscheidung vom 2026-12-02: erst nach der App-Store-Version. Kein Tester hat mehr als ein paar Dutzend Tauchgänge, und die Logbuch-Liste müsste umgebaut werden. Die roten Tests und die Ergänzung der ui-spec liegen auf dem lokalen Zweig `t62-grosses-logbuch` (`7ef4fac`, nicht gepusht).
+
+## T63: Kleine Displays (Review Antigravity W16.3; ui-spec §8)
+
+Gemessen mit Manrope. Offen bleiben aus W16.3 das Querformat-Detail (60 % / 40 %) und die Ansicht für Tablets.
+
+| Nr. | Ausgangslage | Aktion | Erwartet | Status |
+|---|---|---|---|---|
+| T63.1 | 320 und 359 dp breit | Detail, Kennzahlen | untereinander | ✅ 2026-12-02: rot, 2 bzw. 3 nebeneinander |
+| T63.2 | 360 dp breit | dito | drei nebeneinander | Absicherung, grün |
+| T63.3 | sieben Seiten, 320 × 568, 568 × 320 (je 100 % und 200 % Schrift) und 844 × 390 | öffnen, scrollen | kein Überlauf | Absicherung, grün |
+
+Test: `test/features/small_display_test.dart`.
