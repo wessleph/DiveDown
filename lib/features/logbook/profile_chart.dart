@@ -13,6 +13,7 @@ import '../../domain/settings/app_settings.dart';
 import '../../domain/units/unit_formatter.dart';
 import '../../l10n/app_localizations.dart';
 import 'dive_texts.dart';
+import 'profile_axes.dart';
 import 'time_window.dart';
 
 const _units = UnitFormatter.metric();
@@ -76,7 +77,7 @@ class _ProfileChartState extends ConsumerState<ProfileChart> {
   static const _plotKey = ValueKey('profile-plot');
   static const _plotHeight = 210.0;
   static const _leftAxis = 34.0;
-  static const _rightAxis = 34.0;
+  static const _rightAxis = profileRightAxis;
 
   late AirProfile _air;
   late List<DiveSample> _samples;
@@ -473,6 +474,49 @@ class _ProfileChartState extends ConsumerState<ProfileChart> {
   void _showTable(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final rows = minuteRows(_samples);
+    // Only columns with values (T55.5).
+    // The number is the share of the width: „Flaschendruck“ needs most.
+    final columns = <(int, String, String Function(DiveSample))>[
+      (2, l10n.valueTime, (s) => clockText(s.timeS)),
+      (2, l10n.valueDepth, (s) => _units.depth(s.depthM)),
+      if (rows.any((s) => s.temperatureC != null))
+        (
+          3,
+          l10n.valueTemperature,
+          (s) => switch (s.temperatureC) {
+            final t? => _units.temperature(t),
+            null => '',
+          },
+        ),
+      if (rows.any((s) => _air.at(s.timeS).pressureBar != null))
+        (
+          4,
+          _measured ? l10n.chipAir : l10n.chipAirEstimated,
+          (s) => switch (_air.at(s.timeS).pressureBar) {
+            final p? => _units.pressure(p),
+            null => '',
+          },
+        ),
+      if (rows.any((s) => s.heartRate != null))
+        (
+          2,
+          l10n.valuePulse,
+          (s) => s.heartRate == null ? '' : '${s.heartRate} /min',
+        ),
+    ];
+    Widget row(List<String> cells, {TextStyle? style}) => Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (final (i, cell) in cells.indexed)
+            Expanded(
+              flex: columns[i].$1,
+              child: Text(cell, style: style),
+            ),
+        ],
+      ),
+    );
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -492,30 +536,11 @@ class _ProfileChartState extends ConsumerState<ProfileChart> {
                 style: Theme.of(context).textTheme.titleMedium,
               ),
               const SizedBox(height: 8),
+              row([
+                for (final (_, heading, _) in columns) heading,
+              ], style: Theme.of(context).textTheme.labelMedium),
               for (final s in rows)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 4),
-                  child: Row(
-                    children: [
-                      Expanded(child: Text(clockText(s.timeS))),
-                      Expanded(child: Text(_units.depth(s.depthM))),
-                      Expanded(
-                        child: Text(
-                          s.temperatureC == null
-                              ? ''
-                              : _units.temperature(s.temperatureC!),
-                        ),
-                      ),
-                      Expanded(
-                        child: Text(switch (_air.at(s.timeS)) {
-                          AirAtTime(:final double pressureBar) =>
-                            _units.pressure(pressureBar),
-                          _ => '',
-                        }),
-                      ),
-                    ],
-                  ),
-                ),
+                row([for (final (_, _, value) in columns) value(s)]),
             ],
           ),
         ),
@@ -897,7 +922,12 @@ class _ProfilePainter extends CustomPainter {
     }
     canvas.drawPath(line, depthPaint);
 
-    // Right axes: temperature, air, SAC (at most two are on).
+    // Right axes: temperature, air, SAC, pulse (at most two are on). The
+    // labels come last, so they can make room for each other (T55.2).
+    ({double lo, double hi})? temperatureRange;
+    double? pressureMax;
+    double? sacMax;
+    ({int lo, int hi})? pulseRange;
     if (temperature) {
       final temps = [
         for (final s in samples)
@@ -918,23 +948,14 @@ class _ProfilePainter extends CustomPainter {
             ..style = PaintingStyle.stroke
             ..strokeWidth = 1.6,
         );
-        _text(
-          canvas,
-          '${hi.round()}°',
-          Offset(left + w + 4, _top + 6),
-          color: colors.temperature,
-        );
-        _text(
-          canvas,
-          '${lo.round()}°',
-          Offset(left + w + 4, _top + h * 0.5),
-          color: colors.temperature,
-        );
+        temperatureRange = (lo: lo, hi: hi);
       }
     }
     final start = air.at(0);
     if (airLayer && start.pressureBar != null) {
-      final top = math.max(start.pressureBar!, 1.0);
+      final top = samples
+          .map((s) => air.at(s.timeS).pressureBar!)
+          .fold(math.max(start.pressureBar!, 1.0), math.max);
       double py(double p) => _top + (1 - p / top) * h;
       final path = Path();
       for (final (i, s) in samples.indexed) {
@@ -950,12 +971,7 @@ class _ProfilePainter extends CustomPainter {
       start.source == AirSource.estimated
           ? _dashed(canvas, path, paint)
           : canvas.drawPath(path, paint);
-      _text(
-        canvas,
-        '0 bar',
-        Offset(left + w + 4, _top + h - 4),
-        color: colors.pressure,
-      );
+      pressureMax = top;
     }
     if (sac && start.source == AirSource.measured) {
       // Step line over fixed one-minute segments (ui-spec §6, T7.3).
@@ -981,6 +997,7 @@ class _ProfilePainter extends CustomPainter {
             ..style = PaintingStyle.stroke
             ..strokeWidth = 1.5,
         );
+        sacMax = hi;
       }
     }
 
@@ -1006,19 +1023,27 @@ class _ProfilePainter extends CustomPainter {
             ..style = PaintingStyle.stroke
             ..strokeWidth = 1.5,
         );
-        _text(
-          canvas,
-          '$hi',
-          Offset(left + w + 4, _top + h * 0.5 + 6),
-          color: colors.accent,
-        );
-        _text(
-          canvas,
-          '$lo',
-          Offset(left + w + 4, _top + h - 4),
-          color: colors.accent,
-        );
+        pulseRange = (lo: lo, hi: hi);
       }
+    }
+    for (final l in rightAxisLabels(
+      height: h,
+      temperature: temperatureRange,
+      pressureMax: pressureMax,
+      sacMax: sacMax,
+      pulse: pulseRange,
+    )) {
+      _text(
+        canvas,
+        l.text,
+        Offset(left + w + 4, _top + l.y),
+        color: switch (l.curve) {
+          AxisCurve.temperature => colors.temperature,
+          AxisCurve.pressure => colors.pressure,
+          AxisCurve.sac => colors.sac,
+          AxisCurve.pulse => colors.accent,
+        },
+      );
     }
 
     // Event markers: warnings a triangle, the rest a dot, so the shape

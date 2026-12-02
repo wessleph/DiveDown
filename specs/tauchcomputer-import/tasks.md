@@ -1379,3 +1379,8 @@ Die Druckachse zeigt nur „0 bar“, die Achse für den Luftverbrauch nichts. D
 | T55.5 | Tauchgang nur mit Puls | Minutentabelle | „Puls“ mit „95 /min“, keine leeren Spalten | ✅ 2026-12-02: rot, kein Puls |
 
 Tests: `test/features/logbook/profile_axes_test.dart`.
+
+**Umgesetzt (2026-12-02), T55.1–T55.5:**
+- [x] `rightAxisLabels` (`profile_axes.dart`) berechnet Text und Höhe und rückt Beschriftungen auseinander; Rand rechts 60 statt 34 dp → T55.1–T55.3 grün. Die Druckachse reicht jetzt bis zum größten Druck, nicht nur bis zum Startdruck.
+- [x] Minutentabelle mit Spaltenköpfen, Puls und nur gefüllten Spalten → T55.4, T55.5 grün.
+- Gesamt: `flutter test` 761/761, `flutter analyze` ohne Befund, Format sauber. Als Bild geprüft (375 dp, hell und dunkel), nicht am Gerät. Offen: Review (Phase 60). Damit ist W13.2 erledigt.
