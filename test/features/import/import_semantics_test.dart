@@ -1,0 +1,124 @@
+// T61.1-T61.4: what a screen reader says in the import preview and when
+// comparing (review W15.5, ui-spec §5.9, §7).
+import 'package:divedown/app/providers.dart';
+import 'package:divedown/domain/dive/dive.dart';
+import 'package:divedown/domain/import/file_import.dart';
+import 'package:divedown/features/import/import_screen.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../support/fake_file_import.dart';
+import '../../support/test_app.dart';
+
+/// The preview of the dives of Nov 14 and 15; with [similar] the logbook
+/// already has one like the first (18,0 m, 45 min, entered by hand).
+Future<void> _open(WidgetTester tester, {bool similar = false}) async {
+  final db = newTestDatabase();
+  addTearDown(db.close);
+  final anna = await seedActiveDiver(db);
+  if (similar) {
+    await seedDive(
+      db,
+      exampleDive(
+        anna.id!,
+        number: 1,
+        source: DiveSource.manual,
+        samples: const [],
+        start: DateTime.utc(2026, 11, 14, 9),
+      ).copyWith(maxDepthM: 18, durationS: 2700),
+    );
+  }
+  final source = FakeFileDiveSource()
+    ..result = FileDives([fitDive(14), fitDive(15)]);
+  await pumpTestApp(
+    tester,
+    db: db,
+    size: const Size(400, 2400),
+    location: ImportScreen.path,
+    overrides: [
+      importFilePickerProvider.overrideWithValue(FakeFilePicker()),
+      sharedFilesProvider.overrideWithValue(FakeSharedFiles()),
+      fileDiveSourceProvider.overrideWithValue(source),
+    ],
+  );
+  await tester.tap(find.text('FIT-Datei'));
+  await tester.pumpAndSettle();
+}
+
+Future<void> _compare(WidgetTester tester) async {
+  await _open(tester, similar: true);
+  await tester.tap(find.text('Vergleichen'));
+  await tester.pumpAndSettle();
+  expect(find.text('Tauchgänge vergleichen'), findsOneWidget);
+}
+
+void main() {
+  testWidgets('T61.1 a tick box says which dive it selects', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await _open(tester);
+
+    for (final (i, day) in [(0, '14.11.2026'), (1, '15.11.2026')]) {
+      final label = tester
+          .getSemantics(find.byType(Checkbox).at(i))
+          .getSemanticsData()
+          .label;
+      expect(label, contains(day));
+      expect(label, contains('09:00'));
+      expect(label, contains('18,4 m'));
+      expect(label, contains('47 min'));
+    }
+    semantics.dispose();
+  });
+
+  testWidgets('T61.2 the tick box still says on or off and can be used', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await _open(tester);
+    final box = find.byType(Checkbox).first;
+
+    expect(
+      tester.getSemantics(box),
+      isSemantics(isChecked: true, hasCheckedState: true, hasTapAction: true),
+    );
+    await tester.tap(box);
+    await tester.pumpAndSettle();
+    expect(
+      tester.getSemantics(box),
+      isSemantics(isChecked: false, hasCheckedState: true),
+    );
+    semantics.dispose();
+  });
+
+  testWidgets('T61.3 the chart of the comparison is described', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await _compare(tester);
+
+    expect(
+      find.bySemanticsLabel(
+        'Profile im Vergleich. Neu: max. 18,4 m, Dauer 47 min. '
+        'Im Logbuch: max. 18,0 m, Dauer 45 min.',
+      ),
+      findsOneWidget,
+    );
+    semantics.dispose();
+  });
+
+  testWidgets('T61.4 a row of the comparison is read as one and says when '
+      'the values differ', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await _compare(tester);
+
+    expect(
+      find.bySemanticsLabel(
+        'Max. Tiefe: Neu 18,4 m, Im Logbuch 18,0 m, abweichend',
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.bySemanticsLabel('Datum: Neu 14.11.2026, Im Logbuch 14.11.2026'),
+      findsOneWidget,
+    );
+    semantics.dispose();
+  });
+}

@@ -1467,3 +1467,14 @@ Test: `test/app/backup_actions_test.dart`.
 **Umgesetzt (2026-12-02), T60.1:**
 - [x] `AppBackupActions.restore` fängt jeden Fehler ab, schließt die Datenbank und meldet `RestoreFailed` → T60.1 grün.
 - Gesamt: `flutter test` 788/788, `flutter analyze` ohne Befund, Format sauber. Nicht am Gerät geprüft.
+
+## T61: Vorlesen in Vorschau und Vergleich (Review Antigravity W15.5; ui-spec §5.9, §7)
+
+| Nr. | Ausgangslage | Aktion | Erwartet | Status |
+|---|---|---|---|---|
+| T61.1 | Vorschau mit zwei Tauchgängen | Kästchen vorlesen | Datum, Uhrzeit, Tiefe, Dauer | ✅ 2026-12-02: rot, leer |
+| T61.2 | dito | Kästchen vorlesen und antippen | an/aus wird gesagt, antippbar | Absicherung, grün |
+| T61.3 | Vergleich mit ähnlichem Tauchgang | Diagramm vorlesen | Tiefe und Dauer beider | ✅ 2026-12-02: rot, fehlt |
+| T61.4 | dito | Zeile vorlesen | als Ganzes, mit „abweichend“ bei Unterschied | ✅ 2026-12-02: rot, lose Werte |
+
+Test: `test/features/import/import_semantics_test.dart`.

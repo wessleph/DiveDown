@@ -212,6 +212,7 @@ Knopf unten: **„3 Tauchgänge importieren“**, die Zahl passt sich an die Aus
 | exaktes Duplikat (gleiche Quelle + ID, gleicher Inhalt) | ausgegraut: „Bereits im Logbuch“, nicht auswählbar |
 | gleiche ID, anderer Inhalt | wie mögliches Duplikat, Text: „Gleiche Kennung, aber abweichende Daten“ |
 | ungültige Werte verworfen | Info-Zeile unter der Quelle: „Bei 1 Tauchgang wurden unplausible Messwerte entfernt.“ Gezählt werden Tauchgänge der Vorschau (außer „Bereits im Logbuch“), bei denen Messpunkte oder Druckwerte entfernt wurden; nur umsortierte zählen nicht. Ohne solche Tauchgänge keine Zeile. *(Ergänzt 2026-12-01, T53.3.)* |
+| Vorlesen | Das Kästchen nennt Datum, Uhrzeit, Tiefe und Dauer seines Tauchgangs. Im Vergleich wird jede Zeile als Ganzes gelesen („Max. Tiefe: Neu 18,4 m, Im Logbuch 18,0 m, abweichend“), das Diagramm mit Tiefe und Dauer beider Tauchgänge *(T61)* |
 | nichts ausgewählt | Knopf deaktiviert: „Nichts ausgewählt“ |
 | Speichern läuft | Knopf zeigt Fortschritt. Zurück ist erst danach möglich. |
 | Erfolg | Zurück zum Logbuch, Snackbar (§5.2) |
