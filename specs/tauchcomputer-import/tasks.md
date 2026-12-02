@@ -1498,3 +1498,5 @@ Gemessen mit Manrope. Offen bleiben aus W16.3 das Querformat-Detail (60 % / 40 %
 | T63.3 | sieben Seiten, 320 × 568, 568 × 320 (je 100 % und 200 % Schrift) und 844 × 390 | öffnen, scrollen | kein Überlauf | Absicherung, grün |
 
 Test: `test/features/small_display_test.dart`.
+
+**Umgesetzt (2026-12-02), T63.1–T63.3:** Kennzahlen unter 360 dp einspaltig → T63.1 grün, T63.2 und T63.3 weiter grün. Querformat-Detail und Tablet-Ansicht nach Entscheidung vom 2026-12-02 bis nach der App-Store-Version zurückgestellt. Offen: Review (Phase 60).

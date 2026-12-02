@@ -555,7 +555,9 @@ class _Metrics extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final scale = MediaQuery.textScalerOf(context).scale(1);
-        final columns = scale > 1.5 ? 1 : (constraints.maxWidth < 300 ? 2 : 3);
+        // One column on small displays (ui-spec §8, T63.1).
+        final small = MediaQuery.sizeOf(context).width < 360;
+        final columns = scale > 1.5 || small ? 1 : 3;
         const gap = 8.0;
         final width = (constraints.maxWidth - gap * (columns - 1)) / columns;
         final rows = <Widget>[];
