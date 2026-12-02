@@ -1610,3 +1610,9 @@ Geplant: Ein beschädigtes oder leeres Logbuch überschreibt eine andere Kopie n
 Zurückgestellt (Review T67): N2, N3, N5 und die Beschreibung der Kopien in security.md O1.
 
 Tests: `test/data/backup/logbook_backup_test.dart`, `test/features/import/import_semantics_test.dart`, `test/features/save_failure_test.dart`. Gegenprobe für T68.7, T68.9 bis T68.11: Tests schlagen an. `flutter test`: 877 grün, 8 rot (nur T68); `flutter analyze` ohne Befund, Format sauber.
+
+**Umgesetzt (2026-12-02), T68.1–T68.12:**
+- [x] Ein beschädigtes oder leeres Logbuch ersetzt nur eine Kopie, die leer ist oder denselben Inhalt hat; sonst kommt eine weitere dazu (`before-restore-second.sqlite`, dann `before-restore-3.sqlite` usw.) → T68.1, T68.2 grün. Eine Datei mit 0 Byte wird nicht kopiert. Für die Meldung zählt, ob Taucher und Tauchgänge lesbar sind, in allen Kopien → T68.4–T68.6 grün.
+- [x] Kopiert wird erst in eine Teil-Datei, dann umbenannt. T68.12 (in T68.5): nach einem Fehler bleibt keine Teil-Datei.
+- [x] „Vergleichen“ mit 8 dp Abstand → T68.8 grün.
+- Gegenprobe: sechs Änderungen am Code, jede von einem Test gefunden, auch T68.3. `flutter test` 885/885, `flutter analyze` ohne Befund, Format sauber. Offen: Review (Phase 60), am Handy prüfen.

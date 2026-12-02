@@ -369,7 +369,7 @@ class _ImportPreviewState extends ConsumerState<ImportPreview> {
         tile,
         Padding(
           // Below the texts: the tick box and its padding are 60 wide.
-          padding: const EdgeInsetsDirectional.fromSTEB(60, 0, 16, 4),
+          padding: const EdgeInsetsDirectional.fromSTEB(60, 8, 16, 8),
           child: TextButton.icon(
             onPressed: _saving ? null : () => _compare(i),
             icon: const Icon(Icons.compare_arrows),

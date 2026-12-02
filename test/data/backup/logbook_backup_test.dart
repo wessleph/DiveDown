@@ -999,6 +999,8 @@ void main() {
 
       expect((result as RestoreFailed).oldLogbookKept, isFalse);
       expect(result.copyKept, isTrue);
+      // T68.12
+      expect(dir.listSync().where((f) => f.path.endsWith('.part')), isEmpty);
     });
 
     test('T68.6 only the second copy can be read: counts as a copy', () async {

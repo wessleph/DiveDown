@@ -112,8 +112,8 @@ class RestoreFailed extends RestoreResult {
   /// False when the old logbook cannot be read afterwards (T64.8, T66).
   final bool oldLogbookKept;
 
-  /// Whether [LogbookBackup.previousDatabaseName] is a copy that can be
-  /// read; only checked when [oldLogbookKept] is false (T67.6).
+  /// Whether there is a copy with dives that can be read; only checked when
+  /// [oldLogbookKept] is false (T67.6, T68.6).
   final bool copyKept;
 }
 
@@ -151,7 +151,8 @@ class LogbookBackup {
   static const previousDatabaseName = 'before-restore.sqlite';
 
   /// Where a logbook goes that must not replace that copy: damaged, or
-  /// without any dive (T67.1, T67.3).
+  /// without any dive (T67.1, T67.3). Further ones are numbered from 3 on
+  /// ([_copyFile], T68.1).
   static const secondDatabaseName = 'before-restore-second.sqlite';
   static final _sqliteHeader = ascii.encode('SQLite format 3\u0000');
 
@@ -311,22 +312,17 @@ class LogbookBackup {
     final live = File(p.join(folder.path, databaseFileName));
     final previous = File(p.join(folder.path, previousDatabaseName));
     final next = File('${live.path}.new');
-    final bool hadLive;
     // Without a copy of the old logbook nothing is replaced (K4, T46.7).
     try {
       await closeDatabase();
-      hadLive = live.existsSync();
-      if (hadLive) {
+      if (live.existsSync() && live.lengthSync() > 0) {
         // Always copied (T67.1), but a damaged or empty logbook must not
-        // replace a good copy (T66.3, T67.3).
-        final replaces =
-            !previous.existsSync() || (_sound(live) && _hasDives(live));
-        await live.copy(
-          replaces ? previous.path : p.join(folder.path, secondDatabaseName),
-        );
+        // replace a copy that holds something (T66.3, T67.3, T68.1).
+        final renews = _sound(live) && _hasDives(live);
+        await _copy(live, renews ? previous : _freeCopyFor(live));
       }
     } on Object catch (error) {
-      return RestoreFailed(error);
+      return _failed(error, live);
     }
     try {
       await writeDatabase(next, data);
@@ -343,12 +339,67 @@ class LogbookBackup {
       } on Object {
         // Never thrown on (T46.12); the next restore writes it anew.
       }
-      final kept = !hadLive || _sound(live);
-      return RestoreFailed(
-        error,
-        oldLogbookKept: kept,
-        copyKept: kept || _sound(previous),
-      );
+      return _failed(error, live);
+    }
+  }
+
+  /// What to tell after [error]: what can still be read.
+  RestoreFailed _failed(Object error, File live) {
+    final kept = !live.existsSync() || _readable(live);
+    return RestoreFailed(
+      error,
+      oldLogbookKept: kept,
+      copyKept: kept || _copies.any((c) => _readable(c) && _hasDives(c)),
+    );
+  }
+
+  File _copyFile(int n) => File(
+    p.join(folder.path, switch (n) {
+      1 => previousDatabaseName,
+      2 => secondDatabaseName,
+      _ => 'before-restore-$n.sqlite',
+    }),
+  );
+
+  /// The copies there are. A gap among the first two is possible.
+  Iterable<File> get _copies sync* {
+    for (var n = 1; n <= 2 || _copyFile(n).existsSync(); n++) {
+      if (_copyFile(n).existsSync()) yield _copyFile(n);
+    }
+  }
+
+  /// The first copy of which nothing is lost when [live] replaces it.
+  File _freeCopyFor(File live) {
+    for (var n = 1; ; n++) {
+      final copy = _copyFile(n);
+      if (!copy.existsSync() ||
+          copy.lengthSync() == 0 ||
+          (_sound(copy) && !_hasDives(copy)) ||
+          _same(copy, live)) {
+        return copy;
+      }
+    }
+  }
+
+  static bool _same(File a, File b) =>
+      a.lengthSync() == b.lengthSync() &&
+      sha256.convert(a.readAsBytesSync()) ==
+          sha256.convert(b.readAsBytesSync());
+
+  /// Copies to a part file first: a copy that fails half-way neither
+  /// damages the last one nor stays behind.
+  static Future<void> _copy(File from, File to) async {
+    final part = File('${to.path}.part');
+    try {
+      await from.copy(part.path);
+      await part.rename(to.path);
+    } on Object {
+      try {
+        if (part.existsSync()) part.deleteSync();
+      } on Object {
+        // Overwritten by the next copy.
+      }
+      rethrow;
     }
   }
 
@@ -363,6 +414,24 @@ class LogbookBackup {
             db
                 .select("SELECT 1 FROM sqlite_master WHERE name = 'divers'")
                 .isNotEmpty;
+      } finally {
+        db.close();
+      }
+    } on Object {
+      return false;
+    }
+  }
+
+  /// Whether divers and dives in [file] can be read, even if something else
+  /// in it is damaged (T68.4); never throws.
+  static bool _readable(File file) {
+    try {
+      final db = sqlite3.open(file.path);
+      try {
+        db
+          ..select('SELECT * FROM divers')
+          ..select('SELECT * FROM dives');
+        return true;
       } finally {
         db.close();
       }
