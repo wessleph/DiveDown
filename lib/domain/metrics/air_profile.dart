@@ -133,12 +133,25 @@ class AirProfile {
         : _estimatedAt(timeS);
   }
 
+  /// The first of [length] positions in rising order for which [reached]
+  /// is true, else [length]; halves the range each step (T56.3).
+  static int _first(int length, bool Function(int i) reached) {
+    var lo = 0, hi = length;
+    while (lo < hi) {
+      final mid = (lo + hi) >> 1;
+      if (reached(mid)) {
+        hi = mid;
+      } else {
+        lo = mid + 1;
+      }
+    }
+    return lo;
+  }
+
   AirAtTime _measuredAt(int timeS) {
     // Last pressure reading at or before timeS.
-    var i = 0;
-    while (i + 1 < _times.length && _times[i + 1] <= timeS) {
-      i++;
-    }
+    final after = _first(_times.length, (i) => _times[i] > timeS);
+    final i = after == 0 ? 0 : after - 1;
     final pressure = _pressures[i];
     // Consumption over the minute before (or after, at the start).
     var j = i;
@@ -170,10 +183,10 @@ class AirProfile {
     final first = _samples.first.timeS;
     final last = _samples.last.timeS;
     final t = timeS.clamp(first, last);
-    var i = 1;
-    while (i < _samples.length - 1 && _samples[i].timeS < t) {
-      i++;
-    }
+    final i = _first(
+      _samples.length,
+      (i) => _samples[i].timeS >= t,
+    ).clamp(1, _samples.length - 1);
     final a = _samples[i - 1];
     final b = _samples[i];
     final span = b.timeS - a.timeS;

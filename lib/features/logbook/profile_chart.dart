@@ -475,13 +475,11 @@ class _ProfileChartState extends ConsumerState<ProfileChart> {
     final l10n = AppLocalizations.of(context);
     final rows = minuteRows(_samples);
     // Only columns with values (T55.5).
-    // The number is the share of the width: „Flaschendruck“ needs most.
-    final columns = <(int, String, String Function(DiveSample))>[
-      (2, l10n.valueTime, (s) => clockText(s.timeS)),
-      (2, l10n.valueDepth, (s) => _units.depth(s.depthM)),
+    final columns = <(String, String Function(DiveSample))>[
+      (l10n.valueTime, (s) => clockText(s.timeS)),
+      (l10n.valueDepth, (s) => _units.depth(s.depthM)),
       if (rows.any((s) => s.temperatureC != null))
         (
-          3,
           l10n.valueTemperature,
           (s) => switch (s.temperatureC) {
             final t? => _units.temperature(t),
@@ -490,7 +488,6 @@ class _ProfileChartState extends ConsumerState<ProfileChart> {
         ),
       if (rows.any((s) => _air.at(s.timeS).pressureBar != null))
         (
-          4,
           _measured ? l10n.chipAir : l10n.chipAirEstimated,
           (s) => switch (_air.at(s.timeS).pressureBar) {
             final p? => _units.pressure(p),
@@ -499,24 +496,36 @@ class _ProfileChartState extends ConsumerState<ProfileChart> {
         ),
       if (rows.any((s) => s.heartRate != null))
         (
-          2,
           l10n.valuePulse,
           (s) => s.heartRate == null ? '' : '${s.heartRate} /min',
         ),
     ];
-    Widget row(List<String> cells, {TextStyle? style}) => Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          for (final (i, cell) in cells.indexed)
-            Expanded(
-              flex: columns[i].$1,
-              child: Text(cell, style: style),
-            ),
-        ],
-      ),
-    );
+    // Five columns still fit on 375 dp, four on 320 dp.
+    final gap = columns.length > 4 ? 8.0 : 14.0;
+    // Read as one line with the headings (T56.2): the first cell speaks
+    // for the row, the others stay silent.
+    TableRow row(List<String> cells, {TextStyle? style, String? spoken}) =>
+        TableRow(
+          children: [
+            for (final (i, cell) in cells.indexed)
+              Semantics(
+                label: i == 0 ? spoken : null,
+                excludeSemantics: true,
+                child: Padding(
+                  padding: EdgeInsetsDirectional.only(
+                    top: 4,
+                    bottom: 4,
+                    end: i == cells.length - 1 ? 0 : gap,
+                  ),
+                  child: Text(cell, style: style, softWrap: false),
+                ),
+              ),
+          ],
+        );
+    String spoken(DiveSample s) => [
+      for (final (heading, value) in columns)
+        if (value(s) case final v when v.isNotEmpty) '$heading $v',
+    ].join(', ');
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -536,11 +545,23 @@ class _ProfileChartState extends ConsumerState<ProfileChart> {
                 style: Theme.of(context).textTheme.titleMedium,
               ),
               const SizedBox(height: 8),
-              row([
-                for (final (_, heading, _) in columns) heading,
-              ], style: Theme.of(context).textTheme.labelMedium),
-              for (final s in rows)
-                row([for (final (_, _, value) in columns) value(s)]),
+              // As wide as the texts need; with large text it can be moved
+              // sideways instead of breaking words (T56.1).
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Table(
+                  defaultColumnWidth: const IntrinsicColumnWidth(),
+                  children: [
+                    row([
+                      for (final (heading, _) in columns) heading,
+                    ], style: Theme.of(context).textTheme.labelMedium),
+                    for (final s in rows)
+                      row([
+                        for (final (_, value) in columns) value(s),
+                      ], spoken: spoken(s)),
+                  ],
+                ),
+              ),
             ],
           ),
         ),
@@ -953,16 +974,15 @@ class _ProfilePainter extends CustomPainter {
     }
     final start = air.at(0);
     if (airLayer && start.pressureBar != null) {
-      final top = samples
-          .map((s) => air.at(s.timeS).pressureBar!)
-          .fold(math.max(start.pressureBar!, 1.0), math.max);
+      // Worked out once for the scale and the curve (T56.3).
+      final bars = [for (final s in samples) air.at(s.timeS).pressureBar!];
+      final top = bars.fold(math.max(start.pressureBar!, 1.0), math.max);
       double py(double p) => _top + (1 - p / top) * h;
       final path = Path();
       for (final (i, s) in samples.indexed) {
-        final p = air.at(s.timeS).pressureBar!;
         i == 0
-            ? path.moveTo(x(s.timeS), py(p))
-            : path.lineTo(x(s.timeS), py(p));
+            ? path.moveTo(x(s.timeS), py(bars[i]))
+            : path.lineTo(x(s.timeS), py(bars[i]));
       }
       final paint = Paint()
         ..color = colors.pressure
@@ -1049,6 +1069,8 @@ class _ProfilePainter extends CustomPainter {
     // Event markers: warnings a triangle, the rest a dot, so the shape
     // tells them apart without colour (ui-spec §6, §7; T52.1).
     for (final e in dive.events) {
+      // Zoomed: only what is in the visible part (T56.5).
+      if (e.timeS < from || e.timeS > to) continue;
       final s = samples.lastWhere(
         (s) => s.timeS <= e.timeS,
         orElse: () => samples.first,

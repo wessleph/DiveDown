@@ -9,7 +9,7 @@ enum AxisCurve { temperature, pressure, sac, pulse }
 typedef AxisLabel = ({AxisCurve curve, String text, double y});
 
 /// Room for the labels on the right of the plot, in dp.
-const profileRightAxis = 60.0;
+const profileRightAxis = 66.0;
 
 /// Centres of two labels are at least this far apart.
 const _labelGap = 12.0;

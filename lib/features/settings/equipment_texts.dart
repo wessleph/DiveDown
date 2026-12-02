@@ -59,7 +59,13 @@ class EquipmentName extends StatelessWidget {
     return Wrap(
       spacing: 4,
       children: [
-        Text(name, style: muted, softWrap: true, maxLines: 4),
+        Text(
+          name,
+          style: muted,
+          softWrap: true,
+          maxLines: 4,
+          overflow: TextOverflow.ellipsis,
+        ),
         Text(AppLocalizations.of(context).equipmentDeletedSuffix, style: muted),
       ],
     );

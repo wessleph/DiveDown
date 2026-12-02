@@ -142,6 +142,16 @@ void main() {
             reason: '„$text“ on one line',
           );
         }
+        if (scale == 1) {
+          // Everything in view without moving the table sideways.
+          for (final text in ['Flaschendruck', 'Puls', '101 /min']) {
+            expect(
+              tester.getRect(_inTable(text).first).right,
+              lessThanOrEqualTo(width - 16),
+              reason: text,
+            );
+          }
+        }
         // The last column can be reached.
         await tester.ensureVisible(_inTable('Puls'));
         await tester.pumpAndSettle();
@@ -151,6 +161,21 @@ void main() {
         );
       });
     }
+  });
+
+  testWidgets('T56.1 four columns are in view on 320 dp', (tester) async {
+    await _loadManrope();
+    await _open(
+      tester,
+      (id) => _dive(id, pulse: false),
+      size: const Size(320, 3000),
+    );
+    await _openTable(tester);
+
+    expect(
+      tester.getRect(_inTable('Flaschendruck')).right,
+      lessThanOrEqualTo(320 - 16),
+    );
   });
 
   testWidgets('T56.2 a row is read as one, with the headings', (tester) async {

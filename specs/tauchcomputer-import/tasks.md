@@ -1398,3 +1398,9 @@ Tests: `test/features/logbook/profile_axes_test.dart`.
 | T56.7 | gelöschtes Teil mit sehr langem Namen, 320 dp, 200 % | Detail | endet mit „…“, „(gelöscht)“ bleibt | ✅ 2026-12-02: rot, ohne „…“ |
 
 Tests: `test/features/logbook/profile_review_test.dart`.
+
+**Umgesetzt (2026-12-02), T56.1–T56.7:**
+- [x] Minutentabelle mit Spalten so breit wie ihr Text, seitlich verschiebbar → T56.1 grün. Bei 100 % Schrift ist ohne Schieben alles sichtbar: fünf Spalten auf 375 dp, vier auf 320 dp (Test ergänzt, weil ein Bild einen abgeschnittenen Kopf zeigte). Zeilen als ein Satz vorgelesen → T56.2 grün.
+- [x] `AirProfile` sucht per Halbierung; Druck je Messpunkt einmal für Achse und Kurve → T56.3 grün, T56.4 weiter grün.
+- [x] Gezoomt nur sichtbare Ereignisse → T56.5 grün. Rand rechts 66 dp → T56.6 grün. `EquipmentName` mit „…“ → T56.7 grün.
+- Gesamt: `flutter test` 771/771, `flutter analyze` ohne Befund, Format sauber. Als Bild geprüft (375 dp, hell), nicht am Gerät. Kein weiteres Review.
