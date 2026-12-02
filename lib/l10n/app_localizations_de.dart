@@ -1055,6 +1055,29 @@ class AppLocalizationsDe extends AppLocalizations {
   String get compareTitle => 'Tauchgänge vergleichen';
 
   @override
+  String compareRowSpoken(String label, String fresh, String stored) {
+    return '$label: Neu $fresh, Im Logbuch $stored';
+  }
+
+  @override
+  String compareRowDiffers(String row) {
+    return '$row, abweichend';
+  }
+
+  @override
+  String get compareValueMissing => 'ohne Angabe';
+
+  @override
+  String compareChartSpoken(
+    String freshDepth,
+    String freshDuration,
+    String storedDepth,
+    String storedDuration,
+  ) {
+    return 'Profile im Vergleich. Neu: max. $freshDepth, Dauer $freshDuration. Im Logbuch: max. $storedDepth, Dauer $storedDuration.';
+  }
+
+  @override
   String get compareNew => 'Neu';
 
   @override

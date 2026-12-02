@@ -265,6 +265,15 @@ class _ImportPreviewState extends ConsumerState<ImportPreview> {
       Saved() => null,
     };
 
+    final title = [
+      if (number != null) l10n.diveNumber(number),
+      '${dateFormat.format(dive.start)} · '
+          '${timeFormat.format(dive.start)}',
+    ].join('  ');
+    final depthAndTime =
+        '${_units.depth(dive.maxDepthM)} · '
+        '${_units.duration(dive.durationS)}';
+
     void toggle(bool? on) =>
         setState(() => on == true ? _selected.add(i) : _selected.remove(i));
 
@@ -277,6 +286,8 @@ class _ImportPreviewState extends ConsumerState<ImportPreview> {
           children: [
             Checkbox(
               value: _selected.contains(i),
+              // Which dive it selects (T61.1).
+              semanticLabel: '$title, $depthAndTime',
               onChanged: selectable ? toggle : null,
             ),
             const SizedBox(width: 4),
@@ -287,18 +298,13 @@ class _ImportPreviewState extends ConsumerState<ImportPreview> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      [
-                        if (number != null) l10n.diveNumber(number),
-                        '${dateFormat.format(dive.start)} · '
-                            '${timeFormat.format(dive.start)}',
-                      ].join('  '),
+                      title,
                       style: theme.textTheme.titleMedium?.copyWith(
                         color: selectable ? null : colors.onSurfaceMuted,
                       ),
                     ),
                     Text(
-                      '${_units.depth(dive.maxDepthM)} · '
-                      '${_units.duration(dive.durationS)}',
+                      depthAndTime,
                       style: TextStyle(color: colors.onSurfaceMuted),
                     ),
                     const SizedBox(height: 6),

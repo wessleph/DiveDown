@@ -1804,6 +1804,35 @@ abstract class AppLocalizations {
   /// **'Tauchgänge vergleichen'**
   String get compareTitle;
 
+  /// No description provided for @compareRowSpoken.
+  ///
+  /// In de, this message translates to:
+  /// **'{label}: Neu {fresh}, Im Logbuch {stored}'**
+  String compareRowSpoken(String label, String fresh, String stored);
+
+  /// No description provided for @compareRowDiffers.
+  ///
+  /// In de, this message translates to:
+  /// **'{row}, abweichend'**
+  String compareRowDiffers(String row);
+
+  /// No description provided for @compareValueMissing.
+  ///
+  /// In de, this message translates to:
+  /// **'ohne Angabe'**
+  String get compareValueMissing;
+
+  /// No description provided for @compareChartSpoken.
+  ///
+  /// In de, this message translates to:
+  /// **'Profile im Vergleich. Neu: max. {freshDepth}, Dauer {freshDuration}. Im Logbuch: max. {storedDepth}, Dauer {storedDuration}.'**
+  String compareChartSpoken(
+    String freshDepth,
+    String freshDuration,
+    String storedDepth,
+    String storedDuration,
+  );
+
   /// No description provided for @compareNew.
   ///
   /// In de, this message translates to:

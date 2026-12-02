@@ -63,16 +63,34 @@ class CompareSheet extends StatelessWidget {
       (l10n.metricMinTemperature, temp(fresh), temp(stored)),
     ];
 
-    Widget cell(String? text, {bool bold = false, Color? color}) => Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      child: Text(
-        text ?? '–',
-        style: TextStyle(
-          fontWeight: bold ? FontWeight.w800 : null,
-          color: color,
+    // The first cell speaks for its row (T61.4), the others stay silent.
+    Widget cell(
+      String? text, {
+      bool bold = false,
+      Color? color,
+      String? spoken,
+    }) => Semantics(
+      label: spoken,
+      excludeSemantics: true,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: Text(
+          text ?? '–',
+          style: TextStyle(
+            fontWeight: bold ? FontWeight.w800 : null,
+            color: color,
+          ),
         ),
       ),
     );
+    String spoken(String label, String? a, String? b) {
+      final row = l10n.compareRowSpoken(
+        label,
+        a ?? l10n.compareValueMissing,
+        b ?? l10n.compareValueMissing,
+      );
+      return a == b ? row : l10n.compareRowDiffers(row);
+    }
 
     return SafeArea(
       top: false,
@@ -107,7 +125,11 @@ class CompareSheet extends StatelessWidget {
                 for (final (label, a, b) in rows)
                   TableRow(
                     children: [
-                      cell(label, color: colors.onSurfaceMuted),
+                      cell(
+                        label,
+                        color: colors.onSurfaceMuted,
+                        spoken: spoken(label, a, b),
+                      ),
                       cell(a, bold: a != b),
                       cell(b, bold: a != b),
                     ],
@@ -118,13 +140,22 @@ class CompareSheet extends StatelessWidget {
             SizedBox(
               key: const ValueKey('compare-chart'),
               height: 150,
-              child: CustomPaint(
-                painter: _ComparePainter(
-                  fresh: fresh,
-                  stored: stored,
-                  freshColor: colors.depth,
-                  storedColor: colors.accent,
-                  gridColor: colors.outline,
+              child: Semantics(
+                container: true,
+                label: l10n.compareChartSpoken(
+                  _units.depth(fresh.maxDepthM),
+                  _units.duration(fresh.durationS),
+                  _units.depth(stored.maxDepthM),
+                  _units.duration(stored.durationS),
+                ),
+                child: CustomPaint(
+                  painter: _ComparePainter(
+                    fresh: fresh,
+                    stored: stored,
+                    freshColor: colors.depth,
+                    storedColor: colors.accent,
+                    gridColor: colors.outline,
+                  ),
                 ),
               ),
             ),

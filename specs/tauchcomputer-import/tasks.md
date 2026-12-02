@@ -1478,3 +1478,7 @@ Test: `test/app/backup_actions_test.dart`.
 | T61.4 | dito | Zeile vorlesen | als Ganzes, mit „abweichend“ bei Unterschied | ✅ 2026-12-02: rot, lose Werte |
 
 Test: `test/features/import/import_semantics_test.dart`.
+
+**Umgesetzt (2026-12-02), T61.1–T61.4:**
+- [x] Kästchen mit `semanticLabel` (Nummer, Datum, Uhrzeit, Tiefe, Dauer) → T61.1 grün, T61.2 weiter grün. Vergleich: Diagramm beschrieben, Zeilen als Ganzes mit „abweichend“, fehlende Werte „ohne Angabe“ → T61.3, T61.4 grün.
+- Gesamt: `flutter test` 792/792, `flutter analyze` (lib, test) ohne Befund, Format sauber. Nicht mit TalkBack oder VoiceOver geprüft. Offen: Review (Phase 60). Damit ist W15.5 erledigt.

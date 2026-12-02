@@ -450,6 +450,28 @@
   "previewSiteRemove": "Tauchplatz entfernen",
   "previewCompare": "Vergleichen",
   "compareTitle": "Tauchgänge vergleichen",
+  "compareRowSpoken": "{label}: Neu {fresh}, Im Logbuch {stored}",
+  "@compareRowSpoken": {
+    "placeholders": {
+      "label": { "type": "String" },
+      "fresh": { "type": "String" },
+      "stored": { "type": "String" }
+    }
+  },
+  "compareRowDiffers": "{row}, abweichend",
+  "@compareRowDiffers": {
+    "placeholders": { "row": { "type": "String" } }
+  },
+  "compareValueMissing": "ohne Angabe",
+  "compareChartSpoken": "Profile im Vergleich. Neu: max. {freshDepth}, Dauer {freshDuration}. Im Logbuch: max. {storedDepth}, Dauer {storedDuration}.",
+  "@compareChartSpoken": {
+    "placeholders": {
+      "freshDepth": { "type": "String" },
+      "freshDuration": { "type": "String" },
+      "storedDepth": { "type": "String" },
+      "storedDuration": { "type": "String" }
+    }
+  },
   "compareNew": "Neu",
   "compareStored": "Im Logbuch",
   "compareSource": "Quelle",
