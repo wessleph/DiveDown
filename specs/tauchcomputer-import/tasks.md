@@ -1520,3 +1520,19 @@ Tests: `test/features/layout_review_test.dart`, `test/app/backup_actions_test.da
 - [x] Vollbild: Ebenen-Chips in einer verschiebbaren Zeile neben dem Titel → T64.1 grün. Der T38-Test schiebt den Chip jetzt erst ins Bild. Ausrüstung: Auswahl nutzt die Breite → T64.2 grün. Abstand → T64.3 grün. `HintRow` mit fester Lesereihenfolge → T64.4 grün.
 - [x] `AppBackupActions.restore` schließt nach jedem `RestoreFailed` → T64.6 grün. `RestoreFailed.oldLogbookKept` und eigene Meldung → T64.8 grün.
 - Gesamt: `flutter test` 844/844, `flutter analyze` ohne Befund, Format sauber. Vollbild als Bild geprüft, nicht am Gerät. Offen: Review (Phase 60) von T61, T63, T64. Bekannt: Nach einem Doppelfehler würde ein weiterer Versuch die Kopie `before-restore.sqlite` überschreiben.
+
+## T65: Befunde vom Handytest (S25, Android 17, Build 228, 2026-12-02)
+
+Am Handy in Ordnung: Update über die Play-Version (Logbuch erhalten), Profil mit Temperatur, Minutentabelle, Vollbild, Statistik, Formular, Import, Einstellungen bei 100 %; Kennzahlen, Chips und Abstände bei 200 %. Mangels Daten nicht geprüft: Druck, Luftverbrauch, Ereignisse, Import-Vorschau, Sicherungs-Erinnerung, „Zuletzt bei …“. Offen beim Nutzer: Zoom, TalkBack, Wiederherstellen.
+
+Die Statistik war mit T58.1 nur für gleichmäßige Vergrößerung behoben. Android vergrößert seit Version 14 große Schrift weniger als kleine (Review T58–T60, N4).
+
+| Nr. | Ausgangslage | Aktion | Erwartet | Status |
+|---|---|---|---|---|
+| T65.1 | 360 dp, 200 % wie Android 14+ | Statistik | „2026“ auf einer Zeile | ✅ 2026-12-02: rot, 57 statt 65 dp |
+| T65.2 | dito, Flossen als Standard | Einstellungen | „Flossen“ auf einer Zeile | ✅ 2026-12-02: rot, 89 statt 95 dp |
+| T65.3 | 360 dp, 200 % | neuer Tauchgang | Titel ganz lesbar | ✅ 2026-12-02: rot, abgeschnitten |
+| T65.4 | ein bzw. zwei Tauchgänge | Logbuch | „Tauchgang“ bzw. „Tauchgänge“ | ✅ 2026-12-02: rot, „1 Tauchgänge“ (zwei: Absicherung, grün) |
+| T65.5 | 360 dp, 200 % | Logbuch | beide Kacheln gleich hoch | ✅ 2026-12-02: rot, bis 44 dp Unterschied |
+
+Test: `test/features/phone_test_findings_test.dart`.
