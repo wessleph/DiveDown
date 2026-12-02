@@ -310,6 +310,12 @@ abstract class AppLocalizations {
   /// **'Wiederherstellen'**
   String get restoreAction;
 
+  /// No description provided for @restoreRunning.
+  ///
+  /// In de, this message translates to:
+  /// **'Logbuch wird wiederhergestellt …'**
+  String get restoreRunning;
+
   /// No description provided for @restoreDone.
   ///
   /// In de, this message translates to:

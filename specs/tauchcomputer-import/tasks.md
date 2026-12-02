@@ -1418,3 +1418,7 @@ Nach „Wiederherstellen“ passiert bis zum Ergebnis nichts Sichtbares, und die
 | T57.5 | unerwarteter Fehler | Ergebnis | Dialog weg, „Wiederherstellen fehlgeschlagen …“, App startet neu | ✅ 2026-12-02: rot |
 
 Tests: `test/features/settings/backup_test.dart`.
+
+**Umgesetzt (2026-12-02), T57.1–T57.5:**
+- [x] `_restoreLocked` (`backup_flows.dart`): nicht schließbarer Dialog, 300 ms Zeit zum Einblenden, dann die Arbeit; der Dialog verschwindet immer, ein unerwarteter Fehler gilt als `RestoreFailed`. Neuer Text `restoreRunning` → T57.1–T57.5 grün.
+- Gesamt: `flutter test` 777/777, `flutter analyze` ohne Befund, Format sauber. Nicht am Gerät geprüft. Offen: Review (Phase 60). Damit ist W13.7 erledigt.

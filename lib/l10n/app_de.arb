@@ -56,6 +56,7 @@
   },
   "restoreReplaceInfo": "Dein aktuelles Logbuch wird ersetzt. Vorher wird automatisch eine Kopie angelegt.",
   "restoreAction": "Wiederherstellen",
+  "restoreRunning": "Logbuch wird wiederhergestellt …",
   "restoreDone": "Wiederhergestellt",
   "restoreInvalid": "Diese Datei ist keine gültige DiveDown-Sicherung.",
   "restoreCorrupt": "Die Sicherung ist beschädigt und kann nicht verwendet werden.",

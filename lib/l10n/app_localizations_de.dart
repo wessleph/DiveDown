@@ -142,6 +142,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get restoreAction => 'Wiederherstellen';
 
   @override
+  String get restoreRunning => 'Logbuch wird wiederhergestellt …';
+
+  @override
   String get restoreDone => 'Wiederhergestellt';
 
   @override

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -71,6 +73,48 @@ Future<void> showCreateBackup(BuildContext context, WidgetRef ref) async {
         .read(diagnosticLogProvider)
         .log(backupLogCategory, LogLevel.error, 'backup failed: $e');
     messenger.showSnackBar(SnackBar(content: Text(l10n.backupFailed)));
+  }
+}
+
+/// Runs [restore] behind a dialog that cannot be closed: the database is
+/// shut meanwhile (T57). The dialog always goes away again; an unexpected
+/// error counts as a failed restore.
+Future<RestoreResult> _restoreLocked(
+  NavigatorState navigator,
+  BuildContext context,
+  Future<RestoreResult> Function() restore,
+) async {
+  final route = DialogRoute<void>(
+    context: context,
+    barrierDismissible: false,
+    builder: (context) => PopScope(
+      canPop: false,
+      child: AlertDialog(
+        content: Row(
+          children: [
+            const CircularProgressIndicator(),
+            const SizedBox(width: 20),
+            Expanded(
+              child: Semantics(
+                container: true,
+                liveRegion: true,
+                child: Text(AppLocalizations.of(context).restoreRunning),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+  unawaited(navigator.push(route));
+  try {
+    // Reading the file blocks the app, so let the dialog fade in first.
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+    return await restore();
+  } on Object catch (error) {
+    return RestoreFailed(error);
+  } finally {
+    if (navigator.mounted && route.isActive) navigator.removeRoute(route);
   }
 }
 
@@ -167,7 +211,11 @@ Future<void> runRestore(BuildContext context, WidgetRef ref) async {
   // Read before the database closes: afterwards the page may be gone.
   final restart = ref.read(restartAppProvider);
   final log = ref.read(diagnosticLogProvider);
-  final result = await actions.restore(file.bytes);
+  final result = await _restoreLocked(
+    Navigator.of(context, rootNavigator: true),
+    context,
+    () => actions.restore(file.bytes),
+  );
   await log.log(
     backupLogCategory,
     LogLevel.info,
