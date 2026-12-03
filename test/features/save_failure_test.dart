@@ -242,29 +242,32 @@ void main() {
     );
   });
 
-  testWidgets('T46.13 Willkommen: after a failed step no second diver', (
-    tester,
-  ) async {
-    final db = await _db(diver: false);
-    final settings = _FailingOnce(db);
-    await pumpTestApp(
-      tester,
-      db: db,
-      overrides: [appSettingsProvider.overrideWithValue(settings)],
-    );
-    await tester.enterText(find.byType(TextField), 'Lena');
-    await tester.pump();
-    await tester.tap(find.text('Los geht’s'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, 'OK'));
-    await tester.pumpAndSettle();
+  testWidgets(
+    'T46.13, T69.19 Willkommen: after a failed step no second diver',
+    (tester) async {
+      final db = await _db(diver: false);
+      final settings = _FailingOnce(db);
+      await pumpTestApp(
+        tester,
+        db: db,
+        overrides: [appSettingsProvider.overrideWithValue(settings)],
+      );
+      await tester.enterText(find.byType(TextField), 'Lena');
+      await tester.pump();
+      await tester.tap(find.text('Los geht’s'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'OK'));
+      await tester.pumpAndSettle();
+      // T69.19: no tour before the diver is saved.
+      expect(currentLocation(tester), WelcomeScreen.path);
 
-    await tester.tap(find.text('Los geht’s'));
-    await tester.pumpAndSettle();
+      await tester.tap(find.text('Los geht’s'));
+      await tester.pumpAndSettle();
 
-    expect(currentLocation(tester), isNot(WelcomeScreen.path));
-    expect(await DriftDiverRepository(db).list(), hasLength(1));
-  });
+      expect(currentLocation(tester), '/tour');
+      expect(await DriftDiverRepository(db).list(), hasLength(1));
+    },
+  );
 
   testWidgets('T46.9 Import-Vorschau: nothing saved, the page can be left', (
     tester,

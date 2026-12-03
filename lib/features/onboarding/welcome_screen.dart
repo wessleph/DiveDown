@@ -5,8 +5,8 @@ import 'package:go_router/go_router.dart';
 import '../../app/providers.dart';
 import '../../domain/dive/diver.dart';
 import '../../l10n/app_localizations.dart';
-import '../logbook/logbook_screen.dart';
 import '../common/save_failed_dialog.dart';
+import 'tour_screen.dart';
 
 /// Erster Start: Taucher anlegen (ui-spec §5.1).
 /// Colour and units follow with the settings screen.
@@ -50,7 +50,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
       return;
     }
     ref.invalidate(activeDiverProvider);
-    if (mounted) context.go(LogbookScreen.path);
+    if (mounted) context.go(TourScreen.path);
   }
 
   @override

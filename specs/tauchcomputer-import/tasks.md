@@ -1618,3 +1618,70 @@ Tests: `test/data/backup/logbook_backup_test.dart`, `test/features/import/import
 - Gegenprobe: sechs Änderungen am Code, jede von einem Test gefunden, auch T68.3. `flutter test` 885/885, `flutter analyze` ohne Befund, Format sauber. Offen: Review (Phase 60), am Handy prüfen.
 - 2026-12-02, Review T68 (`review.md`): nichts Kritisches oder Wichtiges. N1 geschlossen: T68.13 (drei verschiedene beschädigte Logbücher bleiben alle erhalten), Absicherung, grün, Gegenprobe schlägt an. `flutter test` 886/886. Zurückgestellt: N2 bis N7 und die Beschreibung der Kopien in security.md O1. Offen: am Handy prüfen.
 - 2026-12-02: CI für `c129739` grün. Build 238 am S25 als Update installiert, Logbuch erhalten (1 Tauchgang). Handytest durch den Nutzer: „hat geklappt“, ohne Einzelangaben; die Sicherungs-Erinnerung ließ sich nach frischer Sicherung nicht sehen. Build 238 zu TestFlight hochgeladen (Lauf 46968355485), am iPhone noch nicht geprüft.
+
+## T69: Rundgang bei der ersten Nutzung (ui-spec §5.17)
+
+Status: **Entwurf und Testfälle abgenommen am 2026-12-03.** Wunsch des Nutzers: ein Tutorial, das bei der ersten Nutzung einmal alle Funktionen vorstellt. Für ein Update nach Version 1.0.
+
+Entscheidungen des Nutzers (2026-12-03): Seiten zum Durchwischen · nach dem Anlegen des Tauchers · überspringbar und später in den Einstellungen wieder zu sehen · nach einem Update erscheint nichts von selbst. Verworfen: Hinweise an den echten Knöpfen (beim ersten Start gibt es noch kein Profil, schwierig bei 200 % Schrift und TalkBack), beides zusammen (doppelte Arbeit).
+
+| Test | Gegeben | Wenn | Dann | Rot gesehen |
+|---|---|---|---|---|
+| T69.1 | kein Taucher | Name, „Los geht’s“ | Rundgang Seite 1, ohne Tab-Leiste; Taucher gespeichert; Tastatur zu | ✅ 2026-12-03: rot, Logbuch statt Rundgang |
+| T69.2 | Rundgang nach „Los geht’s“ | sechsmal den Knopf unten tippen | alle 6 Titel und Punkte in der richtigen Reihenfolge, dann das leere Logbuch | ✅ 2026-12-03: rot, Logbuch statt Rundgang |
+| T69.3 | dito, Seiten 1 bis 5 | „Überspringen“ | Logbuch; auf Seite 6 gibt es den Knopf nicht | ✅ 2026-12-03: rot, Logbuch statt Rundgang |
+| T69.4 | dito | wischen, „Zurück“ | eine Seite vor bzw. zurück, „2 von 6“ stimmt; auf Seite 1 kein „Zurück“ | ✅ 2026-12-03: rot, Logbuch statt Rundgang |
+| T69.5 | dito | Zurück-Taste von Android | Seite 3 → Seite 2; Seite 1 → Logbuch, die App bleibt offen | ✅ 2026-12-03: rot, Logbuch statt Rundgang |
+| T69.6 | Rundgang auf Seite 2 beendet (Überspringen bzw. App neu gestartet) | App starten | Logbuch, kein Rundgang | ✅ 2026-12-03: rot, Logbuch statt Rundgang |
+| T69.7 | Taucher und Tauchgänge da (Update, Wiederherstellen) | App starten | Logbuch, kein Rundgang | Absicherung, grün |
+| T69.8 | Einstellungen | „Rundgang ansehen“ unter HILFE | Seite 1 mit „Schließen“ | ✅ 2026-12-03: rot, „Rundgang ansehen“ fehlt |
+| T69.9 | dito | „Schließen“, Zurück-Taste auf Seite 1, „Fertig“ | jedes Mal zurück in den Einstellungen; Name und Tauchgänge unverändert | ✅ 2026-12-03: rot, „Rundgang ansehen“ fehlt |
+| T69.10 | Android; iPhone mit iOS 17; iPhone mit älterem iOS; Apple Health nicht verfügbar | Seite 1 | Punkt „Apple Health“: nein; ja; ja; nein | ✅ 2026-12-03: rot, Logbuch statt Rundgang |
+| T69.11 | 320 × 568 dp bei 200 % Schrift; 360 dp bei 200 % wie Android 14+; 640 × 320 dp | alle 6 Seiten, beide Einstiege | kein Überlauf, nichts abgeschnitten, jeder Punkt durch Scrollen erreichbar, Knopf unten sichtbar | ✅ 2026-12-03: rot, kein Rundgang bzw. „Rundgang ansehen“ fehlt |
+| T69.12 | dito | messen | Knöpfe mindestens 48 dp, „Weiter“ 56 dp, Abstand mindestens 8 dp | ✅ 2026-12-03: rot, Logbuch statt Rundgang |
+| T69.13 | Vorlesen an | blättern | nur die sichtbare Seite; „Seite 2 von 6“ angesagt; Titel ist Überschrift; jeder Punkt ein Element; Schmuck-Icons stumm | ✅ 2026-12-03: rot, Logbuch statt Rundgang |
+| T69.14 | Texte in `app_de.arb` | vergleichen | jeder Knopfname in ‚…‘ ist der Text eines echten Knopfes | ✅ 2026-12-03: rot, keine Texte des Rundgangs |
+| T69.15 | „Bewegung reduzieren“ | „Weiter“ | die nächste Seite steht sofort da | ✅ 2026-12-03: rot, Logbuch statt Rundgang |
+| T69.16 | Rundgang nach „Los geht’s“ | FIT-Datei wird geteilt | FIT-Vorschau; danach kein Rundgang mehr | ✅ 2026-12-03: rot, Logbuch statt Rundgang |
+| T69.17 | Seite 3 ganz nach unten gescrollt | „Weiter“ | Seite 4 beginnt oben | ✅ 2026-12-03: rot, Logbuch statt Rundgang |
+| T69.18 | Rundgang | zweimal schnell „Los geht’s“, „Weiter“, „Fertig“ | ein Taucher, ein Rundgang, kein Fehler | ✅ 2026-12-03: rot, Logbuch statt Rundgang (aus den Einstellungen: „Rundgang ansehen“ fehlt) |
+| T69.19 | Speichern bei „Los geht’s“ scheitert | Dialog schließen | „Willkommen“, kein Rundgang; der nächste Versuch führt in den Rundgang | ✅ 2026-12-03: rot, Logbuch statt Rundgang |
+| T69.21 | Datenbank antwortet langsam | „Los geht’s“ | Rundgang folgt trotzdem | aus der Gegenprobe, 2026-12-03; Gegenprobe schlägt an |
+| T69.20 | hell und dunkel | Farben prüfen | Text mindestens 4,5 : 1, Icons mindestens 3 : 1 | ✅ 2026-12-03: rot, Logbuch statt Rundgang |
+
+**Geplant:**
+- Neu: `lib/features/onboarding/tour_screen.dart` (Seite), Texte in `lib/l10n/app_de.arb`. Geändert: `lib/app/router.dart` (Route `/tour`; „Willkommen“ führt in den Rundgang, sobald der Taucher da ist), `welcome_screen.dart`, `settings_screen.dart`. Nichts an der Datenbank, keine neuen Pakete.
+- Tests: `test/features/onboarding/tour_test.dart` (neu), `test/features/save_failure_test.dart` (T69.19).
+- Ein bestehender Test muss sich ändern: T15.21 erwartet nach „Los geht’s“ das Logbuch und erwartet künftig den Rundgang. Alle anderen Tests und die App-Store-Screenshots legen den Taucher direkt an und sehen den Rundgang nicht.
+- Rot gesehen (2026-12-03): `flutter test` 885 grün, 38 rot (zuerst falsch als 879 gemeldet). Alle 38 gehören zu T69, darunter die geänderten T15.21 und T46.13/T69.19; die übrigen Tests sind grün. Gründe: 31 × Logbuch statt `/tour`, 6 × „Rundgang ansehen“ fehlt, 1 × keine Texte. Die meisten Tests scheitern schon am ersten Schritt; ihre übrigen Prüfungen werden nach der Umsetzung mit einer Gegenprobe geprüft (Code absichtlich falsch machen, Test muss anschlagen).
+- Nachweis: `flutter test test/features/onboarding test/features/save_failure_test.dart`, danach alle Tests, `flutter analyze`, `dart format`.
+- Danach: Review durch einen frischen Agenten. Am Handy prüfen: S25 mit TalkBack und 200 % Schrift, ein iPhone mit VoiceOver.
+
+**Umgesetzt (2026-12-03), T69.1–T69.21:**
+- [x] `lib/features/onboarding/tour_screen.dart`, Texte, Route `/tour`, „Rundgang ansehen“ unter HILFE → T69.1–T69.21 grün. Text für Apples Prüfer in `app-store-eintrag.md` §5 geändert.
+- An den abgenommenen Tests geändert: Der Ort der Seite wird anders gelesen (bei „Rundgang ansehen“ bleibt die Adresse die der Einstellungen), „Fertig“ zweimal wird direkt ausgelöst, T69.21 ist neu. T23.12: Testseite 1700 statt 1600 px hoch, weil die Einstellungen eine Zeile länger sind.
+- Gegenprobe: 23 Änderungen am Code, jede von einem Test gefunden (drei erst nach dem Nachschärfen von T69.18, T69.21 und einer genaueren Änderung für T69.17).
+- Review 2026-12-03 (`review.md`): nichts Kritisches, zwei wichtige Befunde → T70. Offen: am Handy prüfen (S25 mit TalkBack und 200 % Schrift, iPhone mit VoiceOver).
+
+**Text für Apples Prüfer** (`docs/entwickler/app-store-eintrag.md` §5, wird mit der Umsetzung geändert). Neu: „How to test without a dive computer: on first start enter any name and tap "Los geht’s". A short tour of six pages follows; tap "Überspringen" (skip) at the top right. In the logbook tap the button "Manuell eintragen" (manual entry) to log a dive (the app is in German only).“ Der Rest bleibt. Auch die Zeile „Vor dem Einreichen die Wege … prüfen“ nennt dann „Überspringen“.
+
+## T70: Befunde aus dem Review T69 (`review.md`, 2026-12-03)
+
+Status: Tests und Korrektur abgenommen am 2026-12-03. `flutter test`: 931 grün, 14 rot (nur T70.1 und T70.2).
+
+| Test | Gegeben | Wenn | Dann | Rot gesehen |
+|---|---|---|---|---|
+| T70.1 | Rundgang Seite 1 bzw. 5, auch mit „Bewegung reduzieren“ | „Weiter“ zweimal im Abstand von 120, 200, 300 ms | genau eine Seite weiter, Seite 6 bleibt stehen; ein späterer Tipp zählt wieder | ✅ 2026-12-03: rot, von Seite 5 im Logbuch, von Seite 1 auf Seite 3 |
+| T70.2 | Seite 2, auch aus den Einstellungen | Zurück-Taste zweimal im Abstand von 120, 200 (Einstellungen: 250) ms | Seite 1 | ✅ 2026-12-03: rot, im Logbuch |
+| T70.3 | aus den Einstellungen, Seite 3 | Zurück-Taste | Seite 2 | Absicherung, grün |
+| T70.4 | dito, iPhone | Wischen vom Rand auf Seite 2, dann auf Seite 1 | Seite 1, dann Einstellungen | Absicherung, grün |
+| T70.5 | dito, Seiten 2 bis 5 | „Schließen“ | Einstellungen | Absicherung, grün |
+| T70.6 | 1200 × 800 dp, Notch | messen | Text höchstens 560 dp breit, Knöpfe frei | Absicherung, grün |
+
+Geplant: Während eine Seite wechselt (400 ms statt 250), werden „Weiter“, „Fertig“, „Zurück“ und die Zurück-Taste nicht angenommen; mit „Bewegung reduzieren“ ebenso 400 ms lang. Wischen, „Überspringen“ und „Schließen“ gehen immer.
+
+Nicht in T70: N2 bis N6.
+
+**Umgesetzt (2026-12-03), T70.1–T70.6:**
+- [x] Sperre von 400 ms beim Blättern (`tour_screen.dart`) → T70.1, T70.2 grün. T70.2 aus den Einstellungen kam bei der Umsetzung dazu (vorher rot: Einstellungen statt Seite 1).
+- Gegenprobe: acht Änderungen am Code, jede von einem Test gefunden. `flutter test` 946/946, `flutter analyze` ohne Befund, Format sauber. Offen: am Handy prüfen (wie T69).

@@ -1,6 +1,7 @@
 # UI-Spezifikation: DiveDown 1.0
 
 > Phase 30 · Stand: 2026-11-22 · Status: **abgenommen (2026-11-18)**, Mockups: https://claude.ai/artifact/7LP8HdXzTK33X75euzkU9X
+> **Änderung 2026-12-03 (abgenommen 2026-12-03):** Rundgang bei der ersten Nutzung (§5.17, Verweise in §2, §5.1, §5.11), T69.
 > **Änderung 2026-11-22c (abgenommen 2026-11-22):** Sichern/Wiederherstellen für einen Taucher, Texte ergänzt (§5.2, §5.12).
 > **Änderung 2026-11-22b (abgenommen 2026-11-22):** ein Taucher pro App, Einstellungen neu (§2, §5.2, §5.5, §5.9, §5.11).
 > **Änderung 2026-11-22 (abgenommen 2026-11-22):** neuer Stil „Riff“ nach dem Rundgang am Handy (§1, §5.2, §5.3, §6). Entwurf: https://claude.ai/artifact/GUDfte5Mocx1SPnTG478RQ
@@ -48,7 +49,7 @@ Gewählt aus zwei Entwürfen („Tiefsee“ dunkel, „Riff“ hell) am 2026-11-
 ## 2. Navigation
 
 ```
-Start (erste Nutzung) → Taucher anlegen
+Start (erste Nutzung) → Taucher anlegen → Rundgang (§5.17)
                          │
 ┌────────────────────────▼─────────────────────────────┐
 │  Untere Navigationsleiste                             │
@@ -82,7 +83,7 @@ Gespeichert wird immer in SI (ADR 0004). Formatierung zentral (`UnitFormatter`),
 ## 5. Bildschirme
 
 ### 5.1 Erster Start: Taucher anlegen
-**Ablauf:** Begrüßung → Name (Pflicht) → optional Farbe/Avatar-Initialen → Einheiten (metrisch/imperial) → fertig → leeres Logbuch.
+**Ablauf:** Begrüßung → Name (Pflicht) → optional Farbe/Avatar-Initialen → Einheiten (metrisch/imperial) → fertig → **Rundgang** (§5.17, T69) → leeres Logbuch.
 - Texte: Titel „Willkommen bei DiveDown“ · „Wer taucht? Den Namen kannst du später in den Einstellungen ändern.“ *(geändert 2026-11-27, T38: ein Taucher pro App)* · Feld „Name“ · Knopf **„Los geht’s“**
 - Hinweis klein: „Alle Daten bleiben auf diesem Gerät.“
 - Zustände: Name leer → Knopf deaktiviert, mit Hinweis „Bitte gib einen Namen ein.“
@@ -242,7 +243,7 @@ Gruppen als Abschnitte mit kleiner Überschrift in Großbuchstaben (Stil „Riff
 4. **Darstellung:** „System“ / „Hell“ / „Dunkel“ als Segmentknopf, sofort wirksam und gemerkt.
    **Einheiten** entfallen in v1.0, es gilt metrisch (Entscheidung 2026-11-22, §3 bleibt für später).
 5. **Daten:** „Logbuch sichern“, „Logbuch wiederherstellen“ (§5.12) – erscheinen mit T11.
-6. **Hilfe:** **„Fehler melden“** und **„Verbesserung vorschlagen“** (§5.14, ab 2026-11-24), „Diagnose-Logs teilen“ (§5.13) – erscheint mit T10.
+6. **Hilfe:** **„Rundgang ansehen“** (§5.17, erste Zeile, T69), **„Fehler melden“** und **„Verbesserung vorschlagen“** (§5.14, ab 2026-11-24), „Diagnose-Logs teilen“ (§5.13) – erscheint mit T10.
 7. **Über DiveDown:** „Version 1.0.0 (Build 42)“ · „libdivecomputer 0.9.0“ · „Lizenz: GPL-3.0-or-later“ · „Open-Source-Lizenzen“ (Lizenzseite, mit ODbL-Hinweis und Manrope-Lizenz) · „Datenschutzerklärung“ und „Quellcode“ öffnen den Browser (`url_launcher`; die App selbst braucht dafür kein Internet-Recht): https://wessleph.github.io/DiveDown/datenschutz/ und https://github.com/wessleph/DiveDown
 
 ### 5.12 Logbuch sichern / wiederherstellen
@@ -329,6 +330,50 @@ Aufteilung: Die Vorschau bekommt mindestens 55 % der Höhe (wenigstens 200 dp), 
 | zurück aus dem Teilen-Menü | Seite bleibt offen (man weiß nicht, ob geteilt wurde) |
 
 **Barrierefreiheit:** Die Vorschau wird vorgelesen als „Vorschau: Tauchangaben auf Foto“ bzw. „… auf farbiger Fläche“; die Karte als „Tauchangaben, Position unten, Größe 100 %“. Regler lesen ihren Wert vor („Deckkraft 60 Prozent“). Ziehen und Zusammenziehen sind nie der einzige Weg (Knöpfe und Regler).
+
+### 5.17 Rundgang *(neu, abgenommen 2026-12-03, T69)*
+Ein paar Seiten zum Durchwischen stellen einmal alle Funktionen vor. In der App heißt das **„Rundgang“**.
+
+**Entscheidungen (2026-12-03):** Seiten statt Hinweisen an den Knöpfen · nach dem Anlegen des Tauchers · überspringbar · später in den Einstellungen wieder zu sehen · nach einem Update erscheint nichts von selbst.
+
+**Zwei Einstiege:**
+| | Erste Nutzung | Einstellungen |
+|---|---|---|
+| Weg | „Los geht’s“ (§5.1) → Rundgang | HILFE → **„Rundgang ansehen“** → Rundgang |
+| Knopf oben rechts (Seiten 1–5) | **„Überspringen“** | **„Schließen“** |
+| Ende | leeres Logbuch | zurück zu den Einstellungen |
+
+**„Einmal“:** Der Rundgang startet nur durch „Los geht’s“. Dafür wird **nichts gespeichert**. Wird die App mitten im Rundgang beendet, öffnet sie beim nächsten Mal das Logbuch. Ebenso nach einem Update oder nach „Logbuch wiederherstellen“.
+
+**Aufbau jeder Seite** (ohne Tab-Leiste, Stil „Riff“):
+1. Oben links **„Zurück“** (Pfeil, ab Seite 2), oben rechts „Überspringen“ bzw. „Schließen“ (auf Seite 6 keiner von beiden).
+2. Mitte, scrollbar: großes Icon auf einer Fläche in `surfaceTint` (nur Schmuck, nicht vorgelesen), Titel, darunter Punkte mit Icon, fettem Stichwort und ein bis zwei kurzen Sätzen. Höchstens 560 dp breit.
+3. Unten, immer sichtbar: **„1 von 6“** und der Knopf **„Weiter“** (56 dp), auf Seite 6 **„Fertig“**.
+
+Blättern geht durch Wischen oder mit „Weiter“ und „Zurück“. Die Zurück-Taste von Android blättert eine Seite zurück; auf Seite 1 wirkt sie wie „Überspringen“ bzw. „Schließen“. Die Tastatur von „Willkommen“ ist zu.
+
+**Texte:**
+| Seite | Titel | Punkte |
+|---|---|---|
+| 1 | **Tauchgänge eintragen** | **Von Hand:** „Tippe im Logbuch auf ‚Manuell eintragen‘.“ · **Tauchcomputer:** „Tippe unten auf ‚Importieren‘ und übertrage deine Tauchgänge per Bluetooth.“ · **FIT-Datei:** „Importiere Dateien aus der Suunto-App oder von Garmin.“ · **Apple Health** (nur iPhone): „Importiere Tauchgänge deiner Apple Watch. Benötigt iOS 17 oder neuer.“ |
+| 2 | **Logbuch und Statistik** | **Logbuch:** „Hier stehen alle deine Tauchgänge, der neueste oben. Tippe auf einen Tauchgang, um alle Angaben zu sehen.“ · **Statistik:** „Sobald du Tauchgänge hast, stehen oben im Logbuch zwei Kacheln. Tippe darauf, um Rekorde, Jahre und Tauchplätze zu sehen.“ |
+| 3 | **Dein Tauchprofil** | „Bei Tauchgängen mit aufgezeichneten Messwerten kannst du mehr sehen:“ **Werte:** „Tippe auf die Kurve, um Tiefe und andere Werte zu diesem Zeitpunkt zu sehen.“ · **Ebenen:** „Blende Temperatur, Flaschendruck, Luftverbrauch oder Puls ein, wenn es diese Werte gibt.“ · **Vollbild:** „Tippe auf ‚Vollbild‘. Mit zwei Fingern vergrößerst du die Kurve.“ · klein: „Alle Werte sind nur zur Anzeige.“ |
+| 4 | **Tauchgang teilen** | **Bild erstellen:** „Öffne einen Tauchgang und tippe oben auf das Teilen-Symbol.“ · **Eigenes Foto:** „Wähle ein Foto als Hintergrund und schiebe die Karte mit den Tauchangaben an die richtige Stelle.“ · **Teilen:** „Du entscheidest, mit welcher App du das Bild verschickst.“ |
+| 5 | **Deine Ausrüstung** | **Anlegen:** „Trage deine Ausrüstung in den Einstellungen ein.“ · **Standard:** „Teile mit ‚Standard‘ kommen automatisch in neue Tauchgänge.“ · **Blei:** „Trage dein Blei beim Tauchgang ein. Beim nächsten Mal am selben Platz siehst du, wie viel es war.“ |
+| 6 | **Sichern und Hilfe** | **Sichern:** „Deine Daten liegen nur auf diesem Gerät. Tippe in den Einstellungen regelmäßig auf ‚Logbuch sichern‘.“ · **Wiederherstellen:** „Mit ‚Logbuch wiederherstellen‘ holst du eine Sicherung zurück, auch auf einem neuen Handy.“ · **Hilfe:** „In den Einstellungen unter HILFE kannst du einen Fehler melden, eine Verbesserung vorschlagen oder diesen Rundgang noch einmal ansehen.“ |
+
+**Zustände:**
+| Zustand | Darstellung |
+|---|---|
+| leer, ladend, Fehler, offline | entfallen: feste Texte, kein Netz, keine Datenbank |
+| Apple Health | Punkt nur auf dem iPhone und nur, wenn der Import (§5.5) die Kachel zeigt, also auch unter iOS 15 und 16. Bis das bekannt ist, fehlt der Punkt |
+| Datei „Teilen → DiveDown“ während des Rundgangs | wie bisher die FIT-Vorschau; der Rundgang ist beendet |
+| Speichern bei „Los geht’s“ scheitert | wie bisher Dialog auf „Willkommen“, kein Rundgang |
+| doppelt auf „Los geht’s“, „Weiter“, „Zurück“ oder „Fertig“ getippt (auch Zurück-Taste) | keine doppelte Seite, kein Fehler. Nach dem Blättern zählt 400 ms lang kein weiterer Tipp darauf; „Überspringen“, „Schließen“ und Wischen gehen immer *(T70)* |
+
+**Barrierefreiheit und Platz:** bis 200 % Schrift und ab 320 dp kein Überlauf, nichts abgeschnitten; der Text scrollt, „Weiter“ bleibt sichtbar. Jede Seite beginnt oben. Knöpfe mindestens 48 dp groß, 8 dp Abstand. Nur die sichtbare Seite wird vorgelesen; beim Blättern wird „Seite 2 von 6“ angesagt. Der Titel ist als Überschrift markiert, jeder Punkt wird als ein Element vorgelesen. Mit „Bewegung reduzieren“ wechselt „Weiter“ ohne Animation. Hell und dunkel mit den Farben aus §1. Quer und Tablet sind nicht eigens gestaltet, laufen aber nicht über.
+
+Namen von Knöpfen im Text stimmen mit den echten Knöpfen überein (T69.14). Neue Pakete, Rechte oder gespeicherte Daten braucht der Rundgang nicht; `design.md`, `security.md` und die Datenschutzerklärung bleiben deshalb unverändert.
 
 ## 6. Profil-Diagramm
 - **X-Achse:** Zeit (min). **Y-Achse:** Tiefe, **nach unten wachsend** (0 m oben), Gitter alle 10 m (bis 15 m max. Tiefe alle 5 m), Beschriftung in `onSurfaceMuted`.

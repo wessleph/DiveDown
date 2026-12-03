@@ -333,6 +333,184 @@ class AppLocalizationsDe extends AppLocalizations {
   String get welcomeLocalOnly => 'Alle Daten bleiben auf diesem Gerät.';
 
   @override
+  String get tourEntry => 'Rundgang ansehen';
+
+  @override
+  String get tourBack => 'Zurück';
+
+  @override
+  String get tourNext => 'Weiter';
+
+  @override
+  String get tourDone => 'Fertig';
+
+  @override
+  String get tourSkip => 'Überspringen';
+
+  @override
+  String get tourClose => 'Schließen';
+
+  @override
+  String tourPage(int page, int count) {
+    return '$page von $count';
+  }
+
+  @override
+  String tourPageSpoken(int page, int count) {
+    return 'Seite $page von $count';
+  }
+
+  @override
+  String get tourAddTitle => 'Tauchgänge eintragen';
+
+  @override
+  String get tourAddManual => 'Von Hand';
+
+  @override
+  String get tourAddManualText => 'Tippe im Logbuch auf ‚Manuell eintragen‘.';
+
+  @override
+  String get tourAddComputer => 'Tauchcomputer';
+
+  @override
+  String get tourAddComputerText =>
+      'Tippe unten auf ‚Importieren‘ und übertrage deine Tauchgänge per Bluetooth.';
+
+  @override
+  String get tourAddFit => 'FIT-Datei';
+
+  @override
+  String get tourAddFitText =>
+      'Importiere Dateien aus der Suunto-App oder von Garmin.';
+
+  @override
+  String get tourAddHealth => 'Apple Health';
+
+  @override
+  String get tourAddHealthText =>
+      'Importiere Tauchgänge deiner Apple Watch. Benötigt iOS 17 oder neuer.';
+
+  @override
+  String get tourLogbookTitle => 'Logbuch und Statistik';
+
+  @override
+  String get tourLogbookList => 'Logbuch';
+
+  @override
+  String get tourLogbookListText =>
+      'Hier stehen alle deine Tauchgänge, der neueste oben. Tippe auf einen Tauchgang, um alle Angaben zu sehen.';
+
+  @override
+  String get tourLogbookStats => 'Statistik';
+
+  @override
+  String get tourLogbookStatsText =>
+      'Sobald du Tauchgänge hast, stehen oben im Logbuch zwei Kacheln. Tippe darauf, um Rekorde, Jahre und Tauchplätze zu sehen.';
+
+  @override
+  String get tourProfileTitle => 'Dein Tauchprofil';
+
+  @override
+  String get tourProfileIntro =>
+      'Bei Tauchgängen mit aufgezeichneten Messwerten kannst du mehr sehen:';
+
+  @override
+  String get tourProfileValues => 'Werte';
+
+  @override
+  String get tourProfileValuesText =>
+      'Tippe auf die Kurve, um Tiefe und andere Werte zu diesem Zeitpunkt zu sehen.';
+
+  @override
+  String get tourProfileLayers => 'Ebenen';
+
+  @override
+  String get tourProfileLayersText =>
+      'Blende Temperatur, Flaschendruck, Luftverbrauch oder Puls ein, wenn es diese Werte gibt.';
+
+  @override
+  String get tourProfileFullscreen => 'Vollbild';
+
+  @override
+  String get tourProfileFullscreenText =>
+      'Tippe auf ‚Vollbild‘. Mit zwei Fingern vergrößerst du die Kurve.';
+
+  @override
+  String get tourProfileNote => 'Alle Werte sind nur zur Anzeige.';
+
+  @override
+  String get tourShareTitle => 'Tauchgang teilen';
+
+  @override
+  String get tourShareImage => 'Bild erstellen';
+
+  @override
+  String get tourShareImageText =>
+      'Öffne einen Tauchgang und tippe oben auf das Teilen-Symbol.';
+
+  @override
+  String get tourSharePhoto => 'Eigenes Foto';
+
+  @override
+  String get tourSharePhotoText =>
+      'Wähle ein Foto als Hintergrund und schiebe die Karte mit den Tauchangaben an die richtige Stelle.';
+
+  @override
+  String get tourShareSend => 'Teilen';
+
+  @override
+  String get tourShareSendText =>
+      'Du entscheidest, mit welcher App du das Bild verschickst.';
+
+  @override
+  String get tourGearTitle => 'Deine Ausrüstung';
+
+  @override
+  String get tourGearAdd => 'Anlegen';
+
+  @override
+  String get tourGearAddText =>
+      'Trage deine Ausrüstung in den Einstellungen ein.';
+
+  @override
+  String get tourGearDefault => 'Standard';
+
+  @override
+  String get tourGearDefaultText =>
+      'Teile mit ‚Standard‘ kommen automatisch in neue Tauchgänge.';
+
+  @override
+  String get tourGearWeight => 'Blei';
+
+  @override
+  String get tourGearWeightText =>
+      'Trage dein Blei beim Tauchgang ein. Beim nächsten Mal am selben Platz siehst du, wie viel es war.';
+
+  @override
+  String get tourSafeTitle => 'Sichern und Hilfe';
+
+  @override
+  String get tourSafeBackup => 'Sichern';
+
+  @override
+  String get tourSafeBackupText =>
+      'Deine Daten liegen nur auf diesem Gerät. Tippe in den Einstellungen regelmäßig auf ‚Logbuch sichern‘.';
+
+  @override
+  String get tourSafeRestore => 'Wiederherstellen';
+
+  @override
+  String get tourSafeRestoreText =>
+      'Mit ‚Logbuch wiederherstellen‘ holst du eine Sicherung zurück, auch auf einem neuen Handy.';
+
+  @override
+  String get tourSafeHelp => 'Hilfe';
+
+  @override
+  String get tourSafeHelpText =>
+      'In den Einstellungen unter HILFE kannst du einen Fehler melden, eine Verbesserung vorschlagen oder diesen Rundgang noch einmal ansehen.';
+
+  @override
   String get logbookEmptyTitle => 'Noch keine Tauchgänge';
 
   @override

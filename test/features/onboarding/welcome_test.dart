@@ -51,7 +51,7 @@ void main() {
     expect(_startButton(tester).onPressed, isNull);
   });
 
-  testWidgets('T15.21 „Los geht’s“ creates the diver and opens the logbook', (
+  testWidgets('T15.21 „Los geht’s“ creates the diver and opens the tour', (
     tester,
   ) async {
     final db = newTestDatabase();
@@ -64,8 +64,8 @@ void main() {
     await tester.tap(find.text('Los geht’s'));
     await tester.pumpAndSettle();
 
-    expect(currentLocation(tester), LogbookScreen.path);
-    expect(find.text('Noch keine Tauchgänge'), findsOneWidget);
+    // Since T69 the tour comes before the logbook.
+    expect(currentLocation(tester), '/tour');
     final divers = await DriftDiverRepository(db).list();
     expect(divers.single.name, 'Anna');
     expect(await DriftAppSettings(db).activeDiverId(), divers.single.id);

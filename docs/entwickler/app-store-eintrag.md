@@ -90,7 +90,7 @@ Muss neu geprüft werden, sobald Sync über den NAS kommt (Roadmap 12).
 
 > DiveDown is a free, offline dive log. No account, no server, no tracking.
 >
-> How to test without a dive computer: on first start enter any name and tap "Los geht’s". In the logbook tap the button "Manuell eintragen" (manual entry) to log a dive (the app is in German only). The logbook, dive profile, statistics and "share dive as image" all work with manually entered dives.
+> How to test without a dive computer: on first start enter any name and tap "Los geht’s". A short tour of six pages follows; tap "Überspringen" (skip) at the top right. In the logbook tap the button "Manuell eintragen" (manual entry) to log a dive (the app is in German only). The logbook, dive profile, statistics and "share dive as image" all work with manually entered dives.
 >
 > Bluetooth: used only to download dives from a dive computer (tested with Suunto EON Core). Without a dive computer the app finds no device; this is expected.
 >
@@ -100,7 +100,7 @@ Muss neu geprüft werden, sobald Sync über den NAS kommt (Roadmap 12).
 >
 > Source code (GPL-3.0): https://github.com/wessleph/DiveDown
 
-Vor dem Einreichen die Wege in den Notizen („Los geht’s“, Knopf „Manuell eintragen“ im Logbuch) gegen den aktuellen Build prüfen.
+Vor dem Einreichen die Wege in den Notizen („Los geht’s“, „Überspringen“, Knopf „Manuell eintragen“ im Logbuch) gegen den aktuellen Build prüfen.
 
 ## 6. Einreichen
 1. Screenshots hochladen, Build wählen, Abschnitte 1–5 ausfüllen.

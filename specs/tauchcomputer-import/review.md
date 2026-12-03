@@ -802,3 +802,21 @@ Keine. Außer den bekannten Fällen (heiles Logbuch ersetzt `before-restore.sqli
 
 ### Nicht geprüft
 Echtes Gerät (Android, iOS), Umbenennen dort, Stromausfall, volle Platte, TalkBack/VoiceOver, echte Dauer am Handy.
+
+## Review T69 „Rundgang“ (2026-12-03, frischer Agent)
+
+Nichts Kritisches. Selbst ausgeführt: `flutter analyze` ohne Befund, `flutter test` 924/924, Format sauber, gut 50 eigene Testfälle, 7 Gegenproben (2 gefunden, 5 nicht).
+
+**Wichtig**
+- **W1:** Doppeltippen auf „Weiter“ (Abstand 120 bis 300 ms) überspringt eine Seite. Von Seite 5 beendet es den Rundgang, ohne dass man Seite 6 liest, weil „Weiter“ mitten in der Animation zu „Fertig“ wird. Ebenso die Zurück-Taste zweimal auf Seite 2. Durch Ausführen bestätigt (`tour_screen.dart`). → T70.1, T70.2
+- **W2:** Zurück-Taste und iOS-Wischgeste aus den Einstellungen arbeiten richtig, sind aber kaum getestet. `canPop: false` und `canPop: fromSettings` blieben unentdeckt. → T70.3, T70.4
+
+**Nice-to-have**
+- N1: ungetestet: Höchstbreite 560 dp, Abstand zur Notch, „Schließen“ auf den Seiten 2 bis 5. → T70.5, T70.6
+- N2: Dreht man das Gerät 60 ms nach „Weiter“, bleibt die alte Seite stehen; danach geht alles normal.
+- N3: Eine Datei, die geteilt wird, während „Los geht’s“ noch speichert, zeigt keine Vorschau. Schon vorher so (`router.dart`), sehr selten. FIT aus den Einstellungen heraus ist richtig, aber ungetestet.
+- N4: Nach einem abgebrochenen Wischen bleibt eine Seite gescrollt. Vertretbar.
+- N5: Beim Seitenwechsel bleibt der Fokus von TalkBack/VoiceOver auf „Weiter“. Entspricht der Spec, am Gerät prüfen.
+- N6: §9 verlangt „Luftverbrauch (SAC)“, Rundgang und Chip schreiben „Luftverbrauch“. Nur zur Kenntnis.
+
+Texte gegen den Code geprüft, stimmen. Ein echtes Wiederherstellen auf einem neuen Handy wurde nicht durchgespielt.

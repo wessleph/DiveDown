@@ -9,6 +9,7 @@ import '../../domain/dive/diver.dart';
 import '../../domain/settings/app_settings.dart';
 import '../../l10n/app_localizations.dart';
 import '../logbook/dive_texts.dart';
+import '../onboarding/tour_screen.dart';
 import 'backup_flows.dart';
 import 'diagnostics_screen.dart';
 import 'equipment_edit_screen.dart';
@@ -68,6 +69,12 @@ class SettingsScreen extends ConsumerWidget {
           _Section(l10n.settingsSectionHelp),
           _Group(
             children: [
+              ListTile(
+                leading: const Icon(Icons.explore_outlined),
+                title: Text(l10n.tourEntry),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push(TourScreen.path),
+              ),
               ListTile(
                 leading: const Icon(Icons.report_outlined),
                 title: Text(l10n.feedbackBugEntry),

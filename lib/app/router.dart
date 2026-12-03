@@ -14,6 +14,7 @@ import '../features/logbook/manual_dive_screen.dart';
 import '../features/logbook/profile_fullscreen_screen.dart';
 import '../features/logbook/share_dive_screen.dart';
 import '../features/logbook/statistics_screen.dart';
+import '../features/onboarding/tour_screen.dart';
 import '../features/onboarding/welcome_screen.dart';
 import '../features/settings/diagnostics_screen.dart';
 import '../features/settings/equipment_edit_screen.dart';
@@ -42,12 +43,18 @@ final routerProvider = Provider<GoRouter>((ref) {
       if (!diver.hasValue) return null;
       final welcome = state.matchedLocation == WelcomeScreen.path;
       if (diver.value == null) return welcome ? null : WelcomeScreen.path;
-      return welcome ? LogbookScreen.path : null;
+      // Just created there, so the tour follows (§5.17, T69).
+      return welcome ? TourScreen.path : null;
     },
     routes: [
       GoRoute(
         path: WelcomeScreen.path,
         builder: (context, state) => const WelcomeScreen(),
+      ),
+      GoRoute(
+        path: TourScreen.path,
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const TourScreen(),
       ),
       // Above the tab shell, reachable from settings and error states.
       GoRoute(

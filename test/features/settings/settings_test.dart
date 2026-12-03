@@ -23,7 +23,7 @@ Future<void> _open(
   await pumpTestApp(
     tester,
     db: db,
-    size: const Size(400, 1600),
+    size: const Size(400, 1700),
     location: SettingsScreen.path,
     overrides: [
       appInfoProvider.overrideWith((ref) async => _info),
@@ -327,7 +327,7 @@ void main() {
     expect(find.text('Lizenz: GPL-3.0-or-later'), findsOneWidget);
     expect(find.text('Open-Source-Lizenzen'), findsOneWidget);
 
-    // Since T35 (two feedback rows) the links lie below 1600 px.
+    // Since T35 (two feedback rows) the links lie below the fold.
     await tester.ensureVisible(find.text('Datenschutzerklärung'));
     await tester.tap(find.text('Datenschutzerklärung'));
     await tester.pumpAndSettle();

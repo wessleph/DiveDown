@@ -610,6 +610,318 @@ abstract class AppLocalizations {
   /// **'Alle Daten bleiben auf diesem Gerät.'**
   String get welcomeLocalOnly;
 
+  /// No description provided for @tourEntry.
+  ///
+  /// In de, this message translates to:
+  /// **'Rundgang ansehen'**
+  String get tourEntry;
+
+  /// No description provided for @tourBack.
+  ///
+  /// In de, this message translates to:
+  /// **'Zurück'**
+  String get tourBack;
+
+  /// No description provided for @tourNext.
+  ///
+  /// In de, this message translates to:
+  /// **'Weiter'**
+  String get tourNext;
+
+  /// No description provided for @tourDone.
+  ///
+  /// In de, this message translates to:
+  /// **'Fertig'**
+  String get tourDone;
+
+  /// No description provided for @tourSkip.
+  ///
+  /// In de, this message translates to:
+  /// **'Überspringen'**
+  String get tourSkip;
+
+  /// No description provided for @tourClose.
+  ///
+  /// In de, this message translates to:
+  /// **'Schließen'**
+  String get tourClose;
+
+  /// No description provided for @tourPage.
+  ///
+  /// In de, this message translates to:
+  /// **'{page} von {count}'**
+  String tourPage(int page, int count);
+
+  /// No description provided for @tourPageSpoken.
+  ///
+  /// In de, this message translates to:
+  /// **'Seite {page} von {count}'**
+  String tourPageSpoken(int page, int count);
+
+  /// No description provided for @tourAddTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Tauchgänge eintragen'**
+  String get tourAddTitle;
+
+  /// No description provided for @tourAddManual.
+  ///
+  /// In de, this message translates to:
+  /// **'Von Hand'**
+  String get tourAddManual;
+
+  /// No description provided for @tourAddManualText.
+  ///
+  /// In de, this message translates to:
+  /// **'Tippe im Logbuch auf ‚Manuell eintragen‘.'**
+  String get tourAddManualText;
+
+  /// No description provided for @tourAddComputer.
+  ///
+  /// In de, this message translates to:
+  /// **'Tauchcomputer'**
+  String get tourAddComputer;
+
+  /// No description provided for @tourAddComputerText.
+  ///
+  /// In de, this message translates to:
+  /// **'Tippe unten auf ‚Importieren‘ und übertrage deine Tauchgänge per Bluetooth.'**
+  String get tourAddComputerText;
+
+  /// No description provided for @tourAddFit.
+  ///
+  /// In de, this message translates to:
+  /// **'FIT-Datei'**
+  String get tourAddFit;
+
+  /// No description provided for @tourAddFitText.
+  ///
+  /// In de, this message translates to:
+  /// **'Importiere Dateien aus der Suunto-App oder von Garmin.'**
+  String get tourAddFitText;
+
+  /// No description provided for @tourAddHealth.
+  ///
+  /// In de, this message translates to:
+  /// **'Apple Health'**
+  String get tourAddHealth;
+
+  /// No description provided for @tourAddHealthText.
+  ///
+  /// In de, this message translates to:
+  /// **'Importiere Tauchgänge deiner Apple Watch. Benötigt iOS 17 oder neuer.'**
+  String get tourAddHealthText;
+
+  /// No description provided for @tourLogbookTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Logbuch und Statistik'**
+  String get tourLogbookTitle;
+
+  /// No description provided for @tourLogbookList.
+  ///
+  /// In de, this message translates to:
+  /// **'Logbuch'**
+  String get tourLogbookList;
+
+  /// No description provided for @tourLogbookListText.
+  ///
+  /// In de, this message translates to:
+  /// **'Hier stehen alle deine Tauchgänge, der neueste oben. Tippe auf einen Tauchgang, um alle Angaben zu sehen.'**
+  String get tourLogbookListText;
+
+  /// No description provided for @tourLogbookStats.
+  ///
+  /// In de, this message translates to:
+  /// **'Statistik'**
+  String get tourLogbookStats;
+
+  /// No description provided for @tourLogbookStatsText.
+  ///
+  /// In de, this message translates to:
+  /// **'Sobald du Tauchgänge hast, stehen oben im Logbuch zwei Kacheln. Tippe darauf, um Rekorde, Jahre und Tauchplätze zu sehen.'**
+  String get tourLogbookStatsText;
+
+  /// No description provided for @tourProfileTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Dein Tauchprofil'**
+  String get tourProfileTitle;
+
+  /// No description provided for @tourProfileIntro.
+  ///
+  /// In de, this message translates to:
+  /// **'Bei Tauchgängen mit aufgezeichneten Messwerten kannst du mehr sehen:'**
+  String get tourProfileIntro;
+
+  /// No description provided for @tourProfileValues.
+  ///
+  /// In de, this message translates to:
+  /// **'Werte'**
+  String get tourProfileValues;
+
+  /// No description provided for @tourProfileValuesText.
+  ///
+  /// In de, this message translates to:
+  /// **'Tippe auf die Kurve, um Tiefe und andere Werte zu diesem Zeitpunkt zu sehen.'**
+  String get tourProfileValuesText;
+
+  /// No description provided for @tourProfileLayers.
+  ///
+  /// In de, this message translates to:
+  /// **'Ebenen'**
+  String get tourProfileLayers;
+
+  /// No description provided for @tourProfileLayersText.
+  ///
+  /// In de, this message translates to:
+  /// **'Blende Temperatur, Flaschendruck, Luftverbrauch oder Puls ein, wenn es diese Werte gibt.'**
+  String get tourProfileLayersText;
+
+  /// No description provided for @tourProfileFullscreen.
+  ///
+  /// In de, this message translates to:
+  /// **'Vollbild'**
+  String get tourProfileFullscreen;
+
+  /// No description provided for @tourProfileFullscreenText.
+  ///
+  /// In de, this message translates to:
+  /// **'Tippe auf ‚Vollbild‘. Mit zwei Fingern vergrößerst du die Kurve.'**
+  String get tourProfileFullscreenText;
+
+  /// No description provided for @tourProfileNote.
+  ///
+  /// In de, this message translates to:
+  /// **'Alle Werte sind nur zur Anzeige.'**
+  String get tourProfileNote;
+
+  /// No description provided for @tourShareTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Tauchgang teilen'**
+  String get tourShareTitle;
+
+  /// No description provided for @tourShareImage.
+  ///
+  /// In de, this message translates to:
+  /// **'Bild erstellen'**
+  String get tourShareImage;
+
+  /// No description provided for @tourShareImageText.
+  ///
+  /// In de, this message translates to:
+  /// **'Öffne einen Tauchgang und tippe oben auf das Teilen-Symbol.'**
+  String get tourShareImageText;
+
+  /// No description provided for @tourSharePhoto.
+  ///
+  /// In de, this message translates to:
+  /// **'Eigenes Foto'**
+  String get tourSharePhoto;
+
+  /// No description provided for @tourSharePhotoText.
+  ///
+  /// In de, this message translates to:
+  /// **'Wähle ein Foto als Hintergrund und schiebe die Karte mit den Tauchangaben an die richtige Stelle.'**
+  String get tourSharePhotoText;
+
+  /// No description provided for @tourShareSend.
+  ///
+  /// In de, this message translates to:
+  /// **'Teilen'**
+  String get tourShareSend;
+
+  /// No description provided for @tourShareSendText.
+  ///
+  /// In de, this message translates to:
+  /// **'Du entscheidest, mit welcher App du das Bild verschickst.'**
+  String get tourShareSendText;
+
+  /// No description provided for @tourGearTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Deine Ausrüstung'**
+  String get tourGearTitle;
+
+  /// No description provided for @tourGearAdd.
+  ///
+  /// In de, this message translates to:
+  /// **'Anlegen'**
+  String get tourGearAdd;
+
+  /// No description provided for @tourGearAddText.
+  ///
+  /// In de, this message translates to:
+  /// **'Trage deine Ausrüstung in den Einstellungen ein.'**
+  String get tourGearAddText;
+
+  /// No description provided for @tourGearDefault.
+  ///
+  /// In de, this message translates to:
+  /// **'Standard'**
+  String get tourGearDefault;
+
+  /// No description provided for @tourGearDefaultText.
+  ///
+  /// In de, this message translates to:
+  /// **'Teile mit ‚Standard‘ kommen automatisch in neue Tauchgänge.'**
+  String get tourGearDefaultText;
+
+  /// No description provided for @tourGearWeight.
+  ///
+  /// In de, this message translates to:
+  /// **'Blei'**
+  String get tourGearWeight;
+
+  /// No description provided for @tourGearWeightText.
+  ///
+  /// In de, this message translates to:
+  /// **'Trage dein Blei beim Tauchgang ein. Beim nächsten Mal am selben Platz siehst du, wie viel es war.'**
+  String get tourGearWeightText;
+
+  /// No description provided for @tourSafeTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Sichern und Hilfe'**
+  String get tourSafeTitle;
+
+  /// No description provided for @tourSafeBackup.
+  ///
+  /// In de, this message translates to:
+  /// **'Sichern'**
+  String get tourSafeBackup;
+
+  /// No description provided for @tourSafeBackupText.
+  ///
+  /// In de, this message translates to:
+  /// **'Deine Daten liegen nur auf diesem Gerät. Tippe in den Einstellungen regelmäßig auf ‚Logbuch sichern‘.'**
+  String get tourSafeBackupText;
+
+  /// No description provided for @tourSafeRestore.
+  ///
+  /// In de, this message translates to:
+  /// **'Wiederherstellen'**
+  String get tourSafeRestore;
+
+  /// No description provided for @tourSafeRestoreText.
+  ///
+  /// In de, this message translates to:
+  /// **'Mit ‚Logbuch wiederherstellen‘ holst du eine Sicherung zurück, auch auf einem neuen Handy.'**
+  String get tourSafeRestoreText;
+
+  /// No description provided for @tourSafeHelp.
+  ///
+  /// In de, this message translates to:
+  /// **'Hilfe'**
+  String get tourSafeHelp;
+
+  /// No description provided for @tourSafeHelpText.
+  ///
+  /// In de, this message translates to:
+  /// **'In den Einstellungen unter HILFE kannst du einen Fehler melden, eine Verbesserung vorschlagen oder diesen Rundgang noch einmal ansehen.'**
+  String get tourSafeHelpText;
+
   /// No description provided for @logbookEmptyTitle.
   ///
   /// In de, this message translates to:
