@@ -36,7 +36,6 @@ class ManualDiveScreen extends ConsumerStatefulWidget {
 
 /// Text fields of the form, in screen order (site has no validation).
 const _textFields = [
-  ManualDiveField.number,
   ManualDiveField.duration,
   ManualDiveField.maxDepth,
   ManualDiveField.avgDepth,
@@ -56,7 +55,7 @@ class _ManualDiveScreenState extends ConsumerState<ManualDiveScreen> {
   final _site = TextEditingController();
   final _notes = TextEditingController();
 
-  /// Set once loaded; null while the dive or next number is read.
+  /// Set once loaded; null while the dive is read.
   ManualDiveDraft? _initial;
   Dive? _original;
   late DateTime _start;
@@ -118,14 +117,9 @@ class _ManualDiveScreenState extends ConsumerState<ManualDiveScreen> {
           if (e.deleted) e,
       ];
     } else {
-      final diver = await ref.read(activeDiverProvider.future);
-      final next = await ref
-          .read(diveRepositoryProvider)
-          .nextNumber(diver!.id!);
       final now = clock.now();
       final defaults = await ref.read(equipmentListProvider.future);
       draft = ManualDiveDraft(
-        number: '$next',
         start: DateTime(now.year, now.month, now.day, now.hour, now.minute),
         equipmentIds: {
           for (final e in defaults)
@@ -176,7 +170,6 @@ class _ManualDiveScreenState extends ConsumerState<ManualDiveScreen> {
 
   void _fill(ManualDiveDraft d) {
     final texts = {
-      ManualDiveField.number: d.number,
       ManualDiveField.duration: d.duration,
       ManualDiveField.maxDepth: d.maxDepth,
       ManualDiveField.avgDepth: d.avgDepth,
@@ -205,7 +198,6 @@ class _ManualDiveScreenState extends ConsumerState<ManualDiveScreen> {
   ManualDiveDraft get _draft {
     String t(ManualDiveField f) => _controllers[f]!.text;
     return ManualDiveDraft(
-      number: t(ManualDiveField.number),
       siteName: _site.text,
       siteCatalogueId: _siteLink.id,
       siteLat: _siteLink.lat,
@@ -234,8 +226,7 @@ class _ManualDiveScreenState extends ConsumerState<ManualDiveScreen> {
     final a = _initial;
     if (a == null) return false;
     final b = _draft;
-    return a.number != b.number ||
-        a.siteName != b.siteName ||
+    return a.siteName != b.siteName ||
         a.siteCatalogueId != b.siteCatalogueId ||
         a.start != b.start ||
         a.duration != b.duration ||
@@ -302,8 +293,6 @@ class _ManualDiveScreenState extends ConsumerState<ManualDiveScreen> {
     }
 
     setState(() => _saving = true);
-    final l10n = AppLocalizations.of(context);
-    final messenger = ScaffoldMessenger.of(context);
     final SaveDiveResult result;
     try {
       final diverId =
@@ -323,11 +312,6 @@ class _ManualDiveScreenState extends ConsumerState<ManualDiveScreen> {
     if (!mounted) return;
 
     _initial = _draft; // nothing left to discard
-    if (result.warnings.contains(DiveWarning.duplicateNumber)) {
-      messenger.showSnackBar(
-        SnackBar(content: Text(l10n.duplicateNumber(result.dive.number!))),
-      );
-    }
     context.go(
       _original == null
           ? LogbookScreen.path
@@ -391,7 +375,6 @@ class _ManualDiveScreenState extends ConsumerState<ManualDiveScreen> {
   String _errorText(AppLocalizations l10n, ManualDiveError e) => switch (e) {
     ManualDiveError.required => l10n.errorRequired,
     ManualDiveError.notANumber => l10n.errorNotANumber,
-    ManualDiveError.numberInvalid => l10n.errorNumberInvalid,
     ManualDiveError.dateInFuture => l10n.errorDateInFuture,
     ManualDiveError.durationOutOfRange => l10n.errorDuration,
     ManualDiveError.depthOutOfRange => l10n.errorDepth,
@@ -677,7 +660,6 @@ class _ManualDiveScreenState extends ConsumerState<ManualDiveScreen> {
                     ScrollViewKeyboardDismissBehavior.onDrag,
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
                 children: [
-                  field(ManualDiveField.number, l10n.fieldNumber),
                   Padding(
                     padding: const EdgeInsets.only(bottom: 12),
                     child: SiteField(

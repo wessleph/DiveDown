@@ -820,3 +820,24 @@ Nichts Kritisches. Selbst ausgeführt: `flutter analyze` ohne Befund, `flutter t
 - N6: §9 verlangt „Luftverbrauch (SAC)“, Rundgang und Chip schreiben „Luftverbrauch“. Nur zur Kenntnis.
 
 Texte gegen den Code geprüft, stimmen. Ein echtes Wiederherstellen auf einem neuen Handy wurde nicht durchgespielt.
+
+## Review T70 und T71 (2026-12-03, frischer Agent)
+
+Nichts Kritisches, nichts Wichtiges. Selbst ausgeführt: `flutter analyze` ohne Befund, `flutter test` 948/948, Format sauber. Nice-to-have, zurückgestellt:
+- N1: „Schließen“ kurz nach „Weiter“ wird beim Ausblenden kurz zu „Überspringen“ (rein optisch).
+- N2: Nach dem Wischen gilt keine Sperre: Wischt man auf Seite 6 und tippt sofort unten, endet der Rundgang. Die Sperre ist nur für Knöpfe und Zurück-Taste geplant.
+- N3: Am iPhone schließt das Wischen vom Rand den Rundgang nicht, solange die Sperre nach „Zurück“ läuft; ein zweites Wischen schließt ihn.
+- N4: nicht getestet: geteilte Datei während der Sperre, Pfeil und Zurück-Taste gemischt (beides lief richtig).
+- N5: Ein Kontrasttest meldete hell 2,06 : 1 an einem Segment von „Darstellung“. Nicht von T71, nicht geklärt.
+
+## Review T72 (2026-12-03, frischer Agent)
+Nichts Kritisches. Behoben: K2 (Vorschau lädt keine Tiefenprofile mehr), K3 (Kommentare), K4 (ADR 0004).
+- **W1 (behoben mit T73):** Keine Fehlermeldung, wenn „Rückgängig“ oder das Ändern der Startnummer scheitert. Die Daten bleiben dabei unverändert.
+- **W2 (behoben mit T73, schon vor T72 so):** Zwei neue, fast gleiche Tauchgänge im selben Import (höchstens wenige Minuten und fast gleiche Tiefe): Die Vorschau bietet beide an, gespeichert wird nur der erste, ohne Hinweis. Die Nummern der Vorschau stimmen dann nicht.
+- **K1 (zurückgestellt, sehr selten):** „Ersetzen“ mit gleicher Startzeit wie ein neuer Tauchgang im selben Import: Vorschau zeigt die zwei Nummern vertauscht.
+
+## Review T73 (2026-12-03, frischer Agent)
+- **K1 (behoben):** Stand der spätere von zwei ähnlichen Tauchgängen zuerst in der Liste, ging er trotz Häkchen verloren, weil ältere zuerst gespeichert werden. Jetzt zählen Tauchgänge desselben Imports beim Speichern nicht mehr als Grund zu fragen.
+- **W1 (behoben):** Tests auch in umgekehrter Reihenfolge, dazu zwei Tests direkt am `ImportService`, den alle drei Importwege nutzen. Rot gesehen. Eigene Oberflächen-Tests für Tauchcomputer und Health gibt es dafür nicht.
+- **S1, S2 (zurückgestellt):** Kein Log-Eintrag, wenn die Seite beim Fehler schon weg ist; Lesefehler des Logbuchs beim Ändern der Startnummer ohne Meldung (schon vorher so).
+- Die Behebung von K1 hat kein zweiter Agent geprüft.

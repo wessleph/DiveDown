@@ -17,8 +17,6 @@ void main() {
       l10n.restoreSummary('20.12.2026', 128),
       'Sicherung vom 20.12.2026 · 128 Tauchgänge',
     );
-    expect(l10n.settingsRenumbered(1), '1 Tauchgang neu nummeriert');
-    expect(l10n.settingsRenumbered(4), '4 Tauchgänge neu nummeriert');
     expect(l10n.durationSpoken(1), '1 Minute');
     expect(l10n.durationSpoken(47), '47 Minuten');
   });

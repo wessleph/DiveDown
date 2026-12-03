@@ -7,7 +7,6 @@ import 'package:flutter_test/flutter_test.dart';
 final _now = DateTime(2026, 11, 20, 12);
 
 ManualDiveDraft _valid({
-  String number = '6',
   DateTime? start,
   String duration = '47',
   String maxDepth = '18,4',
@@ -19,7 +18,6 @@ ManualDiveDraft _valid({
   String o2 = '',
 }) {
   return ManualDiveDraft(
-    number: number,
     siteName: 'Walensee, Quinten',
     start: start ?? DateTime(2026, 11, 14, 10, 42),
     duration: duration,
@@ -181,16 +179,6 @@ void main() {
         ManualDiveField.start: ManualDiveError.dateInFuture,
       });
     });
-
-    test('number: empty means automatic, otherwise a whole number >= 1', () {
-      expect(_check(_valid(number: '')), isEmpty);
-      expect(_check(_valid(number: '0')), {
-        ManualDiveField.number: ManualDiveError.numberInvalid,
-      });
-      expect(_check(_valid(number: '4,5')), {
-        ManualDiveField.number: ManualDiveError.numberInvalid,
-      });
-    });
   });
 
   group('T15.19 toDive', () {
@@ -206,7 +194,6 @@ void main() {
 
       expect(dive.id, isNull);
       expect(dive.diverId, 'diver-1');
-      expect(dive.number, 6);
       expect(dive.siteName, 'Walensee, Quinten');
       expect(dive.source, DiveSource.manual);
       expect(dive.sourceId, isNull);
@@ -226,7 +213,7 @@ void main() {
     });
 
     test('new dive: empty optional fields stay null, no empty tank', () {
-      final dive = _valid(number: '').toDive(diverId: 'diver-1');
+      final dive = _valid().toDive(diverId: 'diver-1');
       expect(dive.number, isNull);
       expect(dive.avgDepthM, isNull);
       expect(dive.minTemperatureC, isNull);
@@ -246,7 +233,6 @@ void main() {
 
     test('fromDive prefills the form with rounded, German values', () {
       final d = ManualDiveDraft.fromDive(_imported());
-      expect(d.number, '42');
       expect(d.siteName, 'SS Thistlegorm');
       expect(d.start, DateTime.utc(2026, 11, 14, 10, 42, 7));
       expect(d.duration, '47');
@@ -296,7 +282,6 @@ void main() {
       final original = _imported();
       final draft = ManualDiveDraft.fromDive(original);
       final saved = ManualDiveDraft(
-        number: draft.number,
         siteName: draft.siteName,
         start: draft.start,
         duration: draft.duration,

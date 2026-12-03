@@ -8,7 +8,10 @@ import '../../domain/dive/dive.dart';
 import '../../domain/metrics/air_profile.dart';
 import '../../domain/metrics/sac_calculator.dart';
 import '../../domain/units/unit_formatter.dart';
+import '../../app/storage_full.dart';
+import '../../domain/dive/dive_repository.dart';
 import '../../l10n/app_localizations.dart';
+import '../common/save_failed_dialog.dart';
 import '../settings/equipment_texts.dart';
 import '../common/load_error_card.dart';
 import 'dive_texts.dart';
@@ -59,7 +62,19 @@ class DiveDetailScreen extends ConsumerWidget {
     final messenger = ScaffoldMessenger.of(context);
     // The snackbar outlives this screen, so it must not use [ref].
     final container = ProviderScope.containerOf(context, listen: false);
-    await repository.delete(diveId);
+    try {
+      await repository.delete(diveId);
+    } on Object catch (error) {
+      if (!context.mounted) return;
+      await showSaveFailed(
+        context,
+        ref,
+        error,
+        what: 'delete',
+        text: l10n.deleteFailed,
+      );
+      return;
+    }
     // Through the container: the list is refreshed and the undo offered
     // even when this page is already gone (review T50).
     refreshDivesIn(container, diveId: diveId);
@@ -72,13 +87,44 @@ class DiveDetailScreen extends ConsumerWidget {
         persist: false,
         action: SnackBarAction(
           label: l10n.undo,
-          onPressed: () async {
-            await repository.restore(diveId);
-            refreshDivesIn(container, diveId: diveId);
-          },
+          onPressed: () => _undo(repository, container, messenger, l10n),
         ),
       ),
     );
+  }
+
+  /// Brings the deleted dive back; when that fails, says so and offers it
+  /// again (ui-spec §5.3, T73). This page is gone by then.
+  Future<void> _undo(
+    DiveRepository repository,
+    ProviderContainer container,
+    ScaffoldMessengerState messenger,
+    AppLocalizations l10n,
+  ) async {
+    try {
+      await repository.restore(diveId);
+    } on Object catch (error) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            isStorageFull(error) ? l10n.storageFull : l10n.undoFailed,
+          ),
+          duration: const Duration(seconds: 10),
+          persist: false,
+          action: SnackBarAction(
+            label: l10n.undo,
+            onPressed: () => _undo(repository, container, messenger, l10n),
+          ),
+        ),
+      );
+      await logSaveFailed(
+        container.read(diagnosticLogProvider),
+        error,
+        what: 'undo',
+      );
+      return;
+    }
+    refreshDivesIn(container, diveId: diveId);
   }
 
   @override

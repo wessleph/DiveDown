@@ -14,6 +14,9 @@ enum ConfirmReason {
 
   /// Another id, but start and depth are close to a stored dive (T2.4).
   similar,
+
+  /// Like [similar], but to an earlier dive of the same import (T73).
+  similarInList,
 }
 
 sealed class ImportResult {
@@ -78,6 +81,7 @@ class ImportService {
   ) async {
     final results = <ImportResult>[];
     final inBatch = <String>{};
+    final earlier = <ImportedDive>[];
     for (final dive in dives) {
       final check = checkPlausibility(dive);
       if (check is Implausible) {
@@ -90,17 +94,30 @@ class ImportService {
         results.add(SkippedDuplicate(dive, ''));
         continue;
       }
-      results.add(
-        await _classify(diverId, dive, clean, warnings) ??
-            Saved(dive, clean.toDive(diverId: diverId), warnings: warnings),
-      );
+      final result =
+          await _classify(diverId, dive, clean, warnings) ??
+          (earlier.any((e) => _similar(e, clean))
+              ? NeedsConfirmation(
+                  dive,
+                  ConfirmReason.similarInList,
+                  '',
+                  warnings: warnings,
+                )
+              : Saved(
+                  dive,
+                  clean.toDive(diverId: diverId),
+                  warnings: warnings,
+                ));
+      results.add(result);
+      earlier.add(clean);
     }
     return results;
   }
 
   /// Saves each dive in its own transaction. Duplicates are skipped;
   /// dives that need confirmation are saved only when their index is in
-  /// [confirmed]. Results keep the order of [dives].
+  /// [confirmed]. Dives like another one of [dives] are all saved: the caller
+  /// has chosen them. Results keep the order of [dives].
   Future<List<ImportResult>> importDives(
     String diverId,
     List<ImportedDive> dives, {
@@ -108,6 +125,8 @@ class ImportService {
     Set<int> confirmed = const {},
   }) async {
     final results = <ImportResult>[];
+    // Chosen together with the others, so they are no reason to ask (T73).
+    final savedNow = <String>{};
     for (final (i, dive) in dives.indexed) {
       final check = checkPlausibility(dive);
       if (check is Implausible) {
@@ -116,7 +135,13 @@ class ImportService {
       }
       final Plausible(dive: clean, :warnings) = check as Plausible;
       try {
-        final found = await _classify(diverId, dive, clean, warnings);
+        final found = await _classify(
+          diverId,
+          dive,
+          clean,
+          warnings,
+          ignoreSimilar: savedNow,
+        );
         final result = switch (found) {
           null => Saved(
             dive,
@@ -135,6 +160,7 @@ class ImportService {
           _ => found,
         };
         results.add(result);
+        if (result is Saved) savedNow.add(result.saved.id!);
         if (result is Saved && warnings.removedValues) {
           // Counts only; the values could tell where and how deep (G1).
           await _logRemoved(warnings);
@@ -167,8 +193,9 @@ class ImportService {
     String diverId,
     ImportedDive original,
     ImportedDive dive,
-    PlausibilityWarnings warnings,
-  ) async {
+    PlausibilityWarnings warnings, {
+    Set<String> ignoreSimilar = const {},
+  }) async {
     final same = await _dives.findBySource(diverId, dive.source, dive.sourceId);
     if (same != null) {
       return _sameContent(same, dive)
@@ -186,6 +213,7 @@ class ImportService {
       dive.start.add(duplicateStartTolerance),
     );
     for (final other in near) {
+      if (ignoreSimilar.contains(other.id)) continue;
       if ((other.maxDepthM - dive.maxDepthM).abs() <=
           duplicateDepthToleranceM) {
         return NeedsConfirmation(
@@ -204,6 +232,15 @@ class ImportService {
       stored.durationS == dive.durationS &&
       _sameWallClock(stored.start, dive.start);
 
+  /// Same rule as in [_classify].
+  static bool _similar(ImportedDive a, ImportedDive b) =>
+      _wallClock(a.start).difference(_wallClock(b.start)).abs() <=
+          duplicateStartTolerance &&
+      (a.maxDepthM - b.maxDepthM).abs() <= duplicateDepthToleranceM;
+
+  static DateTime _wallClock(DateTime t) =>
+      DateTime.utc(t.year, t.month, t.day, t.hour, t.minute, t.second);
+
   static bool _sameWallClock(DateTime a, DateTime b) =>
       a.year == b.year &&
       a.month == b.month &&
@@ -221,7 +258,8 @@ class ImportService {
   )).dive;
 
   /// Confirmed new content for a stored dive with the same source id:
-  /// the measured data is replaced; number, site, notes and rating stay.
+  /// the measured data is replaced; site, notes and rating stay. The number
+  /// follows the start (T72).
   Future<Dive> _replace(
     String id,
     ImportedDive dive,

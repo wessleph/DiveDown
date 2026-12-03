@@ -588,7 +588,7 @@ Entscheidungen vom 2026-11-22: **ein Taucher pro App** (kein Wechsel, kein Anleg
 | T23.9 | #1 November, #2 März bzw. schon in Reihenfolge | „Nummern nach Datum neu vergeben“ | Rückfrage „… Der älteste bekommt #1.“ → März #1, Nov #2, Snackbar „2 Tauchgänge neu nummeriert“, Eintrag verschwindet; in Reihenfolge gar nicht sichtbar | ✅ 2026-11-22: rot, Eintrag fehlt |
 | T23.10 | EON Core mit Tauchgang vom 13.11. bzw. ohne | Geräte | „Suunto EON Core ••3F7A“, „Zuletzt: 13.11.2026“; „EON Core vergessen“ → Rückfrage → „Noch kein Tauchcomputer verbunden.“, Tauchgang bleibt; ohne Tauchgang „Noch keine Tauchgänge“ | ✅ 2026-11-22: rot, Abschnitt fehlt |
 | T23.11 | Darstellung | „Dunkel“, dann „Hell“ | `MaterialApp.themeMode` dunkel bzw. hell, gemerkt | ✅ 2026-11-22: rot, Segmentknopf fehlt |
-| T23.12 | App-Info 1.0.0, Build 42, libdivecomputer 0.9.0 | Über DiveDown | „Version 1.0.0 (Build 42)“, „libdivecomputer 0.9.0“, „Lizenz: GPL-3.0-or-later“, „Open-Source-Lizenzen“; „Datenschutzerklärung“ und „Quellcode“ öffnen die beiden Adressen | ✅ 2026-11-22: rot, Einträge fehlen |
+| T23.12 | App-Info 1.0.0, Build 42, libdivecomputer 0.9.0 | Über DiveDown | „Version 1.0.0“ (seit T71 ohne Build), „libdivecomputer 0.9.0“, „Lizenz: GPL-3.0-or-later“, „Open-Source-Lizenzen“; „Datenschutzerklärung“ und „Quellcode“ öffnen die beiden Adressen | ✅ 2026-11-22: rot, Einträge fehlen |
 | T23.13 | Logbuch bzw. Import | angezeigt | kein Avatar, kein „Importieren für: …“ (ein Taucher pro App) | ✅ 2026-11-22: rot, Avatar „A“ bzw. „Importieren für: Anna“ noch da (angepasst in T21.6, T12.10, T12.16, T12.31) |
 
 Abgenommen am 2026-11-22. Tests: `test/data/local/settings_data_test.dart` (T23.1–T23.5), `test/features/settings/settings_test.dart` (T23.6–T23.12), T23.13 in den bestehenden Tests. Stubs: `DiverRepository.update`, `DiveNumbering` (`shiftNumbers`, `renumberByDate`, `numbersFollowDates`), `AppSettings.themeMode`/`setThemeMode`, `DiveComputerRepository.listAll`/`forget`, `appInfoProvider`, `urlOpenerProvider`.
@@ -1685,3 +1685,88 @@ Nicht in T70: N2 bis N6.
 **Umgesetzt (2026-12-03), T70.1–T70.6:**
 - [x] Sperre von 400 ms beim Blättern (`tour_screen.dart`) → T70.1, T70.2 grün. T70.2 aus den Einstellungen kam bei der Umsetzung dazu (vorher rot: Einstellungen statt Seite 1).
 - Gegenprobe: acht Änderungen am Code, jede von einem Test gefunden. `flutter test` 946/946, `flutter analyze` ohne Befund, Format sauber. Offen: am Handy prüfen (wie T69).
+- 2026-12-03, Handytest S25 mit 1.1.0 (Build 244, `abfaa69`, als Update): Tauchgänge erhalten, Rundgang „funktioniert richtig“ (laut Nutzer, ohne Einzelangaben). TalkBack und 200 % Schrift am Handy nicht geprüft: TalkBack hält der Nutzer für unnötig, bei 200 % geht er von richtiger Anzeige aus (Entscheidung 2026-12-03). VoiceOver am iPhone nicht geprüft.
+
+## T71: „Über DiveDown“ kleiner (ui-spec §5.11, Wunsch 2026-12-03)
+
+Status: Entwurf und Tests abgenommen am 2026-12-03. Rot gesehen: 946 grün, 2 rot (nur T71).
+
+| Test | Gegeben | Wenn | Dann | Rot gesehen |
+|---|---|---|---|---|
+| T71.1 | Einstellungen | Über DiveDown | „Version 1.0.0“ ohne Build (in T23.12) | ✅ 2026-12-03: rot, mit Build |
+| T71.2 | dito | messen | Schrift 14 statt 16; Angaben höchstens 40 dp, antippbare Zeilen 48 dp hoch; Überschrift und andere Bereiche wie bisher | ✅ 2026-12-03: rot, Schrift 16 |
+| T71.3 | 320 dp, 200 % | ansehen | nichts abgeschnitten | Absicherung, grün |
+
+Die Build-Nummer bleibt im Diagnose-Protokoll und in den Feedback-Mails (bestehende Tests).
+
+**Umgesetzt (2026-12-03), T71.1–T71.3:**
+- [x] `_AboutRow` in `settings_screen.dart`, Text „Version {version}“ → T71.1, T71.2 grün, T71.3 weiter grün. T71.2 und T71.3 laden seit der Umsetzung die echte Schrift; mit der viel breiteren Testschrift brach „Lizenz: …“ um.
+- Gegenprobe: vier Änderungen am Code, jede gefunden. Review 2026-12-03 (`review.md`): nichts Wichtiges. `flutter test` 948/948. Am Handy nicht geprüft.
+
+## T72: Tauchgänge automatisch nummerieren (ui-spec §5.2, Wunsch 2026-12-03)
+
+Status: **Entwurf, Testfälle und rote Tests abgenommen am 2026-12-03.** Für Version 1.1.0.
+
+Entscheidungen des Nutzers (2026-12-03): nach Datum · Startnummer bleibt einstellbar, Standard 1 · Nummer nicht mehr von Hand änderbar · nach dem Update sofort neu nummerieren, ohne Rückfrage (selbst gewählte Nummern gehen dabei verloren, das ist bekannt).
+
+| Test | Gegeben | Wenn | Dann | Rot gesehen |
+|---|---|---|---|---|
+| T72.1 | 3 Tauchgänge | den mittleren löschen | #1, #2; keine Lücke | Lücke: #1, #3 |
+| T72.2 | dito | „Rückgängig“ | wieder #1, #2, #3 in alter Reihenfolge | von Anfang an grün (Schutz) |
+| T72.3 | 2 Tauchgänge | älteren, mittleren, neuesten eintragen | Nummern nach Datum | neue Nummer statt Einsortieren |
+| T72.4 | 3 Tauchgänge | Datum eines Tauchgangs ändern | Nummern nach Datum | Nummer bleibt |
+| T72.5 | gleiche Startzeit | neu zählen, mehrmals | immer dieselbe Reihenfolge, der neue zuletzt | alter Tauchgang bekommt #5 |
+| T72.6 | Startnummer 101, 3 Tauchgänge | löschen; Startnummer auf 1 ändern | #101, #102; dann #1, #2 | Lücke: #101, #103 |
+| T72.7 | Logbuch von 1.0 mit Lücken, doppelten und eigenen Nummern | App starten | nach Datum, ohne Lücke; alles andere unverändert | alte Nummern bleiben |
+| T72.8 | Sicherung mit solchen Nummern | wiederherstellen | wie T72.7 | alte Nummern bleiben |
+| T72.9 | Zählen scheitert beim Start | App starten | Logbuch öffnet mit alten Nummern | beim zweiten Start nicht nachgeholt |
+| T72.10 | Zählen scheitert beim Speichern bzw. Löschen | speichern, löschen | nichts geändert, bekannte Fehlermeldung | kein Fehler, weil nicht gezählt wird |
+| T72.11 | zwei Taucher in der Datenbank | löschen | nur die Nummern des einen ändern sich | Lücke bleibt |
+| T72.12 | gelöschte Tauchgänge | neu zählen | zählen nicht mit | neuer bekommt #4 |
+| T72.13 | Import alter und neuer Tauchgänge | Vorschau, an- und abwählen, importieren | gezeigte Nummern = Nummern danach | Vorschau zählt nur hinten weiter |
+| T72.14 | Duplikat „Ersetzen“ im Import | importieren | richtige Nummern, kein Tauchgang doppelt | Vorschau zeigt neue statt echter Nummer |
+| T72.15 | Formular neu und bearbeiten | ansehen | kein Feld „Nr.“, kein Hinweis auf doppelte Nummer | Feld vorhanden |
+| T72.16 | Einstellungen | ansehen | „Nummern nach Datum neu vergeben“ fehlt, Startnummer bleibt | Zeile vorhanden |
+| T72.17 | Logbuch, Detail und Statistik offen | Tauchgang löschen | überall die neuen Nummern | alte Nummern |
+| T72.18 | 2000 Tauchgänge | ältesten löschen | Nummern richtig, in einer einzigen Änderung an der Datenbank | Nummern bleiben |
+
+**Geplant:** Neu zählen in `lib/data/local/drift_dive_repository.dart`, in derselben Transaktion wie Speichern, Löschen und Wiederherstellen; beim Start in `startup.dart`. Keine Änderung am Datenbank-Schema, keine neuen Pakete. `DiveWarning.duplicateNumber`, `renumberByDate` und `numbersFollowDates` entfallen. Alte Tests zu Nummern (T23.x, Formular, Import-Vorschau) ändern sich; welche, zeige ich bei den roten Tests. ADR 0004 bekommt einen Nachtrag.
+
+**Rote Tests (2026-12-03):** `test/data/local/auto_numbering_test.dart`, `test/features/auto_numbering_test.dart`; `flutter test`: 937 grün, 27 rot (nur T72). Neue Fehlermeldung beim Löschen (T72.10): „Löschen fehlgeschlagen. Der Tauchgang ist noch da. Versuch es erneut.“ Bisher gab es dort keine Meldung, und der Text vom Speichern („Deine Eingaben sind noch da“) passt nicht.
+
+Entfallene Tests: T8.6 (Warnung bei doppelter Nummer), T15.17, T15.23, T23.2, T23.3, T23.9, T48.3 (ersetzt durch T72). Angepasst: T15.11, T15.15 (ohne „Nr.“), T23.8, `plurals_test.dart`; Startnummer 42 statt Nummer 42 in T8.1, T43.11 und weiteren Anzeige-Tests.
+
+**Umgesetzt (2026-12-03), T72.1–T72.18:**
+- [x] `renumberDives` in `drift_dive_repository.dart`, beim Start in `startup.dart`; `nextNumber`, `DiveNumbering`, `DiveWarning` entfallen. Formular, Einstellungen, Import-Vorschau, Löschen angepasst. `flutter test`: 963 grün. T72.13 wartet jetzt, bis die Vorschau das Logbuch gelesen hat. Dazu entfällt in `manual_dive_draft_test.dart` der Test zum Feld „Nr.“. Auch die Meldung „Dann bekäme Tauchgang #5 die Nummer …“ entfällt, weil die Nummern nicht mehr unter 1 fallen können.
+- [x] Gegenprobe: 23 eingebaute Fehler. 21 gleich gefunden; einer (zweiter Taucher) war zuerst ungültig eingebaut, richtig eingebaut findet ihn T72.11. Einer wurde nicht gefunden (mitgegebene Nummer bei gleicher Startzeit); dafür ein zweiter Test zu T72.3.
+
+## T73: Fehlermeldungen und ähnliche Tauchgänge im selben Import (Review T72, W1 und W2)
+
+Status: **Entwurf und Testfälle abgenommen am 2026-12-03, rote Tests ebenso.** Für Version 1.1.0.
+
+**W1 (ui-spec §4, §5.3, §5.11):** Scheitert „Rückgängig“, erscheint unten: „Der Tauchgang ist noch gelöscht. Versuch es erneut.“ mit „Rückgängig“ zum Wiederholen, 10 Sekunden lang. Scheitert das Ändern der Startnummer oder des Namens: Dialog „Änderung nicht gespeichert. Versuch es erneut.“ Voller Speicher: wie bisher der Hinweis „Nicht genug Speicherplatz. …“, beim Rückgängig ebenfalls unten mit „Rückgängig“.
+
+**W2 (ui-spec §5.9):** Ähnelt ein neuer Tauchgang einem früheren in derselben Liste (Start höchstens 2 min, Tiefe höchstens 0,5 m Unterschied), zeigt die Vorschau „Ähnlicher Tauchgang in dieser Liste“ mit Warnzeichen, nicht ausgewählt, ohne „Vergleichen“. Was ausgewählt ist, wird gespeichert. Ähnelt er auch einem im Logbuch, gilt die bisherige Anzeige.
+
+| Test | Gegeben | Wenn | Dann | Rot gesehen |
+|---|---|---|---|---|
+| T73.1 | Tauchgang gelöscht, Schreiben scheitert | „Rückgängig“ | Meldung, Tauchgang noch gelöscht | Fehler unbehandelt |
+| T73.2 | wie T73.1, danach geht es wieder | „Rückgängig“ in der Meldung | Tauchgang da, alte Nummern | Fehler unbehandelt |
+| T73.3 | Schreiben scheitert | Startnummer ändern | Dialog, Nummern unverändert | Fehler unbehandelt |
+| T73.4 | Schreiben scheitert | Namen ändern | Dialog, Name unverändert | Fehler unbehandelt |
+| T73.5 | Speicher voll | T73.1, T73.3, T73.4 | Hinweis auf vollen Speicher | Fehler unbehandelt |
+| T73.6 | zwei ähnliche neue Tauchgänge | Vorschau | zweiter mit Hinweis, nicht ausgewählt, kein „Vergleichen“ | beide ausgewählt |
+| T73.7 | dito | beide auswählen, importieren | beide gespeichert, Nummern wie gezeigt | nur einer gespeichert |
+| T73.8 | dito | nur den zweiten auswählen | nur dieser gespeichert, Nummer wie gezeigt | beide ausgewählt, Nummer falsch |
+| T73.9 | gleiche Startzeit, deutlich andere Tiefe | Vorschau | beide ausgewählt, kein Hinweis | von Anfang an grün (Schutz) |
+| T73.10 | drei ähnliche, einer davon auch im Logbuch ähnlich | Vorschau | bisherige Anzeige geht vor | Hinweis fehlt (gleiche Kennung doppelt: grün, Schutz) |
+| T73.11 | 320 dp, Schrift 200 % | Meldungen und Hinweis ansehen | nichts abgeschnitten | Meldung und Hinweis fehlen |
+
+Keine neuen Pakete, keine Änderung am Datenbank-Schema.
+
+**Rote Tests (2026-12-03):** `test/features/change_failure_test.dart`, `test/features/import/similar_in_list_test.dart`; `flutter test`: 967 grün, 18 rot (nur T73).
+
+**Umgesetzt (2026-12-03), T73.1–T73.11:**
+- [x] „Rückgängig“ in `dive_detail_screen.dart`, Startnummer und Name in `settings_screen.dart`, ähnliche Tauchgänge im selben Import in `import_service.dart` (`ConfirmReason.similarInList`). `flutter test`: 985 grün.
+- [x] Gegenprobe: 16 eingebaute Fehler, 14 gleich gefunden. Die 10 Sekunden prüft T73.1 jetzt genauer. Eine Bedingung war überflüssig und ist entfernt.
+- [x] Nach dem Review: alles Ausgewählte wird auch in umgekehrter Reihenfolge gespeichert (K1). Vier weitere Tests; `flutter test`: 989 grün.

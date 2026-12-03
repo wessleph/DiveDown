@@ -164,7 +164,9 @@ void main() {
   tearDown(() => db.close());
 
   test('T8.1 a dive with 1,800 samples survives a round trip', () async {
-    final diver = await divers.create(const Diver(name: 'Anna'));
+    final diver = await divers.create(
+      const Diver(name: 'Anna', firstDiveNumber: 42),
+    );
     final dive = _fullDive(diver.id!);
 
     final saved = await dives.save(dive);
@@ -246,20 +248,6 @@ void main() {
     expect(b.dive.number, 102);
   });
 
-  test('T8.6 a duplicate number is saved with a warning', () async {
-    final diver = await divers.create(const Diver(name: 'Anna'));
-    for (var n = 1; n <= 5; n++) {
-      final r = await dives.save(_dive(diver.id!, number: n));
-      expect(r.warnings, isEmpty, reason: 'dive #$n is unique');
-    }
-
-    final dup = await dives.save(_dive(diver.id!, number: 3));
-
-    expect(dup.dive.number, 3);
-    expect(dup.warnings, {DiveWarning.duplicateNumber});
-    expect(await dives.listForDiver(diver.id!), hasLength(6));
-  });
-
   test('T8.6 numbers are counted per diver', () async {
     final anna = await divers.create(const Diver(name: 'Anna'));
     final ben = await divers.create(const Diver(name: 'Ben'));
@@ -267,7 +255,7 @@ void main() {
 
     final r = await dives.save(_dive(ben.id!, number: 1));
 
-    expect(r.warnings, isEmpty);
+    expect(r.dive.number, 1);
   });
 
   // T8.4 (migration v1 -> v2) is written together with schema v2; there is

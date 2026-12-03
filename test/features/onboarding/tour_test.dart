@@ -372,7 +372,7 @@ void main() {
   ) async {
     final db = newTestDatabase();
     addTearDown(db.close);
-    final anna = await seedActiveDiver(db);
+    final anna = await seedActiveDiver(db, firstDiveNumber: 42);
     await seedDive(db, exampleDive(anna.id!));
     await pumpTestApp(tester, db: db);
 

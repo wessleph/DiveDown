@@ -6,6 +6,7 @@ import 'package:path/path.dart' as p;
 
 import '../data/local/catalogue_loader.dart';
 import '../data/local/database.dart';
+import '../data/local/drift_dive_repository.dart';
 import '../data/platform/backup_exclusion.dart';
 
 /// Folder below Application Support that holds the database and its
@@ -32,7 +33,16 @@ Future<AppDatabase> openAppDatabase({
   }
   final file = File(p.join(folder.path, databaseFileName));
   await copyBeforeMigration(file);
-  return AppDatabase(NativeDatabase.createInBackground(file));
+  final db = AppDatabase(NativeDatabase.createInBackground(file));
+  try {
+    // Also after an update or a restore (T72).
+    for (final diver in await DriftDiverRepository(db).list()) {
+      await renumberDives(db, diver.id!);
+    }
+  } on Exception {
+    // The logbook opens with the old numbers; the next start tries again.
+  }
+  return db;
 }
 
 /// Copy of the database from before the last schema migration, next to it

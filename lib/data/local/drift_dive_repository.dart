@@ -17,14 +17,16 @@ class DriftDiverRepository implements DiverRepository {
   final AppDatabase _db;
 
   @override
-  Future<void> update(Diver diver) =>
-      (_db.update(_db.divers)..where((t) => t.id.equals(diver.id!))).write(
-        DiversCompanion(
-          name: Value(diver.name),
-          firstDiveNumber: Value(diver.firstDiveNumber),
-          updatedAt: Value(clock.now().toUtc()),
-        ),
-      );
+  Future<void> update(Diver diver) => _db.transaction(() async {
+    await (_db.update(_db.divers)..where((t) => t.id.equals(diver.id!))).write(
+      DiversCompanion(
+        name: Value(diver.name),
+        firstDiveNumber: Value(diver.firstDiveNumber),
+        updatedAt: Value(clock.now().toUtc()),
+      ),
+    );
+    await renumberDives(_db, diver.id!);
+  });
 
   @override
   Future<Diver> create(Diver diver) async {
@@ -74,10 +76,34 @@ class DriftDiverRepository implements DiverRepository {
   }
 }
 
+/// Numbers the diver's dives by start time from `first_dive_number` on,
+/// without gaps (ui-spec §5.2, T72), in one statement that leaves dives with
+/// the right number alone. Ties: smaller old number first. A dive just
+/// [restored] has the old number of the one that moved into its place, so it
+/// goes before that.
+Future<void> renumberDives(
+  AppDatabase db,
+  String diverId, {
+  String? restored,
+}) => db.customUpdate(
+  'UPDATE dives SET dive_number = n.number, updated_at = ? '
+  'FROM (SELECT d.id, v.first_dive_number - 1 + ROW_NUMBER() OVER ('
+  'ORDER BY d.start_local, d.dive_number, d.id <> ?, d.created_at, d.id'
+  ') AS number FROM dives d JOIN divers v ON v.id = d.diver_id '
+  'WHERE d.diver_id = ? AND d.deleted_at IS NULL) n '
+  'WHERE dives.id = n.id AND dives.dive_number <> n.number',
+  variables: [
+    Variable.withDateTime(clock.now().toUtc()),
+    Variable.withString(restored ?? ''),
+    Variable.withString(diverId),
+  ],
+  updates: {db.dives},
+);
+
 /// Points per dive in the logbook sparkline (T50.12).
 const sparklinePoints = 120;
 
-class DriftDiveRepository implements DiveRepository, DiveNumbering {
+class DriftDiveRepository implements DiveRepository {
   DriftDiveRepository(this._db);
 
   final AppDatabase _db;
@@ -87,24 +113,28 @@ class DriftDiveRepository implements DiveRepository, DiveNumbering {
     return _db.transaction(() async {
       final now = clock.now().toUtc();
       final id = dive.id ?? _uuid.v4();
-      final number = dive.number ?? await _nextNumber(dive.diverId);
-      final stored = dive.copyWith(id: id, number: number);
-
       final existing = await (_db.select(
         _db.dives,
       )..where((t) => t.id.equals(id))).getSingleOrNull();
+      // Only the place among dives with the same start; the number follows.
+      final place = existing?.diveNumber ?? await _lastPlace(dive.diverId);
+      final placed = dive.copyWith(id: id, number: place);
       await _db
           .into(_db.dives)
           .insertOnConflictUpdate(
-            _toRow(stored, createdAt: existing?.createdAt ?? now, now: now),
+            _toRow(placed, createdAt: existing?.createdAt ?? now, now: now),
           );
-      await _replaceChildren(stored);
-      await _linkEquipment(stored, isNew: existing == null);
+      await _replaceChildren(placed);
+      await _linkEquipment(placed, isNew: existing == null);
+      await renumberDives(_db, dive.diverId);
 
-      final warnings = <DiveWarning>{
-        if (await _numberTaken(stored)) DiveWarning.duplicateNumber,
-      };
-      return SaveDiveResult(stored, warnings: warnings);
+      final number =
+          await (_db.selectOnly(_db.dives)
+                ..addColumns([_db.dives.diveNumber])
+                ..where(_db.dives.id.equals(id)))
+              .map((r) => r.read(_db.dives.diveNumber)!)
+              .getSingle();
+      return SaveDiveResult(placed.copyWith(number: number));
     });
   }
 
@@ -342,72 +372,6 @@ class DriftDiveRepository implements DiveRepository, DiveNumbering {
   }
 
   @override
-  Future<int> nextNumber(String diverId) => _nextNumber(diverId);
-
-  @override
-  Future<void> shiftNumbers(
-    String diverId,
-    int delta, {
-    int? firstDiveNumber,
-  }) => _db.transaction(() async {
-    final now = clock.now().toUtc();
-    if (delta != 0) {
-      await _db.customUpdate(
-        'UPDATE dives SET dive_number = dive_number + ?, updated_at = ? '
-        'WHERE diver_id = ? AND deleted_at IS NULL',
-        variables: [
-          Variable.withInt(delta),
-          Variable.withDateTime(now),
-          Variable.withString(diverId),
-        ],
-        updates: {_db.dives},
-      );
-    }
-    if (firstDiveNumber != null) {
-      await (_db.update(_db.divers)..where((t) => t.id.equals(diverId))).write(
-        DiversCompanion(
-          firstDiveNumber: Value(firstDiveNumber),
-          updatedAt: Value(now),
-        ),
-      );
-    }
-  });
-
-  /// Live dives of the diver by start time, ties by old number.
-  Future<List<DiveRow>> _byDate(String diverId) =>
-      (_db.select(_db.dives)
-            ..where((t) => t.diverId.equals(diverId) & t.deletedAt.isNull())
-            ..orderBy([
-              (t) => OrderingTerm.asc(t.startLocal),
-              (t) => OrderingTerm.asc(t.diveNumber),
-            ]))
-          .get();
-
-  @override
-  Future<int> renumberByDate(String diverId, {required int start}) {
-    return _db.transaction(() async {
-      final rows = await _byDate(diverId);
-      final now = clock.now().toUtc();
-      for (final (i, row) in rows.indexed) {
-        if (row.diveNumber == start + i) continue;
-        await (_db.update(_db.dives)..where((t) => t.id.equals(row.id))).write(
-          DivesCompanion(diveNumber: Value(start + i), updatedAt: Value(now)),
-        );
-      }
-      return rows.length;
-    });
-  }
-
-  @override
-  Future<bool> numbersFollowDates(String diverId) async {
-    final rows = await _byDate(diverId);
-    for (var i = 1; i < rows.length; i++) {
-      if (rows[i].diveNumber <= rows[i - 1].diveNumber) return false;
-    }
-    return true;
-  }
-
-  @override
   Future<Dive?> findBySource(
     String diverId,
     DiveSource source,
@@ -454,16 +418,27 @@ class DriftDiveRepository implements DiveRepository, DiveNumbering {
   Future<void> restore(String id) => _setDeleted(id, null);
 
   Future<void> _setDeleted(String id, DateTime? deletedAt) {
-    return (_db.update(_db.dives)..where((t) => t.id.equals(id))).write(
-      DivesCompanion(
-        deletedAt: Value(deletedAt),
-        updatedAt: Value(clock.now().toUtc()),
-      ),
-    );
+    return _db.transaction(() async {
+      final dive = _db.select(_db.dives)..where((t) => t.id.equals(id));
+      await (_db.update(_db.dives)..where((t) => t.id.equals(id))).write(
+        DivesCompanion(
+          deletedAt: Value(deletedAt),
+          updatedAt: Value(clock.now().toUtc()),
+        ),
+      );
+      final row = await dive.getSingleOrNull();
+      if (row == null) return;
+      await renumberDives(
+        _db,
+        row.diverId,
+        restored: deletedAt == null ? id : null,
+      );
+    });
   }
 
-  /// Highest number of the diver + 1, starting at `first_dive_number`.
-  Future<int> _nextNumber(String diverId) async {
+  /// One more than the highest number of the diver: a new dive comes last
+  /// among those with the same start.
+  Future<int> _lastPlace(String diverId) async {
     final max = _db.dives.diveNumber.max();
     final highest =
         await (_db.selectOnly(_db.dives)
@@ -474,26 +449,7 @@ class DriftDiveRepository implements DiveRepository, DiveNumbering {
               ))
             .map((r) => r.read(max))
             .getSingle();
-    if (highest != null) return highest + 1;
-    final diver = await (_db.select(
-      _db.divers,
-    )..where((t) => t.id.equals(diverId))).getSingle();
-    return diver.firstDiveNumber;
-  }
-
-  Future<bool> _numberTaken(Dive dive) async {
-    final other =
-        await (_db.select(_db.dives)
-              ..where(
-                (t) =>
-                    t.diverId.equals(dive.diverId) &
-                    t.diveNumber.equals(dive.number!) &
-                    t.id.equals(dive.id!).not() &
-                    t.deletedAt.isNull(),
-              )
-              ..limit(1))
-            .getSingleOrNull();
-    return other != null;
+    return (highest ?? 0) + 1;
   }
 
   Future<void> _replaceChildren(Dive dive) async {

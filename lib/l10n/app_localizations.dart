@@ -370,6 +370,24 @@ abstract class AppLocalizations {
   /// **'Speichern fehlgeschlagen. Deine Eingaben sind noch da. Versuch es erneut.'**
   String get saveFailed;
 
+  /// No description provided for @changeFailed.
+  ///
+  /// In de, this message translates to:
+  /// **'Änderung nicht gespeichert. Versuch es erneut.'**
+  String get changeFailed;
+
+  /// No description provided for @undoFailed.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Tauchgang ist noch gelöscht. Versuch es erneut.'**
+  String get undoFailed;
+
+  /// No description provided for @deleteFailed.
+  ///
+  /// In de, this message translates to:
+  /// **'Löschen fehlgeschlagen. Der Tauchgang ist noch da. Versuch es erneut.'**
+  String get deleteFailed;
+
   /// No description provided for @storageFull.
   ///
   /// In de, this message translates to:
@@ -442,41 +460,11 @@ abstract class AppLocalizations {
   /// **'Aus #{from}–#{to} werden #{newFrom}–#{newTo}.'**
   String settingsShiftBody(int from, int to, int newFrom, int newTo);
 
-  /// No description provided for @settingsShiftBelowOne.
-  ///
-  /// In de, this message translates to:
-  /// **'Dann bekäme Tauchgang #{number} die Nummer {newNumber}. Wähle als Start mindestens {minStart}.'**
-  String settingsShiftBelowOne(int number, String newNumber, int minStart);
-
   /// No description provided for @settingsShift.
   ///
   /// In de, this message translates to:
   /// **'Verschieben'**
   String get settingsShift;
-
-  /// No description provided for @settingsRenumber.
-  ///
-  /// In de, this message translates to:
-  /// **'Nummern nach Datum neu vergeben'**
-  String get settingsRenumber;
-
-  /// No description provided for @settingsRenumberBody.
-  ///
-  /// In de, this message translates to:
-  /// **'Alle Tauchgänge nach Datum neu nummerieren? Der älteste bekommt #{start}.'**
-  String settingsRenumberBody(int start);
-
-  /// No description provided for @settingsRenumberAction.
-  ///
-  /// In de, this message translates to:
-  /// **'Neu nummerieren'**
-  String get settingsRenumberAction;
-
-  /// No description provided for @settingsRenumbered.
-  ///
-  /// In de, this message translates to:
-  /// **'{count, plural, =1{1 Tauchgang neu nummeriert} other{{count} Tauchgänge neu nummeriert}}'**
-  String settingsRenumbered(int count);
 
   /// No description provided for @settingsNoDevices.
   ///
@@ -541,8 +529,8 @@ abstract class AppLocalizations {
   /// No description provided for @settingsVersion.
   ///
   /// In de, this message translates to:
-  /// **'Version {version} (Build {build})'**
-  String settingsVersion(String version, String build);
+  /// **'Version {version}'**
+  String settingsVersion(String version);
 
   /// No description provided for @settingsLibdc.
   ///
@@ -1042,12 +1030,6 @@ abstract class AppLocalizations {
   /// **'Tauchgang gelöscht.'**
   String get diveDeleted;
 
-  /// No description provided for @duplicateNumber.
-  ///
-  /// In de, this message translates to:
-  /// **'Die Nummer {number} gibt es schon. Der Tauchgang ist trotzdem gespeichert.'**
-  String duplicateNumber(int number);
-
   /// No description provided for @detailEdit.
   ///
   /// In de, this message translates to:
@@ -1522,12 +1504,6 @@ abstract class AppLocalizations {
   /// **'Tauchgang bearbeiten'**
   String get formEditTitle;
 
-  /// No description provided for @fieldNumber.
-  ///
-  /// In de, this message translates to:
-  /// **'Nr.'**
-  String get fieldNumber;
-
   /// No description provided for @fieldSite.
   ///
   /// In de, this message translates to:
@@ -1653,12 +1629,6 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Bitte gib eine Zahl ein.'**
   String get errorNotANumber;
-
-  /// No description provided for @errorNumberInvalid.
-  ///
-  /// In de, this message translates to:
-  /// **'Die Nummer muss eine ganze Zahl ab 1 sein.'**
-  String get errorNumberInvalid;
 
   /// No description provided for @errorDateInFuture.
   ///
@@ -2025,6 +1995,12 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Ähnlicher Tauchgang vorhanden ({date}, {depth}, {duration})'**
   String previewSimilar(String date, String depth, String duration);
+
+  /// No description provided for @previewSimilarInList.
+  ///
+  /// In de, this message translates to:
+  /// **'Ähnlicher Tauchgang in dieser Liste'**
+  String get previewSimilarInList;
 
   /// No description provided for @previewSimilarPlain.
   ///

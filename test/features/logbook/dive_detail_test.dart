@@ -31,7 +31,7 @@ Future<(AppDatabase, Dive)> _openDetail(
 }) async {
   final db = newTestDatabase();
   addTearDown(db.close);
-  final anna = await seedActiveDiver(db);
+  final anna = await seedActiveDiver(db, firstDiveNumber: 42);
   final saved = await seedDive(db, dive(anna.id!));
   await pumpTestApp(
     tester,

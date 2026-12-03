@@ -38,7 +38,7 @@ So bleibt die Berechnung austauschbar und testbar.
 - Ob die Datenbank verschlüsselt wird (Submersion nutzt SQLCipher), entscheidet Phase 20.
 
 ## Nachtrag 2026-11-18 (Mockup-Review): Nummer und Tauchplatz
-- `dives.dive_number`: Die Nummer wird beim Speichern **automatisch** vergeben (höchste Nummer des Tauchers + 1, Start bei `divers.first_dive_number`). Der Nutzer kann sie ändern. Sie ist **nicht** eindeutig erzwungen: Bei doppelter Nummer zeigt die App einen Hinweis, blockiert aber nicht.
+- `dives.dive_number` *(ersetzt am 2026-12-03, siehe Nachtrag unten)*: Die Nummer wird beim Speichern **automatisch** vergeben (höchste Nummer des Tauchers + 1, Start bei `divers.first_dive_number`). Der Nutzer kann sie ändern. Sie ist **nicht** eindeutig erzwungen: Bei doppelter Nummer zeigt die App einen Hinweis, blockiert aber nicht.
   Importiert man ältere Tauchgänge nachträglich, ändern sich die Nummern bestehender Tauchgänge **nicht** automatisch. Eine Funktion „Neu durchnummerieren“ kommt später.
 - `dives.site_name`: In v1.0 ist das **Freitext**. Kommt später das Feature Tauchplätze mit Karte, wird daraus ein Verweis auf die Tabelle `dive_sites`. Die Migration legt pro eindeutigem Namen einen Tauchplatz an.
 - Datenschutz: `site_name` gilt als persönliche Angabe und wird **nie geloggt** (security.md §3, „Tauchplatz-Namen“).
@@ -60,3 +60,7 @@ So bleibt die Berechnung austauschbar und testbar.
 - Die Sicherung (`.divedown`, T11) ist bewusst die **ganze Datenbankdatei** (`VACUUM INTO`), also auch `catalogue_sites` und `app_meta`. Das widerspricht den Sätzen oben („gehört nicht zur Sicherung“), die vor T11 geschrieben wurden; sie gelten nur noch für den späteren **Sync**.
 - Grund: `app_meta` enthält den aktiven Taucher und die Katalog-Version. Nach dem Wiederherstellen passen Katalog, Tauchgänge mit `site_catalogue_id` und aktiver Taucher so zusammen, ohne dass etwas nachgeladen werden muss. Der Katalog macht die Sicherung etwas größer (ca. 5.400 Zeilen), mehr nicht. `last_backup_at` und die Erinnerung kommen mit; nach dem Neustart wird die Erinnerung neu berechnet.
 - Die App nutzt kein WAL (Journal-Modus `delete`): Ist die Datenbank geschlossen, steht alles in der Hauptdatei, ein `wal_checkpoint` ist nicht nötig.
+
+## Nachtrag 2026-12-03: Nummern vergibt die App (T72)
+- Ersetzt den Nachtrag vom 2026-11-18 zu `dives.dive_number`: Die App nummeriert nach Startzeit, ab `divers.first_dive_number`, ohne Lücken und ohne doppelte Nummern (ui-spec §5.2). Von Hand ändern geht nicht mehr.
+- Neu gezählt wird in derselben Transaktion wie Speichern, Löschen, Rückgängig und Ändern der Startnummer (`renumberDives`, eine SQL-Anweisung) und bei jedem App-Start. Kein Schemawechsel.

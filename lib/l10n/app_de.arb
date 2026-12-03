@@ -66,6 +66,9 @@
   "restoreFailedDamaged": "Wiederherstellen fehlgeschlagen. Dein bisheriges Logbuch konnte nicht zurückgeholt werden. Eine Kopie liegt noch auf diesem Gerät. Lösche die App nicht und melde dich beim Entwickler.",
   "restoreFailedNoCopy": "Wiederherstellen fehlgeschlagen. Dein bisheriges Logbuch kann nicht gelesen werden. Lösche die App nicht und melde dich beim Entwickler.",
   "saveFailed": "Speichern fehlgeschlagen. Deine Eingaben sind noch da. Versuch es erneut.",
+  "changeFailed": "Änderung nicht gespeichert. Versuch es erneut.",
+  "undoFailed": "Der Tauchgang ist noch gelöscht. Versuch es erneut.",
+  "deleteFailed": "Löschen fehlgeschlagen. Der Tauchgang ist noch da. Versuch es erneut.",
   "storageFull": "Nicht genug Speicherplatz. Gib Speicher frei und versuch es erneut.",
   "reminderNever": "Noch keine Sicherung.",
   "reminderLast": "Letzte Sicherung vor {days} Tagen.",
@@ -81,14 +84,6 @@
   "settingsStartNumberInvalid": "Bitte eine Zahl von 1 bis 9999 eingeben.",
   "settingsShiftTitle": "Nummern verschieben?",
   "settingsShiftBody": "Aus #{from}–#{to} werden #{newFrom}–#{newTo}.",
-  "settingsShiftBelowOne": "Dann bekäme Tauchgang #{number} die Nummer {newNumber}. Wähle als Start mindestens {minStart}.",
-  "@settingsShiftBelowOne": {
-    "placeholders": {
-      "number": { "type": "int" },
-      "newNumber": { "type": "String" },
-      "minStart": { "type": "int" }
-    }
-  },
   "@settingsShiftBody": {
     "placeholders": {
       "from": {"type": "int"}, "to": {"type": "int"},
@@ -96,16 +91,6 @@
     }
   },
   "settingsShift": "Verschieben",
-  "settingsRenumber": "Nummern nach Datum neu vergeben",
-  "settingsRenumberBody": "Alle Tauchgänge nach Datum neu nummerieren? Der älteste bekommt #{start}.",
-  "@settingsRenumberBody": {
-    "placeholders": {"start": {"type": "int"}}
-  },
-  "settingsRenumberAction": "Neu nummerieren",
-  "settingsRenumbered": "{count, plural, =1{1 Tauchgang neu nummeriert} other{{count} Tauchgänge neu nummeriert}}",
-  "@settingsRenumbered": {
-    "placeholders": {"count": {"type": "int"}}
-  },
   "settingsNoDevices": "Noch kein Tauchcomputer verbunden.",
   "settingsLastDive": "Zuletzt: {date}",
   "@settingsLastDive": {
@@ -125,9 +110,9 @@
   "settingsThemeSystem": "System",
   "settingsThemeLight": "Hell",
   "settingsThemeDark": "Dunkel",
-  "settingsVersion": "Version {version} (Build {build})",
+  "settingsVersion": "Version {version}",
   "@settingsVersion": {
-    "placeholders": {"version": {"type": "String"}, "build": {"type": "String"}}
+    "placeholders": { "version": { "type": "String" } }
   },
   "settingsLibdc": "libdivecomputer {version}",
   "@settingsLibdc": {
@@ -242,11 +227,6 @@
   "sourceSpokenAppleHealth": "von der Apple Watch",
   "sourceSpokenManual": "von Hand eingetragen",
   "diveDeleted": "Tauchgang gelöscht.",
-  "duplicateNumber": "Die Nummer {number} gibt es schon. Der Tauchgang ist trotzdem gespeichert.",
-  "@duplicateNumber": {
-    "placeholders": { "number": { "type": "int" } }
-  },
-
   "detailEdit": "Bearbeiten",
   "detailAddSite": "Tauchplatz hinzufügen",
   "detailNotFound": "Diesen Tauchgang gibt es nicht mehr.",
@@ -359,7 +339,6 @@
 
   "formNewTitle": "Tauchgang eintragen",
   "formEditTitle": "Tauchgang bearbeiten",
-  "fieldNumber": "Nr.",
   "fieldSite": "Tauchplatz",
   "fieldDate": "Datum",
   "fieldStartTime": "Startzeit",
@@ -388,7 +367,6 @@
   "keepEditing": "Weiter bearbeiten",
   "errorRequired": "Bitte ausfüllen.",
   "errorNotANumber": "Bitte gib eine Zahl ein.",
-  "errorNumberInvalid": "Die Nummer muss eine ganze Zahl ab 1 sein.",
   "errorDateInFuture": "Das Datum darf nicht in der Zukunft liegen.",
   "errorDuration": "Dauer muss zwischen 1 und 1.440 min liegen.",
   "errorDepth": "Tiefe muss zwischen 0 und 350 m liegen.",
@@ -482,6 +460,7 @@
       "duration": { "type": "String" }
     }
   },
+  "previewSimilarInList": "Ähnlicher Tauchgang in dieser Liste",
   "previewSimilarPlain": "Ähnlicher Tauchgang vorhanden",
   "previewSameIdOtherData": "Gleiche Kennung, aber abweichende Daten",
   "previewValuesRemoved": "{count, plural, =1{Bei 1 Tauchgang wurden unplausible Messwerte entfernt.} other{Bei {count} Tauchgängen wurden unplausible Messwerte entfernt.}}",

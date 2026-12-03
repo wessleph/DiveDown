@@ -62,7 +62,7 @@ Future<(AppDatabase, String, _Fakes)> _openShare(
 }) async {
   final db = newTestDatabase();
   addTearDown(db.close);
-  final anna = await seedActiveDiver(db);
+  final anna = await seedActiveDiver(db, firstDiveNumber: 42);
   final dive = await seedDive(
     db,
     exampleDive(anna.id!, siteName: 'Elphinstone'),

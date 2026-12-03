@@ -163,15 +163,6 @@ final knownComputersProvider =
       return [for (final c in computers) (computer: c, lastDive: last(c.id))];
     });
 
-/// Whether the active diver's numbers already follow the dates; hides
-/// „Nummern nach Datum neu vergeben“ (ui-spec §5.11).
-final numbersFollowDatesProvider = FutureProvider<bool>((ref) async {
-  final diver = await ref.watch(activeDiverProvider.future);
-  ref.watch(logbookProvider);
-  if (diver == null) return true;
-  return ref.watch(diveNumberingProvider).numbersFollowDates(diver.id!);
-});
-
 /// Backup and restore (ui-spec §5.12, T11).
 final backupActionsProvider = Provider<BackupActions>(
   (ref) => AppBackupActions(ref.watch(appDatabaseProvider)),
@@ -335,11 +326,6 @@ final diagnosticHeaderProvider = FutureProvider<DiagnosticHeader>((ref) async {
     libdivecomputer: app.libdivecomputer,
   );
 });
-
-/// Renumbering and shifting of dive numbers (ui-spec §5.11).
-final diveNumberingProvider = Provider<DiveNumbering>(
-  (ref) => DriftDiveRepository(ref.watch(appDatabaseProvider)),
-);
 
 /// The diver logbook and import work for (ui-spec §2); null before §5.1.
 final activeDiverProvider = FutureProvider<Diver?>((ref) async {
@@ -575,8 +561,8 @@ extension RefreshDives on WidgetRef {
     invalidate(logbookProvider);
     invalidate(ownSitesProvider);
     invalidate(visitedCountriesProvider);
+    invalidate(diveDetailProvider); // other dives got new numbers (T72)
     if (diveId != null) {
-      invalidate(diveDetailProvider(diveId));
       invalidate(diveEquipmentProvider(diveId));
     }
   }
@@ -588,5 +574,5 @@ void refreshDivesIn(ProviderContainer container, {String? diveId}) {
   container.invalidate(logbookProvider);
   container.invalidate(ownSitesProvider);
   container.invalidate(visitedCountriesProvider);
-  if (diveId != null) container.invalidate(diveDetailProvider(diveId));
+  container.invalidate(diveDetailProvider);
 }

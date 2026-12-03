@@ -65,14 +65,11 @@ Future<(AppDatabase, Diver)> _openNewForm(
 }
 
 void main() {
-  testWidgets('T15.11 FAB opens the form, number prefilled with 6', (
-    tester,
-  ) async {
+  testWidgets('T15.11 FAB opens the form with date and time', (tester) async {
     await withClock(Clock.fixed(_now), () async {
       await _openNewForm(tester);
 
       expect(currentLocation(tester), ManualDiveScreen.newPath);
-      expect(_textOf(tester, 'Nr.'), '6');
       expect(find.textContaining('20.11.2026'), findsOneWidget); // Datum
       expect(find.textContaining('12:30'), findsOneWidget); // Startzeit
     });
@@ -83,7 +80,6 @@ void main() {
 
     TextInputType keyboard(String label) =>
         tester.widget<TextField>(_field(label)).keyboardType;
-    expect(keyboard('Nr.'), TextInputType.number);
     expect(keyboard('Dauer'), TextInputType.number);
     for (final label in ['Max. Tiefe', 'Ø-Tiefe', 'Flasche']) {
       expect(
@@ -189,7 +185,6 @@ void main() {
       location: ManualDiveScreen.editPathFor(dive.id!),
     );
 
-    expect(_textOf(tester, 'Nr.'), '42');
     expect(_textOf(tester, 'Tauchplatz'), 'SS Thistlegorm');
     expect(_textOf(tester, 'Max. Tiefe'), '18,4');
     await _enter(tester, 'Max. Tiefe', '19,5');
@@ -233,25 +228,6 @@ void main() {
 
     expect(find.text('Änderungen verwerfen?'), findsNothing);
     expect(currentLocation(tester), LogbookScreen.path);
-  });
-
-  testWidgets('T15.17 duplicate number: saved, with a hint', (tester) async {
-    final (db, anna) = await _openNewForm(tester);
-    await _enter(tester, 'Nr.', '3');
-    await _enter(tester, 'Dauer', '47');
-    await _enter(tester, 'Max. Tiefe', '18,4');
-
-    await _save(tester);
-
-    expect(currentLocation(tester), LogbookScreen.path);
-    expect(
-      find.text(
-        'Die Nummer 3 gibt es schon. Der Tauchgang ist trotzdem gespeichert.',
-      ),
-      findsOneWidget,
-    );
-    final dives = await DriftDiveRepository(db).listForDiver(anna.id!);
-    expect(dives.where((d) => d.number == 3), hasLength(2));
   });
 
   testWidgets('T12.13 form: no overflow at 200 % text size', (tester) async {

@@ -180,6 +180,17 @@ class AppLocalizationsDe extends AppLocalizations {
       'Speichern fehlgeschlagen. Deine Eingaben sind noch da. Versuch es erneut.';
 
   @override
+  String get changeFailed => 'Änderung nicht gespeichert. Versuch es erneut.';
+
+  @override
+  String get undoFailed =>
+      'Der Tauchgang ist noch gelöscht. Versuch es erneut.';
+
+  @override
+  String get deleteFailed =>
+      'Löschen fehlgeschlagen. Der Tauchgang ist noch da. Versuch es erneut.';
+
+  @override
   String get storageFull =>
       'Nicht genug Speicherplatz. Gib Speicher frei und versuch es erneut.';
 
@@ -223,34 +234,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String settingsShiftBelowOne(int number, String newNumber, int minStart) {
-    return 'Dann bekäme Tauchgang #$number die Nummer $newNumber. Wähle als Start mindestens $minStart.';
-  }
-
-  @override
   String get settingsShift => 'Verschieben';
-
-  @override
-  String get settingsRenumber => 'Nummern nach Datum neu vergeben';
-
-  @override
-  String settingsRenumberBody(int start) {
-    return 'Alle Tauchgänge nach Datum neu nummerieren? Der älteste bekommt #$start.';
-  }
-
-  @override
-  String get settingsRenumberAction => 'Neu nummerieren';
-
-  @override
-  String settingsRenumbered(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count Tauchgänge neu nummeriert',
-      one: '1 Tauchgang neu nummeriert',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get settingsNoDevices => 'Noch kein Tauchcomputer verbunden.';
@@ -290,8 +274,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsThemeDark => 'Dunkel';
 
   @override
-  String settingsVersion(String version, String build) {
-    return 'Version $version (Build $build)';
+  String settingsVersion(String version) {
+    return 'Version $version';
   }
 
   @override
@@ -602,11 +586,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diveDeleted => 'Tauchgang gelöscht.';
 
   @override
-  String duplicateNumber(int number) {
-    return 'Die Nummer $number gibt es schon. Der Tauchgang ist trotzdem gespeichert.';
-  }
-
-  @override
   String get detailEdit => 'Bearbeiten';
 
   @override
@@ -867,9 +846,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get formEditTitle => 'Tauchgang bearbeiten';
 
   @override
-  String get fieldNumber => 'Nr.';
-
-  @override
   String get fieldSite => 'Tauchplatz';
 
   @override
@@ -941,9 +917,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get errorNotANumber => 'Bitte gib eine Zahl ein.';
-
-  @override
-  String get errorNumberInvalid => 'Die Nummer muss eine ganze Zahl ab 1 sein.';
 
   @override
   String get errorDateInFuture => 'Das Datum darf nicht in der Zukunft liegen.';
@@ -1166,6 +1139,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String previewSimilar(String date, String depth, String duration) {
     return 'Ähnlicher Tauchgang vorhanden ($date, $depth, $duration)';
   }
+
+  @override
+  String get previewSimilarInList => 'Ähnlicher Tauchgang in dieser Liste';
 
   @override
   String get previewSimilarPlain => 'Ähnlicher Tauchgang vorhanden';

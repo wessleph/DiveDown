@@ -35,11 +35,6 @@ void main() {
 
   tearDown(() => db.close());
 
-  Future<List<int>> numbersByDate(String diverId) async {
-    final list = await dives.listForDiver(diverId); // newest first
-    return [for (final d in list.reversed) d.number!];
-  }
-
   test('T23.1 the diver can be renamed and keeps the start number', () async {
     final anna = await divers.create(
       const Diver(name: 'Anna', firstDiveNumber: 5),
@@ -48,80 +43,6 @@ void main() {
     final stored = await divers.findById(anna.id!);
     expect(stored!.name, 'Lena');
     expect(stored.firstDiveNumber, 5);
-  });
-
-  test('T23.2 shifting moves every number by the difference', () async {
-    final anna = await divers.create(const Diver(name: 'Anna'));
-    await dives.save(
-      _dive(anna.id!, number: 1, start: DateTime.utc(2026, 3, 1)),
-    );
-    await dives.save(
-      _dive(anna.id!, number: 2, start: DateTime.utc(2026, 5, 1)),
-    );
-
-    await dives.shiftNumbers(anna.id!, 100);
-    await divers.update(anna.copyWith(firstDiveNumber: 101));
-
-    expect(await numbersByDate(anna.id!), [101, 102]);
-    expect(await dives.nextNumber(anna.id!), 103);
-  });
-
-  test('T48.3 shift and new start number in one step (W8)', () async {
-    final anna = await divers.create(const Diver(name: 'Anna'));
-    await dives.save(
-      _dive(anna.id!, number: 1, start: DateTime.utc(2026, 3, 1)),
-    );
-
-    await dives.shiftNumbers(anna.id!, 100, firstDiveNumber: 101);
-
-    expect(await numbersByDate(anna.id!), [101]);
-    expect((await divers.findById(anna.id!))!.firstDiveNumber, 101);
-  });
-
-  group('T23.3 renumber by date', () {
-    test('gives start, start + 1, … from the oldest dive', () async {
-      final anna = await divers.create(const Diver(name: 'Anna'));
-      // Imported later: the March dive got #3 after the November ones.
-      await dives.save(
-        _dive(anna.id!, number: 1, start: DateTime.utc(2026, 11, 13, 6)),
-      );
-      await dives.save(
-        _dive(anna.id!, number: 2, start: DateTime.utc(2026, 11, 13, 8)),
-      );
-      await dives.save(
-        _dive(anna.id!, number: 3, start: DateTime.utc(2026, 3, 26, 11)),
-      );
-      expect(await dives.numbersFollowDates(anna.id!), isFalse);
-
-      final count = await dives.renumberByDate(anna.id!, start: 1);
-
-      expect(count, 3);
-      expect(await numbersByDate(anna.id!), [1, 2, 3]);
-      final march = (await dives.listForDiver(anna.id!)).last;
-      expect(march.start.month, 3);
-      expect(march.number, 1);
-      expect(await dives.numbersFollowDates(anna.id!), isTrue);
-    });
-
-    test('deleted dives keep their number out of the way', () async {
-      final anna = await divers.create(const Diver(name: 'Anna'));
-      final gone = await dives.save(
-        _dive(anna.id!, number: 1, start: DateTime.utc(2026, 1, 1)),
-      );
-      await dives.save(
-        _dive(anna.id!, number: 2, start: DateTime.utc(2026, 2, 1)),
-      );
-      await dives.delete(gone.dive.id!);
-
-      expect(await dives.renumberByDate(anna.id!, start: 1), 1);
-      expect(await numbersByDate(anna.id!), [1]);
-    });
-
-    test('no dives: nothing to do, and it counts as in order', () async {
-      final anna = await divers.create(const Diver(name: 'Anna'));
-      expect(await dives.numbersFollowDates(anna.id!), isTrue);
-      expect(await dives.renumberByDate(anna.id!, start: 1), 0);
-    });
   });
 
   test('T23.4 the theme choice is stored, system by default', () async {

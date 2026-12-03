@@ -7,6 +7,7 @@ import '../../app/providers.dart';
 import '../../app/theme.dart';
 import '../../domain/dive/diver.dart';
 import '../../domain/settings/app_settings.dart';
+import '../common/save_failed_dialog.dart';
 import '../../l10n/app_localizations.dart';
 import '../logbook/dive_texts.dart';
 import '../onboarding/tour_screen.dart';
@@ -101,28 +102,26 @@ class SettingsScreen extends ConsumerWidget {
           _Group(
             children: [
               if (info != null) ...[
-                ListTile(
-                  title: Text(l10n.settingsVersion(info.version, info.build)),
-                ),
-                ListTile(title: Text(l10n.settingsLibdc(info.libdivecomputer))),
+                _AboutRow(l10n.settingsVersion(info.version)),
+                _AboutRow(l10n.settingsLibdc(info.libdivecomputer)),
               ],
-              ListTile(title: Text(l10n.settingsLicence)),
-              ListTile(
-                title: Text(l10n.settingsLicences),
-                trailing: const Icon(Icons.chevron_right),
+              _AboutRow(l10n.settingsLicence),
+              _AboutRow(
+                l10n.settingsLicences,
+                icon: Icons.chevron_right,
                 onTap: () => showLicensePage(
                   context: context,
                   applicationName: l10n.appTitle,
                 ),
               ),
-              ListTile(
-                title: Text(l10n.settingsPrivacy),
-                trailing: const Icon(Icons.open_in_new),
+              _AboutRow(
+                l10n.settingsPrivacy,
+                icon: Icons.open_in_new,
                 onTap: () => open(privacyUrl),
               ),
-              ListTile(
-                title: Text(l10n.settingsSource),
-                trailing: const Icon(Icons.open_in_new),
+              _AboutRow(
+                l10n.settingsSource,
+                icon: Icons.open_in_new,
                 onTap: () => open(sourceUrl),
               ),
             ],
@@ -131,6 +130,28 @@ class SettingsScreen extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// Smaller row of „Über DiveDown“ (T71): 48 dp only where it can be tapped.
+class _AboutRow extends StatelessWidget {
+  const _AboutRow(this.text, {this.icon, this.onTap});
+
+  final String text;
+  final IconData? icon;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) => ListTile(
+    minTileHeight: onTap == null ? 36 : 48,
+    minVerticalPadding: 8,
+    visualDensity: VisualDensity.standard,
+    title: Text(
+      text,
+      style: Theme.of(context).textTheme.bodyLarge?.copyWith(fontSize: 14),
+    ),
+    trailing: icon == null ? null : Icon(icon, size: 20),
+    onTap: onTap,
+  );
 }
 
 /// Small upper-case section title (Riff, ui-spec §1).
@@ -190,6 +211,15 @@ class _DiverGroup extends ConsumerWidget {
 
   final Diver diver;
 
+  Future<void> _failed(BuildContext context, WidgetRef ref, Object error) =>
+      showSaveFailed(
+        context,
+        ref,
+        error,
+        what: 'diver',
+        text: AppLocalizations.of(context).changeFailed,
+      );
+
   Future<void> _rename(BuildContext context, WidgetRef ref) async {
     final l10n = AppLocalizations.of(context);
     final name = await showDialog<String>(
@@ -203,9 +233,14 @@ class _DiverGroup extends ConsumerWidget {
     if (name == null || !context.mounted) return;
     // The page may be gone after the await; a dead ref throws (W14).
     final container = ProviderScope.containerOf(context, listen: false);
-    await ref
-        .read(diverRepositoryProvider)
-        .update(diver.copyWith(name: name.trim()));
+    try {
+      await ref
+          .read(diverRepositoryProvider)
+          .update(diver.copyWith(name: name.trim()));
+    } on Object catch (error) {
+      if (context.mounted) await _failed(context, ref, error);
+      return;
+    }
     container.invalidate(activeDiverProvider);
   }
 
@@ -229,37 +264,13 @@ class _DiverGroup extends ConsumerWidget {
     final start = int.parse(text.trim());
     final container = ProviderScope.containerOf(context, listen: false);
     // Read before any await: the page may be gone afterwards (review T50).
-    final numbering = ref.read(diveNumberingProvider);
     final divers = ref.read(diverRepositoryProvider);
-    final delta = start - diver.firstDiveNumber;
-    if (delta == 0) return;
+    if (start == diver.firstDiveNumber) return;
 
     final dives = await ref.read(logbookProvider.future);
     if (dives.isNotEmpty) {
       final numbers = [for (final d in dives) d.number!]..sort();
       if (!context.mounted) return;
-      // No dive may end up below #1 (T48.3, review W8).
-      if (numbers.first + delta < 1) {
-        await showDialog<void>(
-          context: context,
-          builder: (context) => AlertDialog(
-            content: Text(
-              l10n.settingsShiftBelowOne(
-                numbers.first,
-                (numbers.first + delta).toString().replaceFirst('-', '−'),
-                start - (numbers.first + delta) + 1,
-              ),
-            ),
-            actions: [
-              FilledButton(
-                onPressed: () => Navigator.pop(context),
-                child: Text(l10n.ok),
-              ),
-            ],
-          ),
-        );
-        return;
-      }
       final ok = await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
@@ -268,8 +279,8 @@ class _DiverGroup extends ConsumerWidget {
             l10n.settingsShiftBody(
               numbers.first,
               numbers.last,
-              numbers.first + delta,
-              numbers.last + delta,
+              start,
+              start + numbers.length - 1,
             ),
           ),
           actions: [
@@ -285,51 +296,20 @@ class _DiverGroup extends ConsumerWidget {
         ),
       );
       if (ok != true) return;
-      await numbering.shiftNumbers(diver.id!, delta, firstDiveNumber: start);
-    } else {
-      await divers.update(diver.copyWith(firstDiveNumber: start));
     }
-    container
-      ..invalidate(activeDiverProvider)
-      ..invalidate(numbersFollowDatesProvider);
+    try {
+      await divers.update(diver.copyWith(firstDiveNumber: start));
+    } on Object catch (error) {
+      if (context.mounted) await _failed(context, ref, error);
+      return;
+    }
+    container.invalidate(activeDiverProvider);
     refreshDivesIn(container);
-  }
-
-  Future<void> _renumber(BuildContext context, WidgetRef ref) async {
-    final l10n = AppLocalizations.of(context);
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        content: Text(l10n.settingsRenumberBody(diver.firstDiveNumber)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(l10n.settingsRenumberAction),
-          ),
-        ],
-      ),
-    );
-    if (ok != true || !context.mounted) return;
-    final messenger = ScaffoldMessenger.of(context);
-    final container = ProviderScope.containerOf(context, listen: false);
-    final count = await ref
-        .read(diveNumberingProvider)
-        .renumberByDate(diver.id!, start: diver.firstDiveNumber);
-    container.invalidate(numbersFollowDatesProvider);
-    refreshDivesIn(container);
-    messenger.showSnackBar(
-      SnackBar(content: Text(l10n.settingsRenumbered(count))),
-    );
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final inOrder = ref.watch(numbersFollowDatesProvider).value ?? true;
     return _Group(
       children: [
         ListTile(
@@ -348,12 +328,6 @@ class _DiverGroup extends ConsumerWidget {
           ),
           onTap: () => _startNumber(context, ref),
         ),
-        if (!inOrder)
-          ListTile(
-            title: Text(l10n.settingsRenumber),
-            leading: const Icon(Icons.format_list_numbered),
-            onTap: () => _renumber(context, ref),
-          ),
       ],
     );
   }

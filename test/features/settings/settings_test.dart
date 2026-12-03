@@ -9,11 +9,22 @@ import 'package:divedown/domain/import/dive_computer_registry.dart';
 import 'package:divedown/domain/settings/app_settings.dart';
 import 'package:divedown/features/settings/settings_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/test_app.dart';
 
 const _info = AppInfo(version: '1.0.0', build: '42', libdivecomputer: '0.9.0');
+
+/// The real font; the test font is much wider.
+Future<void> _loadManrope() async {
+  final loader = FontLoader('Manrope');
+  for (final f in ['Medium', 'SemiBold', 'Bold', 'ExtraBold']) {
+    loader.addFont(rootBundle.load('assets/fonts/Manrope-$f.ttf'));
+  }
+  await loader.load();
+}
 
 Future<void> _open(
   WidgetTester tester,
@@ -108,7 +119,10 @@ void main() {
 
       expect(find.text('101'), findsOneWidget);
       expect(find.textContaining('Nummern verschieben'), findsNothing);
-      expect(await DriftDiveRepository(db).nextNumber(anna.id!), 101);
+      expect(
+        (await DriftDiverRepository(db).findById(anna.id!))!.firstDiveNumber,
+        101,
+      );
     });
 
     testWidgets('with dives it asks, then shifts every number', (tester) async {
@@ -138,43 +152,6 @@ void main() {
       expect(find.text('101'), findsOneWidget);
     });
 
-    testWidgets('T48.3 no number below 1: refused, nothing changes (W8)', (
-      tester,
-    ) async {
-      final db = newTestDatabase();
-      addTearDown(db.close);
-      final anna = await seedActiveDiver(db, firstDiveNumber: 101);
-      await seedDive(db, _dive(anna.id!, 5, DateTime.utc(2026, 3, 1)));
-      await seedDive(db, _dive(anna.id!, 101, DateTime.utc(2026, 5, 1)));
-      await _open(tester, db);
-
-      await tester.tap(find.text('Nummerierung beginnt bei'));
-      await tester.pumpAndSettle();
-      await tester.enterText(find.byType(TextField), '1');
-      await tester.tap(find.text('Speichern'));
-      await tester.pumpAndSettle();
-
-      expect(
-        find.text(
-          'Dann bekäme Tauchgang #5 die Nummer −95. '
-          'Wähle als Start mindestens 97.',
-        ),
-        findsOneWidget,
-      );
-      expect(find.text('Verschieben'), findsNothing);
-      await tester.tap(find.widgetWithText(FilledButton, 'OK'));
-      await tester.pumpAndSettle();
-      final numbers = [
-        for (final d in await DriftDiveRepository(db).listForDiver(anna.id!))
-          d.number,
-      ];
-      expect(numbers, [101, 5]);
-      expect(
-        (await DriftDiverRepository(db).findById(anna.id!))!.firstDiveNumber,
-        101,
-      );
-    });
-
     testWidgets('cancel keeps numbers and start number', (tester) async {
       final db = newTestDatabase();
       addTearDown(db.close);
@@ -196,49 +173,6 @@ void main() {
         (await DriftDiverRepository(db).findById(anna.id!))!.firstDiveNumber,
         1,
       );
-    });
-  });
-
-  group('T23.9 renumber by date', () {
-    testWidgets('offered when out of order, renumbers after asking', (
-      tester,
-    ) async {
-      final db = newTestDatabase();
-      addTearDown(db.close);
-      final anna = await seedActiveDiver(db);
-      await seedDive(db, _dive(anna.id!, 1, DateTime.utc(2026, 11, 13)));
-      await seedDive(db, _dive(anna.id!, 2, DateTime.utc(2026, 3, 26)));
-      await _open(tester, db);
-
-      await tester.tap(find.text('Nummern nach Datum neu vergeben'));
-      await tester.pumpAndSettle();
-      expect(
-        find.text(
-          'Alle Tauchgänge nach Datum neu nummerieren? '
-          'Der älteste bekommt #1.',
-        ),
-        findsOneWidget,
-      );
-      await tester.tap(find.text('Neu nummerieren'));
-      await tester.pumpAndSettle();
-
-      expect(find.text('2 Tauchgänge neu nummeriert'), findsOneWidget);
-      final list = await DriftDiveRepository(db).listForDiver(anna.id!);
-      expect([for (final d in list) d.number], [2, 1]); // Nov #2, Mar #1
-      expect(find.text('Nummern nach Datum neu vergeben'), findsNothing);
-    });
-
-    testWidgets('hidden when the numbers already follow the dates', (
-      tester,
-    ) async {
-      final db = newTestDatabase();
-      addTearDown(db.close);
-      final anna = await seedActiveDiver(db);
-      await seedDive(db, _dive(anna.id!, 1, DateTime.utc(2026, 3, 26)));
-      await seedDive(db, _dive(anna.id!, 2, DateTime.utc(2026, 11, 13)));
-      await _open(tester, db);
-
-      expect(find.text('Nummern nach Datum neu vergeben'), findsNothing);
     });
   });
 
@@ -315,14 +249,18 @@ void main() {
     expect(app().themeMode, ThemeMode.light);
   });
 
-  testWidgets('T23.12 Über DiveDown: version, licence, links', (tester) async {
+  testWidgets('T23.12, T71.1 Über DiveDown: version, licence, links', (
+    tester,
+  ) async {
     final db = newTestDatabase();
     addTearDown(db.close);
     await seedActiveDiver(db);
     final opened = <Uri>[];
     await _open(tester, db, opened: opened);
 
-    expect(find.text('Version 1.0.0 (Build 42)'), findsOneWidget);
+    // T71.1: without the build number.
+    expect(find.text('Version 1.0.0'), findsOneWidget);
+    expect(find.textContaining('Build'), findsNothing);
     expect(find.text('libdivecomputer 0.9.0'), findsOneWidget);
     expect(find.text('Lizenz: GPL-3.0-or-later'), findsOneWidget);
     expect(find.text('Open-Source-Lizenzen'), findsOneWidget);
@@ -338,5 +276,86 @@ void main() {
       Uri.parse('https://wessleph.github.io/DiveDown/datenschutz/'),
       Uri.parse('https://github.com/wessleph/DiveDown'),
     ]);
+  });
+
+  testWidgets('T71.2 Über DiveDown: rows smaller, the title as before', (
+    tester,
+  ) async {
+    await _loadManrope();
+    final db = newTestDatabase();
+    addTearDown(db.close);
+    await seedActiveDiver(db);
+    await _open(tester, db);
+
+    double fontSize(String text) => tester
+        .renderObject<RenderParagraph>(find.textContaining(text))
+        .text
+        .style!
+        .fontSize!;
+    double rowHeight(String text) => tester
+        .getSize(
+          find.ancestor(
+            of: find.textContaining(text),
+            matching: find.byType(ListTile),
+          ),
+        )
+        .height;
+
+    await tester.ensureVisible(find.text('Quellcode'));
+    await tester.pumpAndSettle();
+    expect(fontSize('ÜBER DIVEDOWN'), fontSize('DARSTELLUNG'));
+    for (final text in ['Version 1.0.0', 'libdivecomputer', 'Lizenz: GPL']) {
+      expect(fontSize(text), 14, reason: text);
+      expect(rowHeight(text), lessThanOrEqualTo(40), reason: text);
+    }
+    // Still large enough to tap (ui-spec §7).
+    for (final text in [
+      'Open-Source-Lizenzen',
+      'Datenschutzerklärung',
+      'Quellcode',
+    ]) {
+      expect(fontSize(text), 14, reason: text);
+      expect(rowHeight(text), 48, reason: text);
+    }
+    // The other groups stay as they are.
+    expect(fontSize('Fehler melden'), 16);
+  });
+
+  testWidgets('T71.3 Über DiveDown at 320 dp and 200 %: nothing cut off', (
+    tester,
+  ) async {
+    await _loadManrope();
+    final db = newTestDatabase();
+    addTearDown(db.close);
+    await seedActiveDiver(db);
+    await _open(tester, db);
+    tester.view.physicalSize = const Size(320, 4000);
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    for (final text in [
+      'Version 1.0.0',
+      'libdivecomputer',
+      'Lizenz: GPL',
+      'Open-Source-Lizenzen',
+      'Datenschutzerklärung',
+      'Quellcode',
+    ]) {
+      final finder = find.textContaining(text);
+      expect(
+        tester.renderObject<RenderParagraph>(finder).didExceedMaxLines,
+        isFalse,
+        reason: text,
+      );
+      final row = tester.getRect(
+        find.ancestor(of: finder, matching: find.byType(ListTile)),
+      );
+      expect(
+        row.expandToInclude(tester.getRect(finder)),
+        row,
+        reason: '$text stays in its row',
+      );
+    }
   });
 }

@@ -7,7 +7,6 @@ import 'dive.dart';
 
 /// Fields of the manual entry form (ui-spec §5.4), in screen order.
 enum ManualDiveField {
-  number,
   start,
   duration,
   maxDepth,
@@ -24,7 +23,6 @@ enum ManualDiveField {
 enum ManualDiveError {
   required,
   notANumber,
-  numberInvalid,
   dateInFuture,
   durationOutOfRange,
   depthOutOfRange,
@@ -41,7 +39,6 @@ enum ManualDiveError {
 /// (German decimal comma) until [validate] and [toDive].
 class ManualDiveDraft {
   const ManualDiveDraft({
-    this.number = '',
     this.siteName = '',
     this.siteCatalogueId,
     this.siteLat,
@@ -71,7 +68,6 @@ class ManualDiveDraft {
     String num(double? v, int decimals) =>
         v == null ? '' : UnitFormatter.trimmed(v, decimals);
     return ManualDiveDraft(
-      number: dive.number?.toString() ?? '',
       siteName: dive.siteName ?? '',
       siteCatalogueId: dive.siteCatalogueId,
       siteLat: dive.siteLat,
@@ -98,7 +94,6 @@ class ManualDiveDraft {
     );
   }
 
-  final String number;
   final String siteName;
 
   /// Set when a suggestion with a catalogue link or position was chosen
@@ -141,13 +136,6 @@ class ManualDiveDraft {
   /// Ordered like [ManualDiveField], so the first entry gets the focus.
   Map<ManualDiveField, ManualDiveError> validate() {
     final errors = <ManualDiveField, ManualDiveError>{};
-
-    if (number.trim().isNotEmpty) {
-      final n = int.tryParse(number.trim());
-      if (n == null || n < 1) {
-        errors[ManualDiveField.number] = ManualDiveError.numberInvalid;
-      }
-    }
 
     if (_wallClock(start).isAfter(_wallClock(clock.now()))) {
       errors[ManualDiveField.start] = ManualDiveError.dateInFuture;
@@ -291,9 +279,7 @@ class ManualDiveDraft {
     return Dive(
       id: original?.id,
       diverId: diverId,
-      number: number.trim().isEmpty
-          ? original?.number
-          : int.parse(number.trim()),
+      number: original?.number,
       siteName: site,
       siteCatalogueId: site == null ? null : siteCatalogueId,
       siteLat: site == null ? null : siteLat,

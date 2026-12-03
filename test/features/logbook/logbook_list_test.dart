@@ -76,7 +76,7 @@ void main() {
     final handle = tester.ensureSemantics();
     final db = newTestDatabase();
     addTearDown(db.close);
-    final anna = await seedActiveDiver(db);
+    final anna = await seedActiveDiver(db, firstDiveNumber: 42);
     await seedDive(db, exampleDive(anna.id!));
     await pumpTestApp(tester, db: db);
 
@@ -128,7 +128,7 @@ void main() {
     addTearDown(db.close);
     final ben = await DriftDiverRepository(db).create(const Diver(name: 'Ben'));
     await seedDive(db, exampleDive(ben.id!, number: 7));
-    final anna = await seedActiveDiver(db);
+    final anna = await seedActiveDiver(db, firstDiveNumber: 42);
     await seedDive(db, exampleDive(anna.id!, number: 42));
     await pumpTestApp(tester, db: db);
 
@@ -139,7 +139,7 @@ void main() {
   testWidgets('T15.4 tapping a row opens the detail', (tester) async {
     final db = newTestDatabase();
     addTearDown(db.close);
-    final anna = await seedActiveDiver(db);
+    final anna = await seedActiveDiver(db, firstDiveNumber: 42);
     final dive = await seedDive(db, exampleDive(anna.id!));
     await pumpTestApp(tester, db: db);
 
@@ -152,7 +152,7 @@ void main() {
   testWidgets('T12.13 no overflow at 200 % text size', (tester) async {
     final db = newTestDatabase();
     addTearDown(db.close);
-    final anna = await seedActiveDiver(db);
+    final anna = await seedActiveDiver(db, firstDiveNumber: 42);
     await seedDive(db, exampleDive(anna.id!, number: 42, siteName: null));
     // Same start, so #43 is the first row and visible at 200 %.
     await seedDive(
@@ -185,7 +185,7 @@ void main() {
       final handle = tester.ensureSemantics();
       final db = newTestDatabase();
       addTearDown(db.close);
-      final anna = await seedActiveDiver(db);
+      final anna = await seedActiveDiver(db, firstDiveNumber: 42);
       if (withDives) {
         await seedDive(db, exampleDive(anna.id!));
         await seedDive(

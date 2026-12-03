@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -87,6 +89,9 @@ class _ImportPreviewState extends ConsumerState<ImportPreview> {
 
   /// The previewed dives with the sites set here (T25).
   late final List<ImportedDive> _dives = [...widget.dives];
+
+  /// The logbook as it is, for the numbers (T72); null while it is read.
+  List<Dive>? _logbook;
   int _firstNumber = 1;
   bool _saving = false;
 
@@ -98,8 +103,8 @@ class _ImportPreviewState extends ConsumerState<ImportPreview> {
 
   Future<void> _load() async {
     final dives = ref.read(diveRepositoryProvider);
-    final diverId = (await ref.read(activeDiverProvider.future))!.id!;
-    final firstNumber = await dives.nextNumber(diverId);
+    final diver = (await ref.read(activeDiverProvider.future))!;
+    final logbook = await dives.listWithTanksForDiver(diver.id!);
     final similar = <int, Dive>{};
     for (final (i, check) in widget.checks.indexed) {
       if (check is NeedsConfirmation) {
@@ -109,7 +114,8 @@ class _ImportPreviewState extends ConsumerState<ImportPreview> {
     }
     if (!mounted) return;
     setState(() {
-      _firstNumber = firstNumber;
+      _logbook = logbook;
+      _firstNumber = diver.firstDiveNumber;
       _similar.addAll(similar);
     });
   }
@@ -154,12 +160,55 @@ class _ImportPreviewState extends ConsumerState<ImportPreview> {
     context.go(LogbookScreen.path);
   }
 
-  /// Numbers the selected dives get, in the order of their start.
+  /// Numbers the selected dives get, in their place by start among the dives
+  /// already there, as the repository numbers them (T72). A replaced dive
+  /// keeps its place among dives with the same start, new ones come last.
   Map<int, int> _numbers() {
-    final order = _selected.toList()
-      ..sort((a, b) => _dives[a].start.compareTo(_dives[b].start));
-    return {for (final (rank, i) in order.indexed) i: _firstNumber + rank};
+    final logbook = _logbook;
+    if (logbook == null) return const {};
+    final replaced = {
+      for (final i in _selected)
+        if (widget.checks[i] case NeedsConfirmation(
+          reason: ConfirmReason.sameIdDifferentContent,
+          :final possibleMatchId,
+        ))
+          possibleMatchId: i,
+    };
+    final newPlace = logbook.fold(0, (m, d) => math.max(m, d.number!)) + 1;
+    final order =
+        [
+          for (final d in logbook)
+            (
+              start: _seconds(
+                replaced.containsKey(d.id)
+                    ? _dives[replaced[d.id]!].start
+                    : d.start,
+              ),
+              place: d.number!,
+              index: replaced[d.id] ?? -1,
+            ),
+          for (final i in _selected)
+            if (!replaced.containsValue(i))
+              (start: _seconds(_dives[i].start), place: newPlace + i, index: i),
+        ]..sort((a, b) {
+          final byStart = a.start.compareTo(b.start);
+          return byStart != 0 ? byStart : a.place.compareTo(b.place);
+        });
+    return {
+      for (final (rank, e) in order.indexed)
+        if (e.index >= 0) e.index: _firstNumber + rank,
+    };
   }
+
+  /// Wall clock in whole seconds, as the database stores the start.
+  static int _seconds(DateTime t) => DateTime.utc(
+    t.year,
+    t.month,
+    t.day,
+    t.hour,
+    t.minute,
+    t.second,
+  ).millisecondsSinceEpoch;
 
   @override
   Widget build(BuildContext context) {
@@ -253,6 +302,8 @@ class _ImportPreviewState extends ConsumerState<ImportPreview> {
     final note = switch (check) {
       NeedsConfirmation(reason: ConfirmReason.sameIdDifferentContent) =>
         l10n.previewSameIdOtherData,
+      NeedsConfirmation(reason: ConfirmReason.similarInList) =>
+        l10n.previewSimilarInList,
       NeedsConfirmation() when similar != null => l10n.previewSimilar(
         _shortDate.format(similar.start),
         _units.depth(similar.maxDepthM),

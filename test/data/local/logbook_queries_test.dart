@@ -29,36 +29,6 @@ void main() {
 
   tearDown(() => db.close());
 
-  group('T15.23 nextNumber', () {
-    test('without dives it is first_dive_number', () async {
-      final anna = await divers.create(
-        const Diver(name: 'Anna', firstDiveNumber: 101),
-      );
-      expect(await dives.nextNumber(anna.id!), 101);
-    });
-
-    test('after #1-#5 it is 6, and save gives the same number', () async {
-      final anna = await divers.create(const Diver(name: 'Anna'));
-      for (var i = 0; i < 5; i++) {
-        await dives.save(_dive(anna.id!));
-      }
-      expect(await dives.nextNumber(anna.id!), 6);
-      final saved = await dives.save(_dive(anna.id!));
-      expect(saved.dive.number, 6);
-    });
-
-    test('counts per diver and ignores deleted dives', () async {
-      final anna = await divers.create(const Diver(name: 'Anna'));
-      final ben = await divers.create(const Diver(name: 'Ben'));
-      await dives.save(_dive(anna.id!, number: 7));
-      final last = await dives.save(_dive(anna.id!, number: 8));
-      await dives.delete(last.dive.id!);
-
-      expect(await dives.nextNumber(anna.id!), 8);
-      expect(await dives.nextNumber(ben.id!), 1);
-    });
-  });
-
   test('T15.24 list returns all divers in creation order', () async {
     expect(await divers.list(), isEmpty);
     await divers.create(const Diver(name: 'Anna'));

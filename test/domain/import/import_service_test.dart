@@ -69,8 +69,6 @@ class _FailingRepository implements DiveRepository {
   Future<List<Dive>> listWithTanksForDiver(String diverId) =>
       _inner.listWithTanksForDiver(diverId);
   @override
-  Future<int> nextNumber(String diverId) => _inner.nextNumber(diverId);
-  @override
   Future<void> delete(String id) => _inner.delete(id);
   @override
   Future<void> restore(String id) => _inner.restore(id);
@@ -273,6 +271,30 @@ void main() {
 
     expect(results[0], isA<Saved>());
     expect(results[1], isA<SkippedDuplicate>());
+  });
+
+  test('T73.7 alike in one import: both saved, whatever the order', () async {
+    final later = _imported(
+      sourceId: 'b',
+      start: _start.add(const Duration(minutes: 1)),
+    );
+    for (final (diver, list) in [
+      (anna, [_imported(sourceId: 'a'), later]),
+      (ben, [later, _imported(sourceId: 'a')]),
+    ]) {
+      final results = await import(list, diver: diver);
+      expect(results, everyElement(isA<Saved>()));
+    }
+  });
+
+  test('T73.10 alike to the logbook still needs a yes', () async {
+    await import([_imported(sourceId: 'stored')]);
+    final results = await import([
+      _imported(sourceId: 'a', start: _start.add(const Duration(minutes: 3))),
+      _imported(sourceId: 'b', start: _start.add(const Duration(minutes: 2))),
+    ]);
+    expect(results[0], isA<Saved>());
+    expect(results[1], isA<NeedsConfirmation>());
   });
 
   test('T2.10 the dive computer is linked to every saved dive', () async {
