@@ -113,11 +113,11 @@ Vor dem Einreichen die Wege in den Notizen („Los geht’s“, „Überspringen
 - 2026-12-03: Apple hat Version 1.0 (Build 238) genehmigt, vom Projektinhaber veröffentlicht, Status „Ready for Distribution“ (laut Projektinhaber). Ein Test auf dem iPhone ist nicht gemeldet.
 
 ## 8. Version 1.1: Eintrag auf Deutsch, Englisch und Spanisch (T75)
-Seit 1.1 zeigt die App Deutsch, Englisch oder Spanisch, je nach Sprache des iPhones; sonst Englisch (ADR 0009). Der Eintrag im App Store bekommt dieselben drei Sprachen. **Hauptsprache bleibt Deutsch.** Ein Land ohne passende Sprache des Eintrags zeigt nach Apples Regeln eine der vorhandenen, notfalls die Hauptsprache. Deshalb Englisch und Spanisch je in zwei Varianten mit gleichem Text anlegen. Die spanischen Texte soll eine Person mit Spanisch als Muttersprache gegenlesen (ADR 0009); die App sagt „ordenador de buceo“ wie in Spanien.
+Seit 1.1 zeigt die App Deutsch, Englisch oder Spanisch, je nach Sprache des iPhones; sonst Englisch (ADR 0009). Der Eintrag im App Store bekommt dieselben drei Sprachen. **Hauptsprache bleibt Deutsch.** Ein Land ohne passende Sprache des Eintrags zeigt nach Apples Regeln eine der vorhandenen, notfalls die Hauptsprache. Deshalb Englisch in vier und Spanisch in zwei Varianten mit gleichem Text anlegen (Englisch Australien und Kanada ergänzt 2026-12-04). Die spanischen Texte soll eine Person mit Spanisch als Muttersprache gegenlesen (ADR 0009); die App sagt „ordenador de buceo“ wie in Spanien.
 
 ### 8.1 Sprachen anlegen (App Store Connect, englische Oberfläche)
 1. *Apps* → *DiveDown* → links unter *General* **App Information**. Oben rechts im Sprachmenü (zeigt „German“) **Add Language** wählen.
-2. Nacheinander anlegen: **English (U.S.)**, **English (U.K.)**, **Spanish (Spain)**, **Spanish (Mexico)**.
+2. Nacheinander anlegen: **English (U.S.)**, **English (U.K.)**, **English (Australia)**, **English (Canada)**, **Spanish (Spain)**, **Spanish (Mexico)**.
 3. In jeder Sprache auf der Seite *App Information* **Name** und **Subtitle** eintragen (8.3, 8.4), dazu die *Privacy Policy URL* (gleiche URL). **Save**.
 4. Links unter *iOS App* die Version **1.1** öffnen (bzw. mit **+** neben *iOS App* anlegen). Oben rechts wieder die Sprache wählen und je Sprache ausfüllen: **Promotional Text**, **Description**, **Keywords**, **Support URL**, **Marketing URL**, **What’s New in This Version**.
 5. Screenshots je Sprache unter *Previews and Screenshots* → **iPhone 6.9" Display** hochladen (8.6). Ohne eigene Bilder nimmt Apple die der Hauptsprache, also die deutschen.
@@ -135,7 +135,7 @@ Name, Untertitel, Werbetext und Stichwörter wie in Abschnitt 4. In der Beschrei
 > • Ein kurzer Rundgang zeigt nach dem ersten Start alle Funktionen.
 > • Schlägt eine Änderung fehl, sagt die App es jetzt.
 
-### 8.3 English (U.S. und U.K.)
+### 8.3 English (U.S., U.K., Australia, Canada)
 | Feld | Wert |
 |---|---|
 | Name | `DiveDown` |
@@ -239,4 +239,4 @@ Name, Untertitel, Werbetext und Stichwörter wie in Abschnitt 4. In der Beschrei
 Bei den FIT-Dateien heißt der Weg auf Englisch Import > "FIT file". Der Rest von Abschnitt 5 bleibt. Vor dem Einreichen die Wege gegen den aktuellen Build prüfen.
 
 ### 8.6 Screenshots
-Workflow `screenshots.yml` (von Hand starten): ein Build, je fünf Bilder in `build/screenshots/de`, `en` und `es` im Artefakt `app-store-screenshots`. Das Demo-Logbuch nennt die Ausrüstung in der jeweiligen Sprache, die Tauchplätze bleiben, wie sie im Katalog stehen. Vor dem Hochladen wie bei 1.0 den Alphakanal entfernen. Die englischen Bilder in beide englischen Sprachen, die spanischen in beide spanischen.
+Workflow `screenshots.yml` (von Hand starten): ein Build, je fünf Bilder in `build/screenshots/de`, `en` und `es` im Artefakt `app-store-screenshots`. Das Demo-Logbuch nennt die Ausrüstung in der jeweiligen Sprache, die Tauchplätze bleiben, wie sie im Katalog stehen. Vor dem Hochladen wie bei 1.0 den Alphakanal entfernen. Die englischen Bilder in alle vier englischen Sprachen, die spanischen in beide spanischen.
