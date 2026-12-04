@@ -132,7 +132,7 @@ Name, Untertitel, Werbetext und Stichwörter wie in Abschnitt 4. In der Beschrei
 **Neuerungen (What’s New):**
 > • DiveDown spricht jetzt auch Englisch und Spanisch. Die App folgt der Sprache deines iPhones; in den Einstellungen unter „Sprache“ kannst du sie selbst wählen.
 > • Tauchgänge werden automatisch nummeriert. Die Nummer des ersten Tauchgangs stellst du in den Einstellungen ein.
-> • Ein kurzer Rundgang zeigt nach dem ersten Start alle Funktionen.
+> • Ein kurzer Rundgang zeigt alle Funktionen. Er erscheint nach dem ersten Start, und du kannst ihn jederzeit in den Einstellungen unter „Rundgang ansehen“ öffnen.
 > • Schlägt eine Änderung fehl, sagt die App es jetzt.
 
 ### 8.3 English (U.S., U.K., Australia, Canada)
@@ -179,7 +179,7 @@ Name, Untertitel, Werbetext und Stichwörter wie in Abschnitt 4. In der Beschrei
 **What’s New in This Version:**
 > • DiveDown now speaks English and Spanish as well as German. The app follows the language of your iPhone; you can also choose it in Settings under “Language”.
 > • Dives are numbered automatically. Set the number of your first dive in Settings.
-> • A short tour shows all functions after the first start.
+> • A short tour shows all functions. It starts after the first launch, and you can open it any time in Settings under “Take the tour”.
 > • If a change fails, the app now tells you.
 
 **Support URL / Marketing URL:** wie in Abschnitt 4 (die Seiten sind deutsch).
@@ -228,7 +228,7 @@ Name, Untertitel, Werbetext und Stichwörter wie in Abschnitt 4. In der Beschrei
 **What’s New in This Version:**
 > • DiveDown ahora también habla inglés y español. La app sigue el idioma de tu iPhone; también puedes elegirlo en Ajustes, en «Idioma».
 > • Las inmersiones se numeran automáticamente. El número de tu primera inmersión se ajusta en Ajustes.
-> • Un breve recorrido muestra todas las funciones tras el primer inicio.
+> • Un breve recorrido muestra todas las funciones. Aparece tras el primer inicio y puedes abrirlo cuando quieras en Ajustes, en «Ver el recorrido».
 > • Si un cambio falla, la app ahora te lo dice.
 
 **Support URL / Marketing URL:** wie in Abschnitt 4.
