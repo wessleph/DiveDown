@@ -1,0 +1,4 @@
+/* Permission texts (ADR 0009, T74). The German texts are also in Info.plist. */
+"NSBluetoothAlwaysUsageDescription" = "DiveDown necesita Bluetooth para cargar inmersiones de tu ordenador de buceo. No se guardan otros dispositivos.";
+"NSHealthShareUsageDescription" = "DiveDown lee las inmersiones de tu Apple Watch en Apple Health: profundidad, temperatura del agua y pulso. DiveDown no escribe nada en Apple Health.";
+"NSHealthUpdateUsageDescription" = "DiveDown no escribe nada en Apple Health. Apple exige este aviso a todas las apps con acceso a Apple Health.";

@@ -4,6 +4,8 @@
 import 'dart:math' as math;
 
 import 'country_names_de.dart';
+import 'country_names_en.dart';
+import 'country_names_es.dart';
 
 /// Names longer than this are cut for display (ADR 0006, security).
 const maxSiteNameLength = 120;
@@ -75,10 +77,13 @@ class CatalogueSiteSuggestion extends SiteSuggestion {
   String get name => _cut(site.name);
 
   /// `South Sinai, Ägypten`; null without region and country.
-  String? get place {
+  String? get place => placeIn('de');
+
+  /// [place] with the country name in [language] (ADR 0009).
+  String? placeIn(String language) {
     final parts = [
       ?site.region,
-      if (site.countryCode case final c?) countryNameDe(c),
+      if (site.countryCode case final c?) countryName(c, language),
     ];
     return parts.isEmpty ? null : parts.join(', ');
   }
@@ -106,6 +111,16 @@ String normalizeSiteName(String text) {
 
 /// German country name for an ISO code, the code itself if unknown.
 String countryNameDe(String code) => countryNamesDe[code.toUpperCase()] ?? code;
+
+/// Country name in [language] (`de`, `en`, `es`; others get English), the
+/// code itself if unknown (ADR 0009).
+String countryName(String code, String language) =>
+    switch (language) {
+      'de' => countryNamesDe,
+      'es' => countryNamesEs,
+      _ => countryNamesEn,
+    }[code.toUpperCase()] ??
+    code;
 
 const _apostrophes = {"'", '’', '‘', '`', '´', 'ʼ', 'ʻ'};
 

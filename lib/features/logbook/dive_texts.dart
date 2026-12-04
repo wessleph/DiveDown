@@ -1,16 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
 import '../../domain/dive/dive.dart';
 import '../../l10n/app_localizations.dart';
 
-// Display texts for a dive that list and detail share. Dates use the
-// wall-clock fields of [Dive.start] as stored, never toLocal() (ADR 0004).
-
-final dateFormat = DateFormat('dd.MM.yyyy', 'de');
-final timeFormat = DateFormat('HH:mm', 'de');
-final monthFormat = DateFormat.yMMMM('de');
-final spokenDateFormat = DateFormat('d. MMMM', 'de');
+// Display texts for a dive that list and detail share. Date formats come
+// from the app language: `AppFormats` in `common/app_formats.dart`.
 
 IconData sourceIcon(DiveSource source) => switch (source) {
   DiveSource.diveComputer => Icons.watch_outlined,

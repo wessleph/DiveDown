@@ -57,7 +57,7 @@ void main() {
     expect(find.byType(NavigationBar), findsNothing);
   });
 
-  testWidgets('runs in German only (constitution, rule 2)', (tester) async {
+  testWidgets('T74.4 a German phone gets German (ADR 0009)', (tester) async {
     await pumpApp(tester);
 
     final context = tester.element(find.byType(Scaffold).first);

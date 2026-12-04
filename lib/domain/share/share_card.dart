@@ -4,6 +4,8 @@
 
 import 'dart:math' as math;
 
+import 'package:intl/intl.dart';
+
 import '../dive/dive.dart';
 import '../units/unit_formatter.dart';
 
@@ -85,10 +87,17 @@ class ShareCardContent {
 }
 
 /// The card for [dive] (T43.1, T43.2).
-ShareCardContent shareCardContent(Dive dive) {
+/// [datePattern] and [locale] come from the app language, [units] carry
+/// its decimal separator (ADR 0009). The date uses the wall-clock fields
+/// as stored (ADR 0004).
+ShareCardContent shareCardContent(
+  Dive dive, {
+  String datePattern = 'dd.MM.yyyy',
+  String locale = 'de',
+  UnitFormatter units = _units,
+}) {
   final site = dive.siteName?.trim();
   final start = dive.start;
-  String two(int v) => v.toString().padLeft(2, '0');
   final water = dive.minTemperatureC;
 
   final samples = dive.samples;
@@ -137,12 +146,15 @@ ShareCardContent shareCardContent(Dive dive) {
   return ShareCardContent(
     siteName: site == null || site.isEmpty ? null : site,
     number: dive.number,
-    date: '${two(start.day)}.${two(start.month)}.${start.year}',
+    date: DateFormat(
+      datePattern,
+      locale,
+    ).format(DateTime(start.year, start.month, start.day)),
     figures: [
-      ShareFigure(ShareFigureKind.depth, _units.depth(dive.maxDepthM)),
-      ShareFigure(ShareFigureKind.duration, _units.duration(dive.durationS)),
+      ShareFigure(ShareFigureKind.depth, units.depth(dive.maxDepthM)),
+      ShareFigure(ShareFigureKind.duration, units.duration(dive.durationS)),
       if (water != null)
-        ShareFigure(ShareFigureKind.water, _units.temperature(water)),
+        ShareFigure(ShareFigureKind.water, units.temperature(water)),
     ],
     profile: profile,
     estimatedProfile: estimated,

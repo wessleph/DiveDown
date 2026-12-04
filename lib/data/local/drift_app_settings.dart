@@ -7,6 +7,7 @@ import 'database.dart';
 /// Key in `app_meta` for [AppSettings.activeDiverId].
 const activeDiverKey = 'active_diver_id';
 const themeModeKey = 'theme_mode';
+const appLanguageKey = 'app_language';
 const lastBackupKey = 'last_backup_at';
 const backupBaselineKey = 'backup_baseline';
 const backupSnoozedKey = 'backup_snoozed_until';
@@ -81,6 +82,15 @@ class DriftAppSettings implements AppSettings {
       .insertOnConflictUpdate(
         AppMetaCompanion.insert(key: themeModeKey, value: mode.name),
       );
+
+  @override
+  Future<AppLanguage> appLanguage() async =>
+      AppLanguage.values.asNameMap()[await _get(appLanguageKey)] ??
+      AppLanguage.system;
+
+  @override
+  Future<void> setAppLanguage(AppLanguage language) =>
+      _set(appLanguageKey, language.name);
 
   @override
   Future<List<ProfileLayer>?> profileLayers() async {

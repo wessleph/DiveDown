@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 
 import '../../app/providers.dart';
 import '../../app/theme.dart';
@@ -11,14 +10,13 @@ import '../../domain/dive/dive.dart';
 import '../../domain/import/import_service.dart';
 import '../../domain/import/imported_dive.dart';
 import '../../domain/sites/site_suggestions.dart';
-import '../../domain/units/unit_formatter.dart';
 import '../../l10n/app_localizations.dart';
-import '../logbook/dive_texts.dart';
 import '../logbook/logbook_screen.dart';
 import '../logbook/site_field.dart';
 import '../logbook/sparkline.dart';
 import '../common/save_failed_dialog.dart';
 import 'compare_sheet.dart';
+import '../common/app_formats.dart';
 
 /// Saves the dives at [selected] (indices into [dives], the previewed dives
 /// with the sites set in the preview), those in [confirmed] although they
@@ -78,9 +76,6 @@ class ImportPreview extends ConsumerStatefulWidget {
 }
 
 class _ImportPreviewState extends ConsumerState<ImportPreview> {
-  static const _units = UnitFormatter.metric();
-  static final _shortDate = DateFormat('dd.MM.', 'de');
-
   late final Set<int> _selected = {
     for (final (i, c) in widget.checks.indexed)
       if (c is Saved) i,
@@ -305,9 +300,9 @@ class _ImportPreviewState extends ConsumerState<ImportPreview> {
       NeedsConfirmation(reason: ConfirmReason.similarInList) =>
         l10n.previewSimilarInList,
       NeedsConfirmation() when similar != null => l10n.previewSimilar(
-        _shortDate.format(similar.start),
-        _units.depth(similar.maxDepthM),
-        _units.duration(similar.durationS),
+        l10n.shortDateFormat.format(similar.start),
+        l10n.units.depth(similar.maxDepthM),
+        l10n.units.duration(similar.durationS),
       ),
       // Not loaded yet or gone meanwhile: never „Gleiche Kennung …“ (T53.4).
       NeedsConfirmation() => l10n.previewSimilarPlain,
@@ -318,12 +313,12 @@ class _ImportPreviewState extends ConsumerState<ImportPreview> {
 
     final title = [
       if (number != null) l10n.diveNumber(number),
-      '${dateFormat.format(dive.start)} · '
-          '${timeFormat.format(dive.start)}',
+      '${l10n.dateFormat.format(dive.start)} · '
+          '${l10n.timeFormat.format(dive.start)}',
     ].join('  ');
     final depthAndTime =
-        '${_units.depth(dive.maxDepthM)} · '
-        '${_units.duration(dive.durationS)}';
+        '${l10n.units.depth(dive.maxDepthM)} · '
+        '${l10n.units.duration(dive.durationS)}';
 
     void toggle(bool? on) =>
         setState(() => on == true ? _selected.add(i) : _selected.remove(i));

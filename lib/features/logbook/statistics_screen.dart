@@ -8,12 +8,10 @@ import '../../app/providers.dart';
 import '../../app/theme.dart';
 import '../../domain/dive/dive.dart';
 import '../../domain/metrics/logbook_stats.dart';
-import '../../domain/units/unit_formatter.dart';
 import '../../l10n/app_localizations.dart';
 import '../common/load_error_card.dart';
 import 'dive_detail_screen.dart';
-
-const _units = UnitFormatter.metric();
+import '../common/app_formats.dart';
 
 /// „Statistik“ (ui-spec §5.15, T39): computed from the dives on the device
 /// each time it opens, nothing stored.
@@ -51,24 +49,24 @@ class StatisticsScreen extends ConsumerWidget {
             _Row(label: l10n.statsDives, value: '${s.count}'),
             _Row(
               label: l10n.statsUnderwater,
-              value: _units.underwater(s.totalDurationS),
+              value: l10n.units.underwater(s.totalDurationS),
             ),
             if (s.deepest case final d?)
               _Record(
                 label: l10n.statsDeepest,
-                value: _units.depth(d.maxDepthM),
+                value: l10n.units.depth(d.maxDepthM),
                 dive: d,
               ),
             if (s.longest case final d?)
               _Record(
                 label: l10n.statsLongest,
-                value: _units.duration(d.durationS),
+                value: l10n.units.duration(d.durationS),
                 dive: d,
               ),
             if (s.coldest case final d?)
               _Record(
                 label: l10n.statsColdest,
-                value: _units.temperature(d.minTemperatureC!),
+                value: l10n.units.temperature(d.minTemperatureC!),
                 dive: d,
               ),
             // Only dives at catalogue sites have a country; without any,
@@ -280,8 +278,8 @@ class _AirTrend extends StatelessWidget {
     final values = [for (final p in points) p.litresPerMinute];
     final average = values.reduce((a, b) => a + b) / values.length;
     final line = l10n.statsAirLine(
-      _units.sac(average),
-      _units.sac(values.last),
+      l10n.units.sac(average),
+      l10n.units.sac(values.last),
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

@@ -1,6 +1,7 @@
 # UI-Spezifikation: DiveDown 1.0
 
 > Phase 30 · Stand: 2026-11-22 · Status: **abgenommen (2026-11-18)**, Mockups: https://claude.ai/artifact/7LP8HdXzTK33X75euzkU9X
+> **Änderung 2026-12-04 (abgenommen 2026-12-04):** Englisch und Spanisch, Zeile „Sprache“ (§3, §5.11, §5.13, §5.14, §5.16, §9), T74, ADR 0009.
 > **Änderung 2026-12-03 (abgenommen 2026-12-03):** Rundgang bei der ersten Nutzung (§5.17, Verweise in §2, §5.1, §5.11), T69.
 > **Änderung 2026-11-22c (abgenommen 2026-11-22):** Sichern/Wiederherstellen für einen Taucher, Texte ergänzt (§5.2, §5.12).
 > **Änderung 2026-11-22b (abgenommen 2026-11-22):** ein Taucher pro App, Einstellungen neu (§2, §5.2, §5.5, §5.9, §5.11).
@@ -66,7 +67,7 @@ Einstellungen → Taucher · Ausrüstung · Geräte · Einheiten · Darstellung 
 
 ## 3. Einheiten
 Einstellung: **metrisch** (Standard) oder **imperial**, dazu einzeln umstellbar: m/ft, bar/psi, °C/°F, l/cuft.
-Gespeichert wird immer in SI (ADR 0004). Formatierung zentral (`UnitFormatter`), Dezimaltrennzeichen nach `de`: `18,4 m`.
+Gespeichert wird immer in SI (ADR 0004). Formatierung zentral (`UnitFormatter`), Dezimaltrennzeichen und Datumsmuster nach App-Sprache *(T74)*: DE `18,4 m` · `14.11.2026`, EN `18.4 m` · `14 Nov 2026`, ES `18,4 m` · `14/11/2026`. Eingaben nehmen Komma und Punkt an. Gas: „Luft“ / „Air“ / „Aire“.
 
 ## 4. Gemeinsame Zustände (gelten für alle Bildschirme)
 | Zustand | Darstellung |
@@ -252,6 +253,7 @@ Gruppen als Abschnitte mit kleiner Überschrift in Großbuchstaben (Stil „Riff
    - **Löschen** (nur beim Bearbeiten, Menü): „Hydros Pro löschen? Bei bisherigen Tauchgängen bleibt es eingetragen.“ · **„Löschen“** (rot) / „Abbrechen“.
 3. **Geräte:** bekannte Tauchcomputer als Liste: „Suunto EON Core ••CC2D“, darunter „Zuletzt: 13.11.2026“ (Datum des neuesten Tauchgangs von diesem Gerät, sonst „Noch keine Tauchgänge“). Menü „Vergessen“ → Dialog „EON Core vergessen? Beim nächsten Übertragen werden alle Tauchgänge erneut gelesen; Duplikate werden erkannt.“ · **„Vergessen“** / „Abbrechen“. Die Tauchgänge bleiben. Ohne Geräte: „Noch kein Tauchcomputer verbunden.“
 4. **Darstellung:** „System“ / „Hell“ / „Dunkel“ als Segmentknopf, sofort wirksam und gemerkt.
+   **„Sprache“** *(neu 2026-12-04, T74)*: Zeile unter dem Segmentknopf, zeigt die Wahl („Wie Gerät“, „Deutsch“, „English“, „Español“); Antippen öffnet einen Dialog mit diesen vier Möglichkeiten. Sofort wirksam und gemerkt. Die Sprachnamen stehen immer in der eigenen Sprache. „Wie Gerät“ folgt der Gerätesprache, sonst Englisch.
    **Einheiten** entfallen in v1.0, es gilt metrisch (Entscheidung 2026-11-22, §3 bleibt für später).
 5. **Daten:** „Logbuch sichern“, „Logbuch wiederherstellen“ (§5.12) – erscheinen mit T11.
 6. **Hilfe:** **„Rundgang ansehen“** (§5.17, erste Zeile, T69), **„Fehler melden“** und **„Verbesserung vorschlagen“** (§5.14, ab 2026-11-24), „Diagnose-Logs teilen“ (§5.13) – erscheint mit T10.
@@ -421,4 +423,7 @@ Namen von Knöpfen im Text stimmen mit den echten Knöpfen überein (T69.14). Ne
 ## 9. Texte und Ton
 - Du-Form, kurz, ohne Fachjargon. Fehlertexte sagen **was passiert ist** und **was du tun kannst**.
 - Einheitliche Begriffe: „Tauchgang“ (nicht Dive), „Tauchcomputer“, „Logbuch“, „Flasche“, „Luftverbrauch (SAC)“, „Sicherung“.
-- Alle Texte kommen aus `app_de.arb`, nichts ist hart im Code.
+- Alle Texte kommen aus `app_de.arb`, `app_en.arb` und `app_es.arb`, nichts ist hart im Code *(T74)*. Deutsch ist die Vorlage.
+- Englisch: „you“, kurz und freundlich; Begriffe „dive“, „dive computer“, „logbook“, „tank“, „air consumption (SAC)“, „backup“.
+- Spanisch: Tú-Form, Wortwahl wie in Spanien (gilt auch für es-MX usw.); „inmersión“, „ordenador de buceo“, „bitácora“, „botella“, „consumo de aire (SAC)“, „copia de seguridad“.
+- Dateinamen: `DiveDown-Sicherung-…` / `DiveDown-Backup-…` / `DiveDown-Copia-…`, `DiveDown-Diagnose-…` / `DiveDown-Diagnostics-…` / `DiveDown-Diagnostico-…` (ohne Akzente). Der Betreff der Feedback-Mail folgt der App-Sprache, der technische Teil darunter bleibt gleich.

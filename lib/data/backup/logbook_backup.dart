@@ -486,7 +486,9 @@ class BackupFile {
 /// What the settings and the logbook reminder do with backups; the app
 /// wires it to [LogbookBackup] and the open database.
 abstract interface class BackupActions {
-  Future<BackupFile> create();
+  /// [fileNamePrefix] from the app language, e.g. `DiveDown-Backup`
+  /// (ADR 0009).
+  Future<BackupFile> create({String fileNamePrefix = 'DiveDown-Sicherung'});
   BackupCheck inspect(Uint8List bytes);
 
   /// Replaces the logbook; the app reopens the database afterwards.

@@ -1782,4 +1782,37 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get shareCardBrand => 'DiveDown';
+
+  @override
+  String get settingsLanguage => 'Sprache';
+
+  @override
+  String get settingsLanguageSystem => 'Wie Gerät';
+
+  @override
+  String get formatDate => 'dd.MM.yyyy';
+
+  @override
+  String get formatShortDate => 'dd.MM.';
+
+  @override
+  String get formatSpokenDate => 'd. MMMM';
+
+  @override
+  String get decimalSeparator => ',';
+
+  @override
+  String get gasAir => 'Luft';
+
+  @override
+  String get feedbackSubjectBug => 'DiveDown: Fehler';
+
+  @override
+  String get feedbackSubjectIdea => 'DiveDown: Verbesserungsvorschlag';
+
+  @override
+  String get backupFilePrefix => 'DiveDown-Sicherung';
+
+  @override
+  String get diagnosticsFilePrefix => 'DiveDown-Diagnose';
 }

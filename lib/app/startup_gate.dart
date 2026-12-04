@@ -3,8 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/local/database.dart';
 import '../domain/diagnostics/diagnostic_log.dart';
+import '../domain/settings/app_settings.dart';
 import '../l10n/app_localizations.dart';
 import 'app.dart';
+import 'app_locale.dart';
 import 'providers.dart';
 import 'theme.dart';
 
@@ -76,7 +78,9 @@ class _StartupError extends StatelessWidget {
     return MaterialApp(
       theme: buildLightTheme(),
       darkTheme: buildDarkTheme(),
-      locale: const Locale('de'),
+      // No database, so no setting: the phone's language (ADR 0009).
+      localeListResolutionCallback: (device, _) =>
+          resolveAppLocale(device ?? const [], AppLanguage.system),
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       home: Builder(

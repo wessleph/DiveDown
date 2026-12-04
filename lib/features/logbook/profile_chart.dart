@@ -2,7 +2,6 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart' show NumberFormat;
 
 import '../../app/providers.dart';
 import '../../app/theme.dart';
@@ -15,9 +14,7 @@ import '../../l10n/app_localizations.dart';
 import 'dive_texts.dart';
 import 'profile_axes.dart';
 import 'time_window.dart';
-
-const _units = UnitFormatter.metric();
-final _litres = NumberFormat('#,##0', 'de');
+import '../common/app_formats.dart';
 
 /// `m:ss` from seconds, e.g. „23:00“.
 String clockText(int seconds) =>
@@ -288,9 +285,9 @@ class _ProfileChartState extends ConsumerState<ProfileChart> {
 
     final plot = Semantics(
       label: l10n.profileSemantics(
-        _units.depth(widget.dive.maxDepthM),
-        _units.duration(deepest?.timeS ?? 0),
-        _units.duration(widget.dive.durationS),
+        l10n.units.depth(widget.dive.maxDepthM),
+        l10n.units.duration(deepest?.timeS ?? 0),
+        l10n.units.duration(widget.dive.durationS),
       ),
       excludeSemantics: true,
       container: true,
@@ -323,6 +320,7 @@ class _ProfileChartState extends ConsumerState<ProfileChart> {
                     background: theme.colorScheme.surface,
                     eventColor: theme.colorScheme.primary,
                     warningColor: theme.colorScheme.error,
+                    units: l10n.units,
                   ),
                 ),
               ),
@@ -501,12 +499,12 @@ class _ProfileChartState extends ConsumerState<ProfileChart> {
     // Only columns with values (T55.5).
     final columns = <(String, String Function(DiveSample))>[
       (l10n.valueTime, (s) => clockText(s.timeS)),
-      (l10n.valueDepth, (s) => _units.depth(s.depthM)),
+      (l10n.valueDepth, (s) => l10n.units.depth(s.depthM)),
       if (rows.any((s) => s.temperatureC != null))
         (
           l10n.valueTemperature,
           (s) => switch (s.temperatureC) {
-            final t? => _units.temperature(t),
+            final t? => l10n.units.temperature(t),
             null => '',
           },
         ),
@@ -514,7 +512,7 @@ class _ProfileChartState extends ConsumerState<ProfileChart> {
         (
           _measured ? l10n.chipAir : l10n.chipAirEstimated,
           (s) => switch (_air.at(s.timeS).pressureBar) {
-            final p? => _units.pressure(p),
+            final p? => l10n.units.pressure(p),
             null => '',
           },
         ),
@@ -622,20 +620,14 @@ class _ValuePanel extends StatelessWidget {
 
     final cells = <(String, String)>[
       (l10n.valueTime, clockText(sample.timeS)),
-      (l10n.valueDepth, _units.depth(sample.depthM)),
+      (l10n.valueDepth, l10n.units.depth(sample.depthM)),
       if (sample.temperatureC case final t?)
-        (
-          l10n.valueTemperature,
-          '${t.toStringAsFixed(1).replaceAll('.', ',')} °C',
-        ),
+        (l10n.valueTemperature, '${l10n.units.fixed(t, 1)} °C'),
       if (sample.heartRate case final r?) (l10n.valuePulse, '$r /min'),
-      if (sample.ndlS case final n?) (l10n.valueNdl, _units.duration(n)),
-      (
-        l10n.valueAmbient,
-        '${ambient.toStringAsFixed(1).replaceAll('.', ',')} bar',
-      ),
+      if (sample.ndlS case final n?) (l10n.valueNdl, l10n.units.duration(n)),
+      (l10n.valueAmbient, '${l10n.units.fixed(ambient, 1)} bar'),
       if (air.litresPerMinuteNow case final now?)
-        (l10n.valueAirNow, about(_units.sac(now))),
+        (l10n.valueAirNow, about(l10n.units.sac(now))),
     ];
 
     final tank = dive.tanks.where((t) => t.index == 0).firstOrNull;
@@ -720,12 +712,14 @@ class _ValuePanel extends StatelessWidget {
                   [
                     _AirLine(
                       label: l10n.valueTankLeft,
-                      value: about(_units.pressure(pressureBar)),
+                      value: about(l10n.units.pressure(pressureBar)),
                       color: colors.accent,
                     ),
                     _AirLine(
                       label: l10n.valueUsed,
-                      value: about('${_litres.format(usedLitres.round())} l'),
+                      value: about(
+                        '${l10n.integerFormat.format(usedLitres.round())} l',
+                      ),
                       color: colors.accent,
                     ),
                     if (estimated &&
@@ -737,8 +731,8 @@ class _ValuePanel extends StatelessWidget {
                         child: Text(
                           l10n.airEstimateNote(
                             '${tank!.startPressureBar!.round()} → '
-                            '${_units.pressure(tank.endPressureBar!)}',
-                            _units.volume(tank.volumeL!),
+                            '${l10n.units.pressure(tank.endPressureBar!)}',
+                            l10n.units.volume(tank.volumeL!),
                           ),
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: colors.onSurfaceMuted,
@@ -852,8 +846,11 @@ class _ProfilePainter extends CustomPainter {
     required this.background,
     required this.eventColor,
     required this.warningColor,
+    required this.units,
   });
 
+  /// Decimal separator of the app language (ADR 0009).
+  final UnitFormatter units;
   final Dive dive;
   final AirProfile air;
   final DiveColors colors;
@@ -1076,6 +1073,7 @@ class _ProfilePainter extends CustomPainter {
       pressureMax: pressureMax,
       sacMax: sacMax,
       pulse: pulseRange,
+      units: units,
     )) {
       _text(
         canvas,
@@ -1183,6 +1181,7 @@ class _ProfilePainter extends CustomPainter {
   @override
   bool shouldRepaint(_ProfilePainter old) =>
       old.dive != dive ||
+      old.units.decimalSeparator != units.decimalSeparator ||
       old.cursor != cursor ||
       old.from != from ||
       old.to != to ||

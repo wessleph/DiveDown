@@ -62,11 +62,17 @@ class ManualDiveDraft {
     this.rating,
   });
 
-  /// Prefills the form for editing [dive].
-  factory ManualDiveDraft.fromDive(Dive dive) {
+  /// Prefills the form for editing [dive], numbers with the
+  /// [decimalSeparator] of the app language (ADR 0009).
+  factory ManualDiveDraft.fromDive(Dive dive, {String decimalSeparator = ','}) {
     final tank = _firstTank(dive);
-    String num(double? v, int decimals) =>
-        v == null ? '' : UnitFormatter.trimmed(v, decimals);
+    String num(double? v, int decimals) => v == null
+        ? ''
+        : UnitFormatter.trimmed(
+            v,
+            decimals,
+            decimalSeparator: decimalSeparator,
+          );
     return ManualDiveDraft(
       siteName: dive.siteName ?? '',
       siteCatalogueId: dive.siteCatalogueId,
@@ -242,9 +248,12 @@ class ManualDiveDraft {
     final before = original == null ? null : ManualDiveDraft.fromDive(original);
     final oldTank = original == null ? null : _firstTank(original);
 
-    /// The original value when [text] is what the form showed for it.
+    /// The original value when [text] is what the form showed for it, with
+    /// a comma or a point.
     double? value(String text, String? shown, double? originalValue) =>
-        text == shown ? originalValue : _parse(text);
+        text.replaceAll(',', '.') == shown?.replaceAll(',', '.')
+        ? originalValue
+        : _parse(text);
 
     final site = siteName.trim().isEmpty ? null : siteName.trim();
 

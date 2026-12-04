@@ -11,8 +11,8 @@ import '../../data/backup/logbook_backup.dart';
 import '../../domain/diagnostics/diagnostic_log.dart';
 import '../../domain/import/file_import.dart';
 import '../../l10n/app_localizations.dart';
-import '../logbook/dive_texts.dart';
 import 'diagnostics_screen.dart';
+import '../common/app_formats.dart';
 
 /// „Logbuch sichern“ (ui-spec §5.12): hint and warning, then the share
 /// dialog with the backup file.
@@ -62,7 +62,9 @@ Future<void> showCreateBackup(BuildContext context, WidgetRef ref) async {
   if (ok != true || !context.mounted) return;
   final messenger = ScaffoldMessenger.of(context);
   try {
-    final file = await ref.read(backupActionsProvider).create();
+    final file = await ref
+        .read(backupActionsProvider)
+        .create(fileNamePrefix: l10n.backupFilePrefix);
     // Closed without a target: nothing was saved anywhere (T49.4).
     if (!await ref.read(shareFileProvider)(file.name, file.bytes)) return;
     await ref.read(appSettingsProvider).setLastBackupAt(clock.now().toUtc());
@@ -185,7 +187,7 @@ Future<void> runRestore(BuildContext context, WidgetRef ref) async {
         children: [
           Text(
             l10n.restoreSummary(
-              dateFormat.format(manifest.createdAt.toLocal()),
+              l10n.dateFormat.format(manifest.createdAt.toLocal()),
               manifest.diveCount,
             ),
             style: const TextStyle(fontWeight: FontWeight.w700),

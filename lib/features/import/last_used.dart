@@ -1,5 +1,5 @@
 import '../../l10n/app_localizations.dart';
-import '../logbook/dive_texts.dart';
+import '../common/app_formats.dart';
 
 /// Up to this many days the import page says „vor N Tagen“, after that the
 /// date (ui-spec §5.5, T28).
@@ -29,7 +29,7 @@ String lastUsedText(
     0 => l10n.lastUsedToday,
     1 => l10n.lastUsedYesterday,
     <= lastUsedRelativeDays => l10n.lastUsedDaysAgo(days),
-    _ => dateFormat.format(lastDive),
+    _ => l10n.dateFormat.format(lastDive),
   };
   return l10n.lastUsed(product, when);
 }

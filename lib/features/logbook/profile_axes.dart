@@ -1,7 +1,5 @@
 import '../../domain/units/unit_formatter.dart';
 
-const _units = UnitFormatter.metric();
-
 /// Which curve a label on the right of the profile belongs to.
 enum AxisCurve { temperature, pressure, sac, pulse }
 
@@ -23,6 +21,7 @@ List<AxisLabel> rightAxisLabels({
   double? pressureMax,
   double? sacMax,
   ({int lo, int hi})? pulse,
+  UnitFormatter units = const UnitFormatter.metric(),
 }) {
   final labels = <AxisLabel>[
     if (temperature case (:final lo, :final hi)) ...[
@@ -30,11 +29,11 @@ List<AxisLabel> rightAxisLabels({
       (curve: AxisCurve.temperature, text: '${lo.round()}°', y: height * 0.5),
     ],
     if (pressureMax != null) ...[
-      (curve: AxisCurve.pressure, text: _units.pressure(pressureMax), y: 0),
-      (curve: AxisCurve.pressure, text: _units.pressure(0), y: height),
+      (curve: AxisCurve.pressure, text: units.pressure(pressureMax), y: 0),
+      (curve: AxisCurve.pressure, text: units.pressure(0), y: height),
     ],
     if (sacMax != null) ...[
-      (curve: AxisCurve.sac, text: _units.sac(sacMax), y: height * 0.4),
+      (curve: AxisCurve.sac, text: units.sac(sacMax), y: height * 0.4),
       (curve: AxisCurve.sac, text: '0 l/min', y: height),
     ],
     if (pulse case (:final lo, :final hi)) ...[

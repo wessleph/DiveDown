@@ -24,18 +24,22 @@ class FeedbackMail {
   final ({String name, Uint8List bytes})? attachment;
 }
 
-/// Subject „DiveDown: Fehler“ / „DiveDown: Verbesserungsvorschlag“; body is
-/// [text], a separator line and the device data of [header].
+/// Subject [subject], in German by default „DiveDown: Fehler“ /
+/// „DiveDown: Verbesserungsvorschlag“ (the app passes its language, ADR
+/// 0009); body is [text], a separator line and the device data of [header].
 FeedbackMail buildFeedbackMail(
   FeedbackKind kind,
   String text,
   DiagnosticHeader header, {
   ({String name, Uint8List bytes})? attachment,
+  String? subject,
 }) => FeedbackMail(
-  subject: switch (kind) {
-    FeedbackKind.bug => 'DiveDown: Fehler',
-    FeedbackKind.idea => 'DiveDown: Verbesserungsvorschlag',
-  },
+  subject:
+      subject ??
+      switch (kind) {
+        FeedbackKind.bug => 'DiveDown: Fehler',
+        FeedbackKind.idea => 'DiveDown: Verbesserungsvorschlag',
+      },
   body:
       '${text.trim()}\n'
       '\n'

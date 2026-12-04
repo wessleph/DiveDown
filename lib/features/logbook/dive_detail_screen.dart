@@ -7,7 +7,6 @@ import '../../app/theme.dart';
 import '../../domain/dive/dive.dart';
 import '../../domain/metrics/air_profile.dart';
 import '../../domain/metrics/sac_calculator.dart';
-import '../../domain/units/unit_formatter.dart';
 import '../../app/storage_full.dart';
 import '../../domain/dive/dive_repository.dart';
 import '../../l10n/app_localizations.dart';
@@ -20,8 +19,7 @@ import 'manual_dive_screen.dart';
 import 'profile_chart.dart';
 import 'profile_fullscreen_screen.dart';
 import 'share_dive_screen.dart';
-
-const _units = UnitFormatter.metric();
+import '../common/app_formats.dart';
 
 /// Tauchgang-Detail (ui-spec §5.3).
 class DiveDetailScreen extends ConsumerWidget {
@@ -252,8 +250,8 @@ class _DiveDetail extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   [
-                    dateFormat.format(dive.start),
-                    timeFormat.format(dive.start),
+                    l10n.dateFormat.format(dive.start),
+                    l10n.timeFormat.format(dive.start),
                     ?diverName,
                     computerLabel ?? sourceLabel(l10n, dive.source),
                   ].join(' · '),
@@ -286,9 +284,9 @@ class _DiveDetail extends StatelessWidget {
               child: Text(
                 [
                   l10n.tankNumber(t.index + 1),
-                  if (t.volumeL case final v?) _units.volume(v),
-                  ?_pressureText(t),
-                  if (t.gas case final g?) _units.gas(g),
+                  if (t.volumeL case final v?) l10n.units.volume(v),
+                  ?_pressureText(t, l10n),
+                  if (t.gas case final g?) l10n.units.gas(g),
                 ].join(' · '),
               ),
             ),
@@ -418,11 +416,11 @@ class _EventRow extends StatelessWidget {
 }
 
 /// `200 → 50 bar`, null without both pressures.
-String? _pressureText(DiveTank? tank) {
+String? _pressureText(DiveTank? tank, AppLocalizations l10n) {
   final start = tank?.startPressureBar;
   final end = tank?.endPressureBar;
   if (start == null || end == null) return null;
-  return '${start.round()} → ${_units.pressure(end)}';
+  return '${start.round()} → ${l10n.units.pressure(end)}';
 }
 
 /// „BEDINGUNGEN“: visibility, current and kinds (ui-spec §5.3, T40); left
@@ -487,7 +485,7 @@ class _EquipmentSection extends ConsumerWidget {
                   Text(l10n.detailWeight),
                   const SizedBox(width: 6),
                   Text(
-                    l10n.weightKg(formatKg(kg)),
+                    l10n.weightKg(formatKg(kg, l10n)),
                     style: const TextStyle(fontWeight: FontWeight.w800),
                   ),
                 ],
@@ -552,34 +550,40 @@ class _Metrics extends StatelessWidget {
     final tank = dive.tanks.where((t) => t.index == 0).firstOrNull;
     final sac = const SacCalculator().average(dive);
     final missing = l10n.valueMissing;
-    final pressure = _pressureText(tank);
+    final pressure = _pressureText(tank, l10n);
     final measured = AirProfile(dive).at(0).source == AirSource.measured;
 
     final tiles = <Widget>[
-      _Metric(l10n.metricMaxDepth, _units.depth(dive.maxDepthM)),
-      _Metric(l10n.metricDuration, _units.duration(dive.durationS)),
+      _Metric(l10n.metricMaxDepth, l10n.units.depth(dive.maxDepthM)),
+      _Metric(l10n.metricDuration, l10n.units.duration(dive.durationS)),
       if (dive.avgDepthM case final d?)
-        _Metric(l10n.metricAvgDepth, _units.depth(d)),
+        _Metric(l10n.metricAvgDepth, l10n.units.depth(d)),
       if (dive.minTemperatureC case final t?)
         _Metric(
           l10n.metricWater,
-          _units.temperature(t),
+          l10n.units.temperature(t),
           note: switch (dive.waterType) {
             final w? => waterTypeLabel(l10n, w),
             null => null,
           },
         ),
-      if (tank?.gas case final g?) _Metric(l10n.metricGas, _units.gas(g)),
+      if (tank?.gas case final g?) _Metric(l10n.metricGas, l10n.units.gas(g)),
       if (tank != null)
         if (tank.volumeL case final v?)
-          _Metric(l10n.metricTank, _units.volume(v), note: pressure ?? missing)
+          _Metric(
+            l10n.metricTank,
+            l10n.units.volume(v),
+            note: pressure ?? missing,
+          )
         else
           _Metric(l10n.metricTank, pressure ?? missing),
     ];
 
     final sacTile = _Metric(
       l10n.metricSac,
-      sac.litresPerMinute == null ? missing : _units.sac(sac.litresPerMinute!),
+      sac.litresPerMinute == null
+          ? missing
+          : l10n.units.sac(sac.litresPerMinute!),
       note: sac.litresPerMinute == null
           ? null
           : measured

@@ -25,7 +25,8 @@ Tauchgänge teilen — und Tauchgänge direkt vom Tauchcomputer übertragen.
 1. **Offline-first.** Jede Kernfunktion (loggen, ansehen, Tauchcomputer auslesen,
    Ausrüstung, Karte für vorab geladene Gebiete) funktioniert ohne Netz.
    Sync ist ein Bonus, nie eine Voraussetzung.
-2. **Sprache:** Oberfläche komplett Deutsch. Code, Bezeichner, Commits auf Englisch.
+2. **Sprache:** Oberfläche Deutsch, Englisch und Spanisch; Deutsch ist die Ausgangssprache (`app_de.arb`, ADR 0009).
+   Jeder Text steht in allen drei ARB-Dateien. Code, Bezeichner, Commits auf Englisch.
 3. **Kein Kopieren proprietärer Apps.** DiveMate dient nur als Vorbild für Funktionen
    (Features, Abläufe, Datenfelder). Kein Dekompilieren, kein Übernehmen von
    Code, Grafiken, Texten oder Markenelementen. Eigener visueller Stil.

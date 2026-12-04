@@ -36,7 +36,7 @@ class _DiagnosticsScreenState extends ConsumerState<DiagnosticsScreen> {
       final text = await ref.read(diagnosticLogProvider).export(header);
       final day = DateFormat('yyyy-MM-dd').format(clock.now());
       await ref.read(shareFileProvider)(
-        'DiveDown-Diagnose-$day.txt',
+        '${l10n.diagnosticsFilePrefix}-$day.txt',
         utf8.encode(text),
       );
     } on Exception {

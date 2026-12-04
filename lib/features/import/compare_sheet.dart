@@ -5,9 +5,9 @@ import 'package:flutter/material.dart';
 
 import '../../app/theme.dart';
 import '../../domain/dive/dive.dart';
-import '../../domain/units/unit_formatter.dart';
 import '../../l10n/app_localizations.dart';
 import '../logbook/dive_texts.dart';
+import '../common/app_formats.dart';
 
 /// „Tauchgänge vergleichen“ (ui-spec §5.9, T26): the new dive next to the
 /// similar one in the logbook. Pops true for „Importieren“, false for
@@ -18,31 +18,29 @@ class CompareSheet extends StatelessWidget {
   final Dive fresh;
   final Dive stored;
 
-  static const _units = UnitFormatter.metric();
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final colors = theme.extension<DiveColors>()!;
     String? temp(Dive d) => switch (d.minTemperatureC) {
-      final t? => _units.temperature(t),
+      final t? => l10n.units.temperature(t),
       null => null,
     };
     String? avg(Dive d) => switch (d.avgDepthM) {
-      final a? => _units.depth(a),
+      final a? => l10n.units.depth(a),
       null => null,
     };
     final rows = <(String, String?, String?)>[
       (
         l10n.fieldDate,
-        dateFormat.format(fresh.start),
-        dateFormat.format(stored.start),
+        l10n.dateFormat.format(fresh.start),
+        l10n.dateFormat.format(stored.start),
       ),
       (
         l10n.fieldStartTime,
-        timeFormat.format(fresh.start),
-        timeFormat.format(stored.start),
+        l10n.timeFormat.format(fresh.start),
+        l10n.timeFormat.format(stored.start),
       ),
       (
         l10n.compareSource,
@@ -51,13 +49,13 @@ class CompareSheet extends StatelessWidget {
       ),
       (
         l10n.metricMaxDepth,
-        _units.depth(fresh.maxDepthM),
-        _units.depth(stored.maxDepthM),
+        l10n.units.depth(fresh.maxDepthM),
+        l10n.units.depth(stored.maxDepthM),
       ),
       (
         l10n.metricDuration,
-        _units.duration(fresh.durationS),
-        _units.duration(stored.durationS),
+        l10n.units.duration(fresh.durationS),
+        l10n.units.duration(stored.durationS),
       ),
       (l10n.metricAvgDepth, avg(fresh), avg(stored)),
       (l10n.metricMinTemperature, temp(fresh), temp(stored)),
@@ -143,10 +141,10 @@ class CompareSheet extends StatelessWidget {
               child: Semantics(
                 container: true,
                 label: l10n.compareChartSpoken(
-                  _units.depth(fresh.maxDepthM),
-                  _units.duration(fresh.durationS),
-                  _units.depth(stored.maxDepthM),
-                  _units.duration(stored.durationS),
+                  l10n.units.depth(fresh.maxDepthM),
+                  l10n.units.duration(fresh.durationS),
+                  l10n.units.depth(stored.maxDepthM),
+                  l10n.units.duration(stored.durationS),
                 ),
                 child: CustomPaint(
                   painter: _ComparePainter(

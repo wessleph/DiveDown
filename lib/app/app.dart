@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../domain/settings/app_settings.dart';
 import '../features/import/fit_import_screen.dart';
 import '../l10n/app_localizations.dart';
+import 'app_locale.dart';
 import 'providers.dart';
 import 'router.dart';
 import 'theme.dart';
@@ -20,6 +21,13 @@ class DiveDownApp extends ConsumerWidget {
         ref.read(routerProvider).go(FitImportScreen.path);
       }
     });
+    // Wait for the setting „Sprache“, so a chosen language never flashes in
+    // the phone's language first (review T74). A read error falls back to
+    // the phone's language.
+    final language = ref.watch(appLanguageProvider);
+    if (language.isLoading && !language.hasValue) {
+      return const SizedBox.shrink();
+    }
     return MaterialApp.router(
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       theme: buildLightTheme(),
@@ -29,8 +37,14 @@ class DiveDownApp extends ConsumerWidget {
         AppThemeMode.dark => ThemeMode.dark,
         _ => ThemeMode.system,
       },
-      // German only for now (constitution, rule 2).
-      locale: const Locale('de'),
+      // The setting „Sprache“, else the phone's language, else English
+      // (ADR 0009).
+      locale: switch (language.value) {
+        null || AppLanguage.system => null,
+        final language => Locale(language.name),
+      },
+      localeListResolutionCallback: (device, _) =>
+          resolveAppLocale(device ?? const [], AppLanguage.system),
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       routerConfig: ref.watch(routerProvider),

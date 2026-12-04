@@ -731,5 +731,40 @@
   "shareCardMax": "max.",
   "shareCardDuration": "Dauer",
   "shareCardWater": "Wasser",
-  "shareCardBrand": "DiveDown"
+  "shareCardBrand": "DiveDown",
+  "settingsLanguage": "Sprache",
+  "settingsLanguageSystem": "Wie Gerät",
+  "@settingsLanguageSystem": {
+    "description": "Language setting: follow the phone's language"
+  },
+  "formatDate": "dd.MM.yyyy",
+  "@formatDate": {
+    "description": "Date pattern of package:intl (DateFormat), e.g. 14.11.2026"
+  },
+  "formatShortDate": "dd.MM.",
+  "@formatShortDate": {
+    "description": "Date pattern without year, e.g. 14.11."
+  },
+  "formatSpokenDate": "d. MMMM",
+  "@formatSpokenDate": {
+    "description": "Date pattern read aloud by screen readers, e.g. 14. November"
+  },
+  "decimalSeparator": ",",
+  "@decimalSeparator": {
+    "description": "Decimal separator for numbers: comma or point"
+  },
+  "gasAir": "Luft",
+  "@gasAir": {
+    "description": "Breathing gas with 21 % oxygen"
+  },
+  "feedbackSubjectBug": "DiveDown: Fehler",
+  "feedbackSubjectIdea": "DiveDown: Verbesserungsvorschlag",
+  "backupFilePrefix": "DiveDown-Sicherung",
+  "@backupFilePrefix": {
+    "description": "Start of the backup file name, no spaces or accents"
+  },
+  "diagnosticsFilePrefix": "DiveDown-Diagnose",
+  "@diagnosticsFilePrefix": {
+    "description": "Start of the diagnostics file name, no spaces or accents"
+  }
 }

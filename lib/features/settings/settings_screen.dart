@@ -9,13 +9,13 @@ import '../../domain/dive/diver.dart';
 import '../../domain/settings/app_settings.dart';
 import '../common/save_failed_dialog.dart';
 import '../../l10n/app_localizations.dart';
-import '../logbook/dive_texts.dart';
 import '../onboarding/tour_screen.dart';
 import 'backup_flows.dart';
 import 'diagnostics_screen.dart';
 import 'equipment_edit_screen.dart';
 import 'equipment_texts.dart';
 import 'feedback_screen.dart';
+import '../common/app_formats.dart';
 
 /// Einstellungen (ui-spec §5.11): one diver per app, devices, appearance
 /// and „Über DiveDown“. Backup (T11) and diagnostic logs (T10) follow.
@@ -98,6 +98,8 @@ class SettingsScreen extends ConsumerWidget {
           ),
           _Section(l10n.settingsSectionAppearance),
           const _Appearance(),
+          const SizedBox(height: 10),
+          const _Language(),
           _Section(l10n.settingsSectionAbout),
           _Group(
             children: [
@@ -472,7 +474,7 @@ class _Devices extends ConsumerWidget {
             subtitle: Text(
               lastDive == null
                   ? l10n.settingsNoDivesYet
-                  : l10n.settingsLastDive(dateFormat.format(lastDive)),
+                  : l10n.settingsLastDive(l10n.dateFormat.format(lastDive)),
             ),
             trailing: IconButton(
               tooltip: l10n.settingsForgetTooltip(computer.product),
@@ -541,6 +543,61 @@ class _Appearance extends ConsumerWidget {
         onSelectionChanged: (s) =>
             ref.read(themeModeProvider.notifier).set(s.single),
       ),
+    );
+  }
+}
+
+/// „Sprache“ (ui-spec §5.11, ADR 0009): the phone's language or one of the
+/// three app languages, each named in its own language.
+class _Language extends ConsumerWidget {
+  const _Language();
+
+  static String _name(AppLocalizations l10n, AppLanguage language) =>
+      switch (language) {
+        AppLanguage.system => l10n.settingsLanguageSystem,
+        AppLanguage.de => 'Deutsch',
+        AppLanguage.en => 'English',
+        AppLanguage.es => 'Español',
+      };
+
+  Future<void> _choose(
+    BuildContext context,
+    WidgetRef ref,
+    AppLanguage current,
+  ) async {
+    final l10n = AppLocalizations.of(context);
+    final chosen = await showDialog<AppLanguage>(
+      context: context,
+      builder: (context) => SimpleDialog(
+        title: Text(l10n.settingsLanguage),
+        children: [
+          for (final language in AppLanguage.values)
+            ListTile(
+              title: Text(_name(l10n, language)),
+              trailing: language == current ? const Icon(Icons.check) : null,
+              selected: language == current,
+              onTap: () => Navigator.of(context).pop(language),
+            ),
+        ],
+      ),
+    );
+    if (chosen == null || chosen == current) return;
+    await ref.read(appLanguageProvider.notifier).set(chosen);
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final current = ref.watch(appLanguageProvider).value ?? AppLanguage.system;
+    return _Group(
+      children: [
+        ListTile(
+          leading: const Icon(Icons.language),
+          title: Text(l10n.settingsLanguage),
+          subtitle: Text(_name(l10n, current)),
+          onTap: () => _choose(context, ref, current),
+        ),
+      ],
     );
   }
 }

@@ -12,6 +12,7 @@ import '../../domain/dive/dive.dart';
 import '../../domain/share/share_card.dart';
 import '../../l10n/app_localizations.dart';
 import '../common/load_error_card.dart';
+import '../common/app_formats.dart';
 import 'share_card_painter.dart';
 
 /// „Tauchgang teilen“ (ui-spec §5.16, T43): a photo from the gallery with
@@ -101,7 +102,7 @@ class _ShareDiveScreenState extends ConsumerState<ShareDiveScreen> {
     setState(() => _busy = true);
     try {
       final bytes = await ref.read(shareImageRendererProvider)(
-        content: shareCardContent(dive),
+        content: _content(dive, l10n),
         layout: _layout,
         l10n: l10n,
         photo: _photo,
@@ -184,8 +185,17 @@ class _ShareDiveScreenState extends ConsumerState<ShareDiveScreen> {
     ),
   );
 
+  /// The card in the app language (ADR 0009).
+  ShareCardContent _content(Dive dive, AppLocalizations l10n) =>
+      shareCardContent(
+        dive,
+        datePattern: l10n.formatDate,
+        locale: l10n.localeName,
+        units: l10n.units,
+      );
+
   Widget _preview(AppLocalizations l10n, Dive dive) {
-    final content = shareCardContent(dive);
+    final content = _content(dive, l10n);
     return AspectRatio(
       key: const ValueKey('share-preview'),
       aspectRatio: shareImageWidth / shareImageHeight,

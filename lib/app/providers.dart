@@ -113,6 +113,23 @@ final themeModeProvider = AsyncNotifierProvider<ThemeModeSetting, AppThemeMode>(
   ThemeModeSetting.new,
 );
 
+/// „Sprache“ (ui-spec §5.11, ADR 0009), read from and written to
+/// [AppSettings].
+final appLanguageProvider =
+    AsyncNotifierProvider<AppLanguageSetting, AppLanguage>(
+      AppLanguageSetting.new,
+    );
+
+class AppLanguageSetting extends AsyncNotifier<AppLanguage> {
+  @override
+  Future<AppLanguage> build() => ref.watch(appSettingsProvider).appLanguage();
+
+  Future<void> set(AppLanguage language) async {
+    state = AsyncData(language);
+    await ref.read(appSettingsProvider).setAppLanguage(language);
+  }
+}
+
 /// The profile layers last switched on, null until the diver changes them
 /// (ui-spec §6, T38).
 final profileLayersProvider =
@@ -256,10 +273,12 @@ class AppBackupActions implements BackupActions {
   }
 
   @override
-  Future<BackupFile> create() async {
+  Future<BackupFile> create({
+    String fileNamePrefix = 'DiveDown-Sicherung',
+  }) async {
     final bytes = await (await _backup()).create(_db);
     final day = DateFormat('yyyy-MM-dd').format(clock.now());
-    return BackupFile('DiveDown-Sicherung-$day.$backupFileExtension', bytes);
+    return BackupFile('$fileNamePrefix-$day.$backupFileExtension', bytes);
   }
 
   @override

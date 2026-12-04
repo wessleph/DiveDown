@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/bottom_action.dart';
@@ -16,6 +15,7 @@ import '../../domain/import/imported_dive.dart';
 import '../../l10n/app_localizations.dart';
 import '../settings/diagnostics_screen.dart';
 import 'import_preview.dart';
+import '../common/app_formats.dart';
 
 /// Dives of the Apple Watch from Apple Health (ui-spec §5.10, T6.8, T6.9):
 /// explanation, period, the system permission, search, preview §5.9.
@@ -200,9 +200,7 @@ class _HealthImportScreenState extends ConsumerState<HealthImportScreen> {
                     enabled: !_searching,
                     value: _Period.sinceLast,
                     title: Text(
-                      l10n.healthPeriodSince(
-                        DateFormat('dd.MM.yyyy', 'de').format(since),
-                      ),
+                      l10n.healthPeriodSince(l10n.dateFormat.format(since)),
                     ),
                   ),
                 RadioListTile<_Period>(

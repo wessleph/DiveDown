@@ -3,6 +3,10 @@ import '../share/share_card.dart';
 /// „Darstellung“ in the settings (ui-spec §5.11).
 enum AppThemeMode { system, light, dark }
 
+/// „Sprache“ in the settings (ui-spec §5.11, ADR 0009): the phone's
+/// language or one of the three app languages.
+enum AppLanguage { system, de, en, es }
+
 /// The layers of the profile chart with their own axis (ui-spec §6, T37).
 enum ProfileLayer { temperature, pressure, consumption, pulse }
 
@@ -16,6 +20,10 @@ abstract interface class AppSettings {
   /// System when never set.
   Future<AppThemeMode> themeMode();
   Future<void> setThemeMode(AppThemeMode mode);
+
+  /// System when never set (ADR 0009).
+  Future<AppLanguage> appLanguage();
+  Future<void> setAppLanguage(AppLanguage language);
 
   /// When the last backup was shared (ui-spec §5.12), null if never.
   Future<DateTime?> lastBackupAt();

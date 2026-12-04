@@ -37,10 +37,12 @@ class _FakeBackup implements BackupActions {
   void Function()? onRestore;
 
   @override
-  Future<BackupFile> create() async {
+  Future<BackupFile> create({
+    String fileNamePrefix = 'DiveDown-Sicherung',
+  }) async {
     created++;
     return BackupFile(
-      'DiveDown-Sicherung-2026-11-22.divedown',
+      '$fileNamePrefix-2026-11-22.divedown',
       Uint8List.fromList([1, 2, 3]),
     );
   }

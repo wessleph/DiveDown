@@ -6,6 +6,8 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_de.dart';
+import 'app_localizations_en.dart';
+import 'app_localizations_es.dart';
 
 // ignore_for_file: type=lint
 
@@ -92,7 +94,11 @@ abstract class AppLocalizations {
       ];
 
   /// A list of this localizations delegate's supported locales.
-  static const List<Locale> supportedLocales = <Locale>[Locale('de')];
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('de'),
+    Locale('en'),
+    Locale('es'),
+  ];
 
   /// No description provided for @appTitle.
   ///
@@ -3044,6 +3050,72 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'DiveDown'**
   String get shareCardBrand;
+
+  /// No description provided for @settingsLanguage.
+  ///
+  /// In de, this message translates to:
+  /// **'Sprache'**
+  String get settingsLanguage;
+
+  /// Language setting: follow the phone's language
+  ///
+  /// In de, this message translates to:
+  /// **'Wie Gerät'**
+  String get settingsLanguageSystem;
+
+  /// Date pattern of package:intl (DateFormat), e.g. 14.11.2026
+  ///
+  /// In de, this message translates to:
+  /// **'dd.MM.yyyy'**
+  String get formatDate;
+
+  /// Date pattern without year, e.g. 14.11.
+  ///
+  /// In de, this message translates to:
+  /// **'dd.MM.'**
+  String get formatShortDate;
+
+  /// Date pattern read aloud by screen readers, e.g. 14. November
+  ///
+  /// In de, this message translates to:
+  /// **'d. MMMM'**
+  String get formatSpokenDate;
+
+  /// Decimal separator for numbers: comma or point
+  ///
+  /// In de, this message translates to:
+  /// **','**
+  String get decimalSeparator;
+
+  /// Breathing gas with 21 % oxygen
+  ///
+  /// In de, this message translates to:
+  /// **'Luft'**
+  String get gasAir;
+
+  /// No description provided for @feedbackSubjectBug.
+  ///
+  /// In de, this message translates to:
+  /// **'DiveDown: Fehler'**
+  String get feedbackSubjectBug;
+
+  /// No description provided for @feedbackSubjectIdea.
+  ///
+  /// In de, this message translates to:
+  /// **'DiveDown: Verbesserungsvorschlag'**
+  String get feedbackSubjectIdea;
+
+  /// Start of the backup file name, no spaces or accents
+  ///
+  /// In de, this message translates to:
+  /// **'DiveDown-Sicherung'**
+  String get backupFilePrefix;
+
+  /// Start of the diagnostics file name, no spaces or accents
+  ///
+  /// In de, this message translates to:
+  /// **'DiveDown-Diagnose'**
+  String get diagnosticsFilePrefix;
 }
 
 class _AppLocalizationsDelegate
@@ -3057,7 +3129,7 @@ class _AppLocalizationsDelegate
 
   @override
   bool isSupported(Locale locale) =>
-      <String>['de'].contains(locale.languageCode);
+      <String>['de', 'en', 'es'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
@@ -3068,6 +3140,10 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
   switch (locale.languageCode) {
     case 'de':
       return AppLocalizationsDe();
+    case 'en':
+      return AppLocalizationsEn();
+    case 'es':
+      return AppLocalizationsEs();
   }
 
   throw FlutterError(

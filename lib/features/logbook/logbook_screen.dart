@@ -7,7 +7,6 @@ import 'package:go_router/go_router.dart';
 import '../../app/providers.dart';
 import '../../app/theme.dart';
 import '../../domain/dive/dive.dart';
-import '../../domain/units/unit_formatter.dart';
 import '../../l10n/app_localizations.dart';
 import '../import/import_screen.dart';
 import '../common/hint_row.dart';
@@ -18,6 +17,7 @@ import '../settings/backup_flows.dart';
 import 'manual_dive_screen.dart';
 import 'sparkline.dart';
 import 'statistics_screen.dart';
+import '../common/app_formats.dart';
 
 /// Logbuch (ui-spec §5.2): dives of the active diver by month, newest first.
 class LogbookScreen extends ConsumerWidget {
@@ -278,12 +278,13 @@ class _MonthHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     return Semantics(
       header: true,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(20, 20, 20, 6),
         child: Text(
-          monthFormat.format(start),
+          l10n.monthFormat.format(start),
           style: theme.textTheme.labelMedium?.copyWith(
             color: theme.colorScheme.onSurfaceVariant,
             fontWeight: FontWeight.w700,
@@ -303,22 +304,20 @@ class _DiveRow extends StatelessWidget {
   /// Just imported (ui-spec §5.2, T32).
   final bool highlighted;
 
-  static const _units = UnitFormatter.metric();
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final colors = theme.extension<DiveColors>()!;
     final site = dive.siteName;
-    final depth = _units.depth(dive.maxDepthM);
+    final depth = l10n.units.depth(dive.maxDepthM);
 
     // Read as one element (ui-spec §7).
     final label = [
       if (highlighted) l10n.importedNewSemantics,
       l10n.diveNumberSpoken(dive.number!),
       site ?? l10n.noSite,
-      spokenDateFormat.format(dive.start),
+      l10n.spokenDateFormat.format(dive.start),
       l10n.depthSpoken(depth.replaceFirst(' m', '')),
       l10n.durationSpoken((dive.durationS / 60).round()),
       sourceSpoken(l10n, dive.source),
@@ -414,9 +413,9 @@ class _DiveRow extends StatelessWidget {
                                 const SizedBox(width: 4),
                                 Expanded(
                                   child: Text(
-                                    '${dateFormat.format(dive.start)} · '
-                                    '${timeFormat.format(dive.start)} · '
-                                    '${_units.duration(dive.durationS)}',
+                                    '${l10n.dateFormat.format(dive.start)} · '
+                                    '${l10n.timeFormat.format(dive.start)} · '
+                                    '${l10n.units.duration(dive.durationS)}',
                                     style: theme.textTheme.bodySmall?.copyWith(
                                       fontSize: 12.5,
                                       color: colors.onSurfaceMuted,
@@ -472,8 +471,6 @@ class _SummaryTiles extends StatelessWidget {
 
   final List<Dive> dives;
 
-  static const _units = UnitFormatter.metric();
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -501,7 +498,7 @@ class _SummaryTiles extends StatelessWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: _Tile(
-                    value: _units.underwater(total),
+                    value: l10n.units.underwater(total),
                     label: l10n.logbookTileUnderwater,
                   ),
                 ),

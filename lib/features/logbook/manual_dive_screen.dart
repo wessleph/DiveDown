@@ -19,6 +19,7 @@ import 'dive_detail_screen.dart';
 import 'dive_texts.dart';
 import 'logbook_screen.dart';
 import 'site_field.dart';
+import '../common/app_formats.dart';
 
 /// Manuell eintragen / Bearbeiten (ui-spec §5.4).
 class ManualDiveScreen extends ConsumerStatefulWidget {
@@ -109,9 +110,12 @@ class _ManualDiveScreenState extends ConsumerState<ManualDiveScreen> {
     final ManualDiveDraft draft;
     if (widget.diveId case final id?) {
       final dive = await ref.read(diveRepositoryProvider).findById(id);
-      if (dive == null) return;
+      if (dive == null || !mounted) return;
       _original = dive;
-      draft = ManualDiveDraft.fromDive(dive);
+      draft = ManualDiveDraft.fromDive(
+        dive,
+        decimalSeparator: AppLocalizations.of(context).decimalSeparator,
+      );
       _deletedOnDive = [
         for (final e in await ref.read(equipmentRepositoryProvider).forDive(id))
           if (e.deleted) e,
@@ -405,13 +409,14 @@ class _ManualDiveScreenState extends ConsumerState<ManualDiveScreen> {
           child: Icon(Icons.history, size: 18, color: colors.onSurfaceMuted),
         ),
         text: Text(
-          l10n.weightLastAt(last.siteName, formatKg(last.weightKg)),
+          l10n.weightLastAt(last.siteName, formatKg(last.weightKg, l10n)),
           style: TextStyle(color: colors.onSurfaceMuted),
         ),
         action: TextButton(
           onPressed: () {
             _controllers[ManualDiveField.weight]!.text = formatKg(
               last.weightKg,
+              l10n,
             );
             _changed();
           },
@@ -676,7 +681,7 @@ class _ManualDiveScreenState extends ConsumerState<ManualDiveScreen> {
                         width: 160,
                         child: pickerField(
                           l10n.fieldDate,
-                          dateFormat.format(_start),
+                          l10n.dateFormat.format(_start),
                           _pickDate,
                           error: startError == null
                               ? null
@@ -687,7 +692,7 @@ class _ManualDiveScreenState extends ConsumerState<ManualDiveScreen> {
                         width: 160,
                         child: pickerField(
                           l10n.fieldStartTime,
-                          timeFormat.format(_start),
+                          l10n.timeFormat.format(_start),
                           _pickTime,
                         ),
                       ),

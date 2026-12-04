@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../app/theme.dart';
 import '../../domain/equipment/equipment.dart';
 import '../../l10n/app_localizations.dart';
+import '../common/app_formats.dart';
 
 /// German name of an equipment kind (ui-spec §5.11).
 String equipmentKindLabel(AppLocalizations l10n, EquipmentKind kind) =>
@@ -31,13 +32,13 @@ IconData equipmentKindIcon(EquipmentKind kind) => switch (kind) {
   EquipmentKind.other => Icons.category_outlined,
 };
 
-/// „6 kg“, „6,5 kg“: lead with at most one decimal and a comma.
-String formatKg(double kg) {
+/// „6“, „6,5“ (or „6.5“ in English): lead with at most one decimal and
+/// the separator of the app language (ADR 0009).
+String formatKg(double kg, AppLocalizations l10n) {
   final rounded = (kg * 10).round() / 10;
-  final text = rounded == rounded.roundToDouble()
+  return rounded == rounded.roundToDouble()
       ? rounded.toStringAsFixed(0)
-      : rounded.toStringAsFixed(1).replaceAll('.', ',');
-  return text;
+      : l10n.units.fixed(rounded, 1);
 }
 
 /// The name of a piece of equipment; a deleted one muted and marked

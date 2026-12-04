@@ -1770,3 +1770,41 @@ Keine neuen Pakete, keine Änderung am Datenbank-Schema.
 - [x] „Rückgängig“ in `dive_detail_screen.dart`, Startnummer und Name in `settings_screen.dart`, ähnliche Tauchgänge im selben Import in `import_service.dart` (`ConfirmReason.similarInList`). `flutter test`: 985 grün.
 - [x] Gegenprobe: 16 eingebaute Fehler, 14 gleich gefunden. Die 10 Sekunden prüft T73.1 jetzt genauer. Eine Bedingung war überflüssig und ist entfernt.
 - [x] Nach dem Review: alles Ausgewählte wird auch in umgekehrter Reihenfolge gespeichert (K1). Vier weitere Tests; `flutter test`: 989 grün.
+
+## T74: Englisch und Spanisch (ADR 0009, ui-spec §3, §5.11, §9, Wunsch 2026-12-04)
+
+Status: **Plan, Testfälle und rote Tests abgenommen am 2026-12-04.** Für Version 1.1.0.
+
+Entscheidungen des Nutzers (2026-12-04): Sprache nach Gerät, sonst Englisch · Zeile „Sprache“ in den Einstellungen (wie Gerät, Deutsch, English, Español) · Deutsch bleibt Vorlage · App-Store-Eintrag und Screenshots getrennt (T75).
+
+| Test | Gegeben | Wenn | Dann | Rot gesehen |
+|---|---|---|---|---|
+| T74.1 | `app_de.arb` | mit `app_en.arb` und `app_es.arb` vergleichen | gleiche Schlüssel, gleiche Platzhalter, kein Text leer, keiner bloß von Deutsch kopiert (bis auf Namen und Einheiten) | `app_en.arb`, `app_es.arb` fehlen |
+| T74.2 | Gerätesprachen es-MX · en-GB · de-AT · fr-FR · [fr, es] · keine | Sprache bestimmen, Einstellung „wie Gerät“ | es · en · de · en · es · en | Funktion fehlt (`UnimplementedError`) |
+| T74.3 | Gerät auf Deutsch | „Sprache“ → „English“; App neu starten | sofort Englisch; nach Neustart weiter Englisch; „Wie Gerät“ → wieder Deutsch | Zeile „Sprache“ fehlt |
+| T74.4 | Gerät auf Englisch bzw. Spanisch bzw. Französisch | App starten | Navigation „Logbook“ · „Bitácora“ · „Logbook“; Rundgang in der Sprache | App bleibt Deutsch (fr, en, es); de grün (Schutz) |
+| T74.5 | Tauchgang 18,4 m, 14.11.2026 | Logbuch und Detail auf EN, ES, DE | „18.4 m“ / „14 Nov 2026“ · „18,4 m“ / „14/11/2026“ · wie bisher | „14.11.2026“, „18,4 m“ auf EN; ES/DE-Komma grün (Schutz) |
+| T74.6 | EAN32, Luft, Tx 21/35 | Gas anzeigen auf EN, ES | „EAN32“, „Air“, „Tx 21/35“ · „Aire“ | „Luft“ auf EN und ES |
+| T74.7 | Katalog-Platz in EG, Region „South Sinai“ | Vorschlag auf EN, ES | „South Sinai, Egypt“ · „South Sinai, Egipto“; jede Landeskennung der deutschen Liste auch auf EN und ES | „Ägypten“; Listen EN/ES leer |
+| T74.8 | Feedback | Mail vorbereiten auf EN, ES | Betreff „DiveDown: Bug report“ / „DiveDown: Suggestion“ · „DiveDown: Error“ / „DiveDown: Sugerencia“; technischer Teil unverändert | kein Englisch und Spanisch |
+| T74.9 | Tauchgang #42 | Teilen-Bild auf EN, ES | Datum „14 Nov 2026“ · „14/11/2026“, Tiefe „18.4 m“ · „18,4 m“ | „14.11.2026“, „18,4 m“ |
+| T74.10 | Sichern, Diagnose teilen | auf EN, ES | `DiveDown-Backup-…`, `DiveDown-Diagnostics-…` · `DiveDown-Copia-…`, `DiveDown-Diagnostico-…` | kein Englisch und Spanisch |
+| T74.11 | iOS-Projekt | Dateien prüfen | `de/en/es.lproj/InfoPlist.strings` mit Bluetooth- und Health-Text, `CFBundleLocalizations` = de, en, es, Sprachen und Dateien im Xcode-Projekt | Dateien und `CFBundleLocalizations` fehlen |
+| T74.12 | 320 dp, Schrift 200 % | Logbuch, Detail, Formular, Einstellungen, Import, Rundgang auf EN und ES | nichts abgeschnitten, kein Überlauf | App bleibt Deutsch |
+| T74.13 | Gerät auf Spanisch, Datenbank öffnet nicht | App starten | Fehlerbildschirm auf Spanisch | kein Spanisch |
+| T74.14 | Formular auf EN | Tiefe „18.4“ eingeben, speichern, wieder öffnen | 18,4 m gespeichert, Feld zeigt „18.4“ | kein Englisch |
+
+Bestehende Tests laufen weiter auf Deutsch (`test/flutter_test_config.dart`). Der Test „runs in German only“ (T0) wird zu T74.4.
+
+**Geplant:** `lib/app/app_locale.dart` (Sprache bestimmen), Einstellung `app_language` in `drift_app_settings.dart`, Zeile in `settings_screen.dart`; `app_en.arb`, `app_es.arb` mit Datumsmuster, Dezimaltrennzeichen, Gasname, Betreffzeilen und Dateinamen; `UnitFormatter` und `shareCardContent` bekommen Trennzeichen, Gasname und Datumsmuster; `country_names_en.dart`, `country_names_es.dart`; iOS `*.lproj/InfoPlist.strings`. Keine neuen Pakete, kein neues Schema.
+
+**Rote Tests (2026-12-04):** `test/l10n/arb_test.dart`, `test/app/app_locale_test.dart`, `test/domain/units/unit_formatter_language_test.dart`, `test/domain/sites/country_names_test.dart`, `test/domain/share/share_card_language_test.dart`, `test/ios/ios_localization_test.dart`, `test/features/language_test.dart`, `test/features/language_layout_test.dart`; dazu `test/flutter_test_config.dart` (alle anderen Tests auf deutschem Gerät). Für die Tests nötige leere Gerüste: `AppLanguage`, `resolveAppLocale`, Parameter an `UnitFormatter`, `shareCardContent`, `BackupActions.create`, leere Ländertabellen. `flutter test`: 991 grün, 49 rot (nur T74).
+
+**Umgesetzt (2026-12-04), T74.1–T74.14:**
+- [x] `app_en.arb`, `app_es.arb` (alle Texte, dazu neu in allen drei: `settingsLanguage`, `settingsLanguageSystem`, Datumsmuster `formatDate`/`formatShortDate`/`formatSpokenDate`, `decimalSeparator`, `gasAir`, Mail-Betreffe, Dateinamen). Formate über `features/common/app_formats.dart` (`l10n.units`, `l10n.dateFormat` …) statt fester `'de'`-Formate; `dive_texts.dart` hat keine Datumsformate mehr.
+- [x] `resolveAppLocale` in `app/app_locale.dart`, Einstellung `app_language` (`DriftAppSettings`, `appLanguageProvider`), Zeile „Sprache“ mit Dialog in `settings_screen.dart`; Startfehler folgt der Gerätesprache.
+- [x] Formular: Zahlen mit Trennzeichen der Sprache; unveränderte Felder behalten den genauen Wert, egal ob Komma oder Punkt (`ManualDiveDraft.toDive`).
+- [x] `country_names_en.dart`, `country_names_es.dart` (170 Länder); Vorschläge zeigen `placeIn(Sprache)`.
+- [x] iOS: `de/en/es.lproj/InfoPlist.strings`, `CFBundleLocalizations`, Variant-Gruppe im Xcode-Projekt (von Hand, ohne Mac; zeigt sich erst im CI-Build).
+- Tests: `test/flutter_test_config.dart` lädt die Datumsnamen aller Sprachen (wie die App über die Localization-Delegates).
+- [x] Nach dem Review (`review.md`, W1): App wartet beim Start auf die gemerkte Sprache; zwei Tests dazu. `flutter test`: 1048 grün, `flutter analyze` ohne Befund, Debug-APK gebaut. Am Handy nicht geprüft.

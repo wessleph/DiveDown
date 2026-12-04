@@ -100,10 +100,13 @@ class _SiteFieldState extends ConsumerState<SiteField> {
                       title: Text(s.name),
                       onTap: () => _choose(s),
                     ),
-                    CatalogueSiteSuggestion(:final place) => ListTile(
+                    CatalogueSiteSuggestion() => ListTile(
                       leading: const Icon(Icons.place_outlined),
                       title: Text(s.name),
-                      subtitle: place == null ? null : Text(place),
+                      subtitle: switch (s.placeIn(l10n.localeName)) {
+                        final place? => Text(place),
+                        null => null,
+                      },
                       onTap: () => _choose(s),
                     ),
                     NewSiteSuggestion() => ListTile(

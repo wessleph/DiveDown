@@ -841,3 +841,10 @@ Nichts Kritisches. Behoben: K2 (Vorschau lädt keine Tiefenprofile mehr), K3 (Ko
 - **W1 (behoben):** Tests auch in umgekehrter Reihenfolge, dazu zwei Tests direkt am `ImportService`, den alle drei Importwege nutzen. Rot gesehen. Eigene Oberflächen-Tests für Tauchcomputer und Health gibt es dafür nicht.
 - **S1, S2 (zurückgestellt):** Kein Log-Eintrag, wenn die Seite beim Fehler schon weg ist; Lesefehler des Logbuchs beim Ändern der Startnummer ohne Meldung (schon vorher so).
 - Die Behebung von K1 hat kein zweiter Agent geprüft.
+
+## Review T74 (2026-12-04, frischer Agent, anderes Modell)
+Nichts Kritisches. Der Agent hat selbst ausgeführt: `flutter analyze` ohne Befund, Format ohne Änderung, `flutter test` 1046/1046. Die Hand-Änderung an `project.pbxproj` ist strukturell gültig; ob Xcode sie öffnet, zeigt erst der CI-Build.
+- **W1 (behoben):** Beim Start war die gemerkte Sprache kurz noch nicht geladen, eine gewählte Sprache konnte für einen Moment in der Gerätesprache erscheinen. `DiveDownApp` wartet jetzt auf die Einstellung. Zwei Tests ergänzt: gemerkte Sprache gilt ab Start; „Wie Gerät“ folgt einem Wechsel der Gerätesprache im laufenden Betrieb. Zurück auf „Wie Gerät“ prüfte T74.3 schon.
+- **N1 (bleibt):** `CatalogueSiteSuggestion.place` ist fest Deutsch; die App nutzt `placeIn(Sprache)`, `place` bleibt für die bestehenden Tests.
+- **N2 (bleibt, gewollt):** Eingaben nehmen Komma und Punkt als Dezimalzeichen an, Tausendertrenner nicht.
+- Die englischen und spanischen Texte hat der Agent nicht inhaltlich gegengelesen. Spanisch sollte eine Person mit Spanisch als Muttersprache prüfen (ADR 0009).

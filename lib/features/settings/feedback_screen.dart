@@ -55,6 +55,7 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
       _focus.requestFocus();
       return;
     }
+    final l10n = AppLocalizations.of(context);
     setState(() => _busy = true);
     try {
       final header = await ref.read(diagnosticHeaderProvider.future);
@@ -63,7 +64,7 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
         final text = await ref.read(diagnosticLogProvider).export(header);
         final day = DateFormat('yyyy-MM-dd').format(clock.now());
         attachment = (
-          name: 'DiveDown-Diagnose-$day.txt',
+          name: '${l10n.diagnosticsFilePrefix}-$day.txt',
           bytes: utf8.encode(text),
         );
       }
@@ -72,6 +73,7 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
         _text.text,
         header,
         attachment: attachment,
+        subject: _isBug ? l10n.feedbackSubjectBug : l10n.feedbackSubjectIdea,
       );
       final result = await ref.read(feedbackMailerProvider).compose(mail);
       if (result == MailResult.noMailApp && mounted) await _noMailApp();
