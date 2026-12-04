@@ -1,6 +1,6 @@
-# App Store screenshots from the iOS simulator (T45). Only by hand: the
-# pictures are made for a store release, not for every push. Invented demo
-# dives, no secrets. Rules W1-W9: test/tool/workflow_policy_test.dart.
+# App Store screenshots from the iOS simulator (T45), in German, English and
+# Spanish (T75). Only by hand: the pictures are made for a store release, not
+# for every push. Invented demo dives, no secrets. Rules W1-W9: test/tool/workflow_policy_test.dart.
 name: App Store screenshots
 
 on:
@@ -47,8 +47,12 @@ jobs:
             --target=integration_test/screenshots/app_store.dart \
             -d "$UDID"
 
+      # Five pictures per store language (T75).
       - name: Check count and size
-        run: tool/ci/check_screenshots.sh build/screenshots
+        run: |
+          tool/ci/check_screenshots.sh build/screenshots/de
+          tool/ci/check_screenshots.sh build/screenshots/en
+          tool/ci/check_screenshots.sh build/screenshots/es
 
       - name: Upload
         if: always()

@@ -11,6 +11,7 @@ import 'package:divedown/domain/dive/diver.dart';
 import 'package:divedown/domain/equipment/equipment.dart';
 import 'package:divedown/domain/import/import_service.dart';
 import 'package:divedown/domain/import/imported_dive.dart';
+import 'package:divedown/domain/settings/app_settings.dart';
 import 'package:drift/drift.dart' show Value;
 
 /// What [seedDemoLogbook] wrote.
@@ -300,22 +301,49 @@ List<DiveSample> _profile(_Demo d) {
   return samples;
 }
 
-/// Writes diver „Lena“ with dives, conditions and equipment into [db].
-Future<DemoLogbook> seedDemoLogbook(AppDatabase db) async {
-  final diver = await DriftDiverRepository(db)
-      .create(const Diver(name: 'Lena', firstDiveNumber: 1));
-  final diverId = diver.id!;
-  await DriftAppSettings(db).setActiveDiverId(diverId);
-  await _seedSites(db);
-
-  final equipment = DriftEquipmentRepository(db);
-  for (final (kind, name, isDefault) in [
+/// The demo equipment as the diver would name it in each store language
+/// (T75). Site names come from the catalogue and stay the same.
+const _equipment = {
+  AppLanguage.de: [
     (EquipmentKind.suit, 'Halbtrocken 7 mm', true),
     (EquipmentKind.bcd, 'Jacket M', true),
     (EquipmentKind.regulator, 'Atemregler Kaltwasser', true),
     (EquipmentKind.computer, 'Tauchcomputer', true),
     (EquipmentKind.light, 'Lampe 1000 lm', false),
-  ]) {
+  ],
+  AppLanguage.en: [
+    (EquipmentKind.suit, 'Semidry 7 mm', true),
+    (EquipmentKind.bcd, 'BCD M', true),
+    (EquipmentKind.regulator, 'Cold-water regulator', true),
+    (EquipmentKind.computer, 'Dive computer', true),
+    (EquipmentKind.light, 'Light 1000 lm', false),
+  ],
+  AppLanguage.es: [
+    (EquipmentKind.suit, 'Semiseco 7 mm', true),
+    (EquipmentKind.bcd, 'Chaleco M', true),
+    (EquipmentKind.regulator, 'Regulador agua fría', true),
+    (EquipmentKind.computer, 'Ordenador de buceo', true),
+    (EquipmentKind.light, 'Linterna 1000 lm', false),
+  ],
+};
+
+/// Writes diver „Lena“ with dives, conditions and equipment into [db], and
+/// sets the app to [language] (German, English or Spanish, T75).
+Future<DemoLogbook> seedDemoLogbook(
+  AppDatabase db, {
+  AppLanguage language = AppLanguage.de,
+}) async {
+  final diver = await DriftDiverRepository(db)
+      .create(const Diver(name: 'Lena', firstDiveNumber: 1));
+  final diverId = diver.id!;
+  final settings = DriftAppSettings(db);
+  await settings.setActiveDiverId(diverId);
+  await settings.setAppLanguage(language);
+  await _seedSites(db);
+
+  final equipment = DriftEquipmentRepository(db);
+  for (final (kind, name, isDefault)
+      in _equipment[language] ?? _equipment[AppLanguage.de]!) {
     await equipment.save(
       Equipment(diverId: diverId, kind: kind, name: name, isDefault: isDefault),
     );

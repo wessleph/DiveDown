@@ -1,6 +1,6 @@
-# App-Store-Eintrag (Version 1.0)
+# App-Store-Eintrag (Version 1.0 und 1.1)
 
-Vorlage für App Store Connect → *DiveDown* → *Distribution*. Entscheidung: öffentlich und kostenlos (ADR 0008, Nachtrag 2026-11-29). Hauptsprache **Deutsch**; nur die Hinweise für Apples Prüfung sind auf Englisch.
+Vorlage für App Store Connect → *DiveDown* → *Distribution*. Entscheidung: öffentlich und kostenlos (ADR 0008, Nachtrag 2026-11-29). Hauptsprache **Deutsch**; nur die Hinweise für Apples Prüfung sind auf Englisch. Ab Version 1.1 zusätzlich Englisch und Spanisch: Abschnitt 8.
 Längen in Klammern: Grenze von Apple. Felder mit ⚠️ entscheidet der Projektinhaber.
 
 ## 1. App-Informationen (gilt für alle Versionen)
@@ -19,7 +19,7 @@ Längen in Klammern: Grenze von Apple. Felder mit ⚠️ entscheidet der Projekt
 | Feld | Wert |
 |---|---|
 | Preis | **Kostenlos** |
-| Länder | **alle** (entschieden 2026-12-01). Die App ist nur auf Deutsch; die Beschreibung ist ebenfalls deutsch |
+| Länder | **alle** (entschieden 2026-12-01). Version 1.0 war nur auf Deutsch; ab 1.1 App und Eintrag auf Deutsch, Englisch und Spanisch (Abschnitt 8) |
 | EU: Händlerstatus (DSA) | **Kein Händler** (kostenlos, privat, ohne Einnahmen; wie in der Play Console, Roadmap 15). Ändert sich das, werden Adresse, Telefon und E-Mail öffentlich |
 | Vorbestellung | aus |
 
@@ -111,3 +111,132 @@ Vor dem Einreichen die Wege in den Notizen („Los geht’s“, „Überspringen
 - 2026-12-02: Version 1.0 mit Build 238 eingereicht, „Waiting for Review“ (laut Projektinhaber). Versionsfreigabe manuell. Altersfreigabe 4+. Am iPhone nicht geprüft; ein Tester prüft Build 238 in TestFlight vor der Veröffentlichung.
 - Screenshots: Lauf 46972066518, zweiter Versuch (beim ersten kam der Simulator-Build nicht zustande). Vor dem Hochladen den Alphakanal entfernt; hochgeladen im Media Manager unter 6,9 Zoll.
 - 2026-12-03: Apple hat Version 1.0 (Build 238) genehmigt, vom Projektinhaber veröffentlicht, Status „Ready for Distribution“ (laut Projektinhaber). Ein Test auf dem iPhone ist nicht gemeldet.
+
+## 8. Version 1.1: Eintrag auf Deutsch, Englisch und Spanisch (T75)
+Seit 1.1 zeigt die App Deutsch, Englisch oder Spanisch, je nach Sprache des iPhones; sonst Englisch (ADR 0009). Der Eintrag im App Store bekommt dieselben drei Sprachen. **Hauptsprache bleibt Deutsch.** Ein Land ohne passende Sprache des Eintrags zeigt nach Apples Regeln eine der vorhandenen, notfalls die Hauptsprache. Deshalb Englisch und Spanisch je in zwei Varianten mit gleichem Text anlegen. Die spanischen Texte soll eine Person mit Spanisch als Muttersprache gegenlesen (ADR 0009); die App sagt „ordenador de buceo“ wie in Spanien.
+
+### 8.1 Sprachen anlegen (App Store Connect, englische Oberfläche)
+1. *Apps* → *DiveDown* → links unter *General* **App Information**. Oben rechts im Sprachmenü (zeigt „German“) **Add Language** wählen.
+2. Nacheinander anlegen: **English (U.S.)**, **English (U.K.)**, **Spanish (Spain)**, **Spanish (Mexico)**.
+3. In jeder Sprache auf der Seite *App Information* **Name** und **Subtitle** eintragen (8.3, 8.4), dazu die *Privacy Policy URL* (gleiche URL). **Save**.
+4. Links unter *iOS App* die Version **1.1** öffnen (bzw. mit **+** neben *iOS App* anlegen). Oben rechts wieder die Sprache wählen und je Sprache ausfüllen: **Promotional Text**, **Description**, **Keywords**, **Support URL**, **Marketing URL**, **What’s New in This Version**.
+5. Screenshots je Sprache unter *Previews and Screenshots* → **iPhone 6.9" Display** hochladen (8.6). Ohne eigene Bilder nimmt Apple die der Hauptsprache, also die deutschen.
+6. Dann wie in Abschnitt 6: Build wählen, *App Review Information* mit den Notizen aus 8.5, **Add for Review** → **Submit for Review**.
+
+Längen geprüft per Skript (Zeichen; Stichwörter in Bytes, „á“ zählt zwei). Grenzen: Name und Untertitel 30, Werbetext 170, Beschreibung 4000, Stichwörter 100 Bytes, Neuerungen 4000.
+
+### 8.2 Deutsch (ergänzt Abschnitt 4)
+Name, Untertitel, Werbetext und Stichwörter wie in Abschnitt 4. In der Beschreibung unter „TAUCHGÄNGE ANSEHEN“ eine Zeile ergänzen:
+> • Auf Deutsch, Englisch und Spanisch, passend zur Sprache deines iPhones
+
+**Neuerungen (What’s New):**
+> • DiveDown spricht jetzt auch Englisch und Spanisch. Die App folgt der Sprache deines iPhones; in den Einstellungen unter „Sprache“ kannst du sie selbst wählen.
+> • Tauchgänge werden automatisch nummeriert. Die Nummer des ersten Tauchgangs stellst du in den Einstellungen ein.
+> • Ein kurzer Rundgang zeigt nach dem ersten Start alle Funktionen.
+> • Schlägt eine Änderung fehl, sagt die App es jetzt.
+
+### 8.3 English (U.S. und U.K.)
+| Feld | Wert |
+|---|---|
+| Name | `DiveDown` |
+| Subtitle | `Scuba dive log, fully offline` |
+
+**Promotional Text:**
+> Your scuba logbook: get dives from your dive computer, FIT files or Apple Health, view profiles and share them as an image. No account, no ads.
+
+**Description:**
+> DiveDown is a scuba dive log for you, your family and your friends. Everything stays on your iPhone: no account, no server, no ads, no tracking.
+>
+> GET YOUR DIVES IN
+> • Straight from your dive computer over Bluetooth (tested with the Suunto EON Core)
+> • From FIT files, for example from the Suunto app or from Garmin
+> • From Apple Health: dives from your Apple Watch with depth, water temperature and heart rate
+> • Or enter them by hand
+> DiveDown recognises dives it already has and only loads the new ones.
+>
+> LOOK AT YOUR DIVES
+> • Profile with depth, temperature, tank pressure, heart rate and air consumption
+> • Compare dives with each other
+> • Statistics across all your dives
+> • Dive site with suggestions from a built-in catalogue of about 5,400 sites worldwide, offline too
+> • Weights, visibility, current, notes, rating and your equipment for each dive
+> • In English, German and Spanish, following the language of your iPhone
+>
+> SHARE AND BACK UP
+> • Share a dive as an image, with a photo as background if you like, for example for an Instagram story. The photo’s location and camera data are not passed on.
+> • Back up your whole logbook as a file and restore it
+>
+> PRIVACY
+> DiveDown only reads from Apple Health, never writes to it, and stores everything locally. Data only leaves your device when you send a backup, an image or an error report yourself.
+>
+> DiveDown is a private open-source project under the GPL-3.0. The source code is on GitHub: https://github.com/wessleph/DiveDown
+> The dive site catalogue contains data from OpenStreetMap (ODbL).
+>
+> DiveDown does not replace a dive computer or dive training. Do not plan your dives with the app.
+
+**Keywords:** `logbook,diving,diver,dive computer,dive profile,dive site,air consumption,divelog,underwater,nitrox`
+
+**What’s New in This Version:**
+> • DiveDown now speaks English and Spanish as well as German. The app follows the language of your iPhone; you can also choose it in Settings under “Language”.
+> • Dives are numbered automatically. Set the number of your first dive in Settings.
+> • A short tour shows all functions after the first start.
+> • If a change fails, the app now tells you.
+
+**Support URL / Marketing URL:** wie in Abschnitt 4 (die Seiten sind deutsch).
+
+### 8.4 Español (Spain und Mexico)
+| Feld | Wert |
+|---|---|
+| Name | `DiveDown` |
+| Subtitle | `Bitácora de buceo sin conexión` |
+
+**Promotional Text:**
+> Tu bitácora de buceo: inmersiones desde el ordenador de buceo, archivos FIT o Apple Health. Ve los perfiles y compártelos como imagen. Sin cuenta, sin anuncios.
+
+**Description:**
+> DiveDown es una bitácora de buceo para ti, tu familia y tus amigos. Todo se queda en tu iPhone: sin cuenta, sin servidor, sin anuncios, sin seguimiento.
+>
+> TRAE TUS INMERSIONES
+> • Directamente desde el ordenador de buceo por Bluetooth (probado con el Suunto EON Core)
+> • Desde archivos FIT, por ejemplo de la app de Suunto o de Garmin
+> • Desde Apple Health: inmersiones de tu Apple Watch con profundidad, temperatura del agua y pulso
+> • O añádelas a mano
+> DiveDown reconoce las inmersiones que ya tiene y solo carga las nuevas.
+>
+> MIRA TUS INMERSIONES
+> • Perfil con profundidad, temperatura, presión de la botella, pulso y consumo de aire
+> • Compara inmersiones entre sí
+> • Estadísticas de todas tus inmersiones
+> • Punto de inmersión con sugerencias de un catálogo integrado de unos 5.400 puntos en todo el mundo, también sin conexión
+> • Lastre, visibilidad, corriente, notas, valoración y tu equipo en cada inmersión
+> • En español, inglés y alemán, según el idioma de tu iPhone
+>
+> COMPARTE Y GUARDA
+> • Comparte una inmersión como imagen, si quieres con una foto de fondo, por ejemplo para una historia de Instagram. La ubicación y los datos de la cámara de la foto no se comparten.
+> • Guarda toda tu bitácora en un archivo y restáurala
+>
+> PRIVACIDAD
+> DiveDown solo lee de Apple Health, nunca escribe en ella, y guarda todo en el dispositivo. Los datos solo salen de tu dispositivo cuando tú mismo envías una copia de seguridad, una imagen o un informe de error.
+>
+> DiveDown es un proyecto privado de código abierto bajo la GPL-3.0. El código fuente está en GitHub: https://github.com/wessleph/DiveDown
+> El catálogo de puntos de inmersión contiene datos de OpenStreetMap (ODbL).
+>
+> DiveDown no sustituye a un ordenador de buceo ni a una formación de buceo. No planifiques tus inmersiones con la app.
+
+**Keywords:** `inmersión,buzo,ordenador de buceo,submarinismo,perfil,punto de inmersión,consumo de aire,nitrox`
+
+**What’s New in This Version:**
+> • DiveDown ahora también habla inglés y español. La app sigue el idioma de tu iPhone; también puedes elegirlo en Ajustes, en «Idioma».
+> • Las inmersiones se numeran automáticamente. El número de tu primera inmersión se ajusta en Ajustes.
+> • Un breve recorrido muestra todas las funciones tras el primer inicio.
+> • Si un cambio falla, la app ahora te lo dice.
+
+**Support URL / Marketing URL:** wie in Abschnitt 4.
+
+### 8.5 Notizen für Apples Prüfung ab 1.1 (ersetzen den Absatz „How to test“ in Abschnitt 5)
+> How to test without a dive computer: the app follows the device language (English, German or Spanish; otherwise English). On first start enter any name and tap "Let’s go". A short tour of six pages follows; tap "Skip" at the top right. In the logbook tap "Add manually" to log a dive. The logbook, dive profile, statistics and "share dive as image" all work with manually entered dives. If the device is set to Spanish or German, the labels are in that language; Settings > "Language" switches the app to English.
+
+Bei den FIT-Dateien heißt der Weg auf Englisch Import > "FIT file". Der Rest von Abschnitt 5 bleibt. Vor dem Einreichen die Wege gegen den aktuellen Build prüfen.
+
+### 8.6 Screenshots
+Workflow `screenshots.yml` (von Hand starten): ein Build, je fünf Bilder in `build/screenshots/de`, `en` und `es` im Artefakt `app-store-screenshots`. Das Demo-Logbuch nennt die Ausrüstung in der jeweiligen Sprache, die Tauchplätze bleiben, wie sie im Katalog stehen. Vor dem Hochladen wie bei 1.0 den Alphakanal entfernen. Die englischen Bilder in beide englischen Sprachen, die spanischen in beide spanischen.

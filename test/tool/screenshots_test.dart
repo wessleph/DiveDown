@@ -1,10 +1,13 @@
-// T45.1-T45.4, T51.1, T51.2: App Store screenshots from the iOS simulator.
+// T45.1-T45.4, T51.1, T51.2, T75.1-T75.3: App Store screenshots from the iOS
+// simulator, in German, English and Spanish.
 import 'dart:io';
 
 import 'package:divedown/data/local/drift_dive_repository.dart';
 import 'package:divedown/data/local/drift_equipment_repository.dart';
 import 'package:divedown/data/local/drift_site_repository.dart';
+import 'package:divedown/data/local/drift_app_settings.dart';
 import 'package:divedown/domain/dive/dive.dart';
+import 'package:divedown/domain/settings/app_settings.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yaml/yaml.dart';
 
@@ -136,5 +139,51 @@ void main() {
     expect(driver, contains('integrationDriver'));
     expect(driver, contains('onScreenshot'));
     expect(driver, contains('build/screenshots'));
+  });
+
+  group('T75.1 the demo logbook in each store language', () {
+    const names = {
+      AppLanguage.de: 'Halbtrocken 7 mm',
+      AppLanguage.en: 'Semidry 7 mm',
+      AppLanguage.es: 'Semiseco 7 mm',
+    };
+    for (final MapEntry(key: language, value: suit) in names.entries) {
+      test(language.name, () async {
+        final db = newTestDatabase();
+        addTearDown(db.close);
+
+        final demo = await seedDemoLogbook(db, language: language);
+
+        expect(demo.rejected, isEmpty);
+        expect(await DriftAppSettings(db).appLanguage(), language);
+        final diver = (await DriftDiverRepository(db).list()).single;
+        final equipment = await DriftEquipmentRepository(db).list(diver.id!);
+        expect(equipment.map((e) => e.name), contains(suit));
+        for (final other in names.values.where((n) => n != suit)) {
+          expect(equipment.map((e) => e.name), isNot(contains(other)));
+        }
+      });
+    }
+  });
+
+  test('T75.2 the five shots in a folder per language', () {
+    final target = File('integration_test/screenshots/app_store.dart')
+        .readAsStringSync();
+    for (final language in ['de', 'en', 'es']) {
+      expect(target, contains('AppLanguage.$language'), reason: language);
+    }
+    expect(target, contains(r"'${language.name}/$name'"));
+    expect(target, contains('seedDemoLogbook(db, language: language)'));
+  });
+
+  test('T75.3 the workflow checks every language folder', () {
+    final text = File('.github/workflows/screenshots.yml').readAsStringSync();
+    for (final language in ['de', 'en', 'es']) {
+      expect(
+        text,
+        contains('tool/ci/check_screenshots.sh build/screenshots/$language'),
+        reason: language,
+      );
+    }
   });
 }

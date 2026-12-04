@@ -1808,3 +1808,21 @@ Bestehende Tests laufen weiter auf Deutsch (`test/flutter_test_config.dart`). De
 - [x] iOS: `de/en/es.lproj/InfoPlist.strings`, `CFBundleLocalizations`, Variant-Gruppe im Xcode-Projekt (von Hand, ohne Mac; zeigt sich erst im CI-Build).
 - Tests: `test/flutter_test_config.dart` lädt die Datumsnamen aller Sprachen (wie die App über die Localization-Delegates).
 - [x] Nach dem Review (`review.md`, W1): App wartet beim Start auf die gemerkte Sprache; zwei Tests dazu. `flutter test`: 1048 grün, `flutter analyze` ohne Befund, Debug-APK gebaut. Am Handy nicht geprüft.
+
+## T75: App-Store-Eintrag und Screenshots auf Englisch und Spanisch (ADR 0009, Wunsch 2026-12-04)
+
+Der App-Store-Eintrag bekommt Texte auf Englisch und Spanisch (`docs/entwickler/app-store-eintrag.md`, Abschnitt Version 1.1). Der Screenshot-Lauf macht die fünf Bilder in allen drei Sprachen, in einem Build. Google Play bleibt außen vor: Es gibt nur den internen Test, keinen öffentlichen Eintrag (entschieden 2026-12-04).
+
+| Test | Gegeben | Wenn | Dann | Rot, weil |
+|---|---|---|---|---|
+| T75.1 | leere Datenbank | Demo-Logbuch für de, en, es anlegen | Einstellung „Sprache“ steht auf der Sprache; Ausrüstung heißt „Halbtrocken 7 mm“ · „Semidry 7 mm“ · „Semiseco 7 mm“, keine Namen der anderen Sprachen | `seedDemoLogbook` kennt keine Sprache |
+| T75.2 | `app_store.dart` | lesen | Durchlauf für `AppLanguage.de`, `.en`, `.es`, je eine eigene Datenbank, Bilder als `<sprache>/<name>` | nur Deutsch |
+| T75.3 | `screenshots.yml` | lesen | `check_screenshots.sh` für `build/screenshots/de`, `en`, `es` (je 5 Bilder, 1320 × 2868) | prüft nur einen Ordner |
+
+**Geplant:** `seedDemoLogbook(db, language:)` mit Ausrüstungsnamen je Sprache und gemerkter Sprache; `app_store.dart` pumpt pro Sprache eine neue App mit neuer Datenbank; der Treiber schreibt Unterordner; Workflow prüft drei Ordner. Store-Texte: Untertitel, Werbetext, Beschreibung, Stichwörter, Neuerungen in DE, EN, ES; Längen per Skript geprüft. Keine neuen Pakete.
+
+**Rote Tests (2026-12-04):** T75.1–T75.3 in `test/tool/screenshots_test.dart` (Laden schlug fehl: `seedDemoLogbook` ohne Parameter `language`).
+
+**Umgesetzt (2026-12-04), T75.1–T75.3:**
+- [x] `seedDemoLogbook(db, language:)`: Ausrüstung je Sprache, Einstellung „Sprache“ gemerkt; `app_store.dart` pumpt je Sprache eine neue App mit eigener Datenbank, Bilder als `de/…`, `en/…`, `es/…`; Treiber schreibt Unterordner; `screenshots.yml` prüft drei Ordner. Nachweis: `flutter test test/tool/screenshots_test.dart`. Auf dem Simulator nicht gelaufen (nur im CI möglich).
+- [x] `docs/entwickler/app-store-eintrag.md`, Abschnitt 8: Anleitung mit englischen Beschriftungen, Neuerungen DE, Eintrag EN (U.S./U.K.) und ES (Spanien/Mexiko), Notizen für Apples Prüfung ab 1.1. Längen per Skript: Untertitel 29/30, Werbetext 143/160, Beschreibung 1633/1764, Stichwörter 99/97 Bytes. Spanisch nicht von einer Muttersprachlerin gegengelesen.

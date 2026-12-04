@@ -5,13 +5,15 @@
 //     --target=integration_test/screenshots/app_store.dart -d <simulator>
 //
 // Runs in the workflow screenshots.yml on an iPhone „Pro Max“ simulator; the
-// driver writes the PNGs to build/screenshots/.
+// driver writes the PNGs to build/screenshots/<de|en|es>/ (T75): one build,
+// the same five pictures in each store language.
 import 'package:clock/clock.dart';
 import 'package:divedown/app/app.dart';
 import 'package:divedown/app/providers.dart';
 import 'package:divedown/app/router.dart';
 import 'package:divedown/data/local/database.dart';
 import 'package:divedown/domain/diagnostics/diagnostic_log.dart';
+import 'package:divedown/domain/settings/app_settings.dart';
 import 'package:divedown/features/import/import_screen.dart';
 import 'package:divedown/features/logbook/dive_detail_screen.dart';
 import 'package:divedown/features/logbook/manual_dive_screen.dart';
@@ -33,47 +35,54 @@ void main() {
     WidgetsApp.debugAllowBannerOverride = false;
     // A fixed evening after the last demo dive, so dates read naturally.
     await withClock(Clock.fixed(DateTime(2026, 12, 2, 19, 30)), () async {
-      final db = AppDatabase(
-        DatabaseConnection(
-          NativeDatabase.memory(),
-          closeStreamsSynchronously: true,
-        ),
-      );
-      final demo = await seedDemoLogbook(db);
-      expect(demo.rejected, isEmpty);
+      for (final language in [AppLanguage.de, AppLanguage.en, AppLanguage.es]) {
+        // A new app with its own database per language; the demo sets the
+        // setting „Sprache“, so the app shows that language from the start.
+        final db = AppDatabase(
+          DatabaseConnection(
+            NativeDatabase.memory(),
+            closeStreamsSynchronously: true,
+          ),
+        );
+        final demo = await seedDemoLogbook(db, language: language);
+        expect(demo.rejected, isEmpty);
 
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            appDatabaseProvider.overrideWithValue(db),
-            diagnosticLogProvider.overrideWithValue(
-              const DiscardingDiagnosticLog(),
-            ),
-          ],
-          child: const DiveDownApp(),
-        ),
-      );
-      await tester.pumpAndSettle();
-      final router = ProviderScope.containerOf(
-        tester.element(find.byType(MaterialApp)),
-      ).read(routerProvider);
+        await tester.pumpWidget(
+          ProviderScope(
+            key: ValueKey(language),
+            overrides: [
+              appDatabaseProvider.overrideWithValue(db),
+              diagnosticLogProvider.overrideWithValue(
+                const DiscardingDiagnosticLog(),
+              ),
+            ],
+            child: const DiveDownApp(),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final router = ProviderScope.containerOf(
+          tester.element(find.byType(MaterialApp)),
+        ).read(routerProvider);
 
-      Future<void> shot(String name, [String? location]) async {
-        if (location != null) {
-          router.go(location);
-          await tester.pumpAndSettle();
+        Future<void> shot(String name, [String? location]) async {
+          if (location != null) {
+            router.go(location);
+            await tester.pumpAndSettle();
+          }
+          // Let images and fonts settle before the picture.
+          await tester.pump(const Duration(milliseconds: 500));
+          await binding.takeScreenshot('${language.name}/$name');
         }
-        // Let images and fonts settle before the picture.
-        await tester.pump(const Duration(milliseconds: 500));
-        await binding.takeScreenshot(name);
-      }
 
-      await shot('01-logbuch');
-      await shot('02-tauchgang', DiveDetailScreen.pathFor(demo.newestDiveId));
-      await shot('03-statistik', StatisticsScreen.path);
-      await shot('04-eintragen', ManualDiveScreen.newPath);
-      await shot('05-importieren', ImportScreen.path);
-      await db.close();
+        await shot('01-logbuch');
+        await shot('02-tauchgang', DiveDetailScreen.pathFor(demo.newestDiveId));
+        await shot('03-statistik', StatisticsScreen.path);
+        await shot('04-eintragen', ManualDiveScreen.newPath);
+        await shot('05-importieren', ImportScreen.path);
+        // Take the app down before its database closes.
+        await tester.pumpWidget(const SizedBox());
+        await db.close();
+      }
     });
   });
 }

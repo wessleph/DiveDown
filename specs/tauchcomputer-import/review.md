@@ -848,3 +848,11 @@ Nichts Kritisches. Der Agent hat selbst ausgeführt: `flutter analyze` ohne Befu
 - **N1 (bleibt):** `CatalogueSiteSuggestion.place` ist fest Deutsch; die App nutzt `placeIn(Sprache)`, `place` bleibt für die bestehenden Tests.
 - **N2 (bleibt, gewollt):** Eingaben nehmen Komma und Punkt als Dezimalzeichen an, Tausendertrenner nicht.
 - Die englischen und spanischen Texte hat der Agent nicht inhaltlich gegengelesen. Spanisch sollte eine Person mit Spanisch als Muttersprache prüfen (ADR 0009).
+
+## Review T75 (2026-12-04, frischer Agent, anderes Modell)
+Kein kritischer Befund. `flutter analyze` ohne Befund, `dart format` ohne Änderung; `flutter test test/tool` lief beim Reviewer nicht (gesperrte `sqlite3.dll`), in der Implementierungs-Session: 1053 grün.
+- **W1 (behoben):** Spanisch sagte „punto de buceo“, die App „punto de inmersión“. Beschreibung und Stichwörter angeglichen; „scuba“ aus den spanischen Stichwörtern gestrichen (97 Bytes).
+- **W2 (behoben):** Notizen für Apples Prüfung nennen jetzt, dass die Beschriftungen der Gerätesprache folgen und „Language“ in den Einstellungen auf Englisch umstellt. Weg und „Skip oben rechts“ vor dem Einreichen gegen den Build prüfen (stand schon im Dokument).
+- **N1 (behoben):** Demo-Lampe „Light 1000 lm“ statt britisch „Torch“.
+- **N2 (bewusst so):** T75.2/T75.3 prüfen Text im Code, nicht den Lauf; der Lauf selbst geht nur auf dem Mac-Simulator im CI.
+- Geprüft und in Ordnung: neue App je Sprache (Router, Sprache ab Start, kein Willkommensbildschirm), Bildname mit Schrägstrich, Workflow-Regeln W1–W9, Apples Längengrenzen, keine Marken in Stichwörtern.
