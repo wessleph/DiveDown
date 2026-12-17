@@ -31,6 +31,7 @@ enum ManualDiveError {
   avgDepthAboveMax,
   temperatureOutOfRange,
   volumeOutOfRange,
+  volumeNotPositive,
   workingPressureOutOfRange,
   pressureOutOfRange,
   endPressureNotBelowStart,
@@ -287,17 +288,27 @@ class ManualDiveDraft {
             stored: oldTank?.workingPressureBar,
             required: !tankInLitres,
           );
-    check(
-      ManualDiveField.tankVolume,
-      tankVolume,
-      // In cubic feet the litres count, once the working pressure is valid.
-      (v) => tankInLitres
-          ? v > 0 && v <= 30
-          : v > 0 &&
-                (workingBar == null ||
-                    UnitFormatter.litresFromCubicFeet(v, workingBar) <= 30),
-      ManualDiveError.volumeOutOfRange,
-    );
+    // A tank left alone is always fine: an import may hold more than 30 l,
+    // and the cubic feet shown are rounded (review T77 W1, W2).
+    final sameTank =
+        oldTank?.volumeL != null &&
+        _same(tankVolume, before?.tankVolume) &&
+        (tankInLitres || _same(workingPressure, before?.workingPressure));
+    if (!sameTank) {
+      check(
+        ManualDiveField.tankVolume,
+        tankVolume,
+        // In cubic feet the litres count, once the working pressure is valid.
+        (v) => tankInLitres
+            ? v > 0 && v <= 30
+            : workingBar == null ||
+                  UnitFormatter.litresFromCubicFeet(v, workingBar) <= 30,
+        ManualDiveError.volumeOutOfRange,
+      );
+      if (!tankInLitres && (_parse(tankVolume) ?? 1) <= 0) {
+        errors[ManualDiveField.tankVolume] = ManualDiveError.volumeNotPositive;
+      }
+    }
     final startBar = check(
       ManualDiveField.startPressure,
       startPressure,
@@ -519,7 +530,8 @@ class ManualDiveDraft {
     String? shown,
     double? stored,
   }) {
-    if (_same(text, shown)) return stored;
+    // Without a stored value the form only suggested the text (T77).
+    if (stored != null && _same(text, shown)) return stored;
     final typed = _parse(_ungrouped(text, quantity));
     return typed == null || quantity == null
         ? typed

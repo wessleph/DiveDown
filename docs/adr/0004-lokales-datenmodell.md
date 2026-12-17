@@ -52,7 +52,7 @@ So bleibt die Berechnung austauschbar und testbar.
 - Drift-Zeilenklassen enden auf `Row` (`DiveRow`, `DiverRow` …), damit sie nicht mit dem Domänenmodell (`Dive`, `Diver`) kollidieren.
 
 ## Nachtrag 2026-11-27: Schema-Versionen und Regel für Änderungen
-- **v1** (2026-11-20): Grundschema. **v2** (2026-11-23, ADR 0007): `dives.weight_kg`, Tabellen `equipment`, `dive_equipment`. **v3** (2026-11-27, T40): `dives.visibility`, `dives.current_strength`, `dives.kinds` (Enum-Namen; Arten durch Komma getrennt, unbekannte Namen werden beim Lesen übersprungen).
+- **v1** (2026-11-20): Grundschema. **v2** (2026-11-23, ADR 0007): `dives.weight_kg`, Tabellen `equipment`, `dive_equipment`. **v3** (2026-11-27, T40): `dives.visibility`, `dives.current_strength`, `dives.kinds` (Enum-Namen; Arten durch Komma getrennt, unbekannte Namen werden beim Lesen übersprungen). **v4** (2026-12-17, ADR 0011): Tabellen `partners`, `dive_partners`. **v5** (2026-12-17, ADR 0010): `dive_tanks.working_pressure_bar`.
 - Migrationen fügen nur hinzu (nullbare Spalten, neue Tabellen) und laufen schrittweise in `AppDatabase.migration` (`from < 2`, `from < 3`, …).
 - **Regel für jede Schemaänderung:** vorher das bisherige Schema als `test/fixtures/db/schema_vN.sql` aus dem Code erzeugen, dazu ein Migrationstest (Datei im alten Schema öffnen, Daten unverändert, neue Felder speicherbar, `user_version`) und ein Test, der eine Sicherung im alten Schema wiederherstellt (`logbook_backup_test.dart`). Sicherungen aus einem neueren Schema lehnt die App ab (T11.4).
 

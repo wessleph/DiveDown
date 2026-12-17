@@ -275,6 +275,7 @@
   "errorTemperatureImperial": "Temperature must be between 23 and 113 °F.",
   "errorVolume": "The tank size must be between 0 and 30 l.",
   "errorVolumeImperial": "Tank size and working pressure do not match.",
+  "errorVolumeNotPositive": "The tank size must be greater than 0.",
   "errorWorkingPressure": "Working pressure must be between 1 and 5,801 psi.",
   "errorPressure": "Pressure must be between 0 and 400 bar.",
   "errorPressureImperial": "Pressure must be between 0 and 5,801 psi.",

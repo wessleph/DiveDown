@@ -1926,6 +1926,8 @@ T77.8 bis T77.11 kamen beim Schreiben der Tests dazu (2026-12-17), weil der Plan
 
 **Stand 2026-12-17:** 25 Tests rot, 4 Wächter grün, alle bisherigen Tests grün. Dateien: `test/domain/dive/tank_size_test.dart`, `test/data/local/tank_data_test.dart`, `test/features/tank_size_test.dart`, `test/fixtures/db/schema_v4.sql`. Bei der Umsetzung anzupassen: T78.1 erwartet fest Schema 4.
 
+**Umgesetzt 2026-12-17.** Nachweis: `flutter test`, `flutter analyze`. Review: `review.md`, Abschnitt T77. Idee für später: Auswahl gängiger Flaschen (AL80, HP100, LP85 …) mit Größe und Arbeitsdruck.
+
 Hinweis aus der Planung: Ersetzt ein geänderter Import einen Tauchgang, übernimmt `ImportService._replace` die Flaschen ganz aus dem Import (`tanks: fresh.tanks`). Von Hand eingetragene Flaschengröße und Drücke gehen dabei verloren, schon heute. Getrennt klären, gehört nicht zu T76/T77.
 
 ## T78: Tauchpartner (ui-spec §5.3, §5.4, §5.11, §5.15, Wunsch 2026-12-17)

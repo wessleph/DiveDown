@@ -878,3 +878,13 @@ Nichts Kritisches. Der Agent hat selbst ausgeführt: `flutter analyze` ohne Befu
 - **N3 (behoben):** Der Test zum Diagnose-Protokoll konnte ein Namensleck nicht erkennen; der erzwungene Fehler trifft jetzt die Tabelle mit den Namen. Der Code war in Ordnung.
 - **N4 (offen, gewollt):** Datenschutzerklärung erst mit Version 1.2 und nach Abnahme.
 - Nicht geprüft: echtes Gerät, Querformat, Tablet, sehr viele Partner, v4-Sicherung in der echten App 1.1. Die Behebungen hat kein zweiter Agent geprüft.
+
+## Review T77 (2026-12-17, frischer Agent)
+Der Agent hat selbst ausgeführt: `flutter analyze` ohne Befund, `flutter test` 1224/1224, Migration v1 bis v4 nach v5. Tests zu allen behobenen Befunden vorher rot gesehen.
+- **K1 (behoben):** Bei einem vorhandenen Tauchgang ohne Flaschengröße ließ sich mit dem stehen gelassenen Vorschlag 3000 psi nicht speichern; der Vorschlag galt als „unverändert“ und damit als leer.
+- **W1 (behoben):** Eine Flasche nahe 30 l ließ sich speichern, danach aber nicht mehr bearbeiten, weil die gerundeten cuft geprüft wurden.
+- **W2 (behoben, bestand schon vor T77):** Importierte Flaschen über 30 l sperrten das Formular, auch metrisch. Eine unveränderte Flasche wird jetzt nicht mehr geprüft.
+- **N1 (behoben):** „0 cuft“ hat eine eigene Meldung.
+- **N2 (behoben):** Ein geänderter Arbeitsdruck ohne Größe löst kein „Verwerfen?“ mehr aus.
+- **N3 (behoben):** Schema v4 und v5 in ADR 0004 nachgetragen.
+- Nicht geprüft: echtes Gerät, Sicherungen aus v1 bis v3 über den ganzen Wiederherstellungsweg. Die Behebungen hat kein zweiter Agent geprüft.

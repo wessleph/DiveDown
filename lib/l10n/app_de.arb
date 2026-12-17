@@ -389,6 +389,7 @@
   "errorTemperatureImperial": "Temperatur muss zwischen 23 und 113 °F liegen.",
   "errorVolume": "Die Flaschengröße muss zwischen 0 und 30 l liegen.",
   "errorVolumeImperial": "Flaschengröße und Arbeitsdruck passen nicht zusammen.",
+  "errorVolumeNotPositive": "Die Flaschengröße muss größer als 0 sein.",
   "errorWorkingPressure": "Arbeitsdruck muss zwischen 1 und 5.801 psi liegen.",
   "errorPressure": "Druck muss zwischen 0 und 400 bar liegen.",
   "errorPressureImperial": "Druck muss zwischen 0 und 5.801 psi liegen.",

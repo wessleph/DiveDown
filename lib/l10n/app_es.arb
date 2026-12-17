@@ -275,6 +275,7 @@
   "errorTemperatureImperial": "La temperatura debe estar entre 23 y 113 °F.",
   "errorVolume": "El tamaño de la botella debe estar entre 0 y 30 l.",
   "errorVolumeImperial": "El tamaño de la botella y la presión de trabajo no encajan.",
+  "errorVolumeNotPositive": "El tamaño de la botella debe ser mayor que 0.",
   "errorWorkingPressure": "La presión de trabajo debe estar entre 1 y 5.801 psi.",
   "errorPressure": "La presión debe estar entre 0 y 400 bar.",
   "errorPressureImperial": "La presión debe estar entre 0 y 5.801 psi.",

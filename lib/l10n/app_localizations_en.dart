@@ -981,6 +981,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Tank size and working pressure do not match.';
 
   @override
+  String get errorVolumeNotPositive => 'The tank size must be greater than 0.';
+
+  @override
   String get errorWorkingPressure =>
       'Working pressure must be between 1 and 5,801 psi.';
 

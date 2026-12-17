@@ -270,7 +270,9 @@ class _ManualDiveScreenState extends ConsumerState<ManualDiveScreen> {
         a.avgDepth != b.avgDepth ||
         a.temperature != b.temperature ||
         a.tankVolume != b.tankVolume ||
-        a.workingPressure != b.workingPressure ||
+        // Without a size it is not stored.
+        (b.tankVolume.trim().isNotEmpty &&
+            a.workingPressure != b.workingPressure) ||
         a.startPressure != b.startPressure ||
         a.endPressure != b.endPressure ||
         a.o2 != b.o2 ||
@@ -440,6 +442,7 @@ class _ManualDiveScreenState extends ConsumerState<ManualDiveScreen> {
       _imperial ? l10n.errorTemperatureImperial : l10n.errorTemperature,
     ManualDiveError.volumeOutOfRange =>
       _tankInLitres ? l10n.errorVolume : l10n.errorVolumeImperial,
+    ManualDiveError.volumeNotPositive => l10n.errorVolumeNotPositive,
     ManualDiveError.workingPressureOutOfRange => l10n.errorWorkingPressure,
     ManualDiveError.pressureOutOfRange =>
       _imperial ? l10n.errorPressureImperial : l10n.errorPressure,

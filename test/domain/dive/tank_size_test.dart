@@ -242,6 +242,42 @@ void main() {
     expect(form.workingPressure, '3000');
   });
 
+  test('review K1: a size typed next to the suggested 3000 on an existing '
+      'dive, with pressures or without a tank', () {
+    for (final original in [_dive(), _dive().copyWith(tanks: const [])]) {
+      final draft = _edit(original, UnitSystem.imperial, size: '80');
+      expect(draft.workingPressure, '3000');
+      expect(draft.validate(original: original), isEmpty);
+      final tank = _tank(draft.toDive(diverId: 'anna', original: original));
+      expect(tank.volumeL, closeTo(_al80, 0.0001));
+      expect(tank.workingPressureBar, closeTo(_bar3000, 0.0001));
+    }
+  });
+
+  test('review W1, W2: a tank left alone never blocks saving', () {
+    for (final (litres, workingBar) in [
+      (30.0, 232.0 / 3365 * 3191), // shows as a bit more than 30 l
+      (12.0, 0.0689475729), // shows as 0 cuft
+      (36.0, null), // imported: up to 50 l
+    ]) {
+      final original = _dive(volumeL: litres, workingBar: workingBar);
+      for (final units in UnitSystem.values) {
+        final draft = _edit(original, units, notes: 'schön');
+        final reason = '$litres l, ${units.name}';
+        expect(draft.validate(original: original), isEmpty, reason: reason);
+        final tank = _tank(draft.toDive(diverId: 'anna', original: original));
+        expect(tank.volumeL, litres, reason: reason);
+        expect(tank.workingPressureBar, workingBar, reason: reason);
+      }
+    }
+    // Typed in, the limits hold.
+    final big = _dive(volumeL: 36);
+    expect(
+      _edit(big, UnitSystem.metric, size: '37').validate(original: big).keys,
+      [_size],
+    );
+  });
+
   test('T77.10 another working pressure alone changes the litres', () {
     final original = _dive(volumeL: _al80, workingBar: _bar3000);
     final draft = _edit(original, UnitSystem.imperial, working: '2640');

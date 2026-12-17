@@ -988,6 +988,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'El tamaño de la botella y la presión de trabajo no encajan.';
 
   @override
+  String get errorVolumeNotPositive =>
+      'El tamaño de la botella debe ser mayor que 0.';
+
+  @override
   String get errorWorkingPressure =>
       'La presión de trabajo debe estar entre 1 y 5.801 psi.';
 

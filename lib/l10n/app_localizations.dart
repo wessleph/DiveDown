@@ -1750,6 +1750,12 @@ abstract class AppLocalizations {
   /// **'Flaschengröße und Arbeitsdruck passen nicht zusammen.'**
   String get errorVolumeImperial;
 
+  /// No description provided for @errorVolumeNotPositive.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Flaschengröße muss größer als 0 sein.'**
+  String get errorVolumeNotPositive;
+
   /// No description provided for @errorWorkingPressure.
   ///
   /// In de, this message translates to:

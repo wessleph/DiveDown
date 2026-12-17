@@ -150,6 +150,9 @@ void main() {
         error('Flasche'),
         'Flaschengröße und Arbeitsdruck passen nicht zusammen.',
       );
+      // Review N1.
+      await _enter(tester, 'Flasche (cuft)', '0');
+      expect(error('Flasche'), 'Die Flaschengröße muss größer als 0 sein.');
       expect(await DriftDiveRepository(db).listForDiver(eva), isEmpty);
     });
   });
@@ -176,6 +179,8 @@ void main() {
       await tester.tap(find.byType(FloatingActionButton));
       await tester.pumpAndSettle();
       expect(_text(tester, 'Arbeitsdruck'), '3000');
+      // Review N2: changed without a size, it is not stored either.
+      await _enter(tester, 'Arbeitsdruck', '3442');
       await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
       expect(find.byType(AlertDialog), findsNothing);

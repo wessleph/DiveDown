@@ -990,6 +990,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Flaschengröße und Arbeitsdruck passen nicht zusammen.';
 
   @override
+  String get errorVolumeNotPositive =>
+      'Die Flaschengröße muss größer als 0 sein.';
+
+  @override
   String get errorWorkingPressure =>
       'Arbeitsdruck muss zwischen 1 und 5.801 psi liegen.';
 
