@@ -6,7 +6,7 @@ lang: de
 
 # Datenschutzerklärung für die App DiveDown
 
-**Stand:** 29. November 2026 · **App-Version:** 1.0
+**Stand:** 17. Dezember 2026 · **App-Version:** 1.2
 
 ## 1. Kurz gesagt
 - DiveDown speichert alle Daten **nur auf deinem Gerät**.
@@ -26,6 +26,7 @@ DiveDown ist ein privates, nicht kommerzielles Open-Source-Projekt (Lizenz GPL-3
 | Dein Name als Taucherin bzw. Taucher (auch ein Spitzname genügt) und die Nummer, mit der deine Zählung beginnt | deine Eingabe | Logbuch und Nummerierung der Tauchgänge | nur lokal |
 | Tauchgänge (Zeit, Dauer, Tiefe, Temperatur, Flaschendruck, Gase, Ereignisse, Tauchplatz mit Position, Blei, Sichtweite, Strömung, Tauchgangsart, Notizen, Bewertung) | Tauchcomputer, FIT-Datei, Apple Health oder deine Eingabe | Logbuch, Diagramme, Luftverbrauch, Statistik | nur lokal. Die Statistik wird jedes Mal neu berechnet und nicht gespeichert. |
 | Ausrüstung (Art, Bezeichnung, Notiz, Standard-Teile) und welche Teile du bei einem Tauchgang dabei hattest | deine Eingabe | Ausrüstung pro Tauchgang anzeigen | nur lokal |
+| Tauchpartner (Name, Rolle Buddy oder Guide) und bei welchen Tauchgängen sie dabei waren | deine Eingabe | Tauchpartner pro Tauchgang und in der Statistik anzeigen | nur lokal |
 | Einstellungen (Darstellung, gewählte Werte im Diagramm, Erinnerung an die Sicherung) | deine Auswahl | die App so anzeigen, wie du es eingestellt hast | nur lokal |
 | Daten des Tauchcomputers (Hersteller, Modell, Seriennummer, Firmware, Bluetooth-Kennung, Kopplungscode) | Tauchcomputer per Bluetooth | Gerät wiedererkennen, nur neue Tauchgänge laden | nur lokal; der Kopplungscode im geschützten Schlüsselspeicher des Systems |
 | **Gesundheitsdaten aus Apple Health** (Tiefe, Wassertemperatur, Puls von Unterwasser-Workouts) | Apple Health, **nur mit deiner Erlaubnis**, **nur lesend** | Tauchgänge der Apple Watch übernehmen | nur lokal. DiveDown schreibt nichts in Apple Health. Apple verlangt von jeder App mit Zugriff auf Apple Health einen Hinweistext zum Schreiben; DiveDown fragt diese Erlaubnis trotzdem nie an. |
@@ -38,7 +39,7 @@ Die Logbuch-Datenbank wird **nicht** in iCloud- bzw. Google-Backups aufgenommen,
 
 ## 4. Wann Daten dein Gerät verlassen, und nur dann
 1. **Logbuch sichern:** Du erstellst eine Sicherungsdatei und wählst selbst, wohin sie geht, z. B. in „Dateien“, in einen Cloud-Speicher oder per Mail.
-   Die Datei ist **nicht verschlüsselt** und kann Gesundheitsdaten (Puls) enthalten. Für den gewählten Speicherort gilt die Datenschutzerklärung des jeweiligen Anbieters.
+   Die Datei ist **nicht verschlüsselt** und kann Gesundheitsdaten (Puls) und die Namen deiner Tauchpartner enthalten. Für den gewählten Speicherort gilt die Datenschutzerklärung des jeweiligen Anbieters.
 2. **Diagnose-Logs teilen:** Du siehst vor dem Senden, was im Protokoll steht, und schickst es selbst, z. B. per Mail.
    Ich (Abschnitt 2) erhalte dann deine Nachricht samt Absender und Protokoll. Ich nutze das ausschließlich zur Fehlersuche und lösche es, sobald der Fehler behoben ist, spätestens nach 6 Monaten.
    Das geschieht freiwillig und auf deine Initiative. Für Nutzerinnen und Nutzer in der EU gilt als Rechtsgrundlage deine Einwilligung durch das aktive Senden (Art. 6 Abs. 1 lit. a DSGVO).
@@ -46,7 +47,7 @@ Die Logbuch-Datenbank wird **nicht** in iCloud- bzw. Google-Backups aufgenommen,
 3. **Fehler melden und Verbesserung vorschlagen:** Die App bereitet eine Mail an mich (Abschnitt 2) vor, mit deinem Text und technischen Angaben (App-Version, Betriebssystem, Gerätemodell), beim Fehlermelden auf Wunsch mit dem Diagnose-Protokoll. Gesendet wird erst, wenn du in deiner Mail-App auf Senden tippst.
    Ich nutze die Nachricht nur, um Fehler zu beheben und die App zu verbessern, und lösche sie, sobald sie erledigt ist, spätestens nach 12 Monaten. Rechtsgrundlage und Speicherort wie unter Punkt 2.
 4. **Tauchgang teilen:** Die App erstellt ein Bild mit Tauchplatz, Datum, Nummer, Tiefe, Dauer, Wassertemperatur und Tiefenprofil, auf Wunsch mit einem Foto aus deiner Galerie als Hintergrund. Du wählst im Teilen-Menü selbst, an welche App es geht (z. B. Instagram). Für das Bild gelten dann die Bedingungen dieser App.
-   DiveDown liest nur das eine Foto, das du auswählst, braucht keinen Zugriff auf deine Galerie und speichert das Foto nicht. Das Bild wird neu erzeugt; Ort, Zeit und Kamera aus den Metadaten des Fotos werden **nicht** übernommen. Koordinaten, dein Name, Notizen und Gesundheitswerte stehen nie auf dem Bild. Ich erhalte davon nichts.
+   DiveDown liest nur das eine Foto, das du auswählst, braucht keinen Zugriff auf deine Galerie und speichert das Foto nicht. Das Bild wird neu erzeugt; Ort, Zeit und Kamera aus den Metadaten des Fotos werden **nicht** übernommen. Koordinaten, dein Name, Namen von Tauchpartnern, Notizen und Gesundheitswerte stehen nie auf dem Bild. Ich erhalte davon nichts.
 
 ## 5. Verteilung der App
 - **iPhone (App Store und TestFlight):** Die App wird kostenlos über Apples App Store verteilt, Testversionen über TestFlight. Apple verarbeitet beim Laden, bei der Installation und bei Updates Daten nach den eigenen Bedingungen ([Apple-Datenschutzrichtlinie](https://www.apple.com/legal/privacy/)).
@@ -62,10 +63,11 @@ Nach dem Schweizer Datenschutzgesetz (DSG) hast du das Recht auf **Auskunft** (A
 Du kannst dich außerdem an den Eidgenössischen Datenschutz- und Öffentlichkeitsbeauftragten (EDÖB) wenden: [edoeb.admin.ch](https://www.edoeb.admin.ch).
 Nutzerinnen und Nutzer in der EU haben zusätzlich die Rechte nach der DSGVO (u. a. Einschränkung und Widerspruch) und können sich bei der Aufsichtsbehörde ihres Landes beschweren.
 
-Alle Daten in der App löschst du selbst: einzelne Tauchgänge und Ausrüstungsteile, oder alles durch Deinstallieren der App.
+Alle Daten in der App löschst du selbst: einzelne Tauchgänge, Ausrüstungsteile und Tauchpartner, oder alles durch Deinstallieren der App.
+Löschst du einen Tauchpartner, verschwindet er aus der Auswahl. Bei bisherigen Tauchgängen bleibt der Name mit dem Zusatz „(gelöscht)“ stehen, bis du ihn dort entfernst. In der Datenbank auf deinem Gerät und in Sicherungen bleibt er gespeichert. Ganz entfernt wird er, wenn du die App deinstallierst und die Sicherungsdateien löschst.
 
 ## 7. Kinder
 DiveDown richtet sich an Taucherinnen und Taucher jeden Alters in Familie und Freundeskreis. Die App erhebt von niemandem Daten.
 
 ## 8. Änderungen
-Ändert sich, wie DiveDown mit Daten umgeht (z. B. durch eine spätere Sync-Funktion über einen eigenen Server), wird diese Erklärung **vor** dem Update angepasst. In der App siehst du dann einen Hinweis.
+Ändert sich, wie DiveDown mit Daten umgeht, wird diese Erklärung **vor** dem Update angepasst. Verlassen Daten dein Gerät künftig auf neuen Wegen (z. B. durch eine spätere Sync-Funktion über einen eigenen Server), siehst du zusätzlich einen Hinweis in der App.

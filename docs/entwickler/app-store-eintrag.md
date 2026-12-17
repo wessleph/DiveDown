@@ -1,4 +1,4 @@
-# App-Store-Eintrag (Version 1.0 und 1.1)
+# App-Store-Eintrag (Version 1.0 bis 1.2)
 
 Vorlage für App Store Connect → *DiveDown* → *Distribution*. Entscheidung: öffentlich und kostenlos (ADR 0008, Nachtrag 2026-11-29). Hauptsprache **Deutsch**; nur die Hinweise für Apples Prüfung sind auf Englisch. Ab Version 1.1 zusätzlich Englisch und Spanisch: Abschnitt 8.
 Längen in Klammern: Grenze von Apple. Felder mit ⚠️ entscheidet der Projektinhaber.
@@ -241,3 +241,24 @@ Bei den FIT-Dateien heißt der Weg auf Englisch Import > "FIT file". Der Rest vo
 
 ### 8.6 Screenshots
 Workflow `screenshots.yml` (von Hand starten): ein Build, je fünf Bilder in `build/screenshots/de`, `en` und `es` im Artefakt `app-store-screenshots`. Das Demo-Logbuch nennt die Ausrüstung in der jeweiligen Sprache, die Tauchplätze bleiben, wie sie im Katalog stehen. Vor dem Hochladen wie bei 1.0 den Alphakanal entfernen. Die englischen Bilder in alle vier englischen Sprachen, die spanischen in beide spanischen.
+
+## 9. Version 1.2 (Texte abgenommen 2026-12-17)
+Beschreibung, Werbetext, Stichwörter und Screenshots bleiben wie bei 1.1. Neu ist nur **What’s New in This Version**. Englisch in alle englischen Sprachen, Spanisch in beide spanischen; **English (U.S.)** dabei nachholen (Abschnitt 7). Die spanischen Texte soll eine Person mit Spanisch als Muttersprache gegenlesen.
+
+**Deutsch:**
+> • Neu: Tauchpartner. Trage zu jedem Tauchgang ein, wer als Buddy oder Guide dabei war. Die Statistik zeigt, mit wem du am häufigsten tauchst.
+> • Neu: Imperiale Einheiten. In den Einstellungen unter „Einheiten“ wählst du zwischen Metrisch (m, bar, °C, kg) und Imperial (ft, psi, °F, lb, Flaschengröße in cuft).
+> • Ersetzt ein Import einen vorhandenen Tauchgang, bleiben deine Angaben zur Flasche erhalten.
+> • Importierte Tauchgänge mit sehr großen Flaschen lassen sich wieder bearbeiten.
+
+**English:**
+> • New: dive partners. Add who was with you on each dive, as a buddy or guide. The statistics show who you dive with most often.
+> • New: imperial units. In Settings under “Units”, choose between Metric (m, bar, °C, kg) and Imperial (ft, psi, °F, lb, tank size in cuft).
+> • When an import replaces an existing dive, what you entered about the tank is kept.
+> • Imported dives with very large tanks can be edited again.
+
+**Español:**
+> • Nuevo: compañeros de buceo. Anota en cada inmersión quién te acompañó, como compañero o guía. Las estadísticas muestran con quién buceas más a menudo.
+> • Nuevo: unidades imperiales. En Ajustes, en «Unidades», elige entre Métrico (m, bar, °C, kg) e Imperial (ft, psi, °F, lb, tamaño de la botella en cuft).
+> • Si una importación reemplaza una inmersión existente, se conservan tus datos de la botella.
+> • Las inmersiones importadas con botellas muy grandes se pueden volver a editar.
