@@ -135,8 +135,19 @@ class UnitFormatter {
   String pressure(double bar) =>
       '${fromSi(Quantity.pressure, bar).round()} ${_imperial ? 'psi' : 'bar'}';
 
-  /// Tank size: `12 l`, in litres in both systems until T77.
-  String volume(double litres) => '${trim(litres, 1)} l';
+  /// Litres of a tank that holds [cubicFeet] at [workingPressureBar].
+  static double litresFromCubicFeet(
+    double cubicFeet,
+    double workingPressureBar,
+  ) => throw UnimplementedError('T77.1');
+
+  /// Air in cubic feet that a tank of [litres] holds at [workingPressureBar].
+  static double cubicFeetFromLitres(double litres, double workingPressureBar) =>
+      throw UnimplementedError('T77.1');
+
+  /// Tank size: `12 l`; `80 cuft` when the working pressure is known.
+  String volume(double litres, {double? workingPressureBar}) =>
+      '${trim(litres, 1)} l';
 
   /// `18,0 l/min`, `0.62 cuft/min`
   String sac(double litresPerMinute) => _imperial

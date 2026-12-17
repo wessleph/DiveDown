@@ -14,6 +14,7 @@ enum ManualDiveField {
   avgDepth,
   temperature,
   tankVolume,
+  workingPressure,
   startPressure,
   endPressure,
   o2,
@@ -51,6 +52,8 @@ class ManualDiveDraft {
     this.avgDepth = '',
     this.temperature = '',
     this.tankVolume = '',
+    this.workingPressure = '',
+    this.tankInLitres = true,
     this.startPressure = '',
     this.endPressure = '',
     this.o2 = '',
@@ -130,6 +133,13 @@ class ManualDiveDraft {
   final String avgDepth;
   final String temperature;
   final String tankVolume;
+
+  /// In psi, only with imperial units (T77).
+  final String workingPressure;
+
+  /// Whether [tankVolume] is in litres: metric, or an imperial form for a
+  /// tank whose working pressure is unknown. Fixed while the form is open.
+  final bool tankInLitres;
   final String startPressure;
   final String endPressure;
 

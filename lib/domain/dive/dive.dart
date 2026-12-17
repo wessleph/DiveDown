@@ -31,13 +31,19 @@ class DiveTank {
   const DiveTank({
     required this.index,
     this.volumeL,
+    this.workingPressureBar,
     this.startPressureBar,
     this.endPressureBar,
     this.gas,
   });
 
   final int index;
+
+  /// Inner volume.
   final double? volumeL;
+
+  /// Needed to show [volumeL] in cubic feet (ADR 0010); null when unknown.
+  final double? workingPressureBar;
   final double? startPressureBar;
   final double? endPressureBar;
   final GasMix? gas;

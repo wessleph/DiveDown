@@ -1910,13 +1910,21 @@ Status: **Plan und Testfälle abgenommen am 2026-12-17.** Kommt nach T76 und T78
 
 | Test | Gegeben | Wenn | Dann | Rot gesehen |
 |---|---|---|---|---|
-| T77.1 | 80 cuft, 3000 psi | umrechnen | 10,95 l; zurück 80 cuft | |
-| T77.2 | Datenbank v4 mit Flaschen | App-Update | alle Flaschen erhalten, Arbeitsdruck leer | |
-| T77.3 | Imperial, 80 cuft, 3000 psi, 3000 → 500 psi | speichern | Luftverbrauch gleich wie bei 10,95 l metrisch | |
-| T77.4 | Import mit 12 l ohne Arbeitsdruck, Imperial | Detail, Formular | „12 l“; nur Notiz geändert → 12 l bleiben exakt | |
-| T77.5 | cuft ohne Arbeitsdruck · Arbeitsdruck 0 | speichern | Fehler am Feld Arbeitsdruck | |
-| T77.6 | Flasche mit Arbeitsdruck | metrisch die Notiz ändern; sichern und wiederherstellen | Arbeitsdruck bleibt | |
-| T77.7 | Flasche mit Arbeitsdruck | metrisch die Größe ändern | Arbeitsdruck wird leer, weil er zur alten Flasche gehörte | |
+| T77.1 | 80 cuft, 3000 psi | umrechnen | 10,95 l; zurück 80 cuft | ja: `UnimplementedError`; „11 l“ statt „80 cuft“ |
+| T77.2 | Datenbank v4 mit Flaschen | App-Update | alle Flaschen erhalten, Arbeitsdruck leer | ja: Schema ist 4 statt 5 (Datei und Sicherung) |
+| T77.3 | Imperial, 80 cuft, 3000 psi, 3000 → 500 psi | speichern | Luftverbrauch gleich wie bei 10,95 l metrisch | ja: 80 gilt als Liter, Fehler am Feld; „Flasche (l)“ statt „(cuft)“ |
+| T77.4 | Import mit 12 l ohne Arbeitsdruck, Imperial | Detail, Formular | „12 l“; nur Notiz geändert → 12 l bleiben exakt | ja: Feld „Arbeitsdruck (psi)“ fehlt; „80 cuft“ fehlt bei zwei Flaschen. Wächter „12 l bleiben exakt“ von Anfang an grün |
+| T77.5 | cuft ohne Arbeitsdruck · Arbeitsdruck 0 | speichern | Fehler am Feld Arbeitsdruck | ja: Fehler an der Größe statt am Arbeitsdruck; Feld fehlt. Wächter „zu klein für die Größe“ von Anfang an grün |
+| T77.6 | Flasche mit Arbeitsdruck | metrisch die Notiz ändern; sichern und wiederherstellen | Arbeitsdruck bleibt | ja: Arbeitsdruck ist nach dem Speichern leer |
+| T77.7 | Flasche mit Arbeitsdruck | metrisch die Größe ändern | Arbeitsdruck wird leer, weil er zur alten Flasche gehörte | Wächter, von Anfang an grün |
+| T77.8 *(neu)* | Nur Liter bekannt, Imperial | Arbeitsdruck eintragen, speichern | 12 l bleiben, Anzeige danach in cuft | ja: Arbeitsdruck wird nicht gespeichert |
+| T77.9 *(neu)* | Imperial, keine Größe, Vorschlag 3000 | verlassen; speichern | keine Nachfrage „Verwerfen?“, keine Flasche, kein Fehler | ja: Vorschlag fehlt. Wächter „zählt nicht“ von Anfang an grün |
+| T77.10 *(neu)* | 80 cuft bei 3000 psi | nur den Arbeitsdruck auf 2640 ändern | Liter werden neu berechnet (12,45 l) | ja: bleibt 10,95 l |
+| T77.11 *(neu)* | 320 dp, Schrift 200 %, DE/EN/ES | Formular | beide Beschriftungen ganz lesbar | ja: Beschriftungen fehlen |
+
+T77.8 bis T77.11 kamen beim Schreiben der Tests dazu (2026-12-17), weil der Plan offen ließ, was das Formular bei nur bekannten Litern und bei leerer Größe zeigt (ui-spec §5.4). **Abnahme zusammen mit den roten Tests.**
+
+**Stand 2026-12-17:** 25 Tests rot, 4 Wächter grün, alle bisherigen Tests grün. Dateien: `test/domain/dive/tank_size_test.dart`, `test/data/local/tank_data_test.dart`, `test/features/tank_size_test.dart`, `test/fixtures/db/schema_v4.sql`. Bei der Umsetzung anzupassen: T78.1 erwartet fest Schema 4.
 
 Hinweis aus der Planung: Ersetzt ein geänderter Import einen Tauchgang, übernimmt `ImportService._replace` die Flaschen ganz aus dem Import (`tanks: fresh.tanks`). Von Hand eingetragene Flaschengröße und Drücke gehen dabei verloren, schon heute. Getrennt klären, gehört nicht zu T76/T77.
 
