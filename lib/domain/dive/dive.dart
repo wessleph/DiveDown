@@ -2,6 +2,8 @@
 // (design.md §2). All values in SI units: metres, bar, degrees Celsius,
 // seconds, litres.
 
+import '../partner/partner.dart';
+
 /// Where a dive came from (design.md §5).
 enum DiveSource { diveComputer, fit, appleHealth, manual }
 
@@ -108,6 +110,7 @@ class Dive {
     this.rating,
     this.weightKg,
     this.equipmentIds,
+    this.partners,
     this.visibility,
     this.current,
     this.kinds = const {},
@@ -154,6 +157,11 @@ class Dive {
   /// `findById`; left null by the list queries.
   final List<String>? equipmentIds;
 
+  /// Who was there (ADR 0011). Null when saving keeps the links; a partner
+  /// without id is stored with the dive. Filled by `findById`, deleted ones
+  /// included; left null by the list queries.
+  final List<Partner>? partners;
+
   /// Conditions the diver noted (T40); kept when an import replaces the dive.
   final WaterVisibility? visibility;
   final WaterCurrent? current;
@@ -185,6 +193,7 @@ class Dive {
     int? rating,
     double? weightKg,
     List<String>? equipmentIds,
+    List<Partner>? partners,
     WaterVisibility? visibility,
     WaterCurrent? current,
     Set<DiveKind>? kinds,
@@ -214,6 +223,7 @@ class Dive {
     rating: rating ?? this.rating,
     weightKg: weightKg ?? this.weightKg,
     equipmentIds: equipmentIds ?? this.equipmentIds,
+    partners: partners ?? this.partners,
     visibility: visibility ?? this.visibility,
     current: current ?? this.current,
     kinds: kinds ?? this.kinds,

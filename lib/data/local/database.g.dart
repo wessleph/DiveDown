@@ -5090,6 +5090,687 @@ class DiveEquipmentCompanion extends UpdateCompanion<DiveEquipmentRow> {
   }
 }
 
+class $PartnersTable extends Partners
+    with TableInfo<$PartnersTable, PartnerRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PartnersTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _diverIdMeta = const VerificationMeta(
+    'diverId',
+  );
+  @override
+  late final GeneratedColumn<String> diverId = GeneratedColumn<String>(
+    'diver_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES divers (id)',
+    ),
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _roleMeta = const VerificationMeta('role');
+  @override
+  late final GeneratedColumn<String> role = GeneratedColumn<String>(
+    'role',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    diverId,
+    name,
+    role,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'partners';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PartnerRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('diver_id')) {
+      context.handle(
+        _diverIdMeta,
+        diverId.isAcceptableOrUnknown(data['diver_id']!, _diverIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_diverIdMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('role')) {
+      context.handle(
+        _roleMeta,
+        role.isAcceptableOrUnknown(data['role']!, _roleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_roleMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  PartnerRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PartnerRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      diverId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}diver_id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      role: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}role'],
+      )!,
+    );
+  }
+
+  @override
+  $PartnersTable createAlias(String alias) {
+    return $PartnersTable(attachedDatabase, alias);
+  }
+}
+
+class PartnerRow extends DataClass implements Insertable<PartnerRow> {
+  final String id;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final DateTime? deletedAt;
+  final String diverId;
+  final String name;
+
+  /// `PartnerRole.name`: `buddy` or `guide`.
+  final String role;
+  const PartnerRow({
+    required this.id,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+    required this.diverId,
+    required this.name,
+    required this.role,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    map['diver_id'] = Variable<String>(diverId);
+    map['name'] = Variable<String>(name);
+    map['role'] = Variable<String>(role);
+    return map;
+  }
+
+  PartnersCompanion toCompanion(bool nullToAbsent) {
+    return PartnersCompanion(
+      id: Value(id),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      diverId: Value(diverId),
+      name: Value(name),
+      role: Value(role),
+    );
+  }
+
+  factory PartnerRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PartnerRow(
+      id: serializer.fromJson<String>(json['id']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      diverId: serializer.fromJson<String>(json['diverId']),
+      name: serializer.fromJson<String>(json['name']),
+      role: serializer.fromJson<String>(json['role']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'diverId': serializer.toJson<String>(diverId),
+      'name': serializer.toJson<String>(name),
+      'role': serializer.toJson<String>(role),
+    };
+  }
+
+  PartnerRow copyWith({
+    String? id,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+    String? diverId,
+    String? name,
+    String? role,
+  }) => PartnerRow(
+    id: id ?? this.id,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    diverId: diverId ?? this.diverId,
+    name: name ?? this.name,
+    role: role ?? this.role,
+  );
+  PartnerRow copyWithCompanion(PartnersCompanion data) {
+    return PartnerRow(
+      id: data.id.present ? data.id.value : this.id,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      diverId: data.diverId.present ? data.diverId.value : this.diverId,
+      name: data.name.present ? data.name.value : this.name,
+      role: data.role.present ? data.role.value : this.role,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PartnerRow(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('diverId: $diverId, ')
+          ..write('name: $name, ')
+          ..write('role: $role')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, createdAt, updatedAt, deletedAt, diverId, name, role);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PartnerRow &&
+          other.id == this.id &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt &&
+          other.diverId == this.diverId &&
+          other.name == this.name &&
+          other.role == this.role);
+}
+
+class PartnersCompanion extends UpdateCompanion<PartnerRow> {
+  final Value<String> id;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<String> diverId;
+  final Value<String> name;
+  final Value<String> role;
+  final Value<int> rowid;
+  const PartnersCompanion({
+    this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.diverId = const Value.absent(),
+    this.name = const Value.absent(),
+    this.role = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  PartnersCompanion.insert({
+    required String id,
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.deletedAt = const Value.absent(),
+    required String diverId,
+    required String name,
+    required String role,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt),
+       diverId = Value(diverId),
+       name = Value(name),
+       role = Value(role);
+  static Insertable<PartnerRow> custom({
+    Expression<String>? id,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<String>? diverId,
+    Expression<String>? name,
+    Expression<String>? role,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (diverId != null) 'diver_id': diverId,
+      if (name != null) 'name': name,
+      if (role != null) 'role': role,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  PartnersCompanion copyWith({
+    Value<String>? id,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<String>? diverId,
+    Value<String>? name,
+    Value<String>? role,
+    Value<int>? rowid,
+  }) {
+    return PartnersCompanion(
+      id: id ?? this.id,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      diverId: diverId ?? this.diverId,
+      name: name ?? this.name,
+      role: role ?? this.role,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (diverId.present) {
+      map['diver_id'] = Variable<String>(diverId.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (role.present) {
+      map['role'] = Variable<String>(role.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PartnersCompanion(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('diverId: $diverId, ')
+          ..write('name: $name, ')
+          ..write('role: $role, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $DivePartnersTable extends DivePartners
+    with TableInfo<$DivePartnersTable, DivePartnerRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $DivePartnersTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _diveIdMeta = const VerificationMeta('diveId');
+  @override
+  late final GeneratedColumn<String> diveId = GeneratedColumn<String>(
+    'dive_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES dives (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _partnerIdMeta = const VerificationMeta(
+    'partnerId',
+  );
+  @override
+  late final GeneratedColumn<String> partnerId = GeneratedColumn<String>(
+    'partner_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES partners (id)',
+    ),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [diveId, partnerId];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'dive_partners';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<DivePartnerRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('dive_id')) {
+      context.handle(
+        _diveIdMeta,
+        diveId.isAcceptableOrUnknown(data['dive_id']!, _diveIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_diveIdMeta);
+    }
+    if (data.containsKey('partner_id')) {
+      context.handle(
+        _partnerIdMeta,
+        partnerId.isAcceptableOrUnknown(data['partner_id']!, _partnerIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_partnerIdMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {diveId, partnerId};
+  @override
+  DivePartnerRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return DivePartnerRow(
+      diveId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}dive_id'],
+      )!,
+      partnerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}partner_id'],
+      )!,
+    );
+  }
+
+  @override
+  $DivePartnersTable createAlias(String alias) {
+    return $DivePartnersTable(attachedDatabase, alias);
+  }
+}
+
+class DivePartnerRow extends DataClass implements Insertable<DivePartnerRow> {
+  final String diveId;
+  final String partnerId;
+  const DivePartnerRow({required this.diveId, required this.partnerId});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['dive_id'] = Variable<String>(diveId);
+    map['partner_id'] = Variable<String>(partnerId);
+    return map;
+  }
+
+  DivePartnersCompanion toCompanion(bool nullToAbsent) {
+    return DivePartnersCompanion(
+      diveId: Value(diveId),
+      partnerId: Value(partnerId),
+    );
+  }
+
+  factory DivePartnerRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return DivePartnerRow(
+      diveId: serializer.fromJson<String>(json['diveId']),
+      partnerId: serializer.fromJson<String>(json['partnerId']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'diveId': serializer.toJson<String>(diveId),
+      'partnerId': serializer.toJson<String>(partnerId),
+    };
+  }
+
+  DivePartnerRow copyWith({String? diveId, String? partnerId}) =>
+      DivePartnerRow(
+        diveId: diveId ?? this.diveId,
+        partnerId: partnerId ?? this.partnerId,
+      );
+  DivePartnerRow copyWithCompanion(DivePartnersCompanion data) {
+    return DivePartnerRow(
+      diveId: data.diveId.present ? data.diveId.value : this.diveId,
+      partnerId: data.partnerId.present ? data.partnerId.value : this.partnerId,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DivePartnerRow(')
+          ..write('diveId: $diveId, ')
+          ..write('partnerId: $partnerId')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(diveId, partnerId);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is DivePartnerRow &&
+          other.diveId == this.diveId &&
+          other.partnerId == this.partnerId);
+}
+
+class DivePartnersCompanion extends UpdateCompanion<DivePartnerRow> {
+  final Value<String> diveId;
+  final Value<String> partnerId;
+  final Value<int> rowid;
+  const DivePartnersCompanion({
+    this.diveId = const Value.absent(),
+    this.partnerId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  DivePartnersCompanion.insert({
+    required String diveId,
+    required String partnerId,
+    this.rowid = const Value.absent(),
+  }) : diveId = Value(diveId),
+       partnerId = Value(partnerId);
+  static Insertable<DivePartnerRow> custom({
+    Expression<String>? diveId,
+    Expression<String>? partnerId,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (diveId != null) 'dive_id': diveId,
+      if (partnerId != null) 'partner_id': partnerId,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  DivePartnersCompanion copyWith({
+    Value<String>? diveId,
+    Value<String>? partnerId,
+    Value<int>? rowid,
+  }) {
+    return DivePartnersCompanion(
+      diveId: diveId ?? this.diveId,
+      partnerId: partnerId ?? this.partnerId,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (diveId.present) {
+      map['dive_id'] = Variable<String>(diveId.value);
+    }
+    if (partnerId.present) {
+      map['partner_id'] = Variable<String>(partnerId.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DivePartnersCompanion(')
+          ..write('diveId: $diveId, ')
+          ..write('partnerId: $partnerId, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $CatalogueSitesTable extends CatalogueSites
     with TableInfo<$CatalogueSitesTable, CatalogueSiteRow> {
   @override
@@ -5813,6 +6494,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $DiveEventsTable diveEvents = $DiveEventsTable(this);
   late final $EquipmentTable equipment = $EquipmentTable(this);
   late final $DiveEquipmentTable diveEquipment = $DiveEquipmentTable(this);
+  late final $PartnersTable partners = $PartnersTable(this);
+  late final $DivePartnersTable divePartners = $DivePartnersTable(this);
   late final $CatalogueSitesTable catalogueSites = $CatalogueSitesTable(this);
   late final $AppMetaTable appMeta = $AppMetaTable(this);
   late final Index divesByDiver = Index(
@@ -5833,6 +6516,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     diveEvents,
     equipment,
     diveEquipment,
+    partners,
+    divePartners,
     catalogueSites,
     appMeta,
     divesByDiver,
@@ -5873,6 +6558,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('dive_equipment', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'dives',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('dive_partners', kind: UpdateKind.delete)],
     ),
   ]);
 }
@@ -5932,6 +6624,24 @@ final class $$DiversTableReferences
     ).filter((f) => f.diverId.id.sqlEquals($_itemColumn<String>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_equipmentRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$PartnersTable, List<PartnerRow>>
+  _partnersRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.partners,
+    aliasName: 'divers__id__partners__diver_id',
+  );
+
+  $$PartnersTableProcessedTableManager get partnersRefs {
+    final manager = $$PartnersTableTableManager(
+      $_db,
+      $_db.partners,
+    ).filter((f) => f.diverId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_partnersRefsTable($_db));
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -6018,6 +6728,31 @@ class $$DiversTableFilterComposer
           }) => $$EquipmentTableFilterComposer(
             $db: $db,
             $table: $db.equipment,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> partnersRefs(
+    Expression<bool> Function($$PartnersTableFilterComposer f) f,
+  ) {
+    final $$PartnersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.partners,
+      getReferencedColumn: (t) => t.diverId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PartnersTableFilterComposer(
+            $db: $db,
+            $table: $db.partners,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -6146,6 +6881,31 @@ class $$DiversTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> partnersRefs<T extends Object>(
+    Expression<T> Function($$PartnersTableAnnotationComposer a) f,
+  ) {
+    final $$PartnersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.partners,
+      getReferencedColumn: (t) => t.diverId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PartnersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.partners,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$DiversTableTableManager
@@ -6161,7 +6921,11 @@ class $$DiversTableTableManager
           $$DiversTableUpdateCompanionBuilder,
           (DiverRow, $$DiversTableReferences),
           DiverRow,
-          PrefetchHooks Function({bool divesRefs, bool equipmentRefs})
+          PrefetchHooks Function({
+            bool divesRefs,
+            bool equipmentRefs,
+            bool partnersRefs,
+          })
         > {
   $$DiversTableTableManager(_$AppDatabase db, $DiversTable table)
     : super(
@@ -6218,53 +6982,82 @@ class $$DiversTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({divesRefs = false, equipmentRefs = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [
-                if (divesRefs) db.dives,
-                if (equipmentRefs) db.equipment,
-              ],
-              addJoins: null,
-              getPrefetchedDataCallback: (items) async {
-                return [
-                  if (divesRefs)
-                    await $_getPrefetchedDataByColumns<
-                      DiverRow,
-                      $DiversTable,
-                      DiveRow,
-                      $DivesTable
-                    >(
-                      currentTable: table,
-                      referencedTable: $$DiversTableReferences._divesRefsTable(
-                        db,
-                      ),
-                      managerFromTypedResult: (p0) =>
-                          $$DiversTableReferences(db, table, p0).divesRefs,
-                      currentColumn: 'id',
-                      referencedColumn: 'diver_id',
-                      typedResults: items,
-                    ),
-                  if (equipmentRefs)
-                    await $_getPrefetchedDataByColumns<
-                      DiverRow,
-                      $DiversTable,
-                      EquipmentRow,
-                      $EquipmentTable
-                    >(
-                      currentTable: table,
-                      referencedTable: $$DiversTableReferences
-                          ._equipmentRefsTable(db),
-                      managerFromTypedResult: (p0) =>
-                          $$DiversTableReferences(db, table, p0).equipmentRefs,
-                      currentColumn: 'id',
-                      referencedColumn: 'diver_id',
-                      typedResults: items,
-                    ),
-                ];
+          prefetchHooksCallback:
+              ({
+                divesRefs = false,
+                equipmentRefs = false,
+                partnersRefs = false,
+              }) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (divesRefs) db.dives,
+                    if (equipmentRefs) db.equipment,
+                    if (partnersRefs) db.partners,
+                  ],
+                  addJoins: null,
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (divesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          DiverRow,
+                          $DiversTable,
+                          DiveRow,
+                          $DivesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$DiversTableReferences
+                              ._divesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$DiversTableReferences(db, table, p0).divesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'diver_id',
+                          typedResults: items,
+                        ),
+                      if (equipmentRefs)
+                        await $_getPrefetchedDataByColumns<
+                          DiverRow,
+                          $DiversTable,
+                          EquipmentRow,
+                          $EquipmentTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$DiversTableReferences
+                              ._equipmentRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$DiversTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).equipmentRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'diver_id',
+                          typedResults: items,
+                        ),
+                      if (partnersRefs)
+                        await $_getPrefetchedDataByColumns<
+                          DiverRow,
+                          $DiversTable,
+                          PartnerRow,
+                          $PartnersTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$DiversTableReferences
+                              ._partnersRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$DiversTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).partnersRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'diver_id',
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
               },
-            );
-          },
         ),
       );
 }
@@ -6281,7 +7074,11 @@ typedef $$DiversTableProcessedTableManager =
       $$DiversTableUpdateCompanionBuilder,
       (DiverRow, $$DiversTableReferences),
       DiverRow,
-      PrefetchHooks Function({bool divesRefs, bool equipmentRefs})
+      PrefetchHooks Function({
+        bool divesRefs,
+        bool equipmentRefs,
+        bool partnersRefs,
+      })
     >;
 typedef $$DiveComputersTableCreateCompanionBuilder =
     DiveComputersCompanion Function({
@@ -6901,6 +7698,24 @@ final class $$DivesTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$DivePartnersTable, List<DivePartnerRow>>
+  _divePartnersRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.divePartners,
+    aliasName: 'dives__id__dive_partners__dive_id',
+  );
+
+  $$DivePartnersTableProcessedTableManager get divePartnersRefs {
+    final manager = $$DivePartnersTableTableManager(
+      $_db,
+      $_db.divePartners,
+    ).filter((f) => f.diveId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_divePartnersRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$DivesTableFilterComposer extends Composer<_$AppDatabase, $DivesTable> {
@@ -7198,6 +8013,31 @@ class $$DivesTableFilterComposer extends Composer<_$AppDatabase, $DivesTable> {
           }) => $$DiveEquipmentTableFilterComposer(
             $db: $db,
             $table: $db.diveEquipment,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> divePartnersRefs(
+    Expression<bool> Function($$DivePartnersTableFilterComposer f) f,
+  ) {
+    final $$DivePartnersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.divePartners,
+      getReferencedColumn: (t) => t.diveId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DivePartnersTableFilterComposer(
+            $db: $db,
+            $table: $db.divePartners,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -7660,6 +8500,31 @@ class $$DivesTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> divePartnersRefs<T extends Object>(
+    Expression<T> Function($$DivePartnersTableAnnotationComposer a) f,
+  ) {
+    final $$DivePartnersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.divePartners,
+      getReferencedColumn: (t) => t.diveId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DivePartnersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.divePartners,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$DivesTableTableManager
@@ -7683,6 +8548,7 @@ class $$DivesTableTableManager
             bool diveTanksRefs,
             bool diveEventsRefs,
             bool diveEquipmentRefs,
+            bool divePartnersRefs,
           })
         > {
   $$DivesTableTableManager(_$AppDatabase db, $DivesTable table)
@@ -7833,6 +8699,7 @@ class $$DivesTableTableManager
                 diveTanksRefs = false,
                 diveEventsRefs = false,
                 diveEquipmentRefs = false,
+                divePartnersRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -7842,6 +8709,7 @@ class $$DivesTableTableManager
                     if (diveTanksRefs) db.diveTanks,
                     if (diveEventsRefs) db.diveEvents,
                     if (diveEquipmentRefs) db.diveEquipment,
+                    if (divePartnersRefs) db.divePartners,
                   ],
                   addJoins:
                       <
@@ -7986,6 +8854,26 @@ class $$DivesTableTableManager
                           referencedColumn: 'dive_id',
                           typedResults: items,
                         ),
+                      if (divePartnersRefs)
+                        await $_getPrefetchedDataByColumns<
+                          DiveRow,
+                          $DivesTable,
+                          DivePartnerRow,
+                          $DivePartnersTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$DivesTableReferences
+                              ._divePartnersRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$DivesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).divePartnersRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'dive_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -8014,6 +8902,7 @@ typedef $$DivesTableProcessedTableManager =
         bool diveTanksRefs,
         bool diveEventsRefs,
         bool diveEquipmentRefs,
+        bool divePartnersRefs,
       })
     >;
 typedef $$DiveSamplesTableCreateCompanionBuilder =
@@ -10221,6 +11110,787 @@ typedef $$DiveEquipmentTableProcessedTableManager =
       DiveEquipmentRow,
       PrefetchHooks Function({bool diveId, bool equipmentId})
     >;
+typedef $$PartnersTableCreateCompanionBuilder = PartnersCompanion Function({
+  required String id,
+  required DateTime createdAt,
+  required DateTime updatedAt,
+  Value<DateTime?> deletedAt,
+  required String diverId,
+  required String name,
+  required String role,
+  Value<int> rowid,
+});
+typedef $$PartnersTableUpdateCompanionBuilder = PartnersCompanion Function({
+  Value<String> id,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+  Value<DateTime?> deletedAt,
+  Value<String> diverId,
+  Value<String> name,
+  Value<String> role,
+  Value<int> rowid,
+});
+
+final class $$PartnersTableReferences
+    extends BaseReferences<_$AppDatabase, $PartnersTable, PartnerRow> {
+  $$PartnersTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $DiversTable _diverIdTable(_$AppDatabase db) =>
+      db.divers.createAlias('partners__diver_id__divers__id');
+
+  $$DiversTableProcessedTableManager get diverId {
+    final $_column = $_itemColumn<String>('diver_id')!;
+
+    final manager = $$DiversTableTableManager(
+      $_db,
+      $_db.divers,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_diverIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static MultiTypedResultKey<$DivePartnersTable, List<DivePartnerRow>>
+  _divePartnersRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.divePartners,
+    aliasName: 'partners__id__dive_partners__partner_id',
+  );
+
+  $$DivePartnersTableProcessedTableManager get divePartnersRefs {
+    final manager = $$DivePartnersTableTableManager(
+      $_db,
+      $_db.divePartners,
+    ).filter((f) => f.partnerId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_divePartnersRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$PartnersTableFilterComposer
+    extends Composer<_$AppDatabase, $PartnersTable> {
+  $$PartnersTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get role => $composableBuilder(
+    column: $table.role,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$DiversTableFilterComposer get diverId {
+    final $$DiversTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.diverId,
+      referencedTable: $db.divers,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DiversTableFilterComposer(
+            $db: $db,
+            $table: $db.divers,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<bool> divePartnersRefs(
+    Expression<bool> Function($$DivePartnersTableFilterComposer f) f,
+  ) {
+    final $$DivePartnersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.divePartners,
+      getReferencedColumn: (t) => t.partnerId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DivePartnersTableFilterComposer(
+            $db: $db,
+            $table: $db.divePartners,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$PartnersTableOrderingComposer
+    extends Composer<_$AppDatabase, $PartnersTable> {
+  $$PartnersTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get role => $composableBuilder(
+    column: $table.role,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$DiversTableOrderingComposer get diverId {
+    final $$DiversTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.diverId,
+      referencedTable: $db.divers,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DiversTableOrderingComposer(
+            $db: $db,
+            $table: $db.divers,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$PartnersTableAnnotationComposer
+    extends Composer<_$AppDatabase, $PartnersTable> {
+  $$PartnersTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get role =>
+      $composableBuilder(column: $table.role, builder: (column) => column);
+
+  $$DiversTableAnnotationComposer get diverId {
+    final $$DiversTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.diverId,
+      referencedTable: $db.divers,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DiversTableAnnotationComposer(
+            $db: $db,
+            $table: $db.divers,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<T> divePartnersRefs<T extends Object>(
+    Expression<T> Function($$DivePartnersTableAnnotationComposer a) f,
+  ) {
+    final $$DivePartnersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.divePartners,
+      getReferencedColumn: (t) => t.partnerId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DivePartnersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.divePartners,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$PartnersTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $PartnersTable,
+          PartnerRow,
+          $$PartnersTableFilterComposer,
+          $$PartnersTableOrderingComposer,
+          $$PartnersTableAnnotationComposer,
+          $$PartnersTableCreateCompanionBuilder,
+          $$PartnersTableUpdateCompanionBuilder,
+          (PartnerRow, $$PartnersTableReferences),
+          PartnerRow,
+          PrefetchHooks Function({bool diverId, bool divePartnersRefs})
+        > {
+  $$PartnersTableTableManager(_$AppDatabase db, $PartnersTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PartnersTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PartnersTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PartnersTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<String> diverId = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> role = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PartnersCompanion(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                diverId: diverId,
+                name: name,
+                role: role,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required DateTime createdAt,
+                required DateTime updatedAt,
+                Value<DateTime?> deletedAt = const Value.absent(),
+                required String diverId,
+                required String name,
+                required String role,
+                Value<int> rowid = const Value.absent(),
+              }) => PartnersCompanion.insert(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                diverId: diverId,
+                name: name,
+                role: role,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$PartnersTable, PartnerRow>(table),
+                  $$PartnersTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({diverId = false, divePartnersRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [if (divePartnersRefs) db.divePartners],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (diverId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.diverId,
+                        referencedTable: $$PartnersTableReferences
+                            ._diverIdTable(db),
+                        referencedColumn: $$PartnersTableReferences
+                            ._diverIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (divePartnersRefs)
+                    await $_getPrefetchedDataByColumns<
+                      PartnerRow,
+                      $PartnersTable,
+                      DivePartnerRow,
+                      $DivePartnersTable
+                    >(
+                      currentTable: table,
+                      referencedTable: $$PartnersTableReferences
+                          ._divePartnersRefsTable(db),
+                      managerFromTypedResult: (p0) => $$PartnersTableReferences(
+                        db,
+                        table,
+                        p0,
+                      ).divePartnersRefs,
+                      currentColumn: 'id',
+                      referencedColumn: 'partner_id',
+                      typedResults: items,
+                    ),
+                ];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$PartnersTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $PartnersTable,
+      PartnerRow,
+      $$PartnersTableFilterComposer,
+      $$PartnersTableOrderingComposer,
+      $$PartnersTableAnnotationComposer,
+      $$PartnersTableCreateCompanionBuilder,
+      $$PartnersTableUpdateCompanionBuilder,
+      (PartnerRow, $$PartnersTableReferences),
+      PartnerRow,
+      PrefetchHooks Function({bool diverId, bool divePartnersRefs})
+    >;
+typedef $$DivePartnersTableCreateCompanionBuilder =
+    DivePartnersCompanion Function({
+      required String diveId,
+      required String partnerId,
+      Value<int> rowid,
+    });
+typedef $$DivePartnersTableUpdateCompanionBuilder =
+    DivePartnersCompanion Function({
+      Value<String> diveId,
+      Value<String> partnerId,
+      Value<int> rowid,
+    });
+
+final class $$DivePartnersTableReferences
+    extends BaseReferences<_$AppDatabase, $DivePartnersTable, DivePartnerRow> {
+  $$DivePartnersTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $DivesTable _diveIdTable(_$AppDatabase db) =>
+      db.dives.createAlias('dive_partners__dive_id__dives__id');
+
+  $$DivesTableProcessedTableManager get diveId {
+    final $_column = $_itemColumn<String>('dive_id')!;
+
+    final manager = $$DivesTableTableManager(
+      $_db,
+      $_db.dives,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_diveIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $PartnersTable _partnerIdTable(_$AppDatabase db) =>
+      db.partners.createAlias('dive_partners__partner_id__partners__id');
+
+  $$PartnersTableProcessedTableManager get partnerId {
+    final $_column = $_itemColumn<String>('partner_id')!;
+
+    final manager = $$PartnersTableTableManager(
+      $_db,
+      $_db.partners,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_partnerIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$DivePartnersTableFilterComposer
+    extends Composer<_$AppDatabase, $DivePartnersTable> {
+  $$DivePartnersTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  $$DivesTableFilterComposer get diveId {
+    final $$DivesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.diveId,
+      referencedTable: $db.dives,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DivesTableFilterComposer(
+            $db: $db,
+            $table: $db.dives,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$PartnersTableFilterComposer get partnerId {
+    final $$PartnersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.partnerId,
+      referencedTable: $db.partners,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PartnersTableFilterComposer(
+            $db: $db,
+            $table: $db.partners,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$DivePartnersTableOrderingComposer
+    extends Composer<_$AppDatabase, $DivePartnersTable> {
+  $$DivePartnersTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  $$DivesTableOrderingComposer get diveId {
+    final $$DivesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.diveId,
+      referencedTable: $db.dives,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DivesTableOrderingComposer(
+            $db: $db,
+            $table: $db.dives,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$PartnersTableOrderingComposer get partnerId {
+    final $$PartnersTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.partnerId,
+      referencedTable: $db.partners,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PartnersTableOrderingComposer(
+            $db: $db,
+            $table: $db.partners,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$DivePartnersTableAnnotationComposer
+    extends Composer<_$AppDatabase, $DivePartnersTable> {
+  $$DivePartnersTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  $$DivesTableAnnotationComposer get diveId {
+    final $$DivesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.diveId,
+      referencedTable: $db.dives,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DivesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.dives,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$PartnersTableAnnotationComposer get partnerId {
+    final $$PartnersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.partnerId,
+      referencedTable: $db.partners,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$PartnersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.partners,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$DivePartnersTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $DivePartnersTable,
+          DivePartnerRow,
+          $$DivePartnersTableFilterComposer,
+          $$DivePartnersTableOrderingComposer,
+          $$DivePartnersTableAnnotationComposer,
+          $$DivePartnersTableCreateCompanionBuilder,
+          $$DivePartnersTableUpdateCompanionBuilder,
+          (DivePartnerRow, $$DivePartnersTableReferences),
+          DivePartnerRow,
+          PrefetchHooks Function({bool diveId, bool partnerId})
+        > {
+  $$DivePartnersTableTableManager(_$AppDatabase db, $DivePartnersTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$DivePartnersTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$DivePartnersTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$DivePartnersTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> diveId = const Value.absent(),
+                Value<String> partnerId = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => DivePartnersCompanion(
+                diveId: diveId,
+                partnerId: partnerId,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String diveId,
+                required String partnerId,
+                Value<int> rowid = const Value.absent(),
+              }) => DivePartnersCompanion.insert(
+                diveId: diveId,
+                partnerId: partnerId,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$DivePartnersTable, DivePartnerRow>(table),
+                  $$DivePartnersTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({diveId = false, partnerId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (diveId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.diveId,
+                        referencedTable: $$DivePartnersTableReferences
+                            ._diveIdTable(db),
+                        referencedColumn: $$DivePartnersTableReferences
+                            ._diveIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+                    if (partnerId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.partnerId,
+                        referencedTable: $$DivePartnersTableReferences
+                            ._partnerIdTable(db),
+                        referencedColumn: $$DivePartnersTableReferences
+                            ._partnerIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$DivePartnersTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $DivePartnersTable,
+      DivePartnerRow,
+      $$DivePartnersTableFilterComposer,
+      $$DivePartnersTableOrderingComposer,
+      $$DivePartnersTableAnnotationComposer,
+      $$DivePartnersTableCreateCompanionBuilder,
+      $$DivePartnersTableUpdateCompanionBuilder,
+      (DivePartnerRow, $$DivePartnersTableReferences),
+      DivePartnerRow,
+      PrefetchHooks Function({bool diveId, bool partnerId})
+    >;
 typedef $$CatalogueSitesTableCreateCompanionBuilder =
     CatalogueSitesCompanion Function({
       required String id,
@@ -10654,6 +12324,10 @@ class $AppDatabaseManager {
       $$EquipmentTableTableManager(_db, _db.equipment);
   $$DiveEquipmentTableTableManager get diveEquipment =>
       $$DiveEquipmentTableTableManager(_db, _db.diveEquipment);
+  $$PartnersTableTableManager get partners =>
+      $$PartnersTableTableManager(_db, _db.partners);
+  $$DivePartnersTableTableManager get divePartners =>
+      $$DivePartnersTableTableManager(_db, _db.divePartners);
   $$CatalogueSitesTableTableManager get catalogueSites =>
       $$CatalogueSitesTableTableManager(_db, _db.catalogueSites);
   $$AppMetaTableTableManager get appMeta =>

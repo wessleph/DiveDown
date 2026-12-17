@@ -15,6 +15,8 @@ part 'database.g.dart';
     DiveEvents,
     Equipment,
     DiveEquipment,
+    Partners,
+    DivePartners,
     CatalogueSites,
     AppMeta,
   ],

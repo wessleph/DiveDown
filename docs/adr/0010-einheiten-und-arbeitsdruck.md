@@ -21,8 +21,8 @@ Taucher in den USA rechnen in Fuß, psi, °F und cu ft und kennen ihre Flascheng
   1 ata = 1,01325 bar.
 - **Flaschengröße (T77):** Liter meint das Innenvolumen, cu ft die Luftmenge beim Arbeitsdruck. Umrechnen geht nur mit dem
   Arbeitsdruck: Liter = cu ft × 28,316846592 ÷ Arbeitsdruck in bar (ideales Gas). Dafür bekommt `dive_tanks` die Spalte
-  **`working_pressure_bar`** (real, optional), **Schema v4**, Migration: nur diese Spalte hinzufügen, mit Test aus einer
-  echten v3-Datei. Fehlt der Arbeitsdruck, zeigt die App die Größe auch bei Imperial in Litern und rät nichts.
+  **`working_pressure_bar`** (real, optional), **Schema v5** (bis 2026-12-17: v4, das bekommen jetzt die Tauchpartner, ADR 0011), Migration: nur diese Spalte hinzufügen, mit Test aus einer
+  echten v4-Datei. Fehlt der Arbeitsdruck, zeigt die App die Größe auch bei Imperial in Litern und rät nichts.
 
 ## Verworfen
 - **Automatisch nach Region umstellen:** Wer schon ein Logbuch hat, sähe nach dem Update plötzlich andere Zahlen.

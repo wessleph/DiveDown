@@ -99,6 +99,30 @@ class DiveEquipment extends Table {
   Set<Column> get primaryKey => {diveId, equipmentId};
 }
 
+/// The people the diver dives with (ADR 0011).
+@DataClassName('PartnerRow')
+class Partners extends Table with SyncColumns {
+  TextColumn get diverId => text().references(Divers, #id)();
+  TextColumn get name => text()();
+
+  /// `PartnerRole.name`: `buddy` or `guide`.
+  TextColumn get role => text()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+/// Partners on a dive; child rows of the dive like its equipment.
+@DataClassName('DivePartnerRow')
+class DivePartners extends Table {
+  TextColumn get diveId =>
+      text().references(Dives, #id, onDelete: KeyAction.cascade)();
+  TextColumn get partnerId => text().references(Partners, #id)();
+
+  @override
+  Set<Column> get primaryKey => {diveId, partnerId};
+}
+
 @DataClassName('DiveSampleRow')
 class DiveSamples extends Table {
   TextColumn get diveId =>

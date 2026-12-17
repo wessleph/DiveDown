@@ -1901,9 +1901,9 @@ Schritte 1–7 umgesetzt. Nachweis: `flutter test` (alle grün, auch die 73 vorh
 
 ## T77: Flaschengröße in cu ft (nach T76)
 
-Status: **Plan und Testfälle abgenommen am 2026-12-17.** Kommt nach T76.
+Status: **Plan und Testfälle abgenommen am 2026-12-17.** Kommt nach T76 und T78.
 
-**Warum getrennt:** Liter meint das Innenvolumen der Flasche, cu ft die Luftmenge beim Arbeitsdruck. Eine „AL80“ fasst 80 cu ft bei 3000 psi, das sind rund 11 l. Ohne Arbeitsdruck lässt sich nicht umrechnen. Das braucht eine neue Spalte `working_pressure_bar` (leer erlaubt) an `dive_tanks`, also **Schema v4 mit Migration**. Ältere App-Versionen lehnen Sicherungen mit v4 ab (Meldung gibt es schon).
+**Warum getrennt:** Liter meint das Innenvolumen der Flasche, cu ft die Luftmenge beim Arbeitsdruck. Eine „AL80“ fasst 80 cu ft bei 3000 psi, das sind rund 11 l. Ohne Arbeitsdruck lässt sich nicht umrechnen. Das braucht eine neue Spalte `working_pressure_bar` (leer erlaubt) an `dive_tanks`, also **Schema v5 mit Migration** (v4 bekommt T78). Ältere App-Versionen lehnen Sicherungen mit v5 ab (Meldung gibt es schon).
 
 - Formular bei Imperial: „Flasche (cuft)“ und „Arbeitsdruck (psi)“, vorbelegt mit 3000. Gespeichert werden Liter und Arbeitsdruck.
 - Anzeige bei Imperial: in cuft, wenn der Arbeitsdruck bekannt ist, sonst weiter in Litern. Die App rät keinen Arbeitsdruck. Importe liefern ihn bis zur App bisher nicht.
@@ -1911,7 +1911,7 @@ Status: **Plan und Testfälle abgenommen am 2026-12-17.** Kommt nach T76.
 | Test | Gegeben | Wenn | Dann | Rot gesehen |
 |---|---|---|---|---|
 | T77.1 | 80 cuft, 3000 psi | umrechnen | 10,95 l; zurück 80 cuft | |
-| T77.2 | Datenbank v3 mit Flaschen | App-Update | alle Flaschen erhalten, Arbeitsdruck leer | |
+| T77.2 | Datenbank v4 mit Flaschen | App-Update | alle Flaschen erhalten, Arbeitsdruck leer | |
 | T77.3 | Imperial, 80 cuft, 3000 psi, 3000 → 500 psi | speichern | Luftverbrauch gleich wie bei 10,95 l metrisch | |
 | T77.4 | Import mit 12 l ohne Arbeitsdruck, Imperial | Detail, Formular | „12 l“; nur Notiz geändert → 12 l bleiben exakt | |
 | T77.5 | cuft ohne Arbeitsdruck · Arbeitsdruck 0 | speichern | Fehler am Feld Arbeitsdruck | |
@@ -1919,3 +1919,68 @@ Status: **Plan und Testfälle abgenommen am 2026-12-17.** Kommt nach T76.
 | T77.7 | Flasche mit Arbeitsdruck | metrisch die Größe ändern | Arbeitsdruck wird leer, weil er zur alten Flasche gehörte | |
 
 Hinweis aus der Planung: Ersetzt ein geänderter Import einen Tauchgang, übernimmt `ImportService._replace` die Flaschen ganz aus dem Import (`tanks: fresh.tanks`). Von Hand eingetragene Flaschengröße und Drücke gehen dabei verloren, schon heute. Getrennt klären, gehört nicht zu T76/T77.
+
+## T78: Tauchpartner (ui-spec §5.3, §5.4, §5.11, §5.15, Wunsch 2026-12-17)
+
+Status: **Plan und Testfälle abgenommen am 2026-12-17.** Für Version 1.2.
+
+**Ziel:** Zu jedem Tauchgang lässt sich eintragen, mit wem man getaucht ist. Wer schon einmal dabei war, ist beim nächsten Mal mit einem Tipp ausgewählt.
+
+### Entscheidungen des Nutzers (2026-12-17, ADR 0011)
+- **E1 Liste statt Freitext:** Jeder Tauchpartner ist ein eigener Eintrag, den man wiederverwendet, mehrere pro Tauchgang. So schreibt man „Anna“ nur einmal, Umbenennen wirkt überall, und die Statistik kann zählen.
+- **E2 Name und Rolle:** Name mit 1–60 Zeichen, Rolle **„Buddy“ oder „Guide“** (Wunsch des Nutzers 2026-12-17). Keine Telefonnummer, kein Brevet, kein Zugriff auf die Kontakte des Handys.
+- **E2a Die Rolle gehört zur Person**, nicht zum einzelnen Tauchgang: Man legt jemanden einmal als Guide an. Wird die Rolle geändert, gilt das auch für bisherige Tauchgänge. Einen Namen gibt es nur einmal, egal in welcher Rolle.
+- **E3 Anlegen direkt im Formular**, ohne Umweg über die Einstellungen. Umbenennen und Löschen in den Einstellungen, Abschnitt „TAUCHPARTNER“ nach „AUSRÜSTUNG“.
+- **E4 Anzeige:** im Tauchgang-Detail und in der Statistik („TAUCHPARTNER“, die 5 häufigsten). Nicht in der Logbuch-Liste.
+- **E5 Nie auf dem Teilen-Bild und nie im Diagnose-Protokoll**, weil es Namen anderer Personen sind (security.md G7, §3). In der Sicherungsdatei stehen sie, wie das ganze Logbuch.
+- **E6 Reihenfolge:** T78 vor T77. T78 bekommt Schema v4, T77 dann **v5** (ADR 0010 entsprechend nachführen).
+
+### Bedienung
+- **Formular**, unter „Ausrüstung“: Überschrift „Tauchpartner“, die Gewählten als Chips mit „✕“, darunter das Feld „Name hinzufügen“. Beim Antippen erscheinen die bis zu 5 zuletzt Dabeigewesenen, beim Tippen die passenden Namen und, wenn es den Namen noch nicht gibt, zwei Zeilen: „‚Anna‘ als Buddy anlegen“ und „‚Anna‘ als Guide anlegen“. Guides tragen überall ein eigenes Icon und den Zusatz „Guide“ (nie nur das Icon, §7). Die Eingabetaste wählt den gleichnamigen Eintrag oder legt einen Buddy an. Steht beim Speichern noch ein Name im Feld, wird er übernommen (neu: als Buddy) und geht nicht still verloren.
+- **Detail:** Abschnitt „TAUCHPARTNER“ nach „AUSRÜSTUNG“ mit den Namen, zuerst Guides („Omar · Guide“), dann Buddys; ohne Eintrag entfällt er.
+- **Einstellungen:** Liste nach Namen, darunter klein die Rolle. Antippen öffnet Name und Rolle (Segmentknopf „Buddy“ / „Guide“) zum Ändern, dort auch „Löschen“. Ohne Einträge: „Noch keine Tauchpartner. Du legst sie beim Tauchgang an.“
+- **Löschen** wie bei der Ausrüstung: verschwindet aus Vorschlägen und Liste, bleibt bei bisherigen Tauchgängen mit „(gelöscht)“ stehen.
+
+### Datenmodell (ADR 0011)
+- Tabelle `partners` (`SyncColumns`, `diver_id`, `name`, `role` als Text `buddy` oder `guide`) und `dive_partners` (`dive_id`, `partner_id`), gebaut wie `equipment` und `dive_equipment`.
+- **Migration v3 → v4:** nur diese zwei Tabellen anlegen, mit Test aus einer echten v3-Datei. App-Versionen bis 1.1 lehnen neue Sicherungen ab (Meldung gibt es schon).
+- Gleicher Name heißt: ohne Groß-/Kleinschreibung und Leerzeichen am Rand.
+- Neue Personen werden erst mit „Speichern“ angelegt, zusammen mit dem Tauchgang in einer Transaktion. Verworfene Formulare hinterlassen niemanden.
+
+### Testfälle
+| Test | Gegeben | Wenn | Dann | Rot gesehen |
+|---|---|---|---|---|
+| T78.1 | Datenbankdatei in Schema v3 mit Tauchgang, Ausrüstung und Blei | öffnen | Schema v4, alles unverändert, keine Tauchpartner; einer lässt sich speichern | ja: Schema ist 3 statt 4 |
+| T78.2 | Anna, tom, Ben | speichern, auflisten, umbenennen, löschen | Liste Anna, Ben, tom; neuer Name auch bei alten Tauchgängen; Gelöschte fehlen in der Liste | ja: `list` fehlt (UnimplementedError) |
+| T78.3 | Anna vorhanden | „ anna “ hinzufügen | derselbe Eintrag, kein zweiter | ja: Partner kommen nicht zurück (`partners` null) |
+| T78.4 | Anna gelöscht | „Anna“ neu hinzufügen | der alte Eintrag lebt wieder auf, mit der neu gewählten Rolle; alte Tauchgänge zeigen kein „(gelöscht)“ mehr | ja: Partner kommen nicht zurück (`partners` null) |
+| T78.5 | Anna und Ben vorhanden | Ben in „Anna“ umbenennen; leerer Name | Fehler „Diesen Tauchpartner gibt es schon.“ bzw. „Bitte einen Namen eingeben.“, nichts gespeichert | ja: Repository: UnimplementedError; Einstellungen: Zeile „Ben“ fehlt |
+| T78.6 | neuer Tauchgang | Anna neu anlegen, Ben aus den Vorschlägen, speichern, wieder öffnen | beide am Tauchgang; im Detail „Anna“ und „Ben“ | ja: Feld „Name hinzufügen“ fehlt. Wächter „ohne Eintrag kein Abschnitt“ von Anfang an grün |
+| T78.7 | Formular | Anna neu anlegen, dann „Verwerfen“; bzw. Speichern schlägt fehl | niemand angelegt; bei Fehler bleibt die Eingabe stehen, zweiter Versuch legt Anna nur einmal an | ja: Datenbank: Speichern mit kaputter Partner-Tabelle gelingt, weil nichts geschrieben wird; Formular: Feld fehlt |
+| T78.8 | Name getippt, nicht bestätigt | „Speichern“ | der Name ist am Tauchgang | ja: Feld fehlt |
+| T78.9 | 7 Partner an verschiedenen Tagen | Feld antippen; „an“ tippen | die 5 zuletzt Dabeigewesenen, ohne schon gewählte; danach nur passende Namen | ja: `recent` fehlt; Feld fehlt |
+| T78.10 | Tauchgang mit Anna | Anna abwählen, speichern; nur die Notiz ändern | Anna weg; sonst bleiben die Partner unverändert | ja: `partners` ist null; Chip fehlt |
+| T78.11 | Tauchgang mit Anna | Import ersetzt ihn; löschen und „Rückgängig“ | Anna bleibt | ja: Partner kommen nicht zurück (`partners` null) |
+| T78.12 | Tauchgang mit gelöschtem Ben | Detail, Formular | „Ben (gelöscht)“, im Formular abwählbar | ja: „Ben“ fehlt im Detail |
+| T78.13 | 3× Anna, 2× Ben, 1 Tauchgang ohne | Statistik | „Anna 3×“, „Ben 2×“, Guides mit Zusatz „Guide“; ohne Partner kein Abschnitt; höchstens 5 | ja: Repository: UnimplementedError; Abschnitt fehlt. Wächter „ohne Partner kein Abschnitt“ von Anfang an grün |
+| T78.14 | Tauchgang mit Anna | Teilen-Bild; Speicherfehler auslösen, Protokoll lesen | „Anna“ kommt nirgends vor | ja: Protokoll: Feld fehlt. Wächter Teilen-Bild von Anfang an grün |
+| T78.15 | Tauchgang mit Anna | sichern, wiederherstellen; Sicherung aus v3 wiederherstellen | Anna bleibt; v3 öffnet ohne Tauchpartner | ja: `partners` ist null, auch nach Sicherung aus v3 |
+| T78.16 | Einstellungen mit und ohne Einträge | öffnen, umbenennen, löschen | Liste bzw. Hinweistext; Löschen fragt nach | ja: Abschnitt und Zeilen fehlen |
+| T78.17 | 320 dp, Schrift 200 %, Name mit 60 Zeichen, DE/EN/ES | Formular, Detail, Einstellungen, Statistik | nichts abgeschnitten | ja: 12 Fälle (3 Sprachen × 4 Seiten): Name steht nirgends |
+| T78.18 | Vorlesen | Chip im Formular | „Anna, Buddy, entfernen“; Vorschläge einzeln vorgelesen | ja: Chip fehlt |
+| T78.19 | „Omar“ getippt, noch unbekannt | „als Guide anlegen“, speichern | Omar ist Guide; Detail zeigt „Omar · Guide“ vor den Buddys | ja: Feld fehlt (gemeinsam mit T78.6) |
+| T78.20 | Omar als Guide an zwei Tauchgängen | in den Einstellungen auf „Buddy“ stellen | beide Tauchgänge zeigen ihn als Buddy; Verknüpfungen unverändert | ja: UnimplementedError |
+| T78.21 | Omar ist Guide | im Formular „omar“ tippen | Vorschlag „Omar · Guide“, keine Zeile zum Neuanlegen | ja: Feld fehlt |
+| T78.22 | unbekannte Rolle in der Datenbank | öffnen | gilt als Buddy, kein Absturz | ja: UnimplementedError |
+
+**Stand 2026-12-17:** 39 Tests rot, 3 Wächter grün, alle bisherigen Tests grün. Dateien: `test/data/local/partner_data_test.dart`, `test/features/logbook/partner_test.dart`, `test/fixtures/db/schema_v3.sql`. Bei der Umsetzung anzupassen: T40.1 erwartet fest Schema 3.
+
+### Umsetzung in Schritten
+1. ADR 0011, ui-spec, security.md (Namen Dritter, Teilen-Bild) und ADR 0010 (T77 → v5) nachführen.
+2. Rote Tests, Abnahme.
+3. Tabellen, Migration, Repository; `Dive.partners` mit „null lässt die Verknüpfungen stehen“ wie bei `equipmentIds`.
+4. Feld im Formular, Detail, Einstellungen, Statistik; Texte in drei Sprachen (Rollen EN „Buddy“ / „Guide“, ES „Compañero“ / „Guía“).
+5. **Datenschutzerklärung** ergänzen (Namen von Tauchpartnern, nur lokal, in der Sicherung enthalten). Veröffentlicht wird sie erst mit Version 1.2 und nach Abnahme.
+6. Review durch einen frischen Agenten, Handytest.
+
+Keine neuen Pakete, keine neue Berechtigung. Nicht enthalten: Suche oder Filter nach Tauchpartner, weitere Rollen, Unterschrift des Partners, Teilen mit dem Partner.
