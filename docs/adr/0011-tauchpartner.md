@@ -13,6 +13,7 @@ Der Nutzer möchte zu jedem Tauchgang eintragen, mit wem er getaucht ist, und Pe
 - **Nur Name und Rolle.** Keine Kontaktdaten, kein Zugriff auf die Kontakte des Handys: Es sind Daten anderer Personen.
 - **Ein Name nur einmal** pro Taucher, ohne Groß-/Kleinschreibung und Leerzeichen am Rand, egal in welcher Rolle. Verglichen wird in Dart, weil SQLite nur ASCII kennt.
 - **Löschen** ist Soft Delete wie bei der Ausrüstung. Legt man den Namen neu an, lebt der alte Eintrag mit der neu gewählten Rolle wieder auf.
+- **Umbenennen auf den Namen einer gelöschten Person** führt beide zusammen (Review T78 N1): Deren Tauchgänge gehören danach zur umbenannten Person. Das lässt sich nicht rückgängig machen.
 - **Neue Personen** entstehen erst beim Speichern des Tauchgangs, in derselben Transaktion. `Dive.partners` trägt die Personen selbst, ohne ID heißt neu. `null` lässt die Verknüpfungen stehen (Ersetzen durch einen Import).
 - **Migration v3 → v4:** nur diese zwei Tabellen anlegen, mit Test aus einer echten v3-Datei.
 - **Datenschutz:** Namen stehen nie im Diagnose-Protokoll und nie auf dem Teilen-Bild. Sie liegen nur lokal und in der Sicherung.

@@ -50,14 +50,26 @@ class _PartnerFieldState extends ConsumerState<PartnerField> {
   static const _maxRecent = 5;
   final _focus = FocusNode();
 
+  /// Dragging the page hides the keyboard and takes the focus; the list
+  /// stays until someone is chosen or another field is used (review W1).
+  bool _open = false;
+
   @override
   void initState() {
     super.initState();
-    _focus.addListener(() => setState(() {}));
+    FocusManager.instance.addListener(_focusMoved);
+  }
+
+  void _focusMoved() {
+    final now = FocusManager.instance.primaryFocus;
+    // Without a focused field the focus is on the page itself.
+    final open = _focus.hasFocus || (_open && now is FocusScopeNode);
+    if (open != _open) setState(() => _open = open);
   }
 
   @override
   void dispose() {
+    FocusManager.instance.removeListener(_focusMoved);
     _focus.dispose();
     super.dispose();
   }
@@ -74,6 +86,7 @@ class _PartnerFieldState extends ConsumerState<PartnerField> {
       role: role,
     );
     widget.controller.clear();
+    _open = false;
     _focus.unfocus();
     widget.onChanged(next);
   }
@@ -91,9 +104,8 @@ class _PartnerFieldState extends ConsumerState<PartnerField> {
       (p) => !p.deleted && Partner.nameKey(p.name) == nameKey,
     );
     final free = known.where((p) => !isChosen(Partner.nameKey(p.name)));
-    // With text the list stays without focus, too: dragging the page hides
-    // the keyboard, and the rows below must still be there to tap.
-    final open = _focus.hasFocus || key.isNotEmpty;
+    // A name not confirmed yet keeps its rows in any case.
+    final open = _open || key.isNotEmpty;
     final matches = !open
         ? const <Partner>[]
         : key.isEmpty
@@ -119,7 +131,7 @@ class _PartnerFieldState extends ConsumerState<PartnerField> {
                 for (final p in guidesFirst(widget.chosen))
                   InputChip(
                     avatarBoxConstraints: partnerChipIconBox,
-                    deleteIconBoxConstraints: partnerChipIconBox,
+                    deleteIconBoxConstraints: partnerChipDeleteBox,
                     avatar: Icon(
                       partnerRoleIcon(p.role),
                       size: 18,

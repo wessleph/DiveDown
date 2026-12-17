@@ -164,6 +164,22 @@ void main() {
       expect(await names(), ['Anna', 'BEN']);
     });
 
+    test(
+      'T78.5 renaming to the name of someone deleted joins the two',
+      () async {
+        final both = await dive(1, const [_anna, Partner(name: 'Ana')]);
+        final old = await dive(2, const [_anna]);
+        await partners.delete((await named('Anna')).id!);
+        final ana = await named('Ana');
+        await partners.update(Partner(id: ana.id, name: 'Anna'));
+        for (final d in [both, old]) {
+          final now = (await dives.findById(d.id!))!.partners!.single;
+          expect((now.id, now.name, now.deleted), (ana.id, 'Anna', false));
+        }
+        expect((await partners.ranking(eva)).single.dives, 2);
+      },
+    );
+
     test('T78.9 recent: newest dives first', () async {
       await dive(1, const [_anna, _omar]);
       await dive(3, const [_ben]);

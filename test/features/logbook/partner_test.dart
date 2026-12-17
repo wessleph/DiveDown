@@ -176,7 +176,8 @@ void main() {
         await _type(tester, _name, 'Anna');
         await _tap(tester, _row('‚Anna‘ als Buddy anlegen'));
         await db.customStatement(
-          'CREATE TRIGGER broken BEFORE INSERT ON dive_partners '
+          // On the table with the names: they are in the error text then.
+          'CREATE TRIGGER broken BEFORE INSERT ON partners '
           "BEGIN SELECT RAISE(ABORT, 'disk I/O error'); END",
         );
         await _tap(tester, find.text('Speichern'));
@@ -349,6 +350,67 @@ void main() {
     await tester.tap(_row('‚Ann‘ als Guide anlegen'));
     await tester.pumpAndSettle();
     expect(_chip('Ann · Guide'), findsOneWidget);
+  });
+
+  testWidgets('T78.9 the recent ones stay when dragging hides the keyboard, '
+      'until another field is used', (tester) async {
+    final (db, eva) = await _db();
+    await _dive(db, eva, 1, const [_anna, _ben]);
+    // Small enough to scroll.
+    await pumpTestApp(
+      tester,
+      db: db,
+      size: const Size(360, 640),
+      location: ManualDiveScreen.newPath,
+    );
+    await tester.scrollUntilVisible(
+      _name,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await _tap(tester, _name);
+    await tester.drag(find.byType(ListView).first, const Offset(0, -60));
+    await tester.pumpAndSettle();
+    expect(tester.widget<TextField>(_name).focusNode!.hasFocus, isFalse);
+    expect(_row('Ben'), findsOneWidget);
+    final lead = _field('Blei');
+    await tester.scrollUntilVisible(
+      lead,
+      -100,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await _tap(tester, lead);
+    await tester.scrollUntilVisible(
+      _name,
+      100,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(_row('Ben'), findsNothing);
+  });
+
+  testWidgets('T78.10 the ✕ can be hit on 48 dp', (tester) async {
+    final (db, eva) = await _db();
+    final dive = await _dive(db, eva, 1, const [Partner(name: 'Annabella')]);
+    await _openEdit(tester, db, dive);
+    final chip = tester.getRect(_chip('Annabella'));
+    await tester.tapAt(Offset(chip.right - 47, chip.center.dy));
+    await tester.pumpAndSettle();
+    expect(_chip('Annabella'), findsNothing);
+  });
+
+  testWidgets('T78.13 a deleted partner is marked in the statistics', (
+    tester,
+  ) async {
+    final (db, eva) = await _db();
+    await _dive(db, eva, 1, const [_omar]);
+    await _delete(db, 'Omar');
+    await pumpTestApp(
+      tester,
+      db: db,
+      size: _tall,
+      location: StatisticsScreen.path,
+    );
+    expect(find.text('Omar · Guide (gelöscht)'), findsOneWidget);
   });
 
   testWidgets('T78.6 without partners the detail has no section', (

@@ -327,7 +327,7 @@ Erreichbar durch Antippen der beiden Kacheln oben im Logbuch (§5.2, vorgelesen 
 1. **ÜBERBLICK:** Tauchgänge · Zeit unter Wasser · **Tiefster Tauchgang** · **Längster Tauchgang** · **Kältestes Wasser** · **Länder** (aus den Katalog-Tauchplätzen; ausgeblendet, solange kein Tauchgang an einem Katalog-Platz liegt, T51.3). Die drei Rekorde zeigen den Wert groß und darunter „#42 · SS Thistlegorm“; Antippen öffnet den Tauchgang. Gleichstand: der frühere Tauchgang. Kältestes Wasser nur aus Tauchgängen mit Temperatur.
 2. **PRO JAHR:** waagrechte Balken (Länge = Anzahl, `primary`), daneben Jahr und Zahl als Text; vorgelesen „2026: 12 Tauchgänge“.
 3. **TAUCHPLÄTZE:** die 5 meistbesuchten mit „12×“. Gleiche Namen ohne Groß-/Kleinschreibung und Leerzeichen am Rand zählen zusammen; angezeigt wird die Schreibweise des neuesten Tauchgangs. Gleichstand: zuletzt besucht zuerst. Tauchgänge ohne Platz zählen nicht.
-3a. **TAUCHPARTNER** *(neu 2026-12-17, T78)*: die 5 häufigsten mit „3×“, Guides als „Omar · Guide“. Gleichstand: zuletzt dabei zuerst. Ohne Tauchpartner entfällt der Abschnitt.
+3a. **TAUCHPARTNER** *(neu 2026-12-17, T78)*: die 5 häufigsten mit „3×“, Guides als „Omar · Guide“. Gleichstand: zuletzt dabei zuerst. Gelöschte zählen mit und tragen „(gelöscht)“. Ohne Tauchpartner entfällt der Abschnitt.
 4. **LUFTVERBRAUCH:** Ø-SAC der letzten 10 Tauchgänge mit Flaschendruck und Flaschengröße, als Linie (älteste links, `sac`), darunter „Ø 17,6 l/min · zuletzt 16,9 l/min“. Mit weniger als zwei solchen Tauchgängen statt der Linie: „Für den Verlauf braucht es mindestens zwei Tauchgänge mit Flaschendruck und Flaschengröße.“
 5. **Leer:** „Noch keine Statistik. Sie entsteht mit deinen Tauchgängen.“
 

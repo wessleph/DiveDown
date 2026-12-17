@@ -868,3 +868,13 @@ Nichts Kritisches. Der Agent hat selbst ausgeführt: `flutter analyze` ohne Befu
 - **N6 (bleibt):** Spanisch schreibt „1.148 ft“, an anderer Stelle „1440 min“.
 - **N7 (teilweise):** Tests für „200 ft“ und für die Einheiten im Teilen-Bildschirm ergänzt. Ohne eigenen Test: „130 ft“ bei Apple Health, Vollbild-Profil, „1 Fuß“, abgeschnittener Text bei 200 % (der Agent hat dazu Bilder angesehen).
 - Die Behebungen hat kein zweiter Agent geprüft.
+
+## Review T78 (2026-12-17, frischer Agent)
+Nichts Kritisches. Der Agent hat selbst ausgeführt: `flutter analyze` ohne Befund, `flutter test` 1189/1189, dazu Migration v1 → v4 und v2 → v4. Tests zu W1, W2, N1 und N2 vor der Behebung rot gesehen.
+- **W1 (behoben):** Bei leerem Feld verschwanden die Vorschläge, sobald man die Seite zog; auf kleinen Handys waren so nicht alle fünf erreichbar. Sie bleiben jetzt, bis jemand gewählt oder ein anderes Feld benutzt wird.
+- **W2 (behoben):** Das „✕“ am Chip war nur auf 34 dp Breite antippbar, jetzt auf 48 dp.
+- **N1 (behoben):** Umbenennen auf den Namen einer gelöschten Person ergab zwei Einträge mit gleichem Namen. Beide werden jetzt zusammengeführt (ADR 0011).
+- **N2 (behoben):** Gelöschte stehen in der Statistik jetzt mit „(gelöscht)“.
+- **N3 (behoben):** Der Test zum Diagnose-Protokoll konnte ein Namensleck nicht erkennen; der erzwungene Fehler trifft jetzt die Tabelle mit den Namen. Der Code war in Ordnung.
+- **N4 (offen, gewollt):** Datenschutzerklärung erst mit Version 1.2 und nach Abnahme.
+- Nicht geprüft: echtes Gerät, Querformat, Tablet, sehr viele Partner, v4-Sicherung in der echten App 1.1. Die Behebungen hat kein zweiter Agent geprüft.

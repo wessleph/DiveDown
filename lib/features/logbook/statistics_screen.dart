@@ -89,7 +89,10 @@ class StatisticsScreen extends ConsumerWidget {
               _Title(l10n.sectionPartners),
               for (final p in partners)
                 _Row(
-                  label: partnerLabel(l10n, p.partner),
+                  label: [
+                    partnerLabel(l10n, p.partner),
+                    if (p.partner.deleted) l10n.equipmentDeletedSuffix,
+                  ].join(' '),
                   value: l10n.statsTimes(p.dives),
                 ),
             ],

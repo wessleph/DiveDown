@@ -45,6 +45,7 @@ class DriftPartnerRepository implements PartnerRepository {
     if (others.any((o) => o.id != row.id && Partner.nameKey(o.name) == key)) {
       throw const PartnerNameTaken();
     }
+    await _takeOverDeleted(row, key);
     await (_db.update(_db.partners)..where((t) => t.id.equals(row.id))).write(
       PartnersCompanion(
         name: Value(partner.name.trim()),
@@ -53,6 +54,33 @@ class DriftPartnerRepository implements PartnerRepository {
       ),
     );
   });
+
+  /// The same name is the same person (ADR 0011): the dives of deleted
+  /// partners called [key] go to [row].
+  Future<void> _takeOverDeleted(PartnerRow row, String key) async {
+    final deleted =
+        await (_db.select(_db.partners)..where(
+              (t) => t.diverId.equals(row.diverId) & t.deletedAt.isNotNull(),
+            ))
+            .get();
+    final link = _db.divePartners;
+    for (final old in deleted) {
+      if (old.id == row.id || Partner.nameKey(old.name) != key) continue;
+      final links = await (_db.select(
+        link,
+      )..where((t) => t.partnerId.equals(old.id))).get();
+      for (final l in links) {
+        // Both may have been on the same dive.
+        await _db
+            .into(link)
+            .insert(
+              DivePartnersCompanion.insert(diveId: l.diveId, partnerId: row.id),
+              mode: InsertMode.insertOrIgnore,
+            );
+      }
+      await (_db.delete(link)..where((t) => t.partnerId.equals(old.id))).go();
+    }
+  }
 
   @override
   Future<void> delete(String id) async {

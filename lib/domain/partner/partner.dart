@@ -43,7 +43,8 @@ abstract interface class PartnerRepository {
   /// without a dive by name.
   Future<List<Partner>> recent(String diverId);
 
-  /// Changes name and role; throws [PartnerNameTaken].
+  /// Changes name and role; throws [PartnerNameTaken]. Takes over the dives
+  /// of deleted partners of that name (ADR 0011).
   Future<void> update(Partner partner);
 
   /// Soft delete (ADR 0011).

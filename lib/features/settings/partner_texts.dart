@@ -35,6 +35,9 @@ List<Partner> guidesFirst(Iterable<Partner> partners) => [
 /// is high, which leaves no room for a name on several lines (T78.17).
 const partnerChipIconBox = BoxConstraints(minWidth: 18, maxWidth: 18);
 
+/// With the padding around it, 48 dp to tap (ui-spec §7).
+const partnerChipDeleteBox = BoxConstraints(minWidth: 32, maxWidth: 32);
+
 /// [partnerLabel] inside a chip; a deleted partner muted and marked
 /// „(gelöscht)“.
 class PartnerChipLabel extends StatelessWidget {
