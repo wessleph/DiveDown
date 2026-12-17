@@ -2013,11 +2013,13 @@ Status: **Plan und Testfälle abgenommen am 2026-12-17.** Für Version 1.2.
 ### Regeln
 Die App speichert nicht, ob ein Wert von Hand oder aus einem Import stammt. Deshalb entscheidet die Art des Werts:
 - **E1 Angaben zur Flasche** (Größe mit Arbeitsdruck, Gas): Der vorhandene Wert bleibt, der Import füllt nur Leeres. Wie beim Tauchplatz (T25.3). Größe und Arbeitsdruck gehören zusammen: Kommt die Größe aus dem Import, kommt auch der Arbeitsdruck von dort.
-- **E2 Messwerte** (Start- und Enddruck, Mindest- und Höchsttemperatur, Ø-Tiefe): Der Import gewinnt; liefert er keinen Wert, bleibt der vorhandene. Passt der behaltene Wert nicht zu den neuen (Enddruck über Startdruck, Mindest- über Höchsttemperatur, Ø- über Maximaltiefe), entfällt er.
+- **E2 Messwerte** (Start- und Enddruck, Mindest- und Höchsttemperatur, Ø-Tiefe): Der Import gewinnt; liefert er keinen Wert, bleibt der vorhandene. Passt der behaltene Wert nicht zu den neuen (Enddruck nicht unter dem Startdruck, Mindest- über Höchsttemperatur, Ø- über Maximaltiefe), entfällt er.
 - **E3 Nur die erste Flasche** (Index 0) wird so zusammengeführt, nur sie lässt sich im Formular bearbeiten. Weitere Flaschen kommen aus dem Import. Liefert der Import gar keine Flasche, bleiben alle vorhandenen.
 - **E4** Keine neue Frage und kein neuer Text in der Vorschau. Profil, Ereignisse, Tiefe, Dauer und Startzeit kommen wie bisher aus dem Import.
 
 **Folge von E1:** Hat man am Tauchcomputer selbst die Flaschengröße oder das Gas berichtigt, übernimmt ein erneuter Import das nicht; man ändert es im Formular.
+
+**Folge von E2:** Liefert der Import den Druck nur im Profil und nicht an der Flasche, bleiben die eingetragenen Drücke, auch wenn die Kurve abweicht. So ist es nach dem Bearbeiten im Formular schon heute.
 
 ### Testfälle
 | Nr. | Gegeben | Wenn | Dann | Rot gesehen |
@@ -2035,7 +2037,7 @@ Die App speichert nicht, ob ein Wert von Hand oder aus einem Import stammt. Desh
 
 **Stand 2026-12-17:** 9 Tests rot, 6 Wächter grün, alle bisherigen Tests grün. Datei: `test/data/local/replace_tank_test.dart`.
 
-**Umgesetzt 2026-12-17** (rote Tests am selben Tag vom Nutzer abgenommen): `lib/domain/import/replaced_values.dart`. Nachweis: `flutter test`, `flutter analyze`.
+**Umgesetzt 2026-12-17** (rote Tests am selben Tag vom Nutzer abgenommen): `lib/domain/import/replaced_values.dart`. Nachweis: `flutter test`, `flutter analyze`. Review: `review.md`, Abschnitt T79.
 
 ### Umsetzung in Schritten
 1. ui-spec §5.9, rote Tests, Abnahme.

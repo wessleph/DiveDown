@@ -143,6 +143,12 @@ void main() {
         null,
       ),
       (
+        'review N2: a kept end equal to the new start goes',
+        const DiveTank(index: 0, startPressureBar: 60),
+        60.0,
+        null,
+      ),
+      (
         'a kept start below the new end goes',
         const DiveTank(index: 0, endPressureBar: 205),
         null,
@@ -167,6 +173,26 @@ void main() {
     expect(dive.tanks.map((t) => (t.index, t.volumeL)), [(0, 15.0), (1, 7.0)]);
     expect(dive.tanks.first.startPressureBar, 200);
     expect(dive.tanks.first.gas?.o2, 0.32);
+  });
+
+  test('review N1: no tank yet, or only a further one in the import', () async {
+    final none = await replace(
+      _imported(const []),
+      _imported(const [
+        DiveTank(index: 0, volumeL: 12, gas: _air),
+      ], maxDepthM: 19),
+    );
+    expect(none.tanks.single.volumeL, 12);
+    expect(none.tanks.single.gas?.o2, 0.21);
+
+    final further = await replace(
+      _imported(const [DiveTank(index: 0, volumeL: 15)]),
+      _imported(const [DiveTank(index: 1, volumeL: 7)], maxDepthM: 19),
+    );
+    expect(further.tanks.map((t) => (t.index, t.volumeL)), [
+      (0, 15.0),
+      (1, 7.0),
+    ]);
   });
 
   test('T79.7 only the first tank is merged', () async {
@@ -239,6 +265,7 @@ void main() {
       (await repo.findById(id))!.copyWith(
         siteName: 'Elphinstone',
         notes: 'schön',
+        rating: 4,
         weightKg: 6,
         partners: const [Partner(name: 'Anna')],
         visibility: WaterVisibility.good,
@@ -270,6 +297,7 @@ void main() {
       expect(dive.events.single.type, 'ascent');
       expect(dive.siteName, 'Elphinstone');
       expect(dive.notes, 'schön');
+      expect(dive.rating, 4);
       expect(dive.weightKg, 6);
       expect(dive.partners?.single.name, 'Anna');
       expect(dive.visibility, WaterVisibility.good);

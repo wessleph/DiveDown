@@ -28,6 +28,8 @@ DiveTank _mergeTank(DiveTank old, DiveTank fresh) {
     oldLow: old.endPressureBar,
     high: fresh.startPressureBar,
     low: fresh.endPressureBar,
+    // The form refuses equal pressures too.
+    equalFits: false,
   );
   return DiveTank(
     index: fresh.index,
@@ -46,10 +48,11 @@ DiveTank _mergeTank(DiveTank old, DiveTank fresh) {
   required double? oldLow,
   required double? high,
   required double? low,
+  bool equalFits = true,
 }) {
   if (high == null && low == null) return (oldHigh, oldLow);
   bool fits(double? high, double? low) =>
-      high == null || low == null || low <= high;
+      high == null || low == null || low < high || (equalFits && low == high);
   return (
     high ?? (fits(oldHigh, low) ? oldHigh : null),
     low ?? (fits(high, oldLow) ? oldLow : null),

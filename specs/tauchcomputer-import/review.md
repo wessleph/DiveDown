@@ -888,3 +888,11 @@ Der Agent hat selbst ausgeführt: `flutter analyze` ohne Befund, `flutter test` 
 - **N2 (behoben):** Ein geänderter Arbeitsdruck ohne Größe löst kein „Verwerfen?“ mehr aus.
 - **N3 (behoben):** Schema v4 und v5 in ADR 0004 nachgetragen.
 - Nicht geprüft: echtes Gerät, Sicherungen aus v1 bis v3 über den ganzen Wiederherstellungsweg. Die Behebungen hat kein zweiter Agent geprüft.
+
+## Review T79 (2026-12-17, frischer Agent)
+Nichts Kritisches, nichts Wichtiges. Der Agent hat selbst ausgeführt: `flutter analyze` ohne Befund, `flutter test` 1241/1241, 400 zufällige Flaschen-Kombinationen über die Datenbank, 7 Mutationen.
+- **N1 (behoben):** Tests ergänzt für „noch keine Flasche gespeichert“ und „Import nur mit weiterer Flasche“; T79.9 prüft auch die Bewertung. Der Code war richtig.
+- **N2 (behoben, Test vorher rot):** Ein behaltener Enddruck gleich dem neuen Startdruck entfällt jetzt; das Formular lehnt gleiche Drücke auch ab.
+- **N3 (so belassen):** Behaltene Drücke können von der Messkurve abweichen; in tasks.md als Folge von E2 festgehalten.
+- **N4 (so belassen, E4):** Der Vergleich zeigt bei fehlender Temperatur oder Ø-Tiefe im Import nichts an, gespeichert bleibt der alte Wert.
+- Nicht geprüft: echtes Gerät, iOS-Build, FIT und Apple Health mit echten Dateien durch das Ersetzen.
