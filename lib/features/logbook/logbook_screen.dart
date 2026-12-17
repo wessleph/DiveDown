@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../../app/providers.dart';
 import '../../app/theme.dart';
 import '../../domain/dive/dive.dart';
+import '../../domain/units/unit_formatter.dart';
 import '../../l10n/app_localizations.dart';
 import '../import/import_screen.dart';
 import '../common/hint_row.dart';
@@ -310,7 +311,8 @@ class _DiveRow extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = theme.extension<DiveColors>()!;
     final site = dive.siteName;
-    final depth = l10n.units.depth(dive.maxDepthM);
+    final units = context.units;
+    final depth = units.depthParts(dive.maxDepthM);
 
     // Read as one element (ui-spec §7).
     final label = [
@@ -318,7 +320,10 @@ class _DiveRow extends StatelessWidget {
       l10n.diveNumberSpoken(dive.number!),
       site ?? l10n.noSite,
       l10n.spokenDateFormat.format(dive.start),
-      l10n.depthSpoken(depth.replaceFirst(' m', '')),
+      switch (units.system) {
+        UnitSystem.metric => l10n.depthSpoken(depth.value),
+        UnitSystem.imperial => l10n.feetSpoken(int.parse(depth.value)),
+      },
       l10n.durationSpoken((dive.durationS / 60).round()),
       sourceSpoken(l10n, dive.source),
     ].join(', ');
@@ -415,7 +420,7 @@ class _DiveRow extends StatelessWidget {
                                   child: Text(
                                     '${l10n.dateFormat.format(dive.start)} · '
                                     '${l10n.timeFormat.format(dive.start)} · '
-                                    '${l10n.units.duration(dive.durationS)}',
+                                    '${context.units.duration(dive.durationS)}',
                                     style: theme.textTheme.bodySmall?.copyWith(
                                       fontSize: 12.5,
                                       color: colors.onSurfaceMuted,
@@ -430,10 +435,10 @@ class _DiveRow extends StatelessWidget {
                       const SizedBox(width: 12, height: 4),
                       Text.rich(
                         TextSpan(
-                          text: depth.replaceFirst(' m', ''),
+                          text: depth.value,
                           children: [
                             TextSpan(
-                              text: ' m',
+                              text: ' ${depth.unit}',
                               style: TextStyle(
                                 fontSize: 15,
                                 color: colors.onSurfaceMuted,
@@ -498,7 +503,7 @@ class _SummaryTiles extends StatelessWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: _Tile(
-                    value: l10n.units.underwater(total),
+                    value: context.units.underwater(total),
                     label: l10n.logbookTileUnderwater,
                   ),
                 ),

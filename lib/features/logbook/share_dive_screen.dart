@@ -191,7 +191,7 @@ class _ShareDiveScreenState extends ConsumerState<ShareDiveScreen> {
         dive,
         datePattern: l10n.formatDate,
         locale: l10n.localeName,
-        units: l10n.units,
+        units: context.units,
       );
 
   Widget _preview(AppLocalizations l10n, Dive dive) {

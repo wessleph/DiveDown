@@ -12,6 +12,7 @@ import '../../domain/diagnostics/diagnostic_log.dart';
 import '../../domain/import/health_import.dart';
 import '../../domain/import/import_service.dart';
 import '../../domain/import/imported_dive.dart';
+import '../../domain/units/unit_formatter.dart';
 import '../../l10n/app_localizations.dart';
 import '../settings/diagnostics_screen.dart';
 import 'import_preview.dart';
@@ -176,10 +177,10 @@ class _HealthImportScreenState extends ConsumerState<HealthImportScreen> {
           const SizedBox(height: 16),
           Text(l10n.healthIntro, style: theme.textTheme.bodyLarge),
           const SizedBox(height: 8),
-          Text(
-            l10n.healthDepthLimit,
-            style: theme.textTheme.bodySmall?.copyWith(color: muted),
-          ),
+          Text(switch (context.unitSystem) {
+            UnitSystem.metric => l10n.healthDepthLimit,
+            UnitSystem.imperial => l10n.healthDepthLimitImperial,
+          }, style: theme.textTheme.bodySmall?.copyWith(color: muted)),
           const SizedBox(height: 24),
           Text(
             l10n.healthPeriodTitle,

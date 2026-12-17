@@ -9,6 +9,7 @@ import '../../domain/metrics/air_profile.dart';
 import '../../domain/metrics/sac_calculator.dart';
 import '../../app/storage_full.dart';
 import '../../domain/dive/dive_repository.dart';
+import '../../domain/units/unit_formatter.dart';
 import '../../l10n/app_localizations.dart';
 import '../common/save_failed_dialog.dart';
 import '../settings/equipment_texts.dart';
@@ -284,9 +285,9 @@ class _DiveDetail extends StatelessWidget {
               child: Text(
                 [
                   l10n.tankNumber(t.index + 1),
-                  if (t.volumeL case final v?) l10n.units.volume(v),
-                  ?_pressureText(t, l10n),
-                  if (t.gas case final g?) l10n.units.gas(g),
+                  if (t.volumeL case final v?) context.units.volume(v),
+                  ?_pressureText(t, context.units),
+                  if (t.gas case final g?) context.units.gas(g),
                 ].join(' · '),
               ),
             ),
@@ -416,11 +417,11 @@ class _EventRow extends StatelessWidget {
 }
 
 /// `200 → 50 bar`, null without both pressures.
-String? _pressureText(DiveTank? tank, AppLocalizations l10n) {
+String? _pressureText(DiveTank? tank, UnitFormatter units) {
   final start = tank?.startPressureBar;
   final end = tank?.endPressureBar;
   if (start == null || end == null) return null;
-  return '${start.round()} → ${l10n.units.pressure(end)}';
+  return units.pressureRange(start, end);
 }
 
 /// „BEDINGUNGEN“: visibility, current and kinds (ui-spec §5.3, T40); left
@@ -435,7 +436,7 @@ class _ConditionsSection extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final first = [
       if (dive.visibility case final v?)
-        l10n.visibilityDetail(visibilityLabel(l10n, v)),
+        l10n.visibilityDetail(visibilityLabel(l10n, v, context.unitSystem)),
       if (dive.current case final c?) currentShort(l10n, c),
     ].join(' · ');
     final kinds = diveKindsText(l10n, dive.kinds);
@@ -485,7 +486,7 @@ class _EquipmentSection extends ConsumerWidget {
                   Text(l10n.detailWeight),
                   const SizedBox(width: 6),
                   Text(
-                    l10n.weightKg(formatKg(kg, l10n)),
+                    context.units.weight(kg),
                     style: const TextStyle(fontWeight: FontWeight.w800),
                   ),
                 ],
@@ -550,29 +551,30 @@ class _Metrics extends StatelessWidget {
     final tank = dive.tanks.where((t) => t.index == 0).firstOrNull;
     final sac = const SacCalculator().average(dive);
     final missing = l10n.valueMissing;
-    final pressure = _pressureText(tank, l10n);
+    final pressure = _pressureText(tank, context.units);
     final measured = AirProfile(dive).at(0).source == AirSource.measured;
 
     final tiles = <Widget>[
-      _Metric(l10n.metricMaxDepth, l10n.units.depth(dive.maxDepthM)),
-      _Metric(l10n.metricDuration, l10n.units.duration(dive.durationS)),
+      _Metric(l10n.metricMaxDepth, context.units.depth(dive.maxDepthM)),
+      _Metric(l10n.metricDuration, context.units.duration(dive.durationS)),
       if (dive.avgDepthM case final d?)
-        _Metric(l10n.metricAvgDepth, l10n.units.depth(d)),
+        _Metric(l10n.metricAvgDepth, context.units.depth(d)),
       if (dive.minTemperatureC case final t?)
         _Metric(
           l10n.metricWater,
-          l10n.units.temperature(t),
+          context.units.temperature(t),
           note: switch (dive.waterType) {
             final w? => waterTypeLabel(l10n, w),
             null => null,
           },
         ),
-      if (tank?.gas case final g?) _Metric(l10n.metricGas, l10n.units.gas(g)),
+      if (tank?.gas case final g?)
+        _Metric(l10n.metricGas, context.units.gas(g)),
       if (tank != null)
         if (tank.volumeL case final v?)
           _Metric(
             l10n.metricTank,
-            l10n.units.volume(v),
+            context.units.volume(v),
             note: pressure ?? missing,
           )
         else
@@ -583,7 +585,7 @@ class _Metrics extends StatelessWidget {
       l10n.metricSac,
       sac.litresPerMinute == null
           ? missing
-          : l10n.units.sac(sac.litresPerMinute!),
+          : context.units.sac(sac.litresPerMinute!),
       note: sac.litresPerMinute == null
           ? null
           : measured

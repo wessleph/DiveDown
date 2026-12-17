@@ -40,6 +40,8 @@ const _sameEverywhere = {
   'pinField',
   'diveKindDrift',
   'sharePosition',
+  // The same word in all three languages (T76).
+  'unitsImperial',
 };
 
 /// A text is a copy if, without its placeholders, it has a word of four or

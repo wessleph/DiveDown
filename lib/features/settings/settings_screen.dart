@@ -7,6 +7,7 @@ import '../../app/providers.dart';
 import '../../app/theme.dart';
 import '../../domain/dive/diver.dart';
 import '../../domain/settings/app_settings.dart';
+import '../../domain/units/unit_formatter.dart';
 import '../common/save_failed_dialog.dart';
 import '../../l10n/app_localizations.dart';
 import '../onboarding/tour_screen.dart';
@@ -548,7 +549,8 @@ class _Appearance extends ConsumerWidget {
 }
 
 /// „Sprache“ (ui-spec §5.11, ADR 0009): the phone's language or one of the
-/// three app languages, each named in its own language.
+/// three app languages, each named in its own language. Below it „Einheiten“
+/// (ADR 0010).
 class _Language extends ConsumerWidget {
   const _Language();
 
@@ -585,6 +587,32 @@ class _Language extends ConsumerWidget {
     await ref.read(appLanguageProvider.notifier).set(chosen);
   }
 
+  Future<void> _chooseUnits(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
+    final current = context.unitSystem;
+    final chosen = await showDialog<UnitSystem>(
+      context: context,
+      builder: (context) => SimpleDialog(
+        title: Text(l10n.units),
+        children: [
+          for (final system in UnitSystem.values)
+            ListTile(
+              title: Text(unitSystemLabel(l10n, system)),
+              subtitle: Text(switch (system) {
+                UnitSystem.metric => l10n.unitsMetricHint,
+                UnitSystem.imperial => l10n.unitsImperialHint,
+              }),
+              trailing: system == current ? const Icon(Icons.check) : null,
+              selected: system == current,
+              onTap: () => Navigator.of(context).pop(system),
+            ),
+        ],
+      ),
+    );
+    if (chosen == null || chosen == current) return;
+    await ref.read(unitSystemProvider.notifier).set(chosen);
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
@@ -596,6 +624,12 @@ class _Language extends ConsumerWidget {
           title: Text(l10n.settingsLanguage),
           subtitle: Text(_name(l10n, current)),
           onTap: () => _choose(context, ref, current),
+        ),
+        ListTile(
+          leading: const Icon(Icons.straighten),
+          title: Text(l10n.units),
+          subtitle: Text(unitSystemLabel(l10n, context.unitSystem)),
+          onTap: () => _chooseUnits(context, ref),
         ),
       ],
     );

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../domain/settings/app_settings.dart';
+import '../domain/units/unit_formatter.dart';
+import '../features/common/app_formats.dart';
 import '../features/import/fit_import_screen.dart';
 import '../l10n/app_localizations.dart';
 import 'app_locale.dart';
@@ -23,9 +25,12 @@ class DiveDownApp extends ConsumerWidget {
     });
     // Wait for the setting „Sprache“, so a chosen language never flashes in
     // the phone's language first (review T74). A read error falls back to
-    // the phone's language.
+    // the phone's language. The same for „Einheiten“ (T76.4); a read error
+    // falls back to metric.
     final language = ref.watch(appLanguageProvider);
-    if (language.isLoading && !language.hasValue) {
+    final units = ref.watch(unitSystemProvider);
+    if ((language.isLoading && !language.hasValue) ||
+        (units.isLoading && !units.hasValue)) {
       return const SizedBox.shrink();
     }
     return MaterialApp.router(
@@ -47,6 +52,11 @@ class DiveDownApp extends ConsumerWidget {
           resolveAppLocale(device ?? const [], AppLanguage.system),
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
+      // Above the navigator, so dialogs and sheets have it too.
+      builder: (context, child) => UnitSystemScope(
+        system: units.value ?? UnitSystem.metric,
+        child: child!,
+      ),
       routerConfig: ref.watch(routerProvider),
     );
   }

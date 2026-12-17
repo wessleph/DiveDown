@@ -128,6 +128,31 @@ void main() {
       expect(_draft(temperature: '23').validate(), isEmpty);
     });
 
+    // 400 bar shows as 5802 psi, 40 kg as 88.2 lb: a little too much when
+    // typed, but fine when left alone.
+    test('stored values at the limit can be saved unchanged', () {
+      final atLimit = Dive(
+        diverId: 'd',
+        source: DiveSource.manual,
+        start: _start,
+        durationS: 2820,
+        maxDepthM: 350,
+        weightKg: 40,
+        tanks: const [DiveTank(index: 0, startPressureBar: 400)],
+      );
+      final shown = ManualDiveDraft.fromDive(
+        atLimit,
+        units: UnitSystem.imperial,
+      );
+      expect(shown.startPressure, '5802');
+      expect(shown.validate(), isNotEmpty);
+      expect(shown.validate(original: atLimit), isEmpty);
+      final saved = shown.toDive(diverId: 'd', original: atLimit);
+      expect(saved.tanks.single.startPressureBar, 400);
+      expect(saved.weightKg, 40);
+      expect(saved.maxDepthM, 350);
+    });
+
     for (final (name, draft, field, error) in [
       (
         '1149 ft',

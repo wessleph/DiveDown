@@ -10,6 +10,7 @@ import '../../domain/dive/dive_repository.dart';
 import '../../domain/dive/manual_dive_draft.dart';
 import '../../domain/equipment/equipment.dart';
 import '../../domain/sites/site_suggestions.dart';
+import '../../domain/units/unit_formatter.dart';
 import '../../l10n/app_localizations.dart';
 import '../settings/equipment_edit_screen.dart';
 import '../settings/equipment_texts.dart';
@@ -63,6 +64,11 @@ class _ManualDiveScreenState extends ConsumerState<ManualDiveScreen> {
   WaterType? _waterType;
   int? _rating;
 
+  /// The units of this form: the setting at the moment it was opened, until
+  /// it is closed (ADR 0010, T76.9).
+  UnitSystem _units = UnitSystem.metric;
+  bool get _imperial => _units == UnitSystem.imperial;
+
   /// Conditions (T40).
   WaterVisibility? _visibility;
   WaterCurrent? _current;
@@ -107,6 +113,8 @@ class _ManualDiveScreenState extends ConsumerState<ManualDiveScreen> {
   }
 
   Future<void> _load() async {
+    // Loaded before the app shows its first screen.
+    final units = ref.read(unitSystemProvider).value ?? UnitSystem.metric;
     final ManualDiveDraft draft;
     if (widget.diveId case final id?) {
       final dive = await ref.read(diveRepositoryProvider).findById(id);
@@ -115,6 +123,7 @@ class _ManualDiveScreenState extends ConsumerState<ManualDiveScreen> {
       draft = ManualDiveDraft.fromDive(
         dive,
         decimalSeparator: AppLocalizations.of(context).decimalSeparator,
+        units: units,
       );
       _deletedOnDive = [
         for (final e in await ref.read(equipmentRepositoryProvider).forDive(id))
@@ -124,6 +133,7 @@ class _ManualDiveScreenState extends ConsumerState<ManualDiveScreen> {
       final now = clock.now();
       final defaults = await ref.read(equipmentListProvider.future);
       draft = ManualDiveDraft(
+        units: units,
         start: DateTime(now.year, now.month, now.day, now.hour, now.minute),
         equipmentIds: {
           for (final e in defaults)
@@ -187,6 +197,7 @@ class _ManualDiveScreenState extends ConsumerState<ManualDiveScreen> {
     for (final MapEntry(:key, :value) in texts.entries) {
       _controllers[key]!.text = value;
     }
+    _units = d.units;
     _site.text = d.siteName;
     _siteLink = (id: d.siteCatalogueId, lat: d.siteLat, lon: d.siteLon);
     _notes.text = d.notes;
@@ -202,6 +213,7 @@ class _ManualDiveScreenState extends ConsumerState<ManualDiveScreen> {
   ManualDiveDraft get _draft {
     String t(ManualDiveField f) => _controllers[f]!.text;
     return ManualDiveDraft(
+      units: _units,
       siteName: _site.text,
       siteCatalogueId: _siteLink.id,
       siteLat: _siteLink.lat,
@@ -282,11 +294,11 @@ class _ManualDiveScreenState extends ConsumerState<ManualDiveScreen> {
 
   /// Rebuilds for the dirty state and, after the first save, inline errors.
   void _changed() => setState(() {
-    if (_submitted) _errors = _draft.validate();
+    if (_submitted) _errors = _draft.validate(original: _original);
   });
 
   Future<void> _save() async {
-    final errors = _draft.validate();
+    final errors = _draft.validate(original: _original);
     setState(() {
       _submitted = true;
       _errors = errors;
@@ -381,14 +393,18 @@ class _ManualDiveScreenState extends ConsumerState<ManualDiveScreen> {
     ManualDiveError.notANumber => l10n.errorNotANumber,
     ManualDiveError.dateInFuture => l10n.errorDateInFuture,
     ManualDiveError.durationOutOfRange => l10n.errorDuration,
-    ManualDiveError.depthOutOfRange => l10n.errorDepth,
+    ManualDiveError.depthOutOfRange =>
+      _imperial ? l10n.errorDepthImperial : l10n.errorDepth,
     ManualDiveError.avgDepthAboveMax => l10n.errorAvgDepthAboveMax,
-    ManualDiveError.temperatureOutOfRange => l10n.errorTemperature,
+    ManualDiveError.temperatureOutOfRange =>
+      _imperial ? l10n.errorTemperatureImperial : l10n.errorTemperature,
     ManualDiveError.volumeOutOfRange => l10n.errorVolume,
-    ManualDiveError.pressureOutOfRange => l10n.errorPressure,
+    ManualDiveError.pressureOutOfRange =>
+      _imperial ? l10n.errorPressureImperial : l10n.errorPressure,
     ManualDiveError.endPressureNotBelowStart => l10n.errorEndPressure,
     ManualDiveError.o2OutOfRange => l10n.errorO2,
-    ManualDiveError.weightOutOfRange => l10n.errorWeight,
+    ManualDiveError.weightOutOfRange =>
+      _imperial ? l10n.errorWeightImperial : l10n.errorWeight,
   };
 
   /// „Zuletzt bei Elphinstone: 6 kg · Übernehmen“, unless the field already
@@ -396,10 +412,12 @@ class _ManualDiveScreenState extends ConsumerState<ManualDiveScreen> {
   Widget? _weightHint(AppLocalizations l10n) {
     final last = _lastWeight;
     if (last == null) return null;
-    final typed = double.tryParse(
-      _controllers[ManualDiveField.weight]!.text.trim().replaceAll(',', '.'),
-    );
-    if (typed == last.weightKg) return null;
+    final units = l10n.unitFormatter(_units);
+    final number = units.trim(units.fromSi(Quantity.weight, last.weightKg), 1);
+    double? parse(String text) =>
+        double.tryParse(text.trim().replaceAll(',', '.'));
+    final field = _controllers[ManualDiveField.weight]!;
+    if (parse(field.text) == parse(number)) return null;
     final colors = Theme.of(context).extension<DiveColors>()!;
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
@@ -409,15 +427,12 @@ class _ManualDiveScreenState extends ConsumerState<ManualDiveScreen> {
           child: Icon(Icons.history, size: 18, color: colors.onSurfaceMuted),
         ),
         text: Text(
-          l10n.weightLastAt(last.siteName, formatKg(last.weightKg, l10n)),
+          l10n.weightLastAt(last.siteName, units.weight(last.weightKg)),
           style: TextStyle(color: colors.onSurfaceMuted),
         ),
         action: TextButton(
           onPressed: () {
-            _controllers[ManualDiveField.weight]!.text = formatKg(
-              last.weightKg,
-              l10n,
-            );
+            field.text = number;
             _changed();
           },
           child: Text(l10n.weightApply),
@@ -444,7 +459,7 @@ class _ManualDiveScreenState extends ConsumerState<ManualDiveScreen> {
           children: [
             for (final v in WaterVisibility.values)
               ChoiceChip(
-                label: Text(visibilityLabel(l10n, v)),
+                label: Text(visibilityLabel(l10n, v, _units)),
                 selected: _visibility == v,
                 onSelected: (on) {
                   _visibility = on ? v : null;
@@ -706,18 +721,20 @@ class _ManualDiveScreenState extends ConsumerState<ManualDiveScreen> {
                   ),
                   field(
                     ManualDiveField.maxDepth,
-                    l10n.fieldMaxDepth,
+                    _imperial ? l10n.fieldMaxDepthImperial : l10n.fieldMaxDepth,
                     required: true,
                     decimal: true,
                   ),
                   field(
                     ManualDiveField.avgDepth,
-                    l10n.fieldAvgDepth,
+                    _imperial ? l10n.fieldAvgDepthImperial : l10n.fieldAvgDepth,
                     decimal: true,
                   ),
                   field(
                     ManualDiveField.temperature,
-                    l10n.fieldTemperature,
+                    _imperial
+                        ? l10n.fieldTemperatureImperial
+                        : l10n.fieldTemperature,
                     decimal: true,
                     // Down to −5 °C: iOS shows the minus only so (T49.2).
                     signed: true,
@@ -727,12 +744,22 @@ class _ManualDiveScreenState extends ConsumerState<ManualDiveScreen> {
                     l10n.fieldTankVolume,
                     decimal: true,
                   ),
-                  field(ManualDiveField.startPressure, l10n.fieldStartPressure),
-                  field(ManualDiveField.endPressure, l10n.fieldEndPressure),
+                  field(
+                    ManualDiveField.startPressure,
+                    _imperial
+                        ? l10n.fieldStartPressureImperial
+                        : l10n.fieldStartPressure,
+                  ),
+                  field(
+                    ManualDiveField.endPressure,
+                    _imperial
+                        ? l10n.fieldEndPressureImperial
+                        : l10n.fieldEndPressure,
+                  ),
                   field(ManualDiveField.o2, l10n.fieldO2),
                   field(
                     ManualDiveField.weight,
-                    l10n.fieldWeight,
+                    _imperial ? l10n.fieldWeightImperial : l10n.fieldWeight,
                     decimal: true,
                   ),
                   ?_weightHint(l10n),

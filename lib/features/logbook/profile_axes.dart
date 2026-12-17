@@ -6,8 +6,10 @@ enum AxisCurve { temperature, pressure, sac, pulse }
 /// A label on the right of the profile; [y] from the top of the plot.
 typedef AxisLabel = ({AxisCurve curve, String text, double y});
 
-/// Room for the labels on the right of the plot, in dp.
+/// Room for the labels on the right of the plot, in dp: metric, and
+/// imperial for „0.86 cuft/min“ (T76.13).
 const profileRightAxis = 66.0;
+const profileRightAxisImperial = 76.0;
 
 /// Centres of two labels are at least this far apart.
 const _labelGap = 12.0;
@@ -23,10 +25,12 @@ List<AxisLabel> rightAxisLabels({
   ({int lo, int hi})? pulse,
   UnitFormatter units = const UnitFormatter.metric(),
 }) {
+  String degrees(double celsius) =>
+      '${units.fromSi(Quantity.temperature, celsius).round()}°';
   final labels = <AxisLabel>[
     if (temperature case (:final lo, :final hi)) ...[
-      (curve: AxisCurve.temperature, text: '${hi.round()}°', y: 0),
-      (curve: AxisCurve.temperature, text: '${lo.round()}°', y: height * 0.5),
+      (curve: AxisCurve.temperature, text: degrees(hi), y: 0),
+      (curve: AxisCurve.temperature, text: degrees(lo), y: height * 0.5),
     ],
     if (pressureMax != null) ...[
       (curve: AxisCurve.pressure, text: units.pressure(pressureMax), y: 0),
@@ -34,7 +38,7 @@ List<AxisLabel> rightAxisLabels({
     ],
     if (sacMax != null) ...[
       (curve: AxisCurve.sac, text: units.sac(sacMax), y: height * 0.4),
-      (curve: AxisCurve.sac, text: '0 l/min', y: height),
+      (curve: AxisCurve.sac, text: '0 ${units.sacUnit}', y: height),
     ],
     if (pulse case (:final lo, :final hi)) ...[
       (curve: AxisCurve.pulse, text: '$hi /min', y: height * 0.5),

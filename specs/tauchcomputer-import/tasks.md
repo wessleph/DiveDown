@@ -1829,7 +1829,7 @@ Der App-Store-Eintrag bekommt Texte auf Englisch und Spanisch (`docs/entwickler/
 
 ## T76: Imperiale Einheiten (ui-spec §3, §5.1, §5.4, §5.11, §6, Wunsch 2026-12-17)
 
-Status: **Plan und Testfälle abgenommen am 2026-12-17.** Für Version 1.2.
+Status: **umgesetzt am 2026-12-17**, Review (Phase 60) und Handytest offen. Plan, Testfälle und rote Tests abgenommen am 2026-12-17. Für Version 1.2.
 
 **Ziel:** Wer in Fuß und psi taucht, liest und trägt alles in seinen Einheiten ein. Gespeichert wird weiter in SI (ADR 0004), das Umschalten ändert keinen einzigen gespeicherten Wert.
 
@@ -1891,6 +1891,13 @@ Tiefenachse (Diagramm und Teilen-Bild): Gitter alle 10 ft bis 50 ft Maximaltiefe
 8. ui-spec und ADR 0010 sind ergänzt (2026-12-17). Zum Schluss Review (Phase 60) durch einen frischen Agenten; Handytest.
 
 Keine neuen Pakete, keine neue Berechtigung, kein neues Schema.
+
+### Ergebnis (2026-12-17)
+Schritte 1–7 umgesetzt. Nachweis: `flutter test` (alle grün, auch die 73 vorher roten), `flutter analyze` ohne Befund, `dart format --set-exit-if-changed` sauber, `flutter build apk --debug` baut.
+- `context.units` (`lib/features/common/app_formats.dart`) liefert Einstellung und Sprache zusammen; `l10n.units` gibt es als Formatierer nicht mehr.
+- Die rechte Achse des Diagramms ist bei Imperial 76 statt 66 dp breit, weil „0.86 cuft/min“ sonst nicht passt.
+- **Zusätzlich zum Plan:** `ManualDiveDraft.validate` prüft ein unverändertes Feld mit seinem genauen gespeicherten Wert. Grund: 400 bar erscheinen als 5802 psi und 40 kg als 88.2 lb, beides liegt gerundet über der Grenze; ein solcher Tauchgang wäre sonst bei Imperial nicht speicherbar. Das gilt auch metrisch (z. B. Start 201,3 und Ende 200,9 bar, beide als 201 angezeigt).
+- **Angepasste alte Tests:** T23.6 (verlangte, dass „Einheiten“ nicht in den Einstellungen steht), T23.12 (Seite eine Zeile länger) und T74.1 („Imperial“ heißt in allen drei Sprachen gleich).
 
 ## T77: Flaschengröße in cu ft (nach T76)
 

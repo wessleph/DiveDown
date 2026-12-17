@@ -24,11 +24,11 @@ class CompareSheet extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = theme.extension<DiveColors>()!;
     String? temp(Dive d) => switch (d.minTemperatureC) {
-      final t? => l10n.units.temperature(t),
+      final t? => context.units.temperature(t),
       null => null,
     };
     String? avg(Dive d) => switch (d.avgDepthM) {
-      final a? => l10n.units.depth(a),
+      final a? => context.units.depth(a),
       null => null,
     };
     final rows = <(String, String?, String?)>[
@@ -49,13 +49,13 @@ class CompareSheet extends StatelessWidget {
       ),
       (
         l10n.metricMaxDepth,
-        l10n.units.depth(fresh.maxDepthM),
-        l10n.units.depth(stored.maxDepthM),
+        context.units.depth(fresh.maxDepthM),
+        context.units.depth(stored.maxDepthM),
       ),
       (
         l10n.metricDuration,
-        l10n.units.duration(fresh.durationS),
-        l10n.units.duration(stored.durationS),
+        context.units.duration(fresh.durationS),
+        context.units.duration(stored.durationS),
       ),
       (l10n.metricAvgDepth, avg(fresh), avg(stored)),
       (l10n.metricMinTemperature, temp(fresh), temp(stored)),
@@ -141,10 +141,10 @@ class CompareSheet extends StatelessWidget {
               child: Semantics(
                 container: true,
                 label: l10n.compareChartSpoken(
-                  l10n.units.depth(fresh.maxDepthM),
-                  l10n.units.duration(fresh.durationS),
-                  l10n.units.depth(stored.maxDepthM),
-                  l10n.units.duration(stored.durationS),
+                  context.units.depth(fresh.maxDepthM),
+                  context.units.duration(fresh.durationS),
+                  context.units.depth(stored.maxDepthM),
+                  context.units.duration(stored.durationS),
                 ),
                 child: CustomPaint(
                   painter: _ComparePainter(

@@ -52,6 +52,7 @@ import '../domain/sites/site_repository.dart';
 import '../features/logbook/share_card_painter.dart';
 import '../l10n/app_localizations.dart';
 import '../domain/sites/site_suggestions.dart';
+import '../domain/units/unit_formatter.dart';
 import 'startup.dart' show databaseFolderName;
 
 /// The open database. Set by [AppStartupGate] once the file is open;
@@ -119,6 +120,22 @@ final appLanguageProvider =
     AsyncNotifierProvider<AppLanguageSetting, AppLanguage>(
       AppLanguageSetting.new,
     );
+
+/// „Einheiten“ (ui-spec §5.11, ADR 0010), read from and written to
+/// [AppSettings]. Screens use `context.units`.
+final unitSystemProvider = AsyncNotifierProvider<UnitSystemSetting, UnitSystem>(
+  UnitSystemSetting.new,
+);
+
+class UnitSystemSetting extends AsyncNotifier<UnitSystem> {
+  @override
+  Future<UnitSystem> build() => ref.watch(appSettingsProvider).unitSystem();
+
+  Future<void> set(UnitSystem system) async {
+    state = AsyncData(system);
+    await ref.read(appSettingsProvider).setUnitSystem(system);
+  }
+}
 
 class AppLanguageSetting extends AsyncNotifier<AppLanguage> {
   @override

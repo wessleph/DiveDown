@@ -9,6 +9,7 @@ import '../../domain/dive/dive.dart';
 import '../../domain/metrics/air_profile.dart';
 import '../../domain/metrics/sac_calculator.dart';
 import '../../domain/settings/app_settings.dart';
+import '../../domain/units/depth_axis.dart';
 import '../../domain/units/unit_formatter.dart';
 import '../../l10n/app_localizations.dart';
 import 'dive_texts.dart';
@@ -78,7 +79,6 @@ class _ProfileChartState extends ConsumerState<ProfileChart> {
   static const _plotKey = ValueKey('profile-plot');
   static const _plotHeight = 210.0;
   static const _leftAxis = 34.0;
-  static const _rightAxis = profileRightAxis;
 
   late AirProfile _air;
   late List<DiveSample> _samples;
@@ -283,17 +283,22 @@ class _ProfileChartState extends ConsumerState<ProfileChart> {
           : Wrap(spacing: 8, runSpacing: 8, children: chipList),
     );
 
+    final units = context.units;
+    final rightAxis = switch (units.system) {
+      UnitSystem.metric => profileRightAxis,
+      UnitSystem.imperial => profileRightAxisImperial,
+    };
     final plot = Semantics(
       label: l10n.profileSemantics(
-        l10n.units.depth(widget.dive.maxDepthM),
-        l10n.units.duration(deepest?.timeS ?? 0),
-        l10n.units.duration(widget.dive.durationS),
+        context.units.depth(widget.dive.maxDepthM),
+        context.units.duration(deepest?.timeS ?? 0),
+        context.units.duration(widget.dive.durationS),
       ),
       excludeSemantics: true,
       container: true,
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final plotWidth = constraints.maxWidth - _leftAxis - _rightAxis;
+          final plotWidth = constraints.maxWidth - _leftAxis - rightAxis;
           void pick(Offset local) => _pick(local.dx - _leftAxis, plotWidth);
           final painted = Stack(
             children: [
@@ -308,7 +313,7 @@ class _ProfileChartState extends ConsumerState<ProfileChart> {
                       color: colors.onSurfaceMuted,
                     ),
                     left: _leftAxis,
-                    right: _rightAxis,
+                    right: rightAxis,
                     from: _window.startS,
                     to: _window.endS,
                     cursor: estimatedProfile ? null : _index,
@@ -320,13 +325,13 @@ class _ProfileChartState extends ConsumerState<ProfileChart> {
                     background: theme.colorScheme.surface,
                     eventColor: theme.colorScheme.primary,
                     warningColor: theme.colorScheme.error,
-                    units: l10n.units,
+                    units: units,
                   ),
                 ),
               ),
               Positioned(
                 left: _leftAxis,
-                right: _rightAxis,
+                right: rightAxis,
                 top: 0,
                 bottom: 0,
                 child: const SizedBox.expand(key: _plotKey),
@@ -499,12 +504,12 @@ class _ProfileChartState extends ConsumerState<ProfileChart> {
     // Only columns with values (T55.5).
     final columns = <(String, String Function(DiveSample))>[
       (l10n.valueTime, (s) => clockText(s.timeS)),
-      (l10n.valueDepth, (s) => l10n.units.depth(s.depthM)),
+      (l10n.valueDepth, (s) => context.units.depth(s.depthM)),
       if (rows.any((s) => s.temperatureC != null))
         (
           l10n.valueTemperature,
           (s) => switch (s.temperatureC) {
-            final t? => l10n.units.temperature(t),
+            final t? => context.units.temperature(t),
             null => '',
           },
         ),
@@ -512,7 +517,7 @@ class _ProfileChartState extends ConsumerState<ProfileChart> {
         (
           _measured ? l10n.chipAir : l10n.chipAirEstimated,
           (s) => switch (_air.at(s.timeS).pressureBar) {
-            final p? => l10n.units.pressure(p),
+            final p? => context.units.pressure(p),
             null => '',
           },
         ),
@@ -620,14 +625,14 @@ class _ValuePanel extends StatelessWidget {
 
     final cells = <(String, String)>[
       (l10n.valueTime, clockText(sample.timeS)),
-      (l10n.valueDepth, l10n.units.depth(sample.depthM)),
+      (l10n.valueDepth, context.units.depth(sample.depthM)),
       if (sample.temperatureC case final t?)
-        (l10n.valueTemperature, '${l10n.units.fixed(t, 1)} °C'),
+        (l10n.valueTemperature, context.units.temperatureFine(t)),
       if (sample.heartRate case final r?) (l10n.valuePulse, '$r /min'),
-      if (sample.ndlS case final n?) (l10n.valueNdl, l10n.units.duration(n)),
-      (l10n.valueAmbient, '${l10n.units.fixed(ambient, 1)} bar'),
+      if (sample.ndlS case final n?) (l10n.valueNdl, context.units.duration(n)),
+      (l10n.valueAmbient, context.units.ambient(ambient)),
       if (air.litresPerMinuteNow case final now?)
-        (l10n.valueAirNow, about(l10n.units.sac(now))),
+        (l10n.valueAirNow, about(context.units.sac(now))),
     ];
 
     final tank = dive.tanks.where((t) => t.index == 0).firstOrNull;
@@ -712,14 +717,12 @@ class _ValuePanel extends StatelessWidget {
                   [
                     _AirLine(
                       label: l10n.valueTankLeft,
-                      value: about(l10n.units.pressure(pressureBar)),
+                      value: about(context.units.pressure(pressureBar)),
                       color: colors.accent,
                     ),
                     _AirLine(
                       label: l10n.valueUsed,
-                      value: about(
-                        '${l10n.integerFormat.format(usedLitres.round())} l',
-                      ),
+                      value: about(context.units.usedGas(usedLitres)),
                       color: colors.accent,
                     ),
                     if (estimated &&
@@ -730,9 +733,11 @@ class _ValuePanel extends StatelessWidget {
                         padding: const EdgeInsets.only(top: 2),
                         child: Text(
                           l10n.airEstimateNote(
-                            '${tank!.startPressureBar!.round()} → '
-                            '${l10n.units.pressure(tank.endPressureBar!)}',
-                            l10n.units.volume(tank.volumeL!),
+                            context.units.pressureRange(
+                              tank!.startPressureBar!,
+                              tank.endPressureBar!,
+                            ),
+                            context.units.volume(tank.volumeL!),
                           ),
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: colors.onSurfaceMuted,
@@ -849,7 +854,7 @@ class _ProfilePainter extends CustomPainter {
     required this.units,
   });
 
-  /// Decimal separator of the app language (ADR 0009).
+  /// The setting „Einheiten“ and the decimal separator of the app language.
   final UnitFormatter units;
   final Dive dive;
   final AirProfile air;
@@ -883,19 +888,18 @@ class _ProfilePainter extends CustomPainter {
     if (end <= 0 || to <= from) return;
     final w = size.width - left - right;
     final h = size.height - _top - _bottom;
-    final maxDepth = math.max(5.0, dive.maxDepthM);
-    final step = maxDepth <= 15 ? 5.0 : 10.0;
-    final scaleDepth = (maxDepth / step).ceil() * step;
+    final axis = depthAxis(dive.maxDepthM, units);
     double x(num t) => left + (t - from) / (to - from) * w;
-    double y(num d) => _top + d / scaleDepth * h;
+    double y(num d) => _top + d / axis.scaleM * h;
 
     // Grid and depth labels.
     final gridPaint = Paint()
       ..color = grid
       ..strokeWidth = 1;
-    for (var d = 0.0; d <= scaleDepth + 0.01; d += step) {
-      canvas.drawLine(Offset(left, y(d)), Offset(left + w, y(d)), gridPaint);
-      _text(canvas, '${d.round()} m', Offset(left - 4, y(d)), right: true);
+    for (final (:depthM, :label) in axis.ticks) {
+      final at = y(depthM);
+      canvas.drawLine(Offset(left, at), Offset(left + w, at), gridPaint);
+      _text(canvas, label, Offset(left - 4, at), right: true);
     }
     final minutes = (to - from) / 60;
     final tick = minutes <= 6
@@ -1181,6 +1185,7 @@ class _ProfilePainter extends CustomPainter {
   @override
   bool shouldRepaint(_ProfilePainter old) =>
       old.dive != dive ||
+      old.units.system != units.system ||
       old.units.decimalSeparator != units.decimalSeparator ||
       old.cursor != cursor ||
       old.from != from ||

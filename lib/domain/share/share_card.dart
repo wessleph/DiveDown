@@ -7,6 +7,7 @@ import 'dart:math' as math;
 import 'package:intl/intl.dart';
 
 import '../dive/dive.dart';
+import '../units/depth_axis.dart';
 import '../units/unit_formatter.dart';
 
 const _units = UnitFormatter.metric();
@@ -116,12 +117,11 @@ ShareCardContent shareCardContent(
   final deepest = profile.fold<double>(0, (m, p) => math.max(m, p.depthM));
 
   // Depth axis as in the profile chart (ui-spec §6).
-  final maxDepth = math.max(5.0, math.max(dive.maxDepthM, deepest));
-  final depthStep = maxDepth <= 15 ? 5.0 : 10.0;
-  final depthScale = (maxDepth / depthStep).ceil() * depthStep;
+  // Only the first mark carries the unit.
+  final axis = depthAxis(math.max(dive.maxDepthM, deepest), units);
   final depthTicks = [
-    for (var d = 0.0; d <= depthScale + 0.01; d += depthStep)
-      ShareTick(d, d == 0 ? '0 m' : '${d.round()}'),
+    for (final (i, t) in axis.ticks.indexed)
+      ShareTick(t.depthM, i == 0 ? t.label : t.label.split(' ').first),
   ];
 
   // Time axis: the smallest round step that gives at most five marks. At
@@ -158,7 +158,7 @@ ShareCardContent shareCardContent(
     ],
     profile: profile,
     estimatedProfile: estimated,
-    depthScaleM: depthScale,
+    depthScaleM: axis.scaleM,
     timeScaleS: end,
     depthTicks: depthTicks,
     timeTicks: timeTicks,

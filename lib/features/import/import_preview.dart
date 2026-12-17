@@ -301,8 +301,8 @@ class _ImportPreviewState extends ConsumerState<ImportPreview> {
         l10n.previewSimilarInList,
       NeedsConfirmation() when similar != null => l10n.previewSimilar(
         l10n.shortDateFormat.format(similar.start),
-        l10n.units.depth(similar.maxDepthM),
-        l10n.units.duration(similar.durationS),
+        context.units.depth(similar.maxDepthM),
+        context.units.duration(similar.durationS),
       ),
       // Not loaded yet or gone meanwhile: never „Gleiche Kennung …“ (T53.4).
       NeedsConfirmation() => l10n.previewSimilarPlain,
@@ -317,8 +317,8 @@ class _ImportPreviewState extends ConsumerState<ImportPreview> {
           '${l10n.timeFormat.format(dive.start)}',
     ].join('  ');
     final depthAndTime =
-        '${l10n.units.depth(dive.maxDepthM)} · '
-        '${l10n.units.duration(dive.durationS)}';
+        '${context.units.depth(dive.maxDepthM)} · '
+        '${context.units.duration(dive.durationS)}';
 
     void toggle(bool? on) =>
         setState(() => on == true ? _selected.add(i) : _selected.remove(i));

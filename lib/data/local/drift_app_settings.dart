@@ -56,11 +56,13 @@ class DriftAppSettings implements AppSettings {
       DateTime.tryParse(await _get(key) ?? '')?.toUtc();
 
   @override
-  Future<UnitSystem> unitSystem() => throw UnimplementedError('T76.2');
+  Future<UnitSystem> unitSystem() async =>
+      UnitSystem.values.asNameMap()[await _get(unitSystemKey)] ??
+      UnitSystem.metric;
 
   @override
   Future<void> setUnitSystem(UnitSystem system) =>
-      throw UnimplementedError('T76.4');
+      _set(unitSystemKey, system.name);
 
   @override
   Future<DateTime?> lastBackupAt() => _getTime(lastBackupKey);

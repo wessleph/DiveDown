@@ -71,12 +71,12 @@ class ManualDiveDraft {
     UnitSystem units = UnitSystem.metric,
   }) {
     final tank = _firstTank(dive);
-    String num(double? v, int decimals) => v == null
+    final format = _formatter(units, decimalSeparator);
+    String num(double? v, int decimals, [Quantity? quantity]) => v == null
         ? ''
-        : UnitFormatter.trimmed(
-            v,
+        : format.trim(
+            quantity == null ? v : format.fromSi(quantity, v),
             decimals,
-            decimalSeparator: decimalSeparator,
           );
     return ManualDiveDraft(
       units: units,
@@ -88,14 +88,14 @@ class ManualDiveDraft {
       // At least 1: shorter imports stay editable; unchanged, the exact
       // seconds are kept (T48.4).
       duration: math.max(1, (dive.durationS / 60).round()).toString(),
-      maxDepth: num(dive.maxDepthM, 1),
-      avgDepth: num(dive.avgDepthM, 1),
-      temperature: num(dive.minTemperatureC, 1),
+      maxDepth: num(dive.maxDepthM, 1, Quantity.depth),
+      avgDepth: num(dive.avgDepthM, 1, Quantity.depth),
+      temperature: num(dive.minTemperatureC, 1, Quantity.temperature),
       tankVolume: num(tank?.volumeL, 1),
-      startPressure: num(tank?.startPressureBar, 0),
-      endPressure: num(tank?.endPressureBar, 0),
+      startPressure: num(tank?.startPressureBar, 0, Quantity.pressure),
+      endPressure: num(tank?.endPressureBar, 0, Quantity.pressure),
       o2: tank?.gas == null ? '' : (tank!.gas!.o2 * 100).round().toString(),
-      weight: num(dive.weightKg, 1),
+      weight: num(dive.weightKg, 1, Quantity.weight),
       equipmentIds: dive.equipmentIds?.toSet(),
       visibility: dive.visibility,
       current: dive.current,
@@ -133,7 +133,7 @@ class ManualDiveDraft {
   /// Percent, e.g. `32`.
   final String o2;
 
-  /// Lead in kg, e.g. `6,5` (ADR 0007).
+  /// Lead in kg or lb, e.g. `6,5` (ADR 0007).
   final String weight;
 
   /// Selected equipment; null until the form has loaded it (then the
@@ -150,27 +150,39 @@ class ManualDiveDraft {
 
   /// Errors per field; empty when the draft can be saved.
   /// Ordered like [ManualDiveField], so the first entry gets the focus.
-  Map<ManualDiveField, ManualDiveError> validate() {
+  /// The limits are checked in SI. For a field left as the form showed it
+  /// for [original], its exact value counts: 400 bar shows as 5802 psi,
+  /// which typed in would be too much (T76.8).
+  Map<ManualDiveField, ManualDiveError> validate({Dive? original}) {
     final errors = <ManualDiveField, ManualDiveError>{};
+    final before = original == null
+        ? null
+        : ManualDiveDraft.fromDive(original, units: units);
+    final oldTank = original == null ? null : _firstTank(original);
 
     if (_wallClock(start).isAfter(_wallClock(clock.now()))) {
       errors[ManualDiveField.start] = ManualDiveError.dateInFuture;
     }
 
-    /// Parses [text] and checks it against [min]..[max]; returns the value
-    /// when it is valid, records the error otherwise.
+    /// Parses [text] as [quantity] (null: the same in both systems) and
+    /// checks it with [inRange]; returns the SI value when it is valid,
+    /// records the error otherwise. [shown] and [stored] are the text and
+    /// the value before editing.
     double? check(
       ManualDiveField field,
       String text,
       bool Function(double) inRange,
       ManualDiveError outOfRange, {
+      Quantity? quantity,
+      String? shown,
+      double? stored,
       bool required = false,
     }) {
       if (text.trim().isEmpty) {
         if (required) errors[field] = ManualDiveError.required;
         return null;
       }
-      final v = _parse(text);
+      final v = _value(text, quantity, shown: shown, stored: stored);
       if (v == null) {
         errors[field] = ManualDiveError.notANumber;
         return null;
@@ -194,6 +206,9 @@ class ManualDiveDraft {
       maxDepth,
       _depthOk,
       ManualDiveError.depthOutOfRange,
+      quantity: Quantity.depth,
+      shown: before?.maxDepth,
+      stored: original?.maxDepthM,
       required: true,
     );
     final avg = check(
@@ -201,6 +216,9 @@ class ManualDiveDraft {
       avgDepth,
       _depthOk,
       ManualDiveError.depthOutOfRange,
+      quantity: Quantity.depth,
+      shown: before?.avgDepth,
+      stored: original?.avgDepthM,
     );
     if (avg != null && max != null && avg > max) {
       errors[ManualDiveField.avgDepth] = ManualDiveError.avgDepthAboveMax;
@@ -210,6 +228,9 @@ class ManualDiveDraft {
       temperature,
       (v) => v >= -5 && v <= 45,
       ManualDiveError.temperatureOutOfRange,
+      quantity: Quantity.temperature,
+      shown: before?.temperature,
+      stored: original?.minTemperatureC,
     );
     check(
       ManualDiveField.tankVolume,
@@ -222,12 +243,18 @@ class ManualDiveDraft {
       startPressure,
       _pressureOk,
       ManualDiveError.pressureOutOfRange,
+      quantity: Quantity.pressure,
+      shown: before?.startPressure,
+      stored: oldTank?.startPressureBar,
     );
     final endBar = check(
       ManualDiveField.endPressure,
       endPressure,
       _pressureOk,
       ManualDiveError.pressureOutOfRange,
+      quantity: Quantity.pressure,
+      shown: before?.endPressure,
+      stored: oldTank?.endPressureBar,
     );
     if (startBar != null && endBar != null && endBar >= startBar) {
       errors[ManualDiveField.endPressure] =
@@ -244,6 +271,9 @@ class ManualDiveDraft {
       weight,
       (v) => v >= 0 && v <= 40,
       ManualDiveError.weightOutOfRange,
+      quantity: Quantity.weight,
+      shown: before?.weight,
+      stored: original?.weightKg,
     );
 
     return {
@@ -255,28 +285,30 @@ class ManualDiveDraft {
   /// Builds the dive to save. With [original] (editing), everything the form
   /// does not show is kept, and unchanged fields keep their exact value.
   Dive toDive({required String diverId, Dive? original}) {
-    final before = original == null ? null : ManualDiveDraft.fromDive(original);
+    final before = original == null
+        ? null
+        : ManualDiveDraft.fromDive(original, units: units);
     final oldTank = original == null ? null : _firstTank(original);
-
-    /// The original value when [text] is what the form showed for it, with
-    /// a comma or a point.
-    double? value(String text, String? shown, double? originalValue) =>
-        text.replaceAll(',', '.') == shown?.replaceAll(',', '.')
-        ? originalValue
-        : _parse(text);
 
     final site = siteName.trim().isEmpty ? null : siteName.trim();
 
-    final volume = value(tankVolume, before?.tankVolume, oldTank?.volumeL);
-    final startBar = value(
-      startPressure,
-      before?.startPressure,
-      oldTank?.startPressureBar,
+    final volume = _value(
+      tankVolume,
+      null,
+      shown: before?.tankVolume,
+      stored: oldTank?.volumeL,
     );
-    final endBar = value(
+    final startBar = _value(
+      startPressure,
+      Quantity.pressure,
+      shown: before?.startPressure,
+      stored: oldTank?.startPressureBar,
+    );
+    final endBar = _value(
       endPressure,
-      before?.endPressure,
-      oldTank?.endPressureBar,
+      Quantity.pressure,
+      shown: before?.endPressure,
+      stored: oldTank?.endPressureBar,
     );
     final GasMix? gas = o2 == before?.o2
         ? oldTank?.gas
@@ -289,10 +321,11 @@ class ManualDiveDraft {
           );
     final hasTank =
         volume != null || startBar != null || endBar != null || gas != null;
-    final minTemperature = value(
+    final minTemperature = _value(
       temperature,
-      before?.temperature,
-      original?.minTemperatureC,
+      Quantity.temperature,
+      shown: before?.temperature,
+      stored: original?.minTemperatureC,
     );
 
     return Dive(
@@ -311,8 +344,18 @@ class ManualDiveDraft {
       durationS: duration == before?.duration
           ? original!.durationS
           : (_parse(duration)! * 60).round(),
-      maxDepthM: value(maxDepth, before?.maxDepth, original?.maxDepthM)!,
-      avgDepthM: value(avgDepth, before?.avgDepth, original?.avgDepthM),
+      maxDepthM: _value(
+        maxDepth,
+        Quantity.depth,
+        shown: before?.maxDepth,
+        stored: original?.maxDepthM,
+      )!,
+      avgDepthM: _value(
+        avgDepth,
+        Quantity.depth,
+        shown: before?.avgDepth,
+        stored: original?.avgDepthM,
+      ),
       minTemperatureC: minTemperature,
       // Never below the minimum (T48.4).
       // Raised only when the minimum was changed (T48.9).
@@ -325,7 +368,12 @@ class ManualDiveDraft {
       waterType: waterType,
       notes: notes.trim().isEmpty ? null : notes,
       rating: rating,
-      weightKg: value(weight, before?.weight, original?.weightKg),
+      weightKg: _value(
+        weight,
+        Quantity.weight,
+        shown: before?.weight,
+        stored: original?.weightKg,
+      ),
       equipmentIds: equipmentIds?.toList(),
       visibility: visibility,
       current: current,
@@ -351,6 +399,31 @@ class ManualDiveDraft {
 
   static bool _depthOk(double v) => v >= 0 && v <= 350;
   static bool _pressureOk(double v) => v >= 0 && v <= 400;
+
+  static UnitFormatter _formatter(UnitSystem units, String separator) =>
+      switch (units) {
+        UnitSystem.metric => UnitFormatter.metric(decimalSeparator: separator),
+        UnitSystem.imperial => UnitFormatter.imperial(
+          decimalSeparator: separator,
+        ),
+      };
+
+  /// The SI value of [text], typed in [units]. Exactly [stored] when the
+  /// text is what the form showed for it, with a comma or a point.
+  double? _value(
+    String text,
+    Quantity? quantity, {
+    String? shown,
+    double? stored,
+  }) {
+    if (text.replaceAll(',', '.') == shown?.replaceAll(',', '.')) {
+      return stored;
+    }
+    final typed = _parse(text);
+    return typed == null || quantity == null
+        ? typed
+        : _formatter(units, ',').toSi(quantity, typed);
+  }
 
   /// Accepts `18,4` and `18.4`; null for empty or invalid text.
   static double? _parse(String text) =>

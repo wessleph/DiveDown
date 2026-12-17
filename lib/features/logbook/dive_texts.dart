@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../domain/dive/dive.dart';
+import '../../domain/units/unit_formatter.dart';
 import '../../l10n/app_localizations.dart';
 
 // Display texts for a dive that list and detail share. Date formats come
@@ -34,12 +35,23 @@ String waterTypeLabel(AppLocalizations l10n, WaterType type) => switch (type) {
   WaterType.fresh => l10n.waterFresh,
 };
 
-String visibilityLabel(AppLocalizations l10n, WaterVisibility v) => switch (v) {
-  WaterVisibility.poor => l10n.visibilityPoor,
-  WaterVisibility.moderate => l10n.visibilityModerate,
-  WaterVisibility.good => l10n.visibilityGood,
-  WaterVisibility.excellent => l10n.visibilityExcellent,
-};
+String visibilityLabel(
+  AppLocalizations l10n,
+  WaterVisibility v,
+  UnitSystem units,
+) {
+  final imperial = units == UnitSystem.imperial;
+  return switch (v) {
+    WaterVisibility.poor =>
+      imperial ? l10n.visibilityPoorImperial : l10n.visibilityPoor,
+    WaterVisibility.moderate =>
+      imperial ? l10n.visibilityModerateImperial : l10n.visibilityModerate,
+    WaterVisibility.good =>
+      imperial ? l10n.visibilityGoodImperial : l10n.visibilityGood,
+    WaterVisibility.excellent =>
+      imperial ? l10n.visibilityExcellentImperial : l10n.visibilityExcellent,
+  };
+}
 
 /// „Sicht gut“, for „Zuletzt bei …“ (T40).
 String visibilityShort(AppLocalizations l10n, WaterVisibility v) => switch (v) {

@@ -214,6 +214,10 @@
   "@depthSpoken": {
     "placeholders": { "depth": { "type": "String" } }
   },
+  "feetSpoken": "{feet, plural, =1{1 Fuß} other{{feet} Fuß}}",
+  "@feetSpoken": {
+    "placeholders": { "feet": { "type": "int" } }
+  },
   "durationSpoken": "{minutes, plural, =1{1 Minute} other{{minutes} Minuten}}",
   "@durationSpoken": {
     "placeholders": { "minutes": { "type": "int" } }
@@ -344,11 +348,16 @@
   "fieldStartTime": "Startzeit",
   "fieldDuration": "Dauer (min)",
   "fieldMaxDepth": "Max. Tiefe (m)",
+  "fieldMaxDepthImperial": "Max. Tiefe (ft)",
   "fieldAvgDepth": "Ø-Tiefe (m)",
+  "fieldAvgDepthImperial": "Ø-Tiefe (ft)",
   "fieldTemperature": "Wassertemp. (°C)",
+  "fieldTemperatureImperial": "Wassertemp. (°F)",
   "fieldTankVolume": "Flasche (l)",
   "fieldStartPressure": "Startdruck (bar)",
+  "fieldStartPressureImperial": "Startdruck (psi)",
   "fieldEndPressure": "Enddruck (bar)",
+  "fieldEndPressureImperial": "Enddruck (psi)",
   "fieldO2": "O₂ (%)",
   "fieldWaterType": "Wassertyp",
   "fieldNotes": "Notizen",
@@ -370,13 +379,17 @@
   "errorDateInFuture": "Das Datum darf nicht in der Zukunft liegen.",
   "errorDuration": "Dauer muss zwischen 1 und 1.440 min liegen.",
   "errorDepth": "Tiefe muss zwischen 0 und 350 m liegen.",
+  "errorDepthImperial": "Tiefe muss zwischen 0 und 1.148 ft liegen.",
   "errorAvgDepthAboveMax": "Die Ø-Tiefe darf nicht größer als die max. Tiefe sein.",
   "errorTemperature": "Temperatur muss zwischen −5 und 45 °C liegen.",
+  "errorTemperatureImperial": "Temperatur muss zwischen 23 und 113 °F liegen.",
   "errorVolume": "Die Flaschengröße muss zwischen 0 und 30 l liegen.",
   "errorPressure": "Druck muss zwischen 0 und 400 bar liegen.",
+  "errorPressureImperial": "Druck muss zwischen 0 und 5.801 psi liegen.",
   "errorEndPressure": "Der Enddruck muss kleiner als der Startdruck sein.",
   "errorO2": "Der O₂-Anteil muss zwischen 1 und 100 % liegen.",
   "errorWeight": "Blei muss zwischen 0 und 40 kg liegen.",
+  "errorWeightImperial": "Blei muss zwischen 0 und 88 lb liegen.",
 
   "importSourceComputer": "Tauchcomputer",
   "importSourceComputerHint": "Per Bluetooth übertragen",
@@ -565,19 +578,16 @@
   "equipmentKindLight": "Lampe",
   "equipmentKindOther": "Sonstiges",
   "fieldWeight": "Blei (kg)",
-  "weightLastAt": "Zuletzt bei {site}: {kg} kg",
+  "fieldWeightImperial": "Blei (lb)",
+  "weightLastAt": "Zuletzt bei {site}: {weight}",
   "@weightLastAt": {
-    "placeholders": { "site": { "type": "String" }, "kg": { "type": "String" } }
+    "placeholders": { "site": { "type": "String" }, "weight": { "type": "String" } }
   },
   "weightApply": "Übernehmen",
   "fieldEquipment": "Ausrüstung",
   "equipmentNoneInForm": "Noch keine Ausrüstung. Lege sie in den Einstellungen an.",
   "equipmentCreateLink": "Ausrüstung anlegen",
   "detailWeight": "Blei",
-  "weightKg": "{kg} kg",
-  "@weightKg": {
-    "placeholders": { "kg": { "type": "String" } }
-  },
   "importedNew": "Neu",
   "importedNewSemantics": "Neu importiert",
   "feedbackBugEntry": "Fehler melden",
@@ -606,6 +616,7 @@
   "feedbackClose": "Schließen",
   "healthIntro": "DiveDown liest Tauchgänge deiner Apple Watch aus Apple Health: Tiefe, Wassertemperatur und Puls. DiveDown schreibt nichts in Apple Health.",
   "healthDepthLimit": "Apple Health erfasst Tiefen nur bis ca. 40 m.",
+  "healthDepthLimitImperial": "Apple Health erfasst Tiefen nur bis ca. 130 ft.",
   "healthPeriodTitle": "ZEITRAUM",
   "healthPeriodSince": "Seit letztem Import (ab {date})",
   "@healthPeriodSince": {
@@ -658,9 +669,13 @@
   "statsAirNone": "Für den Verlauf braucht es mindestens zwei Tauchgänge mit Flaschendruck und Flaschengröße.",
   "fieldVisibility": "Sichtweite",
   "visibilityPoor": "schlecht (< 5 m)",
+  "visibilityPoorImperial": "schlecht (< 15 ft)",
   "visibilityModerate": "mittel (5–10 m)",
+  "visibilityModerateImperial": "mittel (15–30 ft)",
   "visibilityGood": "gut (10–20 m)",
+  "visibilityGoodImperial": "gut (30–65 ft)",
   "visibilityExcellent": "sehr gut (> 20 m)",
+  "visibilityExcellentImperial": "sehr gut (> 65 ft)",
   "visibilityShortPoor": "Sicht schlecht",
   "visibilityShortModerate": "Sicht mittel",
   "visibilityShortGood": "Sicht gut",
@@ -737,6 +752,11 @@
   "@settingsLanguageSystem": {
     "description": "Language setting: follow the phone's language"
   },
+  "units": "Einheiten",
+  "unitsMetric": "Metrisch",
+  "unitsImperial": "Imperial",
+  "unitsMetricHint": "m, bar, °C, kg",
+  "unitsImperialHint": "ft, psi, °F, lb",
   "formatDate": "dd.MM.yyyy",
   "@formatDate": {
     "description": "Date pattern of package:intl (DateFormat), e.g. 14.11.2026"

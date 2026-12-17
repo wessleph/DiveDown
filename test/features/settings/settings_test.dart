@@ -34,7 +34,7 @@ Future<void> _open(
   await pumpTestApp(
     tester,
     db: db,
-    size: const Size(400, 1700),
+    size: const Size(400, 1800),
     location: SettingsScreen.path,
     overrides: [
       appInfoProvider.overrideWith((ref) async => _info),
@@ -59,8 +59,6 @@ void main() {
     expect(find.text('GERÄTE'), findsOneWidget);
     expect(find.text('DARSTELLUNG'), findsOneWidget);
     expect(find.text('ÜBER DIVEDOWN'), findsOneWidget);
-    // Not in v1.0 resp. not yet (ui-spec §5.11).
-    expect(find.textContaining('Einheiten'), findsNothing);
     // „Logbuch sichern“ arrived with T11 (backup_test.dart); „Ausrüstung
     // hinzufügen“ with T30 (equipment_settings_test.dart). No other diver.
     expect(find.textContaining('Taucher hinzufügen'), findsNothing);

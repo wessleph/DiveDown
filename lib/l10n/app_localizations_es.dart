@@ -546,6 +546,17 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String feetSpoken(int feet) {
+    String _temp0 = intl.Intl.pluralLogic(
+      feet,
+      locale: localeName,
+      other: '$feet pies',
+      one: '1 pie',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String durationSpoken(int minutes) {
     String _temp0 = intl.Intl.pluralLogic(
       minutes,
@@ -859,10 +870,19 @@ class AppLocalizationsEs extends AppLocalizations {
   String get fieldMaxDepth => 'Prof. máx. (m)';
 
   @override
+  String get fieldMaxDepthImperial => 'Prof. máx. (ft)';
+
+  @override
   String get fieldAvgDepth => 'Prof. media (m)';
 
   @override
+  String get fieldAvgDepthImperial => 'Prof. media (ft)';
+
+  @override
   String get fieldTemperature => 'Temp. agua (°C)';
+
+  @override
+  String get fieldTemperatureImperial => 'Temp. agua (°F)';
 
   @override
   String get fieldTankVolume => 'Botella (l)';
@@ -871,7 +891,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get fieldStartPressure => 'Presión inicial (bar)';
 
   @override
+  String get fieldStartPressureImperial => 'Presión inicial (psi)';
+
+  @override
   String get fieldEndPressure => 'Presión final (bar)';
+
+  @override
+  String get fieldEndPressureImperial => 'Presión final (psi)';
 
   @override
   String get fieldO2 => 'O₂ (%)';
@@ -926,6 +952,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get errorDepth => 'La profundidad debe estar entre 0 y 350 m.';
 
   @override
+  String get errorDepthImperial =>
+      'La profundidad debe estar entre 0 y 1.148 ft.';
+
+  @override
   String get errorAvgDepthAboveMax =>
       'La profundidad media no puede ser mayor que la máxima.';
 
@@ -933,11 +963,19 @@ class AppLocalizationsEs extends AppLocalizations {
   String get errorTemperature => 'La temperatura debe estar entre −5 y 45 °C.';
 
   @override
+  String get errorTemperatureImperial =>
+      'La temperatura debe estar entre 23 y 113 °F.';
+
+  @override
   String get errorVolume =>
       'El tamaño de la botella debe estar entre 0 y 30 l.';
 
   @override
   String get errorPressure => 'La presión debe estar entre 0 y 400 bar.';
+
+  @override
+  String get errorPressureImperial =>
+      'La presión debe estar entre 0 y 5.801 psi.';
 
   @override
   String get errorEndPressure =>
@@ -948,6 +986,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get errorWeight => 'El lastre debe estar entre 0 y 40 kg.';
+
+  @override
+  String get errorWeightImperial => 'El lastre debe estar entre 0 y 88 lb.';
 
   @override
   String get importSourceComputer => 'Ordenador de buceo';
@@ -1380,8 +1421,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get fieldWeight => 'Lastre (kg)';
 
   @override
-  String weightLastAt(String site, String kg) {
-    return 'La última vez en $site: $kg kg';
+  String get fieldWeightImperial => 'Lastre (lb)';
+
+  @override
+  String weightLastAt(String site, String weight) {
+    return 'La última vez en $site: $weight';
   }
 
   @override
@@ -1399,11 +1443,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get detailWeight => 'Lastre';
-
-  @override
-  String weightKg(String kg) {
-    return '$kg kg';
-  }
 
   @override
   String get importedNew => 'Nueva';
@@ -1479,6 +1518,10 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get healthDepthLimit =>
       'Apple Health registra profundidades solo hasta unos 40 m.';
+
+  @override
+  String get healthDepthLimitImperial =>
+      'Apple Health registra profundidades solo hasta unos 130 ft.';
 
   @override
   String get healthPeriodTitle => 'PERIODO';
@@ -1612,13 +1655,25 @@ class AppLocalizationsEs extends AppLocalizations {
   String get visibilityPoor => 'mala (< 5 m)';
 
   @override
+  String get visibilityPoorImperial => 'mala (< 15 ft)';
+
+  @override
   String get visibilityModerate => 'regular (5–10 m)';
+
+  @override
+  String get visibilityModerateImperial => 'regular (15–30 ft)';
 
   @override
   String get visibilityGood => 'buena (10–20 m)';
 
   @override
+  String get visibilityGoodImperial => 'buena (30–65 ft)';
+
+  @override
   String get visibilityExcellent => 'muy buena (> 20 m)';
+
+  @override
+  String get visibilityExcellentImperial => 'muy buena (> 65 ft)';
 
   @override
   String get visibilityShortPoor => 'Visibilidad mala';
@@ -1789,6 +1844,21 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settingsLanguageSystem => 'Como el dispositivo';
+
+  @override
+  String get units => 'Unidades';
+
+  @override
+  String get unitsMetric => 'Métrico';
+
+  @override
+  String get unitsImperial => 'Imperial';
+
+  @override
+  String get unitsMetricHint => 'm, bar, °C, kg';
+
+  @override
+  String get unitsImperialHint => 'ft, psi, °F, lb';
 
   @override
   String get formatDate => 'dd/MM/yyyy';

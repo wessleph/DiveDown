@@ -976,6 +976,12 @@ abstract class AppLocalizations {
   /// **'{depth} Meter'**
   String depthSpoken(String depth);
 
+  /// No description provided for @feetSpoken.
+  ///
+  /// In de, this message translates to:
+  /// **'{feet, plural, =1{1 Fuß} other{{feet} Fuß}}'**
+  String feetSpoken(int feet);
+
   /// No description provided for @durationSpoken.
   ///
   /// In de, this message translates to:
@@ -1540,17 +1546,35 @@ abstract class AppLocalizations {
   /// **'Max. Tiefe (m)'**
   String get fieldMaxDepth;
 
+  /// No description provided for @fieldMaxDepthImperial.
+  ///
+  /// In de, this message translates to:
+  /// **'Max. Tiefe (ft)'**
+  String get fieldMaxDepthImperial;
+
   /// No description provided for @fieldAvgDepth.
   ///
   /// In de, this message translates to:
   /// **'Ø-Tiefe (m)'**
   String get fieldAvgDepth;
 
+  /// No description provided for @fieldAvgDepthImperial.
+  ///
+  /// In de, this message translates to:
+  /// **'Ø-Tiefe (ft)'**
+  String get fieldAvgDepthImperial;
+
   /// No description provided for @fieldTemperature.
   ///
   /// In de, this message translates to:
   /// **'Wassertemp. (°C)'**
   String get fieldTemperature;
+
+  /// No description provided for @fieldTemperatureImperial.
+  ///
+  /// In de, this message translates to:
+  /// **'Wassertemp. (°F)'**
+  String get fieldTemperatureImperial;
 
   /// No description provided for @fieldTankVolume.
   ///
@@ -1564,11 +1588,23 @@ abstract class AppLocalizations {
   /// **'Startdruck (bar)'**
   String get fieldStartPressure;
 
+  /// No description provided for @fieldStartPressureImperial.
+  ///
+  /// In de, this message translates to:
+  /// **'Startdruck (psi)'**
+  String get fieldStartPressureImperial;
+
   /// No description provided for @fieldEndPressure.
   ///
   /// In de, this message translates to:
   /// **'Enddruck (bar)'**
   String get fieldEndPressure;
+
+  /// No description provided for @fieldEndPressureImperial.
+  ///
+  /// In de, this message translates to:
+  /// **'Enddruck (psi)'**
+  String get fieldEndPressureImperial;
 
   /// No description provided for @fieldO2.
   ///
@@ -1654,6 +1690,12 @@ abstract class AppLocalizations {
   /// **'Tiefe muss zwischen 0 und 350 m liegen.'**
   String get errorDepth;
 
+  /// No description provided for @errorDepthImperial.
+  ///
+  /// In de, this message translates to:
+  /// **'Tiefe muss zwischen 0 und 1.148 ft liegen.'**
+  String get errorDepthImperial;
+
   /// No description provided for @errorAvgDepthAboveMax.
   ///
   /// In de, this message translates to:
@@ -1666,6 +1708,12 @@ abstract class AppLocalizations {
   /// **'Temperatur muss zwischen −5 und 45 °C liegen.'**
   String get errorTemperature;
 
+  /// No description provided for @errorTemperatureImperial.
+  ///
+  /// In de, this message translates to:
+  /// **'Temperatur muss zwischen 23 und 113 °F liegen.'**
+  String get errorTemperatureImperial;
+
   /// No description provided for @errorVolume.
   ///
   /// In de, this message translates to:
@@ -1677,6 +1725,12 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Druck muss zwischen 0 und 400 bar liegen.'**
   String get errorPressure;
+
+  /// No description provided for @errorPressureImperial.
+  ///
+  /// In de, this message translates to:
+  /// **'Druck muss zwischen 0 und 5.801 psi liegen.'**
+  String get errorPressureImperial;
 
   /// No description provided for @errorEndPressure.
   ///
@@ -1695,6 +1749,12 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Blei muss zwischen 0 und 40 kg liegen.'**
   String get errorWeight;
+
+  /// No description provided for @errorWeightImperial.
+  ///
+  /// In de, this message translates to:
+  /// **'Blei muss zwischen 0 und 88 lb liegen.'**
+  String get errorWeightImperial;
 
   /// No description provided for @importSourceComputer.
   ///
@@ -2355,11 +2415,17 @@ abstract class AppLocalizations {
   /// **'Blei (kg)'**
   String get fieldWeight;
 
+  /// No description provided for @fieldWeightImperial.
+  ///
+  /// In de, this message translates to:
+  /// **'Blei (lb)'**
+  String get fieldWeightImperial;
+
   /// No description provided for @weightLastAt.
   ///
   /// In de, this message translates to:
-  /// **'Zuletzt bei {site}: {kg} kg'**
-  String weightLastAt(String site, String kg);
+  /// **'Zuletzt bei {site}: {weight}'**
+  String weightLastAt(String site, String weight);
 
   /// No description provided for @weightApply.
   ///
@@ -2390,12 +2456,6 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Blei'**
   String get detailWeight;
-
-  /// No description provided for @weightKg.
-  ///
-  /// In de, this message translates to:
-  /// **'{kg} kg'**
-  String weightKg(String kg);
 
   /// No description provided for @importedNew.
   ///
@@ -2528,6 +2588,12 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Apple Health erfasst Tiefen nur bis ca. 40 m.'**
   String get healthDepthLimit;
+
+  /// No description provided for @healthDepthLimitImperial.
+  ///
+  /// In de, this message translates to:
+  /// **'Apple Health erfasst Tiefen nur bis ca. 130 ft.'**
+  String get healthDepthLimitImperial;
 
   /// No description provided for @healthPeriodTitle.
   ///
@@ -2733,11 +2799,23 @@ abstract class AppLocalizations {
   /// **'schlecht (< 5 m)'**
   String get visibilityPoor;
 
+  /// No description provided for @visibilityPoorImperial.
+  ///
+  /// In de, this message translates to:
+  /// **'schlecht (< 15 ft)'**
+  String get visibilityPoorImperial;
+
   /// No description provided for @visibilityModerate.
   ///
   /// In de, this message translates to:
   /// **'mittel (5–10 m)'**
   String get visibilityModerate;
+
+  /// No description provided for @visibilityModerateImperial.
+  ///
+  /// In de, this message translates to:
+  /// **'mittel (15–30 ft)'**
+  String get visibilityModerateImperial;
 
   /// No description provided for @visibilityGood.
   ///
@@ -2745,11 +2823,23 @@ abstract class AppLocalizations {
   /// **'gut (10–20 m)'**
   String get visibilityGood;
 
+  /// No description provided for @visibilityGoodImperial.
+  ///
+  /// In de, this message translates to:
+  /// **'gut (30–65 ft)'**
+  String get visibilityGoodImperial;
+
   /// No description provided for @visibilityExcellent.
   ///
   /// In de, this message translates to:
   /// **'sehr gut (> 20 m)'**
   String get visibilityExcellent;
+
+  /// No description provided for @visibilityExcellentImperial.
+  ///
+  /// In de, this message translates to:
+  /// **'sehr gut (> 65 ft)'**
+  String get visibilityExcellentImperial;
 
   /// No description provided for @visibilityShortPoor.
   ///
@@ -3062,6 +3152,36 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Wie Gerät'**
   String get settingsLanguageSystem;
+
+  /// No description provided for @units.
+  ///
+  /// In de, this message translates to:
+  /// **'Einheiten'**
+  String get units;
+
+  /// No description provided for @unitsMetric.
+  ///
+  /// In de, this message translates to:
+  /// **'Metrisch'**
+  String get unitsMetric;
+
+  /// No description provided for @unitsImperial.
+  ///
+  /// In de, this message translates to:
+  /// **'Imperial'**
+  String get unitsImperial;
+
+  /// No description provided for @unitsMetricHint.
+  ///
+  /// In de, this message translates to:
+  /// **'m, bar, °C, kg'**
+  String get unitsMetricHint;
+
+  /// No description provided for @unitsImperialHint.
+  ///
+  /// In de, this message translates to:
+  /// **'ft, psi, °F, lb'**
+  String get unitsImperialHint;
 
   /// Date pattern of package:intl (DateFormat), e.g. 14.11.2026
   ///

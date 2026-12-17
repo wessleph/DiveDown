@@ -49,24 +49,24 @@ class StatisticsScreen extends ConsumerWidget {
             _Row(label: l10n.statsDives, value: '${s.count}'),
             _Row(
               label: l10n.statsUnderwater,
-              value: l10n.units.underwater(s.totalDurationS),
+              value: context.units.underwater(s.totalDurationS),
             ),
             if (s.deepest case final d?)
               _Record(
                 label: l10n.statsDeepest,
-                value: l10n.units.depth(d.maxDepthM),
+                value: context.units.depth(d.maxDepthM),
                 dive: d,
               ),
             if (s.longest case final d?)
               _Record(
                 label: l10n.statsLongest,
-                value: l10n.units.duration(d.durationS),
+                value: context.units.duration(d.durationS),
                 dive: d,
               ),
             if (s.coldest case final d?)
               _Record(
                 label: l10n.statsColdest,
-                value: l10n.units.temperature(d.minTemperatureC!),
+                value: context.units.temperature(d.minTemperatureC!),
                 dive: d,
               ),
             // Only dives at catalogue sites have a country; without any,
@@ -278,8 +278,8 @@ class _AirTrend extends StatelessWidget {
     final values = [for (final p in points) p.litresPerMinute];
     final average = values.reduce((a, b) => a + b) / values.length;
     final line = l10n.statsAirLine(
-      l10n.units.sac(average),
-      l10n.units.sac(values.last),
+      context.units.sac(average),
+      context.units.sac(values.last),
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

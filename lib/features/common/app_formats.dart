@@ -1,15 +1,59 @@
+import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 
 import '../../domain/units/unit_formatter.dart';
 import '../../l10n/app_localizations.dart';
 
+/// Hands the setting „Einheiten“ (ADR 0010) to all screens below it.
+class UnitSystemScope extends InheritedWidget {
+  const UnitSystemScope({
+    super.key,
+    required this.system,
+    required super.child,
+  });
+
+  final UnitSystem system;
+
+  @override
+  bool updateShouldNotify(UnitSystemScope old) => old.system != system;
+}
+
+/// The units to show: the setting „Einheiten“ with the number format of the
+/// app language (ADR 0009, ADR 0010).
+extension AppUnits on BuildContext {
+  /// Metric without a [UnitSystemScope].
+  UnitSystem get unitSystem =>
+      dependOnInheritedWidgetOfExactType<UnitSystemScope>()?.system ??
+      UnitSystem.metric;
+
+  /// `18,4 m`, `18.4 m`, `60 ft`.
+  UnitFormatter get units =>
+      AppLocalizations.of(this).unitFormatter(unitSystem);
+}
+
+/// „Metrisch“, „Imperial“.
+String unitSystemLabel(AppLocalizations l10n, UnitSystem system) =>
+    switch (system) {
+      UnitSystem.metric => l10n.unitsMetric,
+      UnitSystem.imperial => l10n.unitsImperial,
+    };
+
 /// Number and date formats of the app language (ADR 0009, ui-spec §3).
 /// Dates use the wall-clock fields of a dive's start as stored, never
 /// toLocal() (ADR 0004).
 extension AppFormats on AppLocalizations {
-  /// `18,4 m` or `18.4 m`, `Luft`, `Air`, `Aire`.
-  UnitFormatter get units =>
-      UnitFormatter.metric(decimalSeparator: decimalSeparator, airName: gasAir);
+  /// For a fixed [system], e.g. in an open form (T76.9). Screens use
+  /// `context.units`.
+  UnitFormatter unitFormatter(UnitSystem system) => switch (system) {
+    UnitSystem.metric => UnitFormatter.metric(
+      decimalSeparator: decimalSeparator,
+      airName: gasAir,
+    ),
+    UnitSystem.imperial => UnitFormatter.imperial(
+      decimalSeparator: decimalSeparator,
+      airName: gasAir,
+    ),
+  };
 
   /// `14.11.2026`, `14 Nov 2026`, `14/11/2026`.
   DateFormat get dateFormat => DateFormat(formatDate, localeName);
@@ -25,7 +69,4 @@ extension AppFormats on AppLocalizations {
 
   /// `14. November`, `14 November`, `14 de noviembre` for screen readers.
   DateFormat get spokenDateFormat => DateFormat(formatSpokenDate, localeName);
-
-  /// Whole numbers with grouping: `1.200`, `1,200`.
-  NumberFormat get integerFormat => NumberFormat('#,##0', localeName);
 }
