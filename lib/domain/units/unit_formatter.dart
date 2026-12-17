@@ -1,13 +1,31 @@
 import '../dive/dive.dart';
 
+/// „Einheiten“ in the settings (ui-spec §3, ADR 0010).
+enum UnitSystem { metric, imperial }
+
+/// What a number measures, for [UnitFormatter.fromSi] and [toSi]. The tank
+/// size stays in litres until T77.
+enum Quantity { depth, temperature, pressure, weight }
+
+/// The unit system to suggest at the first start for the phone's region
+/// (ui-spec §5.1, T76.3).
+UnitSystem unitSystemForRegion(String? countryCode) =>
+    throw UnimplementedError('T76.3');
+
 /// Turns SI values into display text (ui-spec §3). Decimal separator and
 /// gas name come from the app language (ADR 0009), German by default.
-/// Only metric for now; imperial comes with the settings screen.
 class UnitFormatter {
   const UnitFormatter.metric({
     this.decimalSeparator = ',',
     this.airName = 'Luft',
-  });
+  }) : system = UnitSystem.metric;
+
+  const UnitFormatter.imperial({
+    this.decimalSeparator = ',',
+    this.airName = 'Luft',
+  }) : system = UnitSystem.imperial;
+
+  final UnitSystem system;
 
   /// `,` or `.`, from the app language (ADR 0009).
   final String decimalSeparator;
@@ -17,6 +35,34 @@ class UnitFormatter {
 
   /// `18,4 m`
   String depth(double metres) => '${fixed(metres, 1)} m';
+
+  /// Number and unit of [depth] apart, for different text sizes.
+  ({String value, String unit}) depthParts(double metres) =>
+      throw UnimplementedError('T76.1');
+
+  /// `21,4 °C`, `70.5 °F`: one decimal, for the value panel.
+  String temperatureFine(double celsius) => throw UnimplementedError('T76.1');
+
+  /// `200 → 60 bar`, `2901 → 870 psi`
+  String pressureRange(double startBar, double endBar) =>
+      throw UnimplementedError('T76.1');
+
+  /// Ambient pressure: `2,8 bar`, `2.8 ata`
+  String ambient(double bar) => throw UnimplementedError('T76.1');
+
+  /// Gas used so far: `1.696 l`, `24.6 cuft`
+  String usedGas(double litres) => throw UnimplementedError('T76.1');
+
+  /// Lead: `6 kg`, `6,5 kg`, `13.2 lb`
+  String weight(double kg) => throw UnimplementedError('T76.1');
+
+  /// The stored SI [value] as a number in the units shown.
+  double fromSi(Quantity quantity, double value) =>
+      throw UnimplementedError('T76.1');
+
+  /// The number [value] in the units shown as the SI value to store.
+  double toSi(Quantity quantity, double value) =>
+      throw UnimplementedError('T76.1');
 
   /// `47 min`, rounded to whole minutes.
   String duration(int seconds) => '${(seconds / 60).round()} min';

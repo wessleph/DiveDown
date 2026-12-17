@@ -39,6 +39,7 @@ enum ManualDiveError {
 /// (German decimal comma) until [validate] and [toDive].
 class ManualDiveDraft {
   const ManualDiveDraft({
+    this.units = UnitSystem.metric,
     this.siteName = '',
     this.siteCatalogueId,
     this.siteLat,
@@ -64,7 +65,11 @@ class ManualDiveDraft {
 
   /// Prefills the form for editing [dive], numbers with the
   /// [decimalSeparator] of the app language (ADR 0009).
-  factory ManualDiveDraft.fromDive(Dive dive, {String decimalSeparator = ','}) {
+  factory ManualDiveDraft.fromDive(
+    Dive dive, {
+    String decimalSeparator = ',',
+    UnitSystem units = UnitSystem.metric,
+  }) {
     final tank = _firstTank(dive);
     String num(double? v, int decimals) => v == null
         ? ''
@@ -74,6 +79,7 @@ class ManualDiveDraft {
             decimalSeparator: decimalSeparator,
           );
     return ManualDiveDraft(
+      units: units,
       siteName: dive.siteName ?? '',
       siteCatalogueId: dive.siteCatalogueId,
       siteLat: dive.siteLat,
@@ -99,6 +105,10 @@ class ManualDiveDraft {
       rating: dive.rating,
     );
   }
+
+  /// The units the numbers below are typed in (ADR 0010). Fixed when the
+  /// form opens, so a change of the setting never reinterprets them (T76.9).
+  final UnitSystem units;
 
   final String siteName;
 

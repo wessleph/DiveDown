@@ -1826,3 +1826,89 @@ Der App-Store-Eintrag bekommt Texte auf Englisch und Spanisch (`docs/entwickler/
 **Umgesetzt (2026-12-04), T75.1–T75.3:**
 - [x] `seedDemoLogbook(db, language:)`: Ausrüstung je Sprache, Einstellung „Sprache“ gemerkt; `app_store.dart` pumpt je Sprache eine neue App mit eigener Datenbank, Bilder als `de/…`, `en/…`, `es/…`; Treiber schreibt Unterordner; `screenshots.yml` prüft drei Ordner. Nachweis: `flutter test test/tool/screenshots_test.dart`. Auf dem Simulator nicht gelaufen (nur im CI möglich).
 - [x] `docs/entwickler/app-store-eintrag.md`, Abschnitt 8: Anleitung mit englischen Beschriftungen, Neuerungen DE, Eintrag EN (U.S./U.K./Australia/Canada) und ES (Spanien/Mexiko), Notizen für Apples Prüfung ab 1.1. Längen per Skript: Untertitel 29/30, Werbetext 143/160, Beschreibung 1633/1764, Stichwörter 99/97 Bytes. Spanisch nicht von einer Muttersprachlerin gegengelesen.
+
+## T76: Imperiale Einheiten (ui-spec §3, §5.1, §5.4, §5.11, §6, Wunsch 2026-12-17)
+
+Status: **Plan und Testfälle abgenommen am 2026-12-17.** Für Version 1.2.
+
+**Ziel:** Wer in Fuß und psi taucht, liest und trägt alles in seinen Einheiten ein. Gespeichert wird weiter in SI (ADR 0004), das Umschalten ändert keinen einzigen gespeicherten Wert.
+
+### Entscheidungen des Nutzers (2026-12-17, ADR 0010)
+- **E1 Ein Schalter:** „Metrisch“ oder „Imperial“. Das einzelne Umstellen aus ui-spec §3 (z. B. ft und psi, aber °C wie in Kanada) entfällt vorerst.
+- **E2 Vorgabe:** Beim ersten Start steht unter dem Namen die Auswahl „Einheiten“ (so schon in ui-spec §5.1 vorgesehen). Vorausgewählt nach Region des Geräts: US, LR, MM → Imperial, sonst Metrisch. Die App schreibt die Wahl erst mit „Los geht’s“. **Wer schon ein Logbuch hat, bleibt metrisch**, bis er selbst umstellt. Grund: Ein Schweizer Handy auf „English (United States)“ meldet sich auch als US; die Vorauswahl ist deshalb nur ein Vorschlag, den man sieht.
+- **E3 Flaschengröße bleibt in T76 in Litern**, auch bei Imperial. In cu ft ist sie ohne Arbeitsdruck nicht umrechenbar, siehe T77.
+- **E4 Umgebungsdruck** heißt bei Imperial „ata“ (1 ata = 1,01325 bar), wie in US-Kursen üblich.
+
+### Darstellung
+| Wert | Metrisch (wie bisher) | Imperial | Gespeichert |
+|---|---|---|---|
+| Tiefe | 18,4 m | 60 ft (ganze Zahl) | m |
+| Wassertemperatur | 21 °C | 70 °F | °C |
+| Flaschendruck | 200 → 60 bar | 2901 → 870 psi | bar |
+| Luftverbrauch | 17,6 l/min | 0.62 cuft/min (2 Stellen) | berechnet |
+| Bisher verbraucht | 696 l | 24.6 cuft | berechnet |
+| Umgebungsdruck | 2,8 bar | 2.8 ata | berechnet |
+| Blei | 6 kg | 13.2 lb | kg |
+| Sichtweite (Stufen unverändert) | < 5 · 5–10 · 10–20 · > 20 m | < 15 · 15–30 · 30–65 · > 65 ft | Stufe |
+
+Dauer, Puls und Gas ändern sich nicht. Das Dezimaltrennzeichen folgt weiter der Sprache. Im Formular stehen Tiefen mit höchstens einer Nachkommastelle.
+
+Tiefenachse (Diagramm und Teilen-Bild): Gitter alle 10 ft bis 50 ft Maximaltiefe, alle 20 ft bis 160 ft, darüber alle 50 ft; mindestens 20 ft hoch. Die Linien liegen auf runden Fuß-Werten, nicht auf umgerechneten Metern.
+
+### Testfälle
+| Test | Gegeben | Wenn | Dann | Rot gesehen |
+|---|---|---|---|---|
+| T76.1 | Werte der Tabelle oben | imperial formatieren, Trennzeichen „.“ und „,“ | Texte wie in der Tabelle; metrisch Zeichen für Zeichen wie bisher | metrische Texte („18.4 m“ statt „60 ft“), neue Funktionen fehlen (`UnimplementedError`); bisherige metrische Texte und Liter grün (Schutz) |
+| T76.2 | keine Einstellung gespeichert, Logbuch vorhanden, Gerät en-US | App starten | metrisch | Einstellung fehlt (`UnimplementedError`); Anzeige metrisch grün (Schutz) |
+| T76.3 | erster Start, Gerät en-US · en-GB · de-CH · ohne Region | Willkommen öffnen | Imperial · Metrisch · Metrisch · Metrisch vorausgewählt; andere Wahl möglich; gespeichert erst mit „Los geht’s“ | Auswahl „Einheiten“ und Vorschlag nach Region fehlen |
+| T76.4 | Einstellungen, metrisch | „Einheiten“ → „Imperial“; App neu starten | Logbuch, Detail, Statistik sofort in ft; nach dem Neustart auch, ohne kurz Meter zu zeigen | Zeile „Einheiten“ fehlt; nach dem Neustart stehen Meter da |
+| T76.5 | Tauchgang 18,4 m, 21 °C, 200 → 60 bar, 12 l, 6 kg | auf Imperial und zurück | alle Werte in der Datenbank bitgleich | Zeile „Einheiten“ fehlt |
+| T76.6 | dieser Tauchgang, Imperial | im Formular nur die Notiz ändern, speichern | 18,4 m, 200 bar, 6 kg bleiben exakt, kein Rundungsfehler | Formular zeigt „18.4“ und „201“ statt „60.5“ und „2920“ |
+| T76.7 | neuer Tauchgang, Imperial | 60 ft, 75 °F, 3000 psi, 500 psi, 13 lb speichern, wieder öffnen | gespeichert 18,288 m · 23,89 °C · 206,84 bar · 34,47 bar · 5,90 kg; Felder zeigen 60 · 75 · 3000 · 500 · 13 | 60 wird als 60 m gespeichert |
+| T76.8 | Formular, Imperial | 1149 ft · 5802 psi · 114 °F · 89 lb | Fehler mit Grenzen 0–1148 ft · 0–5801 psi · 23–113 °F · 0–88 lb; je ein Wert an der Grenze geht | 1148 ft und 22 °F falsch beurteilt, Beschriftungen metrisch; 1149 ft, 5802 psi, 114 °F, 89 lb grün (Schutz, auch metrisch zu groß) |
+| T76.9 | **Formular offen mit „18,4“ (m)** | zum Tab Einstellungen, auf Imperial stellen, zurück, speichern | 18,4 m gespeichert, **nicht 18,4 ft**: Beschriftung und Einheit des offenen Formulars bleiben, bis es geschlossen wird | Zeile „Einheiten“ fehlt |
+| T76.10 | „Zuletzt bei …“ mit 6 kg, Imperial | „Übernehmen“ | Hinweis „13.2 lb“, Feld „13.2“, danach verschwindet der Hinweis | Hinweis in kg |
+| T76.11 | Profil 12 m · 18,4 m · 40 m · 60 m, Imperial | Diagramm | Gitter 0–40 alle 10 ft · 0–80 alle 20 ft · 0–140 alle 20 ft · 0–200 alle 50 ft; Kurve an derselben Stelle wie der Wert im Werte-Feld | `depthAxis` fehlt (`UnimplementedError`) |
+| T76.12 | Diagramm sichtbar | Einheit wechseln | Diagramm wird neu gezeichnet | Zeile „Einheiten“ fehlt |
+| T76.13 | Temperatur, Druck, Luftverbrauch an, Imperial, 320 dp | Diagramm | rechte Achse „2901 psi“, „0.86 cuft/min“, linke „200 ft“ passen neben das Diagramm, keine Überlappung | Achse „30°“ statt „86°“; kein „psi“. Messung geprüft: metrisch passt alles (rechter Rand 294 von 304 dp) |
+| T76.14 | Imperial | Teilen-Bild | „60 ft“, „70 °F“, Achse in ft; sonst dieselben Felder (security.md G7) | „18,4 m“ statt „60 ft“ |
+| T76.15 | Imperial | Import-Vorschau, ähnlicher Tauchgang, Vergleich, Minutentabelle | überall ft, °F, psi | kein „61 ft“, kein „0 ft“ in der Tabelle |
+| T76.16 | Imperial, Vorlesen auf DE, EN, ES | Logbuch-Zeile | „60 Fuß“ · „60 feet“ · „60 pies“ | liest Meter vor |
+| T76.17 | Imperial | Sicherung erstellen, wiederherstellen; alte Sicherung ohne Einstellung | Einheit bleibt erhalten · metrisch | Einstellung fehlt (`UnimplementedError`) |
+| T76.18 | Imperial, 320 dp, Schrift 200 %, DE/EN/ES | Logbuch, Detail, Formular, Einstellungen, Willkommen | nichts abgeschnitten | alle 15 Fälle metrisch |
+| T76.19 | Imperial | Diagnose-Protokoll, Mail-Geräteteil | unverändert | kein eigener Test: Protokoll und Geräteteil enthalten keine Tauchwerte; T10, T35.3 und T74.8 prüfen die Texte |
+
+**Rote Tests (abgenommen 2026-12-17):** `test/domain/units/imperial_units_test.dart` (T76.1, T76.3), `test/domain/units/depth_axis_test.dart` (T76.11), `test/domain/dive/imperial_draft_test.dart` (T76.6–T76.8), `test/domain/share/share_card_imperial_test.dart` (T76.14), `test/data/local/unit_setting_test.dart` (T76.2, T76.4, T76.17), `test/features/units_test.dart` (T76.2–T76.5, T76.8–T76.10, T76.12, T76.13, T76.15, T76.16), `test/features/units_layout_test.dart` (T76.18). Für die Tests nötige leere Gerüste: `UnitSystem`, `UnitFormatter.imperial` und neue Funktionen daran, `unitSystemForRegion`, `depthAxis`, `AppSettings.unitSystem`, `ManualDiveDraft.units`; die App benutzt sie noch nicht. `flutter test`: 1060 grün, 73 rot (nur T76).
+
+### Umsetzung in Schritten
+1. `UnitSystem` (metric, imperial) und `UnitFormatter.imperial` mit Umrechnung in beide Richtungen; dazu Zahl und Einheit getrennt, weil `logbook_screen.dart` heute „ m“ aus dem Text herausschneidet (T76.1).
+2. Einstellung `unit_system` in `app_meta` (kein neues Schema), Provider wie bei der Sprache; `DiveDownApp` wartet beim Start darauf (T76.2, T76.4, T76.17).
+3. `l10n.units` durch `context.units` ersetzen (Einstellung und Sprache zusammen). Die alte Stelle entfällt ganz, dann meldet der Compiler jede vergessene.
+4. Fest eingebaute Einheiten ersetzen: `profile_chart.dart` (Achse „m“, „°C“, „bar“, „l“), `profile_axes.dart` („°“, „0 l/min“), `share_card.dart` (Achse), `equipment_texts.dart` (`formatKg`), `dive_detail_screen.dart` und `profile_chart.dart` („200 → 60 bar“ von Hand gebaut). `shouldRepaint` vergleicht bisher nur das Trennzeichen (T76.11–T76.15).
+5. `ManualDiveDraft` trägt sein Einheitensystem selbst; Grenzen werden nach dem Umrechnen in SI geprüft (T76.6–T76.10).
+6. Texte mit Einheit in allen drei ARB-Dateien: Feldnamen, Fehlertexte, Sichtweite, Blei, Vorlesen, Hinweis „etwa 40 m“ bei Apple Health (T76.8, T76.16).
+7. Zeile „Einheiten“ in den Einstellungen unter „Sprache“, Auswahl im Willkommen (T76.3, T76.4).
+8. ui-spec und ADR 0010 sind ergänzt (2026-12-17). Zum Schluss Review (Phase 60) durch einen frischen Agenten; Handytest.
+
+Keine neuen Pakete, keine neue Berechtigung, kein neues Schema.
+
+## T77: Flaschengröße in cu ft (nach T76)
+
+Status: **Plan und Testfälle abgenommen am 2026-12-17.** Kommt nach T76.
+
+**Warum getrennt:** Liter meint das Innenvolumen der Flasche, cu ft die Luftmenge beim Arbeitsdruck. Eine „AL80“ fasst 80 cu ft bei 3000 psi, das sind rund 11 l. Ohne Arbeitsdruck lässt sich nicht umrechnen. Das braucht eine neue Spalte `working_pressure_bar` (leer erlaubt) an `dive_tanks`, also **Schema v4 mit Migration**. Ältere App-Versionen lehnen Sicherungen mit v4 ab (Meldung gibt es schon).
+
+- Formular bei Imperial: „Flasche (cuft)“ und „Arbeitsdruck (psi)“, vorbelegt mit 3000. Gespeichert werden Liter und Arbeitsdruck.
+- Anzeige bei Imperial: in cuft, wenn der Arbeitsdruck bekannt ist, sonst weiter in Litern. Die App rät keinen Arbeitsdruck. Importe liefern ihn bis zur App bisher nicht.
+
+| Test | Gegeben | Wenn | Dann | Rot gesehen |
+|---|---|---|---|---|
+| T77.1 | 80 cuft, 3000 psi | umrechnen | 10,95 l; zurück 80 cuft | |
+| T77.2 | Datenbank v3 mit Flaschen | App-Update | alle Flaschen erhalten, Arbeitsdruck leer | |
+| T77.3 | Imperial, 80 cuft, 3000 psi, 3000 → 500 psi | speichern | Luftverbrauch gleich wie bei 10,95 l metrisch | |
+| T77.4 | Import mit 12 l ohne Arbeitsdruck, Imperial | Detail, Formular | „12 l“; nur Notiz geändert → 12 l bleiben exakt | |
+| T77.5 | cuft ohne Arbeitsdruck · Arbeitsdruck 0 | speichern | Fehler am Feld Arbeitsdruck | |
+| T77.6 | Flasche mit Arbeitsdruck | metrisch die Notiz ändern; sichern und wiederherstellen | Arbeitsdruck bleibt | |
+| T77.7 | Flasche mit Arbeitsdruck | metrisch die Größe ändern | Arbeitsdruck wird leer, weil er zur alten Flasche gehörte | |
+
+Hinweis aus der Planung: Ersetzt ein geänderter Import einen Tauchgang, übernimmt `ImportService._replace` die Flaschen ganz aus dem Import (`tanks: fresh.tanks`). Von Hand eingetragene Flaschengröße und Drücke gehen dabei verloren, schon heute. Getrennt klären, gehört nicht zu T76/T77.

@@ -1,6 +1,7 @@
 # UI-Spezifikation: DiveDown 1.0
 
 > Phase 30 · Stand: 2026-11-22 · Status: **abgenommen (2026-11-18)**, Mockups: https://claude.ai/artifact/7LP8HdXzTK33X75euzkU9X
+> **Änderung 2026-12-17 (abgenommen 2026-12-17):** imperiale Einheiten (§3, §5.1, §5.4, §5.11, §6), T76, T77, ADR 0010.
 > **Änderung 2026-12-04 (abgenommen 2026-12-04):** Englisch und Spanisch, Zeile „Sprache“ (§3, §5.11, §5.13, §5.14, §5.16, §9), T74, ADR 0009.
 > **Änderung 2026-12-03 (abgenommen 2026-12-03):** Rundgang bei der ersten Nutzung (§5.17, Verweise in §2, §5.1, §5.11), T69.
 > **Änderung 2026-11-22c (abgenommen 2026-11-22):** Sichern/Wiederherstellen für einen Taucher, Texte ergänzt (§5.2, §5.12).
@@ -66,7 +67,20 @@ Einstellungen → Taucher · Ausrüstung · Geräte · Einheiten · Darstellung 
 - Geteilte Dateien („Teilen → DiveDown“) öffnen direkt die **FIT-Vorschau** (§5.6).
 
 ## 3. Einheiten
-Einstellung: **metrisch** (Standard) oder **imperial**, dazu einzeln umstellbar: m/ft, bar/psi, °C/°F, l/cuft.
+Einstellung: **Metrisch** (Standard) oder **Imperial**, ein Schalter für alles *(geändert 2026-12-17, T76, ADR 0010: nicht mehr einzeln umstellbar)*. Ohne Einstellung gilt metrisch.
+
+| Wert | Metrisch | Imperial |
+|---|---|---|
+| Tiefe | `18,4 m` | `60 ft` (ganze Zahl) |
+| Wassertemperatur | `21 °C` (Werte-Feld `21,4 °C`) | `70 °F` (Werte-Feld `70.5 °F`) |
+| Flaschendruck | `200 → 60 bar` | `2901 → 870 psi` |
+| Luftverbrauch | `17,6 l/min` | `0.62 cuft/min` |
+| Bisher verbraucht | `696 l` | `24.6 cuft` |
+| Umgebungsdruck | `2,8 bar` | `2.8 ata` |
+| Blei | `6 kg` | `13.2 lb` |
+| Flaschengröße | `12 l` | `12 l`; mit bekanntem Arbeitsdruck `80 cuft` *(T77)* |
+
+Dauer, Puls und Gas sind in beiden gleich. Vorgelesen wird „60 Fuß“ / „60 feet“ / „60 pies“.
 Gespeichert wird immer in SI (ADR 0004). Formatierung zentral (`UnitFormatter`), Dezimaltrennzeichen und Datumsmuster nach App-Sprache *(T74)*: DE `18,4 m` · `14.11.2026`, EN `18.4 m` · `14 Nov 2026`, ES `18,4 m` · `14/11/2026`. Eingaben nehmen Komma und Punkt an. Gas: „Luft“ / „Air“ / „Aire“.
 
 ## 4. Gemeinsame Zustände (gelten für alle Bildschirme)
@@ -84,8 +98,9 @@ Gespeichert wird immer in SI (ADR 0004). Formatierung zentral (`UnitFormatter`),
 ## 5. Bildschirme
 
 ### 5.1 Erster Start: Taucher anlegen
-**Ablauf:** Begrüßung → Name (Pflicht) → optional Farbe/Avatar-Initialen → Einheiten (metrisch/imperial) → fertig → **Rundgang** (§5.17, T69) → leeres Logbuch.
+**Ablauf:** Begrüßung → Name (Pflicht) → optional Farbe/Avatar-Initialen → **Einheiten** → fertig → **Rundgang** (§5.17, T69) → leeres Logbuch.
 - Texte: Titel „Willkommen bei DiveDown“ · „Wer taucht? Den Namen kannst du später in den Einstellungen ändern.“ *(geändert 2026-11-27, T38: ein Taucher pro App)* · Feld „Name“ · Knopf **„Los geht’s“**
+- **Einheiten** *(T76)*: Überschrift „Einheiten“, Segmentknopf „Metrisch“ / „Imperial“ zwischen Name und Knopf. Vorausgewählt nach der Region des Geräts: US, LR, MM → Imperial, sonst Metrisch. Gespeichert wird erst mit „Los geht’s“.
 - Hinweis klein: „Alle Daten bleiben auf diesem Gerät.“
 - Zustände: Name leer → Knopf deaktiviert, mit Hinweis „Bitte gib einen Namen ein.“
 
@@ -147,6 +162,7 @@ Felder: **Nr.** *(entfällt, T72, siehe §5.2)* (vorbelegt mit der nächsten fre
 `*` = Pflicht.
 - Validierung inline, mit denselben Grenzen wie die Plausibilitätsprüfung (security.md G1):
   „Tiefe muss zwischen 0 und 350 m liegen.“ · „Der Enddruck muss kleiner als der Startdruck sein.“ · „Das Datum darf nicht in der Zukunft liegen.“
+- **Imperial** *(T76)*: Beschriftung „Max. Tiefe (ft)“, „Ø-Tiefe (ft)“, „Wassertemp. (°F)“, „Startdruck (psi)“, „Enddruck (psi)“, „Blei (lb)“; „Flasche (l)“ bleibt bis T77. Tiefen mit höchstens einer Nachkommastelle. Dieselben Grenzen, umgerechnet: Tiefe 0–1148 ft, Druck 0–5801 psi, Temperatur 23–113 °F, Blei 0–88 lb. Sichtweite: „schlecht (< 15 ft)“ · „mittel (15–30 ft)“ · „gut (30–65 ft)“ · „sehr gut (> 65 ft)“. Wechselt man die Einheiten, während ein Formular offen ist, behält dieses Formular seine bisherigen, bis es geschlossen wird.
 - Zahlenfelder mit Ziffern-Tastatur.
 - Speichern: **„Speichern“** (Pflichtfelder fehlen → Fokus springt zum ersten Fehler).
 - Verlassen mit Änderungen: „Änderungen verwerfen?“ · **„Verwerfen“** / „Weiter bearbeiten“
@@ -254,7 +270,7 @@ Gruppen als Abschnitte mit kleiner Überschrift in Großbuchstaben (Stil „Riff
 3. **Geräte:** bekannte Tauchcomputer als Liste: „Suunto EON Core ••CC2D“, darunter „Zuletzt: 13.11.2026“ (Datum des neuesten Tauchgangs von diesem Gerät, sonst „Noch keine Tauchgänge“). Menü „Vergessen“ → Dialog „EON Core vergessen? Beim nächsten Übertragen werden alle Tauchgänge erneut gelesen; Duplikate werden erkannt.“ · **„Vergessen“** / „Abbrechen“. Die Tauchgänge bleiben. Ohne Geräte: „Noch kein Tauchcomputer verbunden.“
 4. **Darstellung:** „System“ / „Hell“ / „Dunkel“ als Segmentknopf, sofort wirksam und gemerkt.
    **„Sprache“** *(neu 2026-12-04, T74)*: Zeile unter dem Segmentknopf, zeigt die Wahl („Wie Gerät“, „Deutsch“, „English“, „Español“); Antippen öffnet einen Dialog mit diesen vier Möglichkeiten. Sofort wirksam und gemerkt. Die Sprachnamen stehen immer in der eigenen Sprache. „Wie Gerät“ folgt der Gerätesprache, sonst Englisch.
-   **Einheiten** entfallen in v1.0, es gilt metrisch (Entscheidung 2026-11-22, §3 bleibt für später).
+   **„Einheiten“** *(neu 2026-12-17, T76; in v1.0 entfallen)*: Zeile unter „Sprache“, zeigt „Metrisch“ oder „Imperial“; Antippen öffnet einen Dialog mit beiden, darunter klein „m, bar, °C, kg“ bzw. „ft, psi, °F, lb“. Sofort wirksam und gemerkt.
 5. **Daten:** „Logbuch sichern“, „Logbuch wiederherstellen“ (§5.12) – erscheinen mit T11.
 6. **Hilfe:** **„Rundgang ansehen“** (§5.17, erste Zeile, T69), **„Fehler melden“** und **„Verbesserung vorschlagen“** (§5.14, ab 2026-11-24), „Diagnose-Logs teilen“ (§5.13) – erscheint mit T10.
 7. **Über DiveDown:** *(geändert 2026-12-03, T71: Zeilen kleiner, Schrift 14 sp; reine Angaben höchstens 40 dp, antippbare Zeilen 48 dp hoch; Überschrift wie bisher; ohne Build-Nummer)* „Version 1.0.0“ · „libdivecomputer 0.9.0“ · „Lizenz: GPL-3.0-or-later“ · „Open-Source-Lizenzen“ (Lizenzseite, mit ODbL-Hinweis und Manrope-Lizenz) · „Datenschutzerklärung“ und „Quellcode“ öffnen den Browser (`url_launcher`; die App selbst braucht dafür kein Internet-Recht): https://wessleph.github.io/DiveDown/datenschutz/ und https://github.com/wessleph/DiveDown
@@ -389,7 +405,7 @@ Blättern geht durch Wischen oder mit „Weiter“ und „Zurück“. Die Zurüc
 Namen von Knöpfen im Text stimmen mit den echten Knöpfen überein (T69.14). Neue Pakete, Rechte oder gespeicherte Daten braucht der Rundgang nicht; `design.md`, `security.md` und die Datenschutzerklärung bleiben deshalb unverändert.
 
 ## 6. Profil-Diagramm
-- **X-Achse:** Zeit (min). **Y-Achse:** Tiefe, **nach unten wachsend** (0 m oben), Gitter alle 10 m (bis 15 m max. Tiefe alle 5 m), Beschriftung in `onSurfaceMuted`.
+- **X-Achse:** Zeit (min). **Y-Achse:** Tiefe, **nach unten wachsend** (0 m oben), Gitter alle 10 m (bis 15 m max. Tiefe alle 5 m), bei Imperial alle 20 ft (bis 50 ft alle 10 ft, über 160 ft alle 50 ft; Achse mindestens 20 ft) auf runden Fuß-Werten, auch im Teilen-Bild *(T76)*, Beschriftung in `onSurfaceMuted`.
 - Tiefenkurve in `depth` als Fläche mit Verlauf (oben 5 %, unten 42 % Deckkraft) und Linie 2 dp.
 - **Zuschaltbare Ebenen** (Chips über dem Diagramm, Zustand wird gemerkt) *(geändert 2026-11-27, T37: „NDL“ entfällt, weil die meisten Tauchcomputer keine Nullzeit mitschicken und der Chip dann nichts tut; „Luft“ heißt „Flaschendruck“, „SAC“ heißt „Luftverbrauch“)*: **Temperatur** (rechte Achse, `temperature`) · **Flaschendruck** (rechte Achse, `pressure`, gestrichelt und „Flaschendruck (geschätzt)“ wenn geschätzt; pro Flasche eine Linie) · **Luftverbrauch** (SAC, eigene Achse, Stufenlinie über 1-min-Abschnitte, **nur mit gemessenem Druck**; geschätzt wäre sie eine waagrechte Linie ohne Aussage) · **Puls** (nur bei Watch, eigene Achse in `accent`; Watch-Tauchgänge haben keine Luft-Kurve; ist an, wenn es keine Luft gibt; Werte-Feld „Puls 95 /min“, T6.11).
   Immer höchstens **zwei rechte Achsen** gleichzeitig. Jede rechte Achse zeigt ihren kleinsten und größten Wert, Druck, Luftverbrauch und Puls mit Einheit („203 bar“/„0 bar“, „24,3 l/min“/„0 l/min“, „140 /min“). Die Beschriftungen passen neben das Diagramm und überlappen sich nicht (T55.1–T55.3). Bei einer dritten schaltet die älteste automatisch ab, mit kurzem Hinweis.

@@ -1,4 +1,5 @@
 import '../share/share_card.dart';
+import '../units/unit_formatter.dart';
 
 /// „Darstellung“ in the settings (ui-spec §5.11).
 enum AppThemeMode { system, light, dark }
@@ -24,6 +25,10 @@ abstract interface class AppSettings {
   /// System when never set (ADR 0009).
   Future<AppLanguage> appLanguage();
   Future<void> setAppLanguage(AppLanguage language);
+
+  /// Metric when never set (ADR 0010).
+  Future<UnitSystem> unitSystem();
+  Future<void> setUnitSystem(UnitSystem system);
 
   /// When the last backup was shared (ui-spec §5.12), null if never.
   Future<DateTime?> lastBackupAt();

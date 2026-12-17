@@ -2,12 +2,14 @@ import 'package:clock/clock.dart';
 
 import '../../domain/settings/app_settings.dart';
 import '../../domain/share/share_card.dart';
+import '../../domain/units/unit_formatter.dart';
 import 'database.dart';
 
 /// Key in `app_meta` for [AppSettings.activeDiverId].
 const activeDiverKey = 'active_diver_id';
 const themeModeKey = 'theme_mode';
 const appLanguageKey = 'app_language';
+const unitSystemKey = 'unit_system';
 const lastBackupKey = 'last_backup_at';
 const backupBaselineKey = 'backup_baseline';
 const backupSnoozedKey = 'backup_snoozed_until';
@@ -52,6 +54,13 @@ class DriftAppSettings implements AppSettings {
 
   Future<DateTime?> _getTime(String key) async =>
       DateTime.tryParse(await _get(key) ?? '')?.toUtc();
+
+  @override
+  Future<UnitSystem> unitSystem() => throw UnimplementedError('T76.2');
+
+  @override
+  Future<void> setUnitSystem(UnitSystem system) =>
+      throw UnimplementedError('T76.4');
 
   @override
   Future<DateTime?> lastBackupAt() => _getTime(lastBackupKey);
