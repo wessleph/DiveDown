@@ -15,6 +15,8 @@ import 'backup_flows.dart';
 import 'diagnostics_screen.dart';
 import 'equipment_edit_screen.dart';
 import 'equipment_texts.dart';
+import 'partner_edit_screen.dart';
+import 'partner_texts.dart';
 import 'feedback_screen.dart';
 import '../common/app_formats.dart';
 
@@ -51,6 +53,8 @@ class SettingsScreen extends ConsumerWidget {
           if (diver != null) _DiverGroup(diver: diver),
           _Section(l10n.settingsSectionEquipment),
           const _EquipmentGroup(),
+          _Section(l10n.sectionPartners),
+          const _PartnerGroup(),
           _Section(l10n.settingsSectionDevices),
           const _Devices(),
           _Section(l10n.settingsSectionData),
@@ -452,6 +456,31 @@ class _EquipmentGroup extends ConsumerWidget {
           ),
           onTap: () => context.push(EquipmentEditScreen.newPath),
         ),
+      ],
+    );
+  }
+}
+
+/// Dive partners; they are added on a dive (ui-spec §5.11, T78).
+class _PartnerGroup extends ConsumerWidget {
+  const _PartnerGroup();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final colors = Theme.of(context).extension<DiveColors>()!;
+    final partners = ref.watch(partnerListProvider).value ?? const [];
+    return _Group(
+      children: [
+        if (partners.isEmpty) ListTile(title: Text(l10n.partnersEmpty)),
+        for (final p in partners)
+          ListTile(
+            leading: Icon(partnerRoleIcon(p.role), color: colors.depth),
+            title: Text(p.name),
+            subtitle: Text(partnerRoleLabel(l10n, p.role)),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push(PartnerEditScreen.pathFor(p.id!)),
+          ),
       ],
     );
   }

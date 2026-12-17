@@ -521,5 +521,20 @@
   "feedbackSubjectBug": "DiveDown: Error",
   "feedbackSubjectIdea": "DiveDown: Sugerencia",
   "backupFilePrefix": "DiveDown-Copia",
-  "diagnosticsFilePrefix": "DiveDown-Diagnostico"
+  "diagnosticsFilePrefix": "DiveDown-Diagnostico",
+
+  "fieldPartners": "Compañeros de buceo",
+  "partnerAddField": "Añadir nombre",
+  "partnerCreateAs": "Añadir «{name}» como {role}",
+  "partnerRemove": "Quitar a {name}, {role}",
+  "partnerRoleBuddy": "Compañero",
+  "partnerRoleGuide": "Guía",
+  "sectionPartners": "COMPAÑEROS DE BUCEO",
+  "partnersEmpty": "Todavía no hay compañeros de buceo. Se añaden en la inmersión.",
+  "partnerEditTitle": "Editar compañero",
+  "partnerNameField": "Nombre",
+  "partnerNameMissing": "Introduce un nombre.",
+  "partnerNameTaken": "Este compañero ya existe.",
+  "partnerDeleteQuestion": "¿Eliminar a {name}? El nombre seguirá en las inmersiones anteriores.",
+  "partnerWithRole": "{name} · {role}"
 }

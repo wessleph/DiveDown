@@ -10,6 +10,7 @@ import '../../domain/dive/dive.dart';
 import '../../domain/metrics/logbook_stats.dart';
 import '../../l10n/app_localizations.dart';
 import '../common/load_error_card.dart';
+import '../settings/partner_texts.dart';
 import 'dive_detail_screen.dart';
 import '../common/app_formats.dart';
 
@@ -25,6 +26,7 @@ class StatisticsScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final dives = ref.watch(statisticsDivesProvider);
     final countries = ref.watch(visitedCountriesProvider).value;
+    final partners = ref.watch(partnerRankingProvider).value ?? const [];
     final stats = dives.value == null ? null : logbookStats(dives.value!);
 
     return Scaffold(
@@ -81,6 +83,15 @@ class StatisticsScreen extends ConsumerWidget {
               _Title(l10n.statsSites),
               for (final site in s.topSites)
                 _Row(label: site.name, value: l10n.statsTimes(site.count)),
+            ],
+            if (partners.isNotEmpty) ...[
+              const SizedBox(height: 16),
+              _Title(l10n.sectionPartners),
+              for (final p in partners)
+                _Row(
+                  label: partnerLabel(l10n, p.partner),
+                  value: l10n.statsTimes(p.dives),
+                ),
             ],
             const SizedBox(height: 16),
             _Title(l10n.statsAir),

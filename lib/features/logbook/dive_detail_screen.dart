@@ -13,6 +13,7 @@ import '../../domain/units/unit_formatter.dart';
 import '../../l10n/app_localizations.dart';
 import '../common/save_failed_dialog.dart';
 import '../settings/equipment_texts.dart';
+import '../settings/partner_texts.dart';
 import '../common/load_error_card.dart';
 import 'dive_texts.dart';
 import 'logbook_screen.dart';
@@ -306,6 +307,7 @@ class _DiveDetail extends StatelessWidget {
         ],
         _ConditionsSection(dive: dive),
         _EquipmentSection(dive: dive),
+        _PartnerSection(dive: dive),
         if (dive.notes case final notes?) ...[
           const SizedBox(height: 16),
           Padding(padding: side, child: _SectionTitle(l10n.notesTitle)),
@@ -504,6 +506,46 @@ class _EquipmentSection extends ConsumerWidget {
                     color: e.deleted ? colors.onSurfaceMuted : colors.depth,
                   ),
                   label: EquipmentName(e.name, deleted: e.deleted),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// „TAUCHPARTNER“: guides first, then buddies by name (ui-spec §5.3, T78).
+class _PartnerSection extends StatelessWidget {
+  const _PartnerSection({required this.dive});
+
+  final Dive dive;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final colors = Theme.of(context).extension<DiveColors>()!;
+    final partners = dive.partners ?? const [];
+    if (partners.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _SectionTitle(l10n.sectionPartners),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: [
+              for (final p in guidesFirst(partners))
+                Chip(
+                  avatarBoxConstraints: partnerChipIconBox,
+                  avatar: Icon(
+                    partnerRoleIcon(p.role),
+                    size: 18,
+                    color: p.deleted ? colors.onSurfaceMuted : colors.depth,
+                  ),
+                  label: PartnerChipLabel(p),
                 ),
             ],
           ),

@@ -23,6 +23,7 @@ import '../data/local/drift_app_settings.dart';
 import '../data/local/drift_dive_computer_repository.dart';
 import '../data/local/drift_dive_repository.dart';
 import '../data/local/drift_equipment_repository.dart';
+import '../data/local/drift_partner_repository.dart';
 import '../data/local/drift_site_repository.dart';
 import '../data/import/health/store_health_dive_source.dart';
 import '../data/platform/health_channel.dart';
@@ -46,6 +47,7 @@ import '../domain/import/dive_computer_registry.dart';
 import '../domain/import/dive_computer_source.dart';
 import '../domain/import/file_import.dart';
 import '../domain/import/import_service.dart';
+import '../domain/partner/partner.dart';
 import '../domain/settings/app_settings.dart';
 import '../domain/share/share_card.dart';
 import '../domain/sites/site_repository.dart';
@@ -445,6 +447,37 @@ final diveEquipmentProvider = FutureProvider.autoDispose
     .family<List<Equipment>, String>(
       (ref, diveId) => ref.watch(equipmentRepositoryProvider).forDive(diveId),
     );
+
+final partnerRepositoryProvider = Provider<PartnerRepository>(
+  (ref) => DriftPartnerRepository(ref.watch(appDatabaseProvider)),
+);
+
+/// The active diver's partners by name (ui-spec §5.11, ADR 0011); follows
+/// the logbook, because saving a dive can add people. Invalidate it and
+/// [diveDetailProvider] after changing one.
+final partnerListProvider = FutureProvider<List<Partner>>((ref) async {
+  final diver = await ref.watch(activeDiverProvider.future);
+  ref.watch(logbookProvider);
+  if (diver == null) return const [];
+  return ref.watch(partnerRepositoryProvider).list(diver.id!);
+});
+
+/// The same people, the ones on the newest dives first (ui-spec §5.4).
+final recentPartnersProvider = FutureProvider<List<Partner>>((ref) async {
+  final diver = await ref.watch(activeDiverProvider.future);
+  ref.watch(partnerListProvider);
+  if (diver == null) return const [];
+  return ref.watch(partnerRepositoryProvider).recent(diver.id!);
+});
+
+/// The partners on most dives (ui-spec §5.15).
+final partnerRankingProvider =
+    FutureProvider<List<({Partner partner, int dives})>>((ref) async {
+      final diver = await ref.watch(activeDiverProvider.future);
+      ref.watch(partnerListProvider);
+      if (diver == null) return const [];
+      return ref.watch(partnerRepositoryProvider).ranking(diver.id!);
+    });
 
 /// Ids of the dives saved by the last import; the logbook highlights them
 /// once and then clears the set (ui-spec §5.2, T32).

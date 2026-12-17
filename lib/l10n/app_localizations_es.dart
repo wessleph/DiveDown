@@ -1886,4 +1886,55 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get diagnosticsFilePrefix => 'DiveDown-Diagnostico';
+
+  @override
+  String get fieldPartners => 'Compañeros de buceo';
+
+  @override
+  String get partnerAddField => 'Añadir nombre';
+
+  @override
+  String partnerCreateAs(String name, String role) {
+    return 'Añadir «$name» como $role';
+  }
+
+  @override
+  String partnerRemove(String name, String role) {
+    return 'Quitar a $name, $role';
+  }
+
+  @override
+  String get partnerRoleBuddy => 'Compañero';
+
+  @override
+  String get partnerRoleGuide => 'Guía';
+
+  @override
+  String get sectionPartners => 'COMPAÑEROS DE BUCEO';
+
+  @override
+  String get partnersEmpty =>
+      'Todavía no hay compañeros de buceo. Se añaden en la inmersión.';
+
+  @override
+  String get partnerEditTitle => 'Editar compañero';
+
+  @override
+  String get partnerNameField => 'Nombre';
+
+  @override
+  String get partnerNameMissing => 'Introduce un nombre.';
+
+  @override
+  String get partnerNameTaken => 'Este compañero ya existe.';
+
+  @override
+  String partnerDeleteQuestion(String name) {
+    return '¿Eliminar a $name? El nombre seguirá en las inmersiones anteriores.';
+  }
+
+  @override
+  String partnerWithRole(String name, String role) {
+    return '$name · $role';
+  }
 }

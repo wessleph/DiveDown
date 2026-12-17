@@ -297,7 +297,8 @@ class ImportService {
         waterType: old.waterType,
         notes: old.notes,
         rating: old.rating,
-        // Lead and equipment are the user's (ADR 0007); null keeps the links.
+        // Lead, equipment and partners are the user's (ADR 0007, 0011); null
+        // keeps the links.
         weightKg: old.weightKg,
         visibility: old.visibility,
         current: old.current,

@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:clock/clock.dart';
 
 import '../units/unit_formatter.dart';
+import '../partner/partner.dart';
 import 'dive.dart';
 
 /// Fields of the manual entry form (ui-spec §5.4), in screen order.
@@ -55,6 +56,7 @@ class ManualDiveDraft {
     this.o2 = '',
     this.weight = '',
     this.equipmentIds,
+    this.partners,
     this.visibility,
     this.current,
     this.kinds = const {},
@@ -97,6 +99,7 @@ class ManualDiveDraft {
       o2: tank?.gas == null ? '' : (tank!.gas!.o2 * 100).round().toString(),
       weight: num(dive.weightKg, 1, Quantity.weight),
       equipmentIds: dive.equipmentIds?.toSet(),
+      partners: dive.partners,
       visibility: dive.visibility,
       current: dive.current,
       kinds: dive.kinds,
@@ -139,6 +142,9 @@ class ManualDiveDraft {
   /// Selected equipment; null until the form has loaded it (then the
   /// repository applies the standard set to a new dive, ADR 0007).
   final Set<String>? equipmentIds;
+
+  /// Who was there (ADR 0011); new people have no id yet.
+  final List<Partner>? partners;
 
   /// Conditions (T40), all optional.
   final WaterVisibility? visibility;
@@ -385,6 +391,7 @@ class ManualDiveDraft {
         stored: original?.weightKg,
       ),
       equipmentIds: equipmentIds?.toList(),
+      partners: partners,
       visibility: visibility,
       current: current,
       kinds: kinds,

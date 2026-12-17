@@ -12,6 +12,8 @@ import 'package:divedown/data/local/database.dart';
 import 'package:divedown/data/local/drift_dive_repository.dart';
 import 'package:divedown/data/local/drift_partner_repository.dart';
 import 'package:divedown/domain/dive/dive.dart';
+import 'package:divedown/domain/import/import_service.dart';
+import 'package:divedown/domain/import/imported_dive.dart';
 import 'package:divedown/domain/partner/partner.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -199,6 +201,29 @@ void main() {
       await dives.restore(d.id!);
       expect((await dives.findById(d.id!))!.partners!.single.name, 'Anna');
     });
+
+    test(
+      'T78.11 an import that replaces the dive keeps the partners',
+      () async {
+        ImportedDive imported(double depth) => ImportedDive(
+          source: DiveSource.diveComputer,
+          sourceId: 'eon-1',
+          start: DateTime.utc(2026, 3, 1, 10),
+          durationS: 2820,
+          maxDepthM: depth,
+        );
+        final service = ImportService(dives);
+        final first = await service.importDives(eva, [imported(18)]);
+        final id = (first.single as Saved).saved.id!;
+        await dives.save(
+          (await dives.findById(id))!.copyWith(partners: const [_anna, _omar]),
+        );
+        await service.importDives(eva, [imported(19)], confirmed: {0});
+        final replaced = (await dives.findById(id))!;
+        expect(replaced.maxDepthM, 19);
+        expect([for (final x in replaced.partners!) x.name], ['Anna', 'Omar']);
+      },
+    );
 
     test('T78.13 ranking: most dives first, deleted dives do not count, '
         'deleted people do', () async {

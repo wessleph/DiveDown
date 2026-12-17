@@ -18,6 +18,7 @@ import '../features/onboarding/tour_screen.dart';
 import '../features/onboarding/welcome_screen.dart';
 import '../features/settings/diagnostics_screen.dart';
 import '../features/settings/equipment_edit_screen.dart';
+import '../features/settings/partner_edit_screen.dart';
 import '../features/settings/feedback_screen.dart';
 import '../features/settings/settings_screen.dart';
 import 'home_shell.dart';
@@ -165,6 +166,13 @@ final routerProvider = Provider<GoRouter>((ref) {
                     parentNavigatorKey: _rootNavigatorKey,
                     builder: (context, state) => EquipmentEditScreen(
                       equipmentId: state.pathParameters['id'],
+                    ),
+                  ),
+                  GoRoute(
+                    path: 'partner/:id',
+                    parentNavigatorKey: _rootNavigatorKey,
+                    builder: (context, state) => PartnerEditScreen(
+                      partnerId: state.pathParameters['id']!,
                     ),
                   ),
                 ],

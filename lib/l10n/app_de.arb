@@ -786,5 +786,32 @@
   "diagnosticsFilePrefix": "DiveDown-Diagnose",
   "@diagnosticsFilePrefix": {
     "description": "Start of the diagnostics file name, no spaces or accents"
+  },
+
+  "fieldPartners": "Tauchpartner",
+  "partnerAddField": "Name hinzufügen",
+  "partnerCreateAs": "‚{name}‘ als {role} anlegen",
+  "@partnerCreateAs": {
+    "placeholders": { "name": { "type": "String" }, "role": { "type": "String" } }
+  },
+  "partnerRemove": "{name}, {role}, entfernen",
+  "@partnerRemove": {
+    "placeholders": { "name": { "type": "String" }, "role": { "type": "String" } }
+  },
+  "partnerRoleBuddy": "Buddy",
+  "partnerRoleGuide": "Guide",
+  "sectionPartners": "TAUCHPARTNER",
+  "partnersEmpty": "Noch keine Tauchpartner. Du legst sie beim Tauchgang an.",
+  "partnerEditTitle": "Tauchpartner bearbeiten",
+  "partnerNameField": "Name",
+  "partnerNameMissing": "Bitte einen Namen eingeben.",
+  "partnerNameTaken": "Diesen Tauchpartner gibt es schon.",
+  "partnerDeleteQuestion": "{name} löschen? Bei bisherigen Tauchgängen bleibt der Name stehen.",
+  "@partnerDeleteQuestion": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "partnerWithRole": "{name} · {role}",
+  "@partnerWithRole": {
+    "placeholders": { "name": { "type": "String" }, "role": { "type": "String" } }
   }
 }

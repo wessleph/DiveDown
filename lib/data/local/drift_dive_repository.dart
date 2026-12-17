@@ -8,6 +8,7 @@ import '../../domain/dive/dive.dart';
 import '../../domain/dive/dive_repository.dart';
 import '../../domain/dive/diver.dart';
 import 'database.dart';
+import 'drift_partner_repository.dart';
 
 const _uuid = Uuid();
 
@@ -126,6 +127,14 @@ class DriftDiveRepository implements DiveRepository {
           );
       await _replaceChildren(placed);
       await _linkEquipment(placed, isNew: existing == null);
+      if (placed.partners case final partners?) {
+        await linkDivePartners(
+          _db,
+          diveId: id,
+          diverId: dive.diverId,
+          partners: partners,
+        );
+      }
       await renumberDives(_db, dive.diverId);
 
       final number =
@@ -273,6 +282,7 @@ class DriftDiveRepository implements DiveRepository {
       tanks: await _loadTanks(id),
       events: await _loadEvents(id),
       equipmentIds: await _loadEquipmentIds(id),
+      partners: await loadDivePartners(_db, id),
     );
   }
 

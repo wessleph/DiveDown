@@ -9,6 +9,7 @@ import 'package:divedown/domain/share/share_card.dart';
 import 'package:divedown/features/logbook/dive_detail_screen.dart';
 import 'package:divedown/features/logbook/manual_dive_screen.dart';
 import 'package:divedown/features/logbook/statistics_screen.dart';
+import 'package:divedown/features/settings/partner_edit_screen.dart';
 import 'package:divedown/features/settings/settings_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -153,8 +154,7 @@ void main() {
         await tester.pumpAndSettle();
         await _type(tester, _name, 'Anna');
         await _tap(tester, _row('‚Anna‘ als Buddy anlegen'));
-        await tester.pageBack();
-        await tester.pumpAndSettle();
+        await _tap(tester, find.byType(BackButton));
         await _tap(tester, find.text('Verwerfen'));
         expect(await _people(db), isEmpty);
       });
@@ -288,13 +288,67 @@ void main() {
         await _openNew(tester, db);
         await _type(tester, _name, 'omar');
         expect(_row('Omar · Guide'), findsOneWidget);
-        expect(find.textContaining('anlegen'), findsNothing);
+        expect(find.textContaining('‚omar‘'), findsNothing);
         // Only part of the name: both, the known one and new ones.
         await _type(tester, _name, 'oma');
         expect(_row('Omar · Guide'), findsOneWidget);
         expect(_row('‚oma‘ als Buddy anlegen'), findsOneWidget);
       });
     });
+  });
+
+  testWidgets('T78.18 each suggestion is a button of its own', (tester) async {
+    final semantics = tester.ensureSemantics();
+    final (db, eva) = await _db();
+    await _dive(db, eva, 1, const [_anna, _omar]);
+    await _openNew(tester, db);
+    await _tap(tester, _name);
+    for (final label in ['Anna', 'Omar · Guide']) {
+      expect(
+        tester.getSemantics(_row(label)),
+        isSemantics(label: label, isButton: true, hasTapAction: true),
+      );
+    }
+    semantics.dispose();
+  });
+
+  testWidgets('T78.9 the first suggestions are above the keyboard and stay '
+      'when dragging hides it', (tester) async {
+    final (db, eva) = await _db();
+    await _dive(db, eva, 1, const [
+      Partner(name: 'Anna'),
+      Partner(name: 'Annika'),
+      Partner(name: 'Hanna'),
+      Partner(name: 'Joanna'),
+    ]);
+    const size = Size(360, 640);
+    await pumpTestApp(
+      tester,
+      db: db,
+      size: size,
+      location: ManualDiveScreen.newPath,
+    );
+    await tester.scrollUntilVisible(
+      _name,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    addTearDown(tester.view.resetViewInsets);
+    tester.view.viewInsets = const FakeViewPadding(bottom: 280);
+    await tester.showKeyboard(_name);
+    await tester.pumpAndSettle();
+    expect(tester.getRect(_name).top, greaterThan(0));
+    expect(tester.getRect(_row('Annika')).bottom, lessThan(640 - 280));
+
+    await tester.enterText(_name, 'Ann');
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(ListView).first, const Offset(0, -120));
+    tester.view.resetViewInsets();
+    await tester.pumpAndSettle();
+    // Tapped where it lies, without scrolling to it first.
+    await tester.tap(_row('‚Ann‘ als Guide anlegen'));
+    await tester.pumpAndSettle();
+    expect(_chip('Ann · Guide'), findsOneWidget);
   });
 
   testWidgets('T78.6 without partners the detail has no section', (
@@ -430,7 +484,13 @@ void main() {
       ('en', 'Guide'),
       ('es', 'Guía'),
     ]) {
-      for (final screen in ['form', 'detail', 'settings', 'statistics']) {
+      for (final screen in [
+        'form',
+        'detail',
+        'settings',
+        'edit',
+        'statistics',
+      ]) {
         testWidgets('$language $screen', (tester) async {
           expect(long.length, Partner.maxNameLength);
           tester.platformDispatcher.localesTestValue = [Locale(language)];
@@ -453,10 +513,19 @@ void main() {
               'form' => ManualDiveScreen.editPathFor(dive.id!),
               'detail' => DiveDetailScreen.pathFor(dive.id!),
               'settings' => SettingsScreen.path,
+              'edit' => PartnerEditScreen.pathFor(
+                (await db.select(db.partners).getSingle()).id,
+              ),
               _ => StatisticsScreen.path,
             },
           );
           expect(tester.takeException(), isNull);
+          // The name sits in a text field there, which scrolls.
+          if (screen == 'edit') {
+            expect(find.text(long), findsOneWidget);
+            expect(find.text(guide), findsOneWidget);
+            return;
+          }
           final name = find.textContaining(long);
           expect(name, findsOneWidget);
           expect(find.textContaining(guide), findsWidgets);

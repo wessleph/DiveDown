@@ -77,7 +77,11 @@ void main() {
       expect(again.visibility, WaterVisibility.good);
       expect(again.kinds, {DiveKind.reef});
       final version = await db.customSelect('PRAGMA user_version').getSingle();
-      expect(version.read<int>('user_version'), 3);
+      // Runs on to the newest schema (v4 since T78).
+      expect(
+        version.read<int>('user_version'),
+        AppDatabase.latestSchemaVersion,
+      );
     },
   );
 

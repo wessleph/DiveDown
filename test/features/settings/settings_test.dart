@@ -265,9 +265,11 @@ void main() {
 
     // Since T35 (two feedback rows) the links lie below the fold.
     await tester.ensureVisible(find.text('Datenschutzerklärung'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Datenschutzerklärung'));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Quellcode'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Quellcode'));
     await tester.pumpAndSettle();
     expect(opened, [

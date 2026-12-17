@@ -1884,4 +1884,55 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get diagnosticsFilePrefix => 'DiveDown-Diagnose';
+
+  @override
+  String get fieldPartners => 'Tauchpartner';
+
+  @override
+  String get partnerAddField => 'Name hinzufügen';
+
+  @override
+  String partnerCreateAs(String name, String role) {
+    return '‚$name‘ als $role anlegen';
+  }
+
+  @override
+  String partnerRemove(String name, String role) {
+    return '$name, $role, entfernen';
+  }
+
+  @override
+  String get partnerRoleBuddy => 'Buddy';
+
+  @override
+  String get partnerRoleGuide => 'Guide';
+
+  @override
+  String get sectionPartners => 'TAUCHPARTNER';
+
+  @override
+  String get partnersEmpty =>
+      'Noch keine Tauchpartner. Du legst sie beim Tauchgang an.';
+
+  @override
+  String get partnerEditTitle => 'Tauchpartner bearbeiten';
+
+  @override
+  String get partnerNameField => 'Name';
+
+  @override
+  String get partnerNameMissing => 'Bitte einen Namen eingeben.';
+
+  @override
+  String get partnerNameTaken => 'Diesen Tauchpartner gibt es schon.';
+
+  @override
+  String partnerDeleteQuestion(String name) {
+    return '$name löschen? Bei bisherigen Tauchgängen bleibt der Name stehen.';
+  }
+
+  @override
+  String partnerWithRole(String name, String role) {
+    return '$name · $role';
+  }
 }

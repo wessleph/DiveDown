@@ -1983,4 +1983,10 @@ Status: **Plan und Testfälle abgenommen am 2026-12-17.** Für Version 1.2.
 5. **Datenschutzerklärung** ergänzen (Namen von Tauchpartnern, nur lokal, in der Sicherung enthalten). Veröffentlicht wird sie erst mit Version 1.2 und nach Abnahme.
 6. Review durch einen frischen Agenten, Handytest.
 
+**Umgesetzt 2026-12-17** (rote Tests am selben Tag vom Nutzer abgenommen). Nachweis: `flutter test`, `flutter analyze`.
+- Zusätzlich zu den abgenommenen Tests: ganzer Import ersetzt den Tauchgang (T78.11), Vorschläge als eigene Schaltflächen (T78.18), Vorschläge über der Tastatur und auch nach dem Ziehen noch antippbar (T78.9), Seite „Tauchpartner bearbeiten“ bei 200 % (T78.17), 8 dp Abstand der Chips.
+- Berichtigt in den abgenommenen Tests: T78.7 sucht den Zurück-Knopf nach Typ statt nach englischem Namen; T78.21 sucht „‚omar‘“ statt „anlegen“ (das Wort steht auch bei der Ausrüstung).
+- Angepasst: T40.1 (neuestes Schema), T23.12 (wartet nach dem Rollen, die Seite ist länger geworden), T74.1 (Buddy, Guide, Name sind im Englischen gleich).
+- Entwurf Datenschutzerklärung (Schritt 5, **noch nicht in `docs/datenschutz.md`**, weil jeder Push die Seite veröffentlicht): neue Zeile in Abschnitt 3: „Tauchpartner (Name, Rolle Buddy oder Guide) und bei welchen Tauchgängen sie dabei waren | deine Eingabe | Tauchpartner pro Tauchgang und in der Statistik anzeigen | nur lokal“. Abschnitt 4, Punkt 1: „… und kann Gesundheitsdaten (Puls) und die Namen deiner Tauchpartner enthalten.“ Punkt 4: „Koordinaten, dein Name, Namen von Tauchpartnern, Notizen und Gesundheitswerte stehen nie auf dem Bild.“ Abschnitt 6: „einzelne Tauchgänge, Ausrüstungsteile und Tauchpartner“. Offen dabei: Löschen blendet Tauchpartner nur aus, der Name bleibt bei bisherigen Tauchgängen und in der Datenbank; der Text muss das sagen.
+
 Keine neuen Pakete, keine neue Berechtigung. Nicht enthalten: Suche oder Filter nach Tauchpartner, weitere Rollen, Unterschrift des Partners, Teilen mit dem Partner.

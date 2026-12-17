@@ -40,6 +40,9 @@ const _sameEverywhere = {
   'pinField',
   'diveKindDrift',
   'sharePosition',
+  'partnerRoleBuddy',
+  'partnerRoleGuide',
+  'partnerNameField',
   // The same word in all three languages (T76).
   'unitsImperial',
 };

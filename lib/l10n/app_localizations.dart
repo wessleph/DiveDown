@@ -3236,6 +3236,90 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'DiveDown-Diagnose'**
   String get diagnosticsFilePrefix;
+
+  /// No description provided for @fieldPartners.
+  ///
+  /// In de, this message translates to:
+  /// **'Tauchpartner'**
+  String get fieldPartners;
+
+  /// No description provided for @partnerAddField.
+  ///
+  /// In de, this message translates to:
+  /// **'Name hinzufügen'**
+  String get partnerAddField;
+
+  /// No description provided for @partnerCreateAs.
+  ///
+  /// In de, this message translates to:
+  /// **'‚{name}‘ als {role} anlegen'**
+  String partnerCreateAs(String name, String role);
+
+  /// No description provided for @partnerRemove.
+  ///
+  /// In de, this message translates to:
+  /// **'{name}, {role}, entfernen'**
+  String partnerRemove(String name, String role);
+
+  /// No description provided for @partnerRoleBuddy.
+  ///
+  /// In de, this message translates to:
+  /// **'Buddy'**
+  String get partnerRoleBuddy;
+
+  /// No description provided for @partnerRoleGuide.
+  ///
+  /// In de, this message translates to:
+  /// **'Guide'**
+  String get partnerRoleGuide;
+
+  /// No description provided for @sectionPartners.
+  ///
+  /// In de, this message translates to:
+  /// **'TAUCHPARTNER'**
+  String get sectionPartners;
+
+  /// No description provided for @partnersEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch keine Tauchpartner. Du legst sie beim Tauchgang an.'**
+  String get partnersEmpty;
+
+  /// No description provided for @partnerEditTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Tauchpartner bearbeiten'**
+  String get partnerEditTitle;
+
+  /// No description provided for @partnerNameField.
+  ///
+  /// In de, this message translates to:
+  /// **'Name'**
+  String get partnerNameField;
+
+  /// No description provided for @partnerNameMissing.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte einen Namen eingeben.'**
+  String get partnerNameMissing;
+
+  /// No description provided for @partnerNameTaken.
+  ///
+  /// In de, this message translates to:
+  /// **'Diesen Tauchpartner gibt es schon.'**
+  String get partnerNameTaken;
+
+  /// No description provided for @partnerDeleteQuestion.
+  ///
+  /// In de, this message translates to:
+  /// **'{name} löschen? Bei bisherigen Tauchgängen bleibt der Name stehen.'**
+  String partnerDeleteQuestion(String name);
+
+  /// No description provided for @partnerWithRole.
+  ///
+  /// In de, this message translates to:
+  /// **'{name} · {role}'**
+  String partnerWithRole(String name, String role);
 }
 
 class _AppLocalizationsDelegate

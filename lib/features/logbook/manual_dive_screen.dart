@@ -9,6 +9,7 @@ import '../../domain/dive/dive.dart';
 import '../../domain/dive/dive_repository.dart';
 import '../../domain/dive/manual_dive_draft.dart';
 import '../../domain/equipment/equipment.dart';
+import '../../domain/partner/partner.dart';
 import '../../domain/sites/site_suggestions.dart';
 import '../../domain/units/unit_formatter.dart';
 import '../../l10n/app_localizations.dart';
@@ -19,6 +20,7 @@ import '../common/save_failed_dialog.dart';
 import 'dive_detail_screen.dart';
 import 'dive_texts.dart';
 import 'logbook_screen.dart';
+import 'partner_field.dart';
 import 'site_field.dart';
 import '../common/app_formats.dart';
 
@@ -83,6 +85,10 @@ class _ManualDiveScreenState extends ConsumerState<ManualDiveScreen> {
   /// Pieces of the edited dive that were deleted since (shown muted).
   List<Equipment> _deletedOnDive = const [];
 
+  /// Who was there, and a name typed but not confirmed yet (T78).
+  List<Partner> _partners = const [];
+  final _partnerName = TextEditingController();
+
   /// „Zuletzt bei Elphinstone: 6 kg“ for the current site (T31.3).
   ({double weightKg, String siteName})? _lastWeight;
   int _hintRequest = 0;
@@ -103,7 +109,7 @@ class _ManualDiveScreenState extends ConsumerState<ManualDiveScreen> {
 
   @override
   void dispose() {
-    for (final c in [..._controllers.values, _site, _notes]) {
+    for (final c in [..._controllers.values, _site, _notes, _partnerName]) {
       c.dispose();
     }
     for (final f in _focus.values) {
@@ -208,6 +214,7 @@ class _ManualDiveScreenState extends ConsumerState<ManualDiveScreen> {
     _current = d.current;
     _kinds = {...d.kinds};
     _equipment = d.equipmentIds == null ? null : {...d.equipmentIds!};
+    _partners = d.partners ?? const [];
   }
 
   ManualDiveDraft get _draft {
@@ -229,6 +236,7 @@ class _ManualDiveScreenState extends ConsumerState<ManualDiveScreen> {
       o2: t(ManualDiveField.o2),
       weight: t(ManualDiveField.weight),
       equipmentIds: _equipment == null ? null : {..._equipment!},
+      partners: _partners,
       visibility: _visibility,
       current: _current,
       kinds: {..._kinds},
@@ -255,6 +263,8 @@ class _ManualDiveScreenState extends ConsumerState<ManualDiveScreen> {
         a.o2 != b.o2 ||
         a.weight != b.weight ||
         !_sameSet(a.equipmentIds, b.equipmentIds) ||
+        !_sameSet(_people(a), _people(b)) ||
+        _partnerName.text.trim().isNotEmpty ||
         a.waterType != b.waterType ||
         a.visibility != b.visibility ||
         a.current != b.current ||
@@ -263,6 +273,11 @@ class _ManualDiveScreenState extends ConsumerState<ManualDiveScreen> {
         a.notes != b.notes ||
         a.rating != b.rating;
   }
+
+  /// Someone new has no id, only a name.
+  static Set<String> _people(ManualDiveDraft d) => {
+    for (final p in d.partners ?? const <Partner>[]) p.id ?? 'new: ${p.name}',
+  };
 
   static bool _sameSet(Set<String>? a, Set<String>? b) =>
       (a ?? const {}).length == (b ?? const {}).length &&
@@ -297,7 +312,19 @@ class _ManualDiveScreenState extends ConsumerState<ManualDiveScreen> {
     if (_submitted) _errors = _draft.validate(original: _original);
   });
 
+  /// A name still in the field counts as confirmed (T78.8).
+  void _confirmPartnerName() {
+    if (_partnerName.text.trim().isEmpty) return;
+    _partners = withPartnerNamed(
+      _partners,
+      _partnerName.text,
+      known: ref.read(recentPartnersProvider).value ?? const [],
+    );
+    _partnerName.clear();
+  }
+
   Future<void> _save() async {
+    _confirmPartnerName();
     final errors = _draft.validate(original: _original);
     setState(() {
       _submitted = true;
@@ -764,6 +791,16 @@ class _ManualDiveScreenState extends ConsumerState<ManualDiveScreen> {
                   ),
                   ?_weightHint(l10n),
                   _equipmentChips(l10n),
+                  const SizedBox(height: 12),
+                  PartnerField(
+                    controller: _partnerName,
+                    chosen: _partners,
+                    onChanged: (people) {
+                      _partners = people;
+                      _changed();
+                    },
+                    onTyped: _changed,
+                  ),
                   const SizedBox(height: 12),
                   Text(
                     l10n.fieldWaterType,

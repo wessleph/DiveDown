@@ -521,5 +521,20 @@
   "feedbackSubjectBug": "DiveDown: Bug report",
   "feedbackSubjectIdea": "DiveDown: Suggestion",
   "backupFilePrefix": "DiveDown-Backup",
-  "diagnosticsFilePrefix": "DiveDown-Diagnostics"
+  "diagnosticsFilePrefix": "DiveDown-Diagnostics",
+
+  "fieldPartners": "Dive partners",
+  "partnerAddField": "Add a name",
+  "partnerCreateAs": "Add ‘{name}’ as {role}",
+  "partnerRemove": "Remove {name}, {role}",
+  "partnerRoleBuddy": "Buddy",
+  "partnerRoleGuide": "Guide",
+  "sectionPartners": "DIVE PARTNERS",
+  "partnersEmpty": "No dive partners yet. You add them on a dive.",
+  "partnerEditTitle": "Edit dive partner",
+  "partnerNameField": "Name",
+  "partnerNameMissing": "Please enter a name.",
+  "partnerNameTaken": "This dive partner already exists.",
+  "partnerDeleteQuestion": "Delete {name}? The name stays on earlier dives.",
+  "partnerWithRole": "{name} · {role}"
 }

@@ -4,6 +4,7 @@ import 'package:divedown/data/local/database.dart';
 import 'package:divedown/data/local/drift_equipment_repository.dart';
 import 'package:divedown/domain/dive/dive.dart';
 import 'package:divedown/domain/equipment/equipment.dart';
+import 'package:divedown/domain/partner/partner.dart';
 import 'package:divedown/features/logbook/dive_detail_screen.dart';
 import 'package:divedown/features/logbook/logbook_screen.dart';
 import 'package:divedown/features/logbook/manual_dive_screen.dart';
@@ -64,6 +65,21 @@ void main() {
 
     _expectApart(tester, find.byType(ChoiceChip), atLeast: 6);
     _expectApart(tester, find.byType(FilterChip), atLeast: 10);
+  });
+
+  testWidgets('T78.17 form: chips for dive partners', (tester) async {
+    await seed();
+    final dive = await seedDive(
+      db,
+      exampleDive(anna).copyWith(
+        partners: [
+          for (final name in ['Ben', 'Cem', 'Dana', 'Finn', 'Ida'])
+            Partner(name: name),
+        ],
+      ),
+    );
+    await _open(tester, db, ManualDiveScreen.editPathFor(dive.id!));
+    _expectApart(tester, find.byType(InputChip), atLeast: 5);
   });
 
   testWidgets('T59.2 form: the five stars on one line', (tester) async {
