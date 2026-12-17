@@ -220,7 +220,13 @@ class ManualDiveDraft {
       shown: before?.avgDepth,
       stored: original?.avgDepthM,
     );
-    if (avg != null && max != null && avg > max) {
+    // Two fields left alone are not compared: an import may hold such
+    // values, and the form shows them rounded.
+    if (avg != null &&
+        max != null &&
+        avg > max &&
+        !(_same(avgDepth, before?.avgDepth) &&
+            _same(maxDepth, before?.maxDepth))) {
       errors[ManualDiveField.avgDepth] = ManualDiveError.avgDepthAboveMax;
     }
     check(
@@ -256,7 +262,11 @@ class ManualDiveDraft {
       shown: before?.endPressure,
       stored: oldTank?.endPressureBar,
     );
-    if (startBar != null && endBar != null && endBar >= startBar) {
+    if (startBar != null &&
+        endBar != null &&
+        endBar >= startBar &&
+        !(_same(endPressure, before?.endPressure) &&
+            _same(startPressure, before?.startPressure))) {
       errors[ManualDiveField.endPressure] =
           ManualDiveError.endPressureNotBelowStart;
     }
@@ -416,13 +426,25 @@ class ManualDiveDraft {
     String? shown,
     double? stored,
   }) {
-    if (text.replaceAll(',', '.') == shown?.replaceAll(',', '.')) {
-      return stored;
-    }
-    final typed = _parse(text);
+    if (_same(text, shown)) return stored;
+    final typed = _parse(_ungrouped(text, quantity));
     return typed == null || quantity == null
         ? typed
         : _formatter(units, ',').toSi(quantity, typed);
+  }
+
+  /// Whether [text] is what the form showed, with a comma or a point.
+  static bool _same(String text, String? shown) =>
+      text.replaceAll(',', '.') == shown?.replaceAll(',', '.');
+
+  /// `3,000` and `3.000` psi or ft are three thousand, as in the app's own
+  /// error texts. Metric values never need a thousands separator.
+  String _ungrouped(String text, Quantity? quantity) {
+    final grouped =
+        units == UnitSystem.imperial &&
+        (quantity == Quantity.pressure || quantity == Quantity.depth) &&
+        RegExp(r'^[1-9]\d{0,2}[.,]\d{3}$').hasMatch(text.trim());
+    return grouped ? text.replaceAll(RegExp('[.,]'), '') : text;
   }
 
   /// Accepts `18,4` and `18.4`; null for empty or invalid text.

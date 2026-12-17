@@ -131,9 +131,10 @@ class UnitSystemSetting extends AsyncNotifier<UnitSystem> {
   @override
   Future<UnitSystem> build() => ref.watch(appSettingsProvider).unitSystem();
 
+  /// Stored first, so the app never shows units it will not keep.
   Future<void> set(UnitSystem system) async {
-    state = AsyncData(system);
     await ref.read(appSettingsProvider).setUnitSystem(system);
+    state = AsyncData(system);
   }
 }
 

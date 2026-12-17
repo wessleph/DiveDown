@@ -610,7 +610,18 @@ class _Language extends ConsumerWidget {
       ),
     );
     if (chosen == null || chosen == current) return;
-    await ref.read(unitSystemProvider.notifier).set(chosen);
+    try {
+      await ref.read(unitSystemProvider.notifier).set(chosen);
+    } on Object catch (error) {
+      if (!context.mounted) return;
+      await showSaveFailed(
+        context,
+        ref,
+        error,
+        what: 'units',
+        text: l10n.changeFailed,
+      );
+    }
   }
 
   @override

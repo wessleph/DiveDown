@@ -78,7 +78,7 @@ class ProfileChart extends ConsumerStatefulWidget {
 class _ProfileChartState extends ConsumerState<ProfileChart> {
   static const _plotKey = ValueKey('profile-plot');
   static const _plotHeight = 210.0;
-  static const _leftAxis = 34.0;
+  static const _leftAxis = 36.0;
 
   late AirProfile _air;
   late List<DiveSample> _samples;

@@ -856,3 +856,15 @@ Kein kritischer Befund. `flutter analyze` ohne Befund, `dart format` ohne Änder
 - **N1 (behoben):** Demo-Lampe „Light 1000 lm“ statt britisch „Torch“.
 - **N2 (bewusst so):** T75.2/T75.3 prüfen Text im Code, nicht den Lauf; der Lauf selbst geht nur auf dem Mac-Simulator im CI.
 - Geprüft und in Ordnung: neue App je Sprache (Router, Sprache ab Start, kein Willkommensbildschirm), Bildname mit Schrägstrich, Workflow-Regeln W1–W9, Apples Längengrenzen, keine Marken in Stichwörtern.
+
+## Review T76 (2026-12-17, frischer Agent)
+Nichts Kritisches. Der Agent hat selbst ausgeführt: `flutter analyze` ohne Befund, `flutter test` 1134/1134. Nach der Behebung: 1140 grün. Tests zu den behobenen Befunden vorher rot gesehen.
+- **W1 (behoben):** „3,000“ bzw. „3.000“ psi wurde ohne Meldung als 3 psi gespeichert. Bei Imperial gilt ein Trennzeichen mit genau drei Ziffern dahinter bei Druck und Tiefe jetzt als Tausendertrennung. Metrisch bleibt es wie in T74 N2.
+- **N1 (behoben, auch für „Sprache“):** Ließ sich die Einstellung nicht lesen, blieb die App rund 38 s leer, weil Riverpod es immer wieder versucht.
+- **N2 (behoben):** Importierte Tauchgänge mit Ø-Tiefe minimal über der max. Tiefe ließen sich durch die neue Prüfung nicht mehr bearbeiten. Zwei unveränderte Felder werden nicht mehr verglichen.
+- **N3 (bleibt):** „Übernehmen“ bei genau 40 kg Blei trägt 88,2 lb ein, das liegt knapp über der Grenze. Es kommt eine Meldung, gespeichert wird nichts Falsches.
+- **N4 (behoben):** „200 ft“ ragte links 1,3 dp über das Diagramm; linke Achse jetzt 36 statt 34 dp, auch metrisch.
+- **N5 (behoben):** Ließ sich die Einheit nicht speichern, kam keine Meldung. „Sprache“ verhält sich weiter so.
+- **N6 (bleibt):** Spanisch schreibt „1.148 ft“, an anderer Stelle „1440 min“.
+- **N7 (teilweise):** Tests für „200 ft“ und für die Einheiten im Teilen-Bildschirm ergänzt. Ohne eigenen Test: „130 ft“ bei Apple Health, Vollbild-Profil, „1 Fuß“, abgeschnittener Text bei 200 % (der Agent hat dazu Bilder angesehen).
+- Die Behebungen hat kein zweiter Agent geprüft.

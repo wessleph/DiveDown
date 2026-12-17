@@ -29,8 +29,10 @@ class DiveDownApp extends ConsumerWidget {
     // falls back to metric.
     final language = ref.watch(appLanguageProvider);
     final units = ref.watch(unitSystemProvider);
-    if ((language.isLoading && !language.hasValue) ||
-        (units.isLoading && !units.hasValue)) {
+    // Riverpod keeps retrying after an error; do not wait for that.
+    bool waiting(AsyncValue<Object> setting) =>
+        setting.isLoading && !setting.hasValue && !setting.hasError;
+    if (waiting(language) || waiting(units)) {
       return const SizedBox.shrink();
     }
     return MaterialApp.router(

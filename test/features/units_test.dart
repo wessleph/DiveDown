@@ -16,6 +16,8 @@ import 'package:divedown/features/logbook/dive_detail_screen.dart';
 import 'package:divedown/features/logbook/logbook_screen.dart';
 import 'package:divedown/features/logbook/manual_dive_screen.dart';
 import 'package:divedown/features/logbook/profile_axes.dart';
+import 'package:divedown/features/logbook/share_card_painter.dart';
+import 'package:divedown/features/logbook/share_dive_screen.dart';
 import 'package:divedown/features/logbook/statistics_screen.dart';
 import 'package:divedown/features/settings/settings_screen.dart';
 import 'package:flutter/material.dart';
@@ -144,6 +146,21 @@ class _TextCanvas extends TestRecordingCanvas {
   @override
   void drawParagraph(ui.Paragraph paragraph, Offset offset) =>
       texts.add(offset & Size(paragraph.longestLine, paragraph.height));
+}
+
+/// Settings whose units cannot be written, or not even read.
+class _BrokenUnits extends DriftAppSettings {
+  _BrokenUnits(super.db, {this.readFails = false});
+
+  final bool readFails;
+
+  @override
+  Future<UnitSystem> unitSystem() =>
+      readFails ? Future.error(Exception('read')) : super.unitSystem();
+
+  @override
+  Future<void> setUnitSystem(UnitSystem system) =>
+      Future.error(Exception('write'));
 }
 
 /// The real font; the test font is much wider.
@@ -581,5 +598,96 @@ void main() {
         handle.dispose();
       });
     }
+  });
+
+  group('T76 review', () {
+    testWidgets('N1: a read error of the setting shows metric soon', (
+      tester,
+    ) async {
+      final (db, _) = await _db();
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            appDatabaseProvider.overrideWithValue(db),
+            appSettingsProvider.overrideWithValue(
+              _BrokenUnits(db, readFails: true),
+            ),
+            diagnosticLogProvider.overrideWithValue(MemoryDiagnosticLog()),
+            diagnosticHeaderProvider.overrideWith((ref) async => testHeader),
+          ],
+          child: const DiveDownApp(),
+        ),
+      );
+      for (var i = 0; i < 20; i++) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      expect(find.textContaining('18,4'), findsOneWidget);
+      // Let the retries run out.
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(minutes: 1));
+    });
+
+    testWidgets('N5: the choice cannot be stored: dialog, units stay', (
+      tester,
+    ) async {
+      final (db, _) = await _db(imperial: false);
+      await pumpTestApp(
+        tester,
+        db: db,
+        size: _tall,
+        overrides: [appSettingsProvider.overrideWithValue(_BrokenUnits(db))],
+      );
+      await _choose(tester, 'Imperial');
+      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(find.text('Metrisch'), findsOneWidget);
+    });
+
+    testWidgets('N4: „200 ft“ on the left fits on 320 dp', (tester) async {
+      await _loadManrope();
+      final db = newTestDatabase();
+      addTearDown(db.close);
+      final anna = await seedActiveDiver(db);
+      final dive = await seedDive(
+        db,
+        Dive(
+          diverId: anna.id!,
+          source: DiveSource.manual,
+          start: DateTime.utc(2026, 11, 14, 10, 42),
+          durationS: 2820,
+          maxDepthM: 60,
+        ),
+      );
+      await _storeImperial(db);
+      await pumpTestApp(
+        tester,
+        db: db,
+        size: const Size(320, 3000),
+        location: DiveDetailScreen.pathFor(dive.id!),
+      );
+      final canvas = _TextCanvas();
+      tester
+          .widget<CustomPaint>(_profile)
+          .painter!
+          .paint(canvas, tester.getSize(_profile));
+      expect(canvas.texts, isNotEmpty);
+      for (final r in canvas.texts) {
+        expect(r.left, greaterThanOrEqualTo(0), reason: '$r');
+      }
+    });
+
+    testWidgets('N7: the share screen hands on the units', (tester) async {
+      final (db, dive) = await _db();
+      await pumpTestApp(
+        tester,
+        db: db,
+        location: ShareDiveScreen.pathFor(dive.id!),
+      );
+      final painter = tester
+          .widgetList<CustomPaint>(find.byType(CustomPaint))
+          .map((w) => w.painter)
+          .whereType<ShareCardPainter>()
+          .single;
+      expect(painter.content.figures.first.value, '60 ft');
+    });
   });
 }

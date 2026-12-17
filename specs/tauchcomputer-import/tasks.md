@@ -1829,7 +1829,7 @@ Der App-Store-Eintrag bekommt Texte auf Englisch und Spanisch (`docs/entwickler/
 
 ## T76: Imperiale Einheiten (ui-spec §3, §5.1, §5.4, §5.11, §6, Wunsch 2026-12-17)
 
-Status: **umgesetzt am 2026-12-17**, Review (Phase 60) und Handytest offen. Plan, Testfälle und rote Tests abgenommen am 2026-12-17. Für Version 1.2.
+Status: **umgesetzt am 2026-12-17**, Review erledigt (`review.md`), Handytest offen. Plan, Testfälle und rote Tests abgenommen am 2026-12-17. Für Version 1.2.
 
 **Ziel:** Wer in Fuß und psi taucht, liest und trägt alles in seinen Einheiten ein. Gespeichert wird weiter in SI (ADR 0004), das Umschalten ändert keinen einzigen gespeicherten Wert.
 

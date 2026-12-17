@@ -188,4 +188,47 @@ void main() {
       test('$name is outside', () => expect(draft.validate(), {field: error}));
     }
   });
+
+  // Review W1: the app itself writes „5.801 psi“.
+  test('T76 review W1: 3,000 and 3.000 psi are three thousand', () {
+    for (final (start, end) in [('3,000', '1,000'), ('3.000', '1.000')]) {
+      final draft = _draft(startPressure: start, endPressure: end);
+      expect(draft.validate(), isEmpty);
+      final tank = draft.toDive(diverId: 'd').tanks.single;
+      expect(tank.startPressureBar, closeTo(206.8427, 1e-3));
+      expect(tank.endPressureBar, closeTo(68.9476, 1e-3));
+    }
+    expect(_draft(startPressure: '3,000', endPressure: '500').validate(), {});
+    expect(
+      _draft(maxDepth: '1,000').toDive(diverId: 'd').maxDepthM,
+      closeTo(304.8, 1e-6),
+    );
+    // Too much, not 6 psi.
+    expect(_draft(startPressure: '6,000').validate(), {
+      ManualDiveField.startPressure: ManualDiveError.pressureOutOfRange,
+    });
+    // Decimals as before.
+    expect(
+      _draft(maxDepth: '60,5').toDive(diverId: 'd').maxDepthM,
+      closeTo(18.4404, 1e-6),
+    );
+  });
+
+  test('T76 review N2: stored values are not compared when left alone', () {
+    final odd = Dive(
+      diverId: 'd',
+      source: DiveSource.fit,
+      start: _start,
+      durationS: 2820,
+      maxDepthM: 5.01,
+      avgDepthM: 5.03,
+      tanks: const [
+        DiveTank(index: 0, startPressureBar: 60.1, endPressureBar: 60.3),
+      ],
+    );
+    for (final units in UnitSystem.values) {
+      final shown = ManualDiveDraft.fromDive(odd, units: units);
+      expect(shown.validate(original: odd), isEmpty, reason: '$units');
+    }
+  });
 }
