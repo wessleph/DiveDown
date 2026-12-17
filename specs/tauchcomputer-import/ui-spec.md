@@ -243,7 +243,7 @@ Knopf unten: **„3 Tauchgänge importieren“**, die Zahl passt sich an die Aus
 | ähnlich wie ein früherer Tauchgang derselben Liste | „Ähnlicher Tauchgang in dieser Liste“ mit `warning`-Markierung, nicht ausgewählt, ohne „Vergleichen“. Ähnelt er auch einem im Logbuch, gilt „mögliches Duplikat“ *(T73)* |
 | mögliches Duplikat, Vergleichs-Tauchgang noch nicht geladen oder nicht mehr da | „Ähnlicher Tauchgang vorhanden“ ohne Klammer, nie „Gleiche Kennung …“ *(T53.4)* |
 | exaktes Duplikat (gleiche Quelle + ID, gleicher Inhalt) | ausgegraut: „Bereits im Logbuch“, nicht auswählbar |
-| gleiche ID, anderer Inhalt | wie mögliches Duplikat, Text: „Gleiche Kennung, aber abweichende Daten“ |
+| gleiche ID, anderer Inhalt | wie mögliches Duplikat, Text: „Gleiche Kennung, aber abweichende Daten“. Bestätigt: Messwerte kommen aus dem Import, Angaben zur Flasche (Größe, Arbeitsdruck, Gas) bleiben wie Platz und Notizen *(T79, abgenommen 2026-12-17)* |
 | ungültige Werte verworfen | Info-Zeile unter der Quelle: „Bei 1 Tauchgang wurden unplausible Messwerte entfernt.“ Gezählt werden Tauchgänge der Vorschau (außer „Bereits im Logbuch“), bei denen Messpunkte oder Druckwerte entfernt wurden; nur umsortierte zählen nicht. Ohne solche Tauchgänge keine Zeile. *(Ergänzt 2026-12-01, T53.3.)* |
 | Vorlesen | Das Kästchen nennt Datum, Uhrzeit, Tiefe und Dauer seines Tauchgangs. Im Vergleich wird jede Zeile als Ganzes gelesen („Max. Tiefe: Neu 18,4 m, Im Logbuch 18,0 m, abweichend“), das Diagramm mit Tiefe und Dauer beider Tauchgänge *(T61)* |
 | nichts ausgewählt | Knopf deaktiviert: „Nichts ausgewählt“ |

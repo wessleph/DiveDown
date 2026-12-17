@@ -1928,7 +1928,7 @@ T77.8 bis T77.11 kamen beim Schreiben der Tests dazu (2026-12-17), weil der Plan
 
 **Umgesetzt 2026-12-17.** Nachweis: `flutter test`, `flutter analyze`. Review: `review.md`, Abschnitt T77. Idee für später: Auswahl gängiger Flaschen (AL80, HP100, LP85 …) mit Größe und Arbeitsdruck.
 
-Hinweis aus der Planung: Ersetzt ein geänderter Import einen Tauchgang, übernimmt `ImportService._replace` die Flaschen ganz aus dem Import (`tanks: fresh.tanks`). Von Hand eingetragene Flaschengröße und Drücke gehen dabei verloren, schon heute. Getrennt klären, gehört nicht zu T76/T77.
+Hinweis aus der Planung: Ersetzt ein geänderter Import einen Tauchgang, übernimmt `ImportService._replace` die Flaschen ganz aus dem Import (`tanks: fresh.tanks`). Von Hand eingetragene Flaschengröße und Drücke gehen dabei verloren, schon heute. Geplant als T79.
 
 ## T78: Tauchpartner (ui-spec §5.3, §5.4, §5.11, §5.15, Wunsch 2026-12-17)
 
@@ -2001,3 +2001,43 @@ Status: **Plan und Testfälle abgenommen am 2026-12-17.** Für Version 1.2.
 - Entwurf Datenschutzerklärung (Schritt 5, **noch nicht in `docs/datenschutz.md`**, weil jeder Push die Seite veröffentlicht): neue Zeile in Abschnitt 3: „Tauchpartner (Name, Rolle Buddy oder Guide) und bei welchen Tauchgängen sie dabei waren | deine Eingabe | Tauchpartner pro Tauchgang und in der Statistik anzeigen | nur lokal“. Abschnitt 4, Punkt 1: „… und kann Gesundheitsdaten (Puls) und die Namen deiner Tauchpartner enthalten.“ Punkt 4: „Koordinaten, dein Name, Namen von Tauchpartnern, Notizen und Gesundheitswerte stehen nie auf dem Bild.“ Abschnitt 6: „einzelne Tauchgänge, Ausrüstungsteile und Tauchpartner“. Offen dabei: Löschen blendet Tauchpartner nur aus, der Name bleibt bei bisherigen Tauchgängen und in der Datenbank; der Text muss das sagen.
 
 Keine neuen Pakete, keine neue Berechtigung. Nicht enthalten: Suche oder Filter nach Tauchpartner, weitere Rollen, Unterschrift des Partners, Teilen mit dem Partner.
+
+## T79: Flaschendaten beim Ersetzen behalten (ui-spec §5.9, Wunsch 2026-12-17)
+
+Status: **Plan und Testfälle abgenommen am 2026-12-17.** Für Version 1.2.
+
+**Problem:** Findet ein Import einen Tauchgang mit gleicher Kennung, aber abweichenden Daten, und der Nutzer bestätigt ihn, übernimmt `ImportService._replace` die Flaschen ganz aus dem Import (`tanks: fresh.tanks`). Von Hand eingetragene Flaschengröße, Arbeitsdruck, Drücke und Gas gehen verloren. Dasselbe gilt für eine eingetragene Mindesttemperatur und Ø-Tiefe, wenn der Import keine liefert. Das trifft vor allem bearbeitete Tauchgänge: Wer Tiefe, Dauer oder Startzeit von Hand ändert, bekommt beim nächsten Import genau diese Nachfrage.
+
+**Ziel:** Was der Nutzer eingetragen hat, verschwindet durch einen Import nicht. Gemessenes kommt weiter aus dem Import.
+
+### Regeln
+Die App speichert nicht, ob ein Wert von Hand oder aus einem Import stammt. Deshalb entscheidet die Art des Werts:
+- **E1 Angaben zur Flasche** (Größe mit Arbeitsdruck, Gas): Der vorhandene Wert bleibt, der Import füllt nur Leeres. Wie beim Tauchplatz (T25.3). Größe und Arbeitsdruck gehören zusammen: Kommt die Größe aus dem Import, kommt auch der Arbeitsdruck von dort.
+- **E2 Messwerte** (Start- und Enddruck, Mindest- und Höchsttemperatur, Ø-Tiefe): Der Import gewinnt; liefert er keinen Wert, bleibt der vorhandene. Passt der behaltene Wert nicht zu den neuen (Enddruck über Startdruck, Mindest- über Höchsttemperatur, Ø- über Maximaltiefe), entfällt er.
+- **E3 Nur die erste Flasche** (Index 0) wird so zusammengeführt, nur sie lässt sich im Formular bearbeiten. Weitere Flaschen kommen aus dem Import. Liefert der Import gar keine Flasche, bleiben alle vorhandenen.
+- **E4** Keine neue Frage und kein neuer Text in der Vorschau. Profil, Ereignisse, Tiefe, Dauer und Startzeit kommen wie bisher aus dem Import.
+
+**Folge von E1:** Hat man am Tauchcomputer selbst die Flaschengröße oder das Gas berichtigt, übernimmt ein erneuter Import das nicht; man ändert es im Formular.
+
+### Testfälle
+| Nr. | Gegeben | Wenn | Dann | Rot gesehen |
+|---|---|---|---|---|
+| T79.1 | 80 cuft bei 3000 psi eingetragen | Import ohne Flaschengröße ersetzt | Größe und Arbeitsdruck exakt gleich | ja: Größe und Arbeitsdruck leer |
+| T79.2 | 15 l eingetragen | Import liefert 12 l | 15 l bleiben | ja: 12 statt 15 l |
+| T79.3 | keine Größe | Import liefert 12 l | 12 l, Arbeitsdruck leer | Wächter, von Anfang an grün |
+| T79.4 | EAN32 eingetragen; kein Gas eingetragen | Import liefert Luft | EAN32 bleibt; Luft | ja: Luft statt EAN32 |
+| T79.5 | 200 → 60 bar eingetragen | Import ohne Drücke; Import mit 210 → 50; Import nur mit Start 50 | 200 → 60; 210 → 50; Start 50 ohne Enddruck | ja: Drücke leer, bei nur einem Wert im Import fehlt der andere. Wächter „aus dem Import“ und „passt nicht“ von Anfang an grün |
+| T79.6 | Flasche eingetragen | Import ohne Flasche | alle vorhandenen Flaschen bleiben | ja: keine Flasche mehr da |
+| T79.7 | zwei Flaschen, erste mit 15 l | Import mit zwei Flaschen | erste behält 15 l, zweite ganz aus dem Import | ja: erste Flasche 12 statt 15 l |
+| T79.8 | 24 °C und Ø 12 m eingetragen | Import ohne diese Werte; Import mit 26 °C und Ø 14 m; Import ohne Ø mit 10 m Maximaltiefe | bleiben; aus dem Import; Ø leer | ja: Temperaturen leer. Wächter „aus dem Import“ und „passt nicht“ von Anfang an grün |
+| T79.9 | Tauchgang mit Profil und Flasche | ersetzen | Profil, Ereignisse, Tiefe, Dauer, Startzeit aus dem Import; Platz, Notizen, Blei, Bedingungen, Partner bleiben (Wächter) | ja: Flaschengröße leer (gemeinsam mit T79.10); der Rest ist Wächter |
+| T79.10 | derselbe Import zweimal bestätigt | Datenbank lesen | gleiche Daten, keine doppelte Flasche | ja: mit T79.9. „Zweimal bestätigt“ heißt: dazwischen von Hand geändert, sonst fragt die App nicht |
+
+**Stand 2026-12-17:** 9 Tests rot, 6 Wächter grün, alle bisherigen Tests grün. Datei: `test/data/local/replace_tank_test.dart`.
+
+### Umsetzung in Schritten
+1. ui-spec §5.9, rote Tests, Abnahme.
+2. Zusammenführen als reine Funktion in `lib/domain/import/`, Aufruf in `ImportService._replace`.
+3. Review durch einen frischen Agenten, dann Push nach Freigabe.
+
+Keine Schemaänderung, keine neuen Pakete, keine neuen Texte. Nicht enthalten: eine Markierung, welche Werte von Hand stammen.
