@@ -890,6 +890,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fieldTankVolume => 'Tank (l)';
 
   @override
+  String get fieldTankVolumeImperial => 'Tank (cuft)';
+
+  @override
+  String get fieldWorkingPressure => 'Working pressure (psi)';
+
+  @override
   String get fieldStartPressure => 'Start pressure (bar)';
 
   @override
@@ -969,6 +975,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errorVolume => 'The tank size must be between 0 and 30 l.';
+
+  @override
+  String get errorVolumeImperial =>
+      'Tank size and working pressure do not match.';
+
+  @override
+  String get errorWorkingPressure =>
+      'Working pressure must be between 1 and 5,801 psi.';
 
   @override
   String get errorPressure => 'Pressure must be between 0 and 400 bar.';

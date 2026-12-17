@@ -31,7 +31,7 @@ import '../support/test_app.dart';
 const _tall = Size(400, 3000);
 
 /// A number with a metric unit, but not „47 min“. The tank size in litres
-/// is allowed until T77.
+/// is allowed: without working pressure it stays so (T77).
 final _metric = find.textContaining(
   RegExp(r'\d ?(m|bar|°C|kg|l/min)(?![A-Za-zäöü])'),
 );

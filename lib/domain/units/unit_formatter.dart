@@ -4,7 +4,7 @@ import '../dive/dive.dart';
 enum UnitSystem { metric, imperial }
 
 /// What a number measures, for [UnitFormatter.fromSi] and [toSi]. The tank
-/// size stays in litres until T77.
+/// size needs its working pressure, see [UnitFormatter.volume].
 enum Quantity { depth, temperature, pressure, weight }
 
 // Conversion factors (ADR 0010).
@@ -139,15 +139,17 @@ class UnitFormatter {
   static double litresFromCubicFeet(
     double cubicFeet,
     double workingPressureBar,
-  ) => throw UnimplementedError('T77.1');
+  ) => cubicFeet * _litresPerCubicFoot / workingPressureBar;
 
   /// Air in cubic feet that a tank of [litres] holds at [workingPressureBar].
   static double cubicFeetFromLitres(double litres, double workingPressureBar) =>
-      throw UnimplementedError('T77.1');
+      litres * workingPressureBar / _litresPerCubicFoot;
 
   /// Tank size: `12 l`; `80 cuft` when the working pressure is known.
   String volume(double litres, {double? workingPressureBar}) =>
-      '${trim(litres, 1)} l';
+      _imperial && workingPressureBar != null
+      ? '${trim(cubicFeetFromLitres(litres, workingPressureBar), 1)} cuft'
+      : '${trim(litres, 1)} l';
 
   /// `18,0 l/min`, `0.62 cuft/min`
   String sac(double litresPerMinute) => _imperial

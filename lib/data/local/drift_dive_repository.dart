@@ -327,6 +327,7 @@ class DriftDiveRepository implements DiveRepository {
         DiveTank(
           index: r.tankIndex,
           volumeL: r.volumeL,
+          workingPressureBar: r.workingPressureBar,
           startPressureBar: r.startPressureBar,
           endPressureBar: r.endPressureBar,
           gas: r.o2 == null ? null : GasMix(o2: r.o2!, he: r.he ?? 0),
@@ -507,6 +508,7 @@ class DriftDiveRepository implements DiveRepository {
             diveId: id,
             tankIndex: t.index,
             volumeL: Value(t.volumeL),
+            workingPressureBar: Value(t.workingPressureBar),
             startPressureBar: Value(t.startPressureBar),
             endPressureBar: Value(t.endPressureBar),
             o2: Value(t.gas?.o2),
@@ -574,6 +576,7 @@ class DriftDiveRepository implements DiveRepository {
         DiveTank(
           index: r.tankIndex,
           volumeL: r.volumeL,
+          workingPressureBar: r.workingPressureBar,
           startPressureBar: r.startPressureBar,
           endPressureBar: r.endPressureBar,
           gas: r.o2 == null ? null : GasMix(o2: r.o2!, he: r.he ?? 0),

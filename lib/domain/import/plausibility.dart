@@ -164,6 +164,7 @@ ImportedDive _withCheckedHeader(ImportedDive dive, List<DiveSample> samples) {
       for (final t in dive.tanks)
         DiveTank(
           index: t.index,
+          workingPressureBar: t.workingPressureBar,
           volumeL: switch (t.volumeL) {
             final v? when v > 0 && v <= maxTankVolumeL => v,
             _ => null,

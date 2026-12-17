@@ -31,6 +31,7 @@ enum ManualDiveError {
   avgDepthAboveMax,
   temperatureOutOfRange,
   volumeOutOfRange,
+  workingPressureOutOfRange,
   pressureOutOfRange,
   endPressureNotBelowStart,
   o2OutOfRange,
@@ -77,6 +78,10 @@ class ManualDiveDraft {
   }) {
     final tank = _firstTank(dive);
     final format = _formatter(units, decimalSeparator);
+    final litres = tank?.volumeL;
+    final workingBar = tank?.workingPressureBar;
+    final metric = units == UnitSystem.metric;
+    final tankInLitres = metric || (litres != null && workingBar == null);
     String num(double? v, int decimals, [Quantity? quantity]) => v == null
         ? ''
         : format.trim(
@@ -96,7 +101,20 @@ class ManualDiveDraft {
       maxDepth: num(dive.maxDepthM, 1, Quantity.depth),
       avgDepth: num(dive.avgDepthM, 1, Quantity.depth),
       temperature: num(dive.minTemperatureC, 1, Quantity.temperature),
-      tankVolume: num(tank?.volumeL, 1),
+      tankInLitres: tankInLitres,
+      tankVolume: num(
+        tankInLitres || litres == null
+            ? litres
+            : UnitFormatter.cubicFeetFromLitres(litres, workingBar!),
+        1,
+      ),
+      // Only suggested while there is no size; known litres without it
+      // stay litres, nothing is guessed (ADR 0010).
+      workingPressure: metric
+          ? ''
+          : litres == null && workingBar == null
+          ? suggestedWorkingPressure
+          : num(workingBar, 0, Quantity.pressure),
       startPressure: num(tank?.startPressureBar, 0, Quantity.pressure),
       endPressure: num(tank?.endPressureBar, 0, Quantity.pressure),
       o2: tank?.gas == null ? '' : (tank!.gas!.o2 * 100).round().toString(),
@@ -134,8 +152,11 @@ class ManualDiveDraft {
   final String temperature;
   final String tankVolume;
 
-  /// In psi, only with imperial units (T77).
+  /// In psi, only with imperial units (T77). Counts only with a size.
   final String workingPressure;
+
+  /// Most aluminium tanks have 3000 psi.
+  static const suggestedWorkingPressure = '3000';
 
   /// Whether [tankVolume] is in litres: metric, or an imperial form for a
   /// tank whose working pressure is unknown. Fixed while the form is open.
@@ -254,10 +275,27 @@ class ManualDiveDraft {
       shown: before?.temperature,
       stored: original?.minTemperatureC,
     );
+    final workingBar = units == UnitSystem.metric || tankVolume.trim().isEmpty
+        ? null
+        : check(
+            ManualDiveField.workingPressure,
+            workingPressure,
+            (v) => v >= _minWorkingBar && v <= 400,
+            ManualDiveError.workingPressureOutOfRange,
+            quantity: Quantity.pressure,
+            shown: before?.workingPressure,
+            stored: oldTank?.workingPressureBar,
+            required: !tankInLitres,
+          );
     check(
       ManualDiveField.tankVolume,
       tankVolume,
-      (v) => v > 0 && v <= 30,
+      // In cubic feet the litres count, once the working pressure is valid.
+      (v) => tankInLitres
+          ? v > 0 && v <= 30
+          : v > 0 &&
+                (workingBar == null ||
+                    UnitFormatter.litresFromCubicFeet(v, workingBar) <= 30),
       ManualDiveError.volumeOutOfRange,
     );
     final startBar = check(
@@ -318,12 +356,7 @@ class ManualDiveDraft {
 
     final site = siteName.trim().isEmpty ? null : siteName.trim();
 
-    final volume = _value(
-      tankVolume,
-      null,
-      shown: before?.tankVolume,
-      stored: oldTank?.volumeL,
-    );
+    final (:litres, :workingBar) = _tankSize(before, oldTank);
     final startBar = _value(
       startPressure,
       Quantity.pressure,
@@ -346,7 +379,7 @@ class ManualDiveDraft {
             he: math.min(oldTank?.gas?.he ?? 0, 1 - _parse(o2)! / 100),
           );
     final hasTank =
-        volume != null || startBar != null || endBar != null || gas != null;
+        litres != null || startBar != null || endBar != null || gas != null;
     final minTemperature = _value(
       temperature,
       Quantity.temperature,
@@ -411,7 +444,8 @@ class ManualDiveDraft {
         if (hasTank)
           DiveTank(
             index: 0,
-            volumeL: volume,
+            volumeL: litres,
+            workingPressureBar: workingBar,
             startPressureBar: startBar,
             endPressureBar: endBar,
             gas: gas,
@@ -421,8 +455,50 @@ class ManualDiveDraft {
     );
   }
 
+  /// Litres and working pressure to store. Both stay exactly as in [old]
+  /// when neither text was changed.
+  ({double? litres, double? workingBar}) _tankSize(
+    ManualDiveDraft? before,
+    DiveTank? old,
+  ) {
+    const none = (litres: null, workingBar: null);
+    if (tankVolume.trim().isEmpty) return none;
+    final sameSize = _same(tankVolume, before?.tankVolume);
+    if (units == UnitSystem.metric) {
+      return (
+        litres: sameSize ? old?.volumeL : _parse(tankVolume),
+        // It belonged to the tank of the old size (T77.7).
+        workingBar: sameSize ? old?.workingPressureBar : null,
+      );
+    }
+    final workingBar = _value(
+      workingPressure,
+      Quantity.pressure,
+      shown: before?.workingPressure,
+      stored: old?.workingPressureBar,
+    );
+    if (tankInLitres) {
+      return (
+        litres: sameSize ? old?.volumeL : _parse(tankVolume),
+        workingBar: workingBar,
+      );
+    }
+    if (sameSize && _same(workingPressure, before?.workingPressure)) {
+      return (litres: old?.volumeL, workingBar: old?.workingPressureBar);
+    }
+    final cubicFeet = _parse(tankVolume);
+    if (cubicFeet == null || workingBar == null) return none;
+    return (
+      litres: UnitFormatter.litresFromCubicFeet(cubicFeet, workingBar),
+      workingBar: workingBar,
+    );
+  }
+
   static DiveTank? _firstTank(Dive dive) =>
       dive.tanks.where((t) => t.index == 0).firstOrNull;
+
+  /// Just below 1 psi.
+  static const _minWorkingBar = 0.0689;
 
   static bool _depthOk(double v) => v >= 0 && v <= 350;
   static bool _pressureOk(double v) => v >= 0 && v <= 400;

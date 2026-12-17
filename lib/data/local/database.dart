@@ -26,7 +26,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// Schema of this app version; backups from a newer one are refused
   /// (T11.4).
-  static const latestSchemaVersion = 4;
+  static const latestSchemaVersion = 5;
 
   @override
   int get schemaVersion => latestSchemaVersion;
@@ -50,6 +50,10 @@ class AppDatabase extends _$AppDatabase {
         // Dive partners (T78, ADR 0011).
         await m.createTable(partners);
         await m.createTable(divePartners);
+      }
+      if (from < 5) {
+        // Working pressure of the tanks (T77, ADR 0010).
+        await m.addColumn(diveTanks, diveTanks.workingPressureBar);
       }
     },
     beforeOpen: (details) async {

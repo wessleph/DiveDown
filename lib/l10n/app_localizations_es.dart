@@ -895,6 +895,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get fieldTankVolume => 'Botella (l)';
 
   @override
+  String get fieldTankVolumeImperial => 'Botella (cuft)';
+
+  @override
+  String get fieldWorkingPressure => 'Presión de trabajo (psi)';
+
+  @override
   String get fieldStartPressure => 'Presión inicial (bar)';
 
   @override
@@ -976,6 +982,14 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get errorVolume =>
       'El tamaño de la botella debe estar entre 0 y 30 l.';
+
+  @override
+  String get errorVolumeImperial =>
+      'El tamaño de la botella y la presión de trabajo no encajan.';
+
+  @override
+  String get errorWorkingPressure =>
+      'La presión de trabajo debe estar entre 1 y 5.801 psi.';
 
   @override
   String get errorPressure => 'La presión debe estar entre 0 y 400 bar.';

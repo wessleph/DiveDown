@@ -65,7 +65,8 @@ void main() {
 
     final dive = (await repo.findById('d1'))!;
     final version = await db.customSelect('PRAGMA user_version').getSingle();
-    expect(version.read<int>('user_version'), 4);
+    // Runs on to the newest schema (v5 since T77).
+    expect(version.read<int>('user_version'), AppDatabase.latestSchemaVersion);
     expect(dive.number, 7);
     expect(dive.weightKg, 6);
     expect(dive.equipmentIds, ['e1']);

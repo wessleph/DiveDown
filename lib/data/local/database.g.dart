@@ -3513,6 +3513,17 @@ class $DiveTanksTable extends DiveTanks
     type: DriftSqlType.double,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _workingPressureBarMeta =
+      const VerificationMeta('workingPressureBar');
+  @override
+  late final GeneratedColumn<double> workingPressureBar =
+      GeneratedColumn<double>(
+        'working_pressure_bar',
+        aliasedName,
+        true,
+        type: DriftSqlType.double,
+        requiredDuringInsert: false,
+      );
   static const VerificationMeta _startPressureBarMeta = const VerificationMeta(
     'startPressureBar',
   );
@@ -3558,6 +3569,7 @@ class $DiveTanksTable extends DiveTanks
     diveId,
     tankIndex,
     volumeL,
+    workingPressureBar,
     startPressureBar,
     endPressureBar,
     o2,
@@ -3595,6 +3607,15 @@ class $DiveTanksTable extends DiveTanks
       context.handle(
         _volumeLMeta,
         volumeL.isAcceptableOrUnknown(data['volume_l']!, _volumeLMeta),
+      );
+    }
+    if (data.containsKey('working_pressure_bar')) {
+      context.handle(
+        _workingPressureBarMeta,
+        workingPressureBar.isAcceptableOrUnknown(
+          data['working_pressure_bar']!,
+          _workingPressureBarMeta,
+        ),
       );
     }
     if (data.containsKey('start_pressure_bar')) {
@@ -3642,6 +3663,10 @@ class $DiveTanksTable extends DiveTanks
         DriftSqlType.double,
         data['${effectivePrefix}volume_l'],
       ),
+      workingPressureBar: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}working_pressure_bar'],
+      ),
       startPressureBar: attachedDatabase.typeMapping.read(
         DriftSqlType.double,
         data['${effectivePrefix}start_pressure_bar'],
@@ -3671,6 +3696,9 @@ class DiveTankRow extends DataClass implements Insertable<DiveTankRow> {
   final String diveId;
   final int tankIndex;
   final double? volumeL;
+
+  /// Null when unknown; needed for the size in cubic feet (ADR 0010).
+  final double? workingPressureBar;
   final double? startPressureBar;
   final double? endPressureBar;
   final double? o2;
@@ -3679,6 +3707,7 @@ class DiveTankRow extends DataClass implements Insertable<DiveTankRow> {
     required this.diveId,
     required this.tankIndex,
     this.volumeL,
+    this.workingPressureBar,
     this.startPressureBar,
     this.endPressureBar,
     this.o2,
@@ -3691,6 +3720,9 @@ class DiveTankRow extends DataClass implements Insertable<DiveTankRow> {
     map['tank_index'] = Variable<int>(tankIndex);
     if (!nullToAbsent || volumeL != null) {
       map['volume_l'] = Variable<double>(volumeL);
+    }
+    if (!nullToAbsent || workingPressureBar != null) {
+      map['working_pressure_bar'] = Variable<double>(workingPressureBar);
     }
     if (!nullToAbsent || startPressureBar != null) {
       map['start_pressure_bar'] = Variable<double>(startPressureBar);
@@ -3714,6 +3746,9 @@ class DiveTankRow extends DataClass implements Insertable<DiveTankRow> {
       volumeL: volumeL == null && nullToAbsent
           ? const Value.absent()
           : Value(volumeL),
+      workingPressureBar: workingPressureBar == null && nullToAbsent
+          ? const Value.absent()
+          : Value(workingPressureBar),
       startPressureBar: startPressureBar == null && nullToAbsent
           ? const Value.absent()
           : Value(startPressureBar),
@@ -3734,6 +3769,9 @@ class DiveTankRow extends DataClass implements Insertable<DiveTankRow> {
       diveId: serializer.fromJson<String>(json['diveId']),
       tankIndex: serializer.fromJson<int>(json['tankIndex']),
       volumeL: serializer.fromJson<double?>(json['volumeL']),
+      workingPressureBar: serializer.fromJson<double?>(
+        json['workingPressureBar'],
+      ),
       startPressureBar: serializer.fromJson<double?>(json['startPressureBar']),
       endPressureBar: serializer.fromJson<double?>(json['endPressureBar']),
       o2: serializer.fromJson<double?>(json['o2']),
@@ -3747,6 +3785,7 @@ class DiveTankRow extends DataClass implements Insertable<DiveTankRow> {
       'diveId': serializer.toJson<String>(diveId),
       'tankIndex': serializer.toJson<int>(tankIndex),
       'volumeL': serializer.toJson<double?>(volumeL),
+      'workingPressureBar': serializer.toJson<double?>(workingPressureBar),
       'startPressureBar': serializer.toJson<double?>(startPressureBar),
       'endPressureBar': serializer.toJson<double?>(endPressureBar),
       'o2': serializer.toJson<double?>(o2),
@@ -3758,6 +3797,7 @@ class DiveTankRow extends DataClass implements Insertable<DiveTankRow> {
     String? diveId,
     int? tankIndex,
     Value<double?> volumeL = const Value.absent(),
+    Value<double?> workingPressureBar = const Value.absent(),
     Value<double?> startPressureBar = const Value.absent(),
     Value<double?> endPressureBar = const Value.absent(),
     Value<double?> o2 = const Value.absent(),
@@ -3766,6 +3806,9 @@ class DiveTankRow extends DataClass implements Insertable<DiveTankRow> {
     diveId: diveId ?? this.diveId,
     tankIndex: tankIndex ?? this.tankIndex,
     volumeL: volumeL.present ? volumeL.value : this.volumeL,
+    workingPressureBar: workingPressureBar.present
+        ? workingPressureBar.value
+        : this.workingPressureBar,
     startPressureBar: startPressureBar.present
         ? startPressureBar.value
         : this.startPressureBar,
@@ -3780,6 +3823,9 @@ class DiveTankRow extends DataClass implements Insertable<DiveTankRow> {
       diveId: data.diveId.present ? data.diveId.value : this.diveId,
       tankIndex: data.tankIndex.present ? data.tankIndex.value : this.tankIndex,
       volumeL: data.volumeL.present ? data.volumeL.value : this.volumeL,
+      workingPressureBar: data.workingPressureBar.present
+          ? data.workingPressureBar.value
+          : this.workingPressureBar,
       startPressureBar: data.startPressureBar.present
           ? data.startPressureBar.value
           : this.startPressureBar,
@@ -3797,6 +3843,7 @@ class DiveTankRow extends DataClass implements Insertable<DiveTankRow> {
           ..write('diveId: $diveId, ')
           ..write('tankIndex: $tankIndex, ')
           ..write('volumeL: $volumeL, ')
+          ..write('workingPressureBar: $workingPressureBar, ')
           ..write('startPressureBar: $startPressureBar, ')
           ..write('endPressureBar: $endPressureBar, ')
           ..write('o2: $o2, ')
@@ -3810,6 +3857,7 @@ class DiveTankRow extends DataClass implements Insertable<DiveTankRow> {
     diveId,
     tankIndex,
     volumeL,
+    workingPressureBar,
     startPressureBar,
     endPressureBar,
     o2,
@@ -3822,6 +3870,7 @@ class DiveTankRow extends DataClass implements Insertable<DiveTankRow> {
           other.diveId == this.diveId &&
           other.tankIndex == this.tankIndex &&
           other.volumeL == this.volumeL &&
+          other.workingPressureBar == this.workingPressureBar &&
           other.startPressureBar == this.startPressureBar &&
           other.endPressureBar == this.endPressureBar &&
           other.o2 == this.o2 &&
@@ -3832,6 +3881,7 @@ class DiveTanksCompanion extends UpdateCompanion<DiveTankRow> {
   final Value<String> diveId;
   final Value<int> tankIndex;
   final Value<double?> volumeL;
+  final Value<double?> workingPressureBar;
   final Value<double?> startPressureBar;
   final Value<double?> endPressureBar;
   final Value<double?> o2;
@@ -3841,6 +3891,7 @@ class DiveTanksCompanion extends UpdateCompanion<DiveTankRow> {
     this.diveId = const Value.absent(),
     this.tankIndex = const Value.absent(),
     this.volumeL = const Value.absent(),
+    this.workingPressureBar = const Value.absent(),
     this.startPressureBar = const Value.absent(),
     this.endPressureBar = const Value.absent(),
     this.o2 = const Value.absent(),
@@ -3851,6 +3902,7 @@ class DiveTanksCompanion extends UpdateCompanion<DiveTankRow> {
     required String diveId,
     required int tankIndex,
     this.volumeL = const Value.absent(),
+    this.workingPressureBar = const Value.absent(),
     this.startPressureBar = const Value.absent(),
     this.endPressureBar = const Value.absent(),
     this.o2 = const Value.absent(),
@@ -3862,6 +3914,7 @@ class DiveTanksCompanion extends UpdateCompanion<DiveTankRow> {
     Expression<String>? diveId,
     Expression<int>? tankIndex,
     Expression<double>? volumeL,
+    Expression<double>? workingPressureBar,
     Expression<double>? startPressureBar,
     Expression<double>? endPressureBar,
     Expression<double>? o2,
@@ -3872,6 +3925,8 @@ class DiveTanksCompanion extends UpdateCompanion<DiveTankRow> {
       if (diveId != null) 'dive_id': diveId,
       if (tankIndex != null) 'tank_index': tankIndex,
       if (volumeL != null) 'volume_l': volumeL,
+      if (workingPressureBar != null)
+        'working_pressure_bar': workingPressureBar,
       if (startPressureBar != null) 'start_pressure_bar': startPressureBar,
       if (endPressureBar != null) 'end_pressure_bar': endPressureBar,
       if (o2 != null) 'o2': o2,
@@ -3884,6 +3939,7 @@ class DiveTanksCompanion extends UpdateCompanion<DiveTankRow> {
     Value<String>? diveId,
     Value<int>? tankIndex,
     Value<double?>? volumeL,
+    Value<double?>? workingPressureBar,
     Value<double?>? startPressureBar,
     Value<double?>? endPressureBar,
     Value<double?>? o2,
@@ -3894,6 +3950,7 @@ class DiveTanksCompanion extends UpdateCompanion<DiveTankRow> {
       diveId: diveId ?? this.diveId,
       tankIndex: tankIndex ?? this.tankIndex,
       volumeL: volumeL ?? this.volumeL,
+      workingPressureBar: workingPressureBar ?? this.workingPressureBar,
       startPressureBar: startPressureBar ?? this.startPressureBar,
       endPressureBar: endPressureBar ?? this.endPressureBar,
       o2: o2 ?? this.o2,
@@ -3913,6 +3970,9 @@ class DiveTanksCompanion extends UpdateCompanion<DiveTankRow> {
     }
     if (volumeL.present) {
       map['volume_l'] = Variable<double>(volumeL.value);
+    }
+    if (workingPressureBar.present) {
+      map['working_pressure_bar'] = Variable<double>(workingPressureBar.value);
     }
     if (startPressureBar.present) {
       map['start_pressure_bar'] = Variable<double>(startPressureBar.value);
@@ -3938,6 +3998,7 @@ class DiveTanksCompanion extends UpdateCompanion<DiveTankRow> {
           ..write('diveId: $diveId, ')
           ..write('tankIndex: $tankIndex, ')
           ..write('volumeL: $volumeL, ')
+          ..write('workingPressureBar: $workingPressureBar, ')
           ..write('startPressureBar: $startPressureBar, ')
           ..write('endPressureBar: $endPressureBar, ')
           ..write('o2: $o2, ')
@@ -9618,6 +9679,7 @@ typedef $$DiveTanksTableCreateCompanionBuilder = DiveTanksCompanion Function({
   required String diveId,
   required int tankIndex,
   Value<double?> volumeL,
+  Value<double?> workingPressureBar,
   Value<double?> startPressureBar,
   Value<double?> endPressureBar,
   Value<double?> o2,
@@ -9628,6 +9690,7 @@ typedef $$DiveTanksTableUpdateCompanionBuilder = DiveTanksCompanion Function({
   Value<String> diveId,
   Value<int> tankIndex,
   Value<double?> volumeL,
+  Value<double?> workingPressureBar,
   Value<double?> startPressureBar,
   Value<double?> endPressureBar,
   Value<double?> o2,
@@ -9673,6 +9736,11 @@ class $$DiveTanksTableFilterComposer
 
   ColumnFilters<double> get volumeL => $composableBuilder(
     column: $table.volumeL,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get workingPressureBar => $composableBuilder(
+    column: $table.workingPressureBar,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -9739,6 +9807,11 @@ class $$DiveTanksTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<double> get workingPressureBar => $composableBuilder(
+    column: $table.workingPressureBar,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<double> get startPressureBar => $composableBuilder(
     column: $table.startPressureBar,
     builder: (column) => ColumnOrderings(column),
@@ -9797,6 +9870,11 @@ class $$DiveTanksTableAnnotationComposer
 
   GeneratedColumn<double> get volumeL =>
       $composableBuilder(column: $table.volumeL, builder: (column) => column);
+
+  GeneratedColumn<double> get workingPressureBar => $composableBuilder(
+    column: $table.workingPressureBar,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<double> get startPressureBar => $composableBuilder(
     column: $table.startPressureBar,
@@ -9869,6 +9947,7 @@ class $$DiveTanksTableTableManager
                 Value<String> diveId = const Value.absent(),
                 Value<int> tankIndex = const Value.absent(),
                 Value<double?> volumeL = const Value.absent(),
+                Value<double?> workingPressureBar = const Value.absent(),
                 Value<double?> startPressureBar = const Value.absent(),
                 Value<double?> endPressureBar = const Value.absent(),
                 Value<double?> o2 = const Value.absent(),
@@ -9878,6 +9957,7 @@ class $$DiveTanksTableTableManager
                 diveId: diveId,
                 tankIndex: tankIndex,
                 volumeL: volumeL,
+                workingPressureBar: workingPressureBar,
                 startPressureBar: startPressureBar,
                 endPressureBar: endPressureBar,
                 o2: o2,
@@ -9889,6 +9969,7 @@ class $$DiveTanksTableTableManager
                 required String diveId,
                 required int tankIndex,
                 Value<double?> volumeL = const Value.absent(),
+                Value<double?> workingPressureBar = const Value.absent(),
                 Value<double?> startPressureBar = const Value.absent(),
                 Value<double?> endPressureBar = const Value.absent(),
                 Value<double?> o2 = const Value.absent(),
@@ -9898,6 +9979,7 @@ class $$DiveTanksTableTableManager
                 diveId: diveId,
                 tankIndex: tankIndex,
                 volumeL: volumeL,
+                workingPressureBar: workingPressureBar,
                 startPressureBar: startPressureBar,
                 endPressureBar: endPressureBar,
                 o2: o2,

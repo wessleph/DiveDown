@@ -1922,7 +1922,7 @@ Status: **Plan und Testfälle abgenommen am 2026-12-17.** Kommt nach T76 und T78
 | T77.10 *(neu)* | 80 cuft bei 3000 psi | nur den Arbeitsdruck auf 2640 ändern | Liter werden neu berechnet (12,45 l) | ja: bleibt 10,95 l |
 | T77.11 *(neu)* | 320 dp, Schrift 200 %, DE/EN/ES | Formular | beide Beschriftungen ganz lesbar | ja: Beschriftungen fehlen |
 
-T77.8 bis T77.11 kamen beim Schreiben der Tests dazu (2026-12-17), weil der Plan offen ließ, was das Formular bei nur bekannten Litern und bei leerer Größe zeigt (ui-spec §5.4). **Abnahme zusammen mit den roten Tests.**
+T77.8 bis T77.11 kamen beim Schreiben der Tests dazu (2026-12-17), weil der Plan offen ließ, was das Formular bei nur bekannten Litern und bei leerer Größe zeigt (ui-spec §5.4). **Vom Nutzer mit den roten Tests abgenommen am 2026-12-17.**
 
 **Stand 2026-12-17:** 25 Tests rot, 4 Wächter grün, alle bisherigen Tests grün. Dateien: `test/domain/dive/tank_size_test.dart`, `test/data/local/tank_data_test.dart`, `test/features/tank_size_test.dart`, `test/fixtures/db/schema_v4.sql`. Bei der Umsetzung anzupassen: T78.1 erwartet fest Schema 4.
 

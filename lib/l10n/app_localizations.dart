@@ -1594,6 +1594,18 @@ abstract class AppLocalizations {
   /// **'Flasche (l)'**
   String get fieldTankVolume;
 
+  /// No description provided for @fieldTankVolumeImperial.
+  ///
+  /// In de, this message translates to:
+  /// **'Flasche (cuft)'**
+  String get fieldTankVolumeImperial;
+
+  /// No description provided for @fieldWorkingPressure.
+  ///
+  /// In de, this message translates to:
+  /// **'Arbeitsdruck (psi)'**
+  String get fieldWorkingPressure;
+
   /// No description provided for @fieldStartPressure.
   ///
   /// In de, this message translates to:
@@ -1731,6 +1743,18 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Die Flaschengröße muss zwischen 0 und 30 l liegen.'**
   String get errorVolume;
+
+  /// No description provided for @errorVolumeImperial.
+  ///
+  /// In de, this message translates to:
+  /// **'Flaschengröße und Arbeitsdruck passen nicht zusammen.'**
+  String get errorVolumeImperial;
+
+  /// No description provided for @errorWorkingPressure.
+  ///
+  /// In de, this message translates to:
+  /// **'Arbeitsdruck muss zwischen 1 und 5.801 psi liegen.'**
+  String get errorWorkingPressure;
 
   /// No description provided for @errorPressure.
   ///

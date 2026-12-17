@@ -737,7 +737,10 @@ class _ValuePanel extends StatelessWidget {
                               tank!.startPressureBar!,
                               tank.endPressureBar!,
                             ),
-                            context.units.volume(tank.volumeL!),
+                            context.units.volume(
+                              tank.volumeL!,
+                              workingPressureBar: tank.workingPressureBar,
+                            ),
                           ),
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: colors.onSurfaceMuted,

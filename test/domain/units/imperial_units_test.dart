@@ -55,11 +55,14 @@ void main() {
     });
 
     // Guards: green before T76, too.
-    test('tank size stays in litres until T77, duration as before', () {
-      expect(ft.volume(11.1), '11.1 l');
-      expect(ft.duration(2820), '47 min');
-      expect(ft.underwater(7 * 3600 + 40 * 60), '7 h 40 min');
-    });
+    test(
+      'tank size without working pressure stays in litres, duration as before',
+      () {
+        expect(ft.volume(11.1), '11.1 l');
+        expect(ft.duration(2820), '47 min');
+        expect(ft.underwater(7 * 3600 + 40 * 60), '7 h 40 min');
+      },
+    );
   });
 
   group('T76.1 metric as before', () {

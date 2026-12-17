@@ -45,6 +45,7 @@ const _textFields = [
   ManualDiveField.avgDepth,
   ManualDiveField.temperature,
   ManualDiveField.tankVolume,
+  ManualDiveField.workingPressure,
   ManualDiveField.startPressure,
   ManualDiveField.endPressure,
   ManualDiveField.o2,
@@ -70,6 +71,9 @@ class _ManualDiveScreenState extends ConsumerState<ManualDiveScreen> {
   /// it is closed (ADR 0010, T76.9).
   UnitSystem _units = UnitSystem.metric;
   bool get _imperial => _units == UnitSystem.imperial;
+
+  /// The tank size is in litres, not cubic feet (T77).
+  bool _tankInLitres = true;
 
   /// Conditions (T40).
   WaterVisibility? _visibility;
@@ -140,6 +144,10 @@ class _ManualDiveScreenState extends ConsumerState<ManualDiveScreen> {
       final defaults = await ref.read(equipmentListProvider.future);
       draft = ManualDiveDraft(
         units: units,
+        tankInLitres: units == UnitSystem.metric,
+        workingPressure: units == UnitSystem.metric
+            ? ''
+            : ManualDiveDraft.suggestedWorkingPressure,
         start: DateTime(now.year, now.month, now.day, now.hour, now.minute),
         equipmentIds: {
           for (final e in defaults)
@@ -195,6 +203,7 @@ class _ManualDiveScreenState extends ConsumerState<ManualDiveScreen> {
       ManualDiveField.avgDepth: d.avgDepth,
       ManualDiveField.temperature: d.temperature,
       ManualDiveField.tankVolume: d.tankVolume,
+      ManualDiveField.workingPressure: d.workingPressure,
       ManualDiveField.startPressure: d.startPressure,
       ManualDiveField.endPressure: d.endPressure,
       ManualDiveField.o2: d.o2,
@@ -204,6 +213,7 @@ class _ManualDiveScreenState extends ConsumerState<ManualDiveScreen> {
       _controllers[key]!.text = value;
     }
     _units = d.units;
+    _tankInLitres = d.tankInLitres;
     _site.text = d.siteName;
     _siteLink = (id: d.siteCatalogueId, lat: d.siteLat, lon: d.siteLon);
     _notes.text = d.notes;
@@ -230,7 +240,9 @@ class _ManualDiveScreenState extends ConsumerState<ManualDiveScreen> {
       maxDepth: t(ManualDiveField.maxDepth),
       avgDepth: t(ManualDiveField.avgDepth),
       temperature: t(ManualDiveField.temperature),
+      tankInLitres: _tankInLitres,
       tankVolume: t(ManualDiveField.tankVolume),
+      workingPressure: t(ManualDiveField.workingPressure),
       startPressure: t(ManualDiveField.startPressure),
       endPressure: t(ManualDiveField.endPressure),
       o2: t(ManualDiveField.o2),
@@ -258,6 +270,7 @@ class _ManualDiveScreenState extends ConsumerState<ManualDiveScreen> {
         a.avgDepth != b.avgDepth ||
         a.temperature != b.temperature ||
         a.tankVolume != b.tankVolume ||
+        a.workingPressure != b.workingPressure ||
         a.startPressure != b.startPressure ||
         a.endPressure != b.endPressure ||
         a.o2 != b.o2 ||
@@ -425,7 +438,9 @@ class _ManualDiveScreenState extends ConsumerState<ManualDiveScreen> {
     ManualDiveError.avgDepthAboveMax => l10n.errorAvgDepthAboveMax,
     ManualDiveError.temperatureOutOfRange =>
       _imperial ? l10n.errorTemperatureImperial : l10n.errorTemperature,
-    ManualDiveError.volumeOutOfRange => l10n.errorVolume,
+    ManualDiveError.volumeOutOfRange =>
+      _tankInLitres ? l10n.errorVolume : l10n.errorVolumeImperial,
+    ManualDiveError.workingPressureOutOfRange => l10n.errorWorkingPressure,
     ManualDiveError.pressureOutOfRange =>
       _imperial ? l10n.errorPressureImperial : l10n.errorPressure,
     ManualDiveError.endPressureNotBelowStart => l10n.errorEndPressure,
@@ -768,9 +783,16 @@ class _ManualDiveScreenState extends ConsumerState<ManualDiveScreen> {
                   ),
                   field(
                     ManualDiveField.tankVolume,
-                    l10n.fieldTankVolume,
+                    _tankInLitres
+                        ? l10n.fieldTankVolume
+                        : l10n.fieldTankVolumeImperial,
                     decimal: true,
                   ),
+                  if (_imperial)
+                    field(
+                      ManualDiveField.workingPressure,
+                      l10n.fieldWorkingPressure,
+                    ),
                   field(
                     ManualDiveField.startPressure,
                     _imperial

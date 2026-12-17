@@ -286,7 +286,11 @@ class _DiveDetail extends StatelessWidget {
               child: Text(
                 [
                   l10n.tankNumber(t.index + 1),
-                  if (t.volumeL case final v?) context.units.volume(v),
+                  if (t.volumeL case final v?)
+                    context.units.volume(
+                      v,
+                      workingPressureBar: t.workingPressureBar,
+                    ),
                   ?_pressureText(t, context.units),
                   if (t.gas case final g?) context.units.gas(g),
                 ].join(' · '),
@@ -616,7 +620,10 @@ class _Metrics extends StatelessWidget {
         if (tank.volumeL case final v?)
           _Metric(
             l10n.metricTank,
-            context.units.volume(v),
+            context.units.volume(
+              v,
+              workingPressureBar: tank.workingPressureBar,
+            ),
             note: pressure ?? missing,
           )
         else

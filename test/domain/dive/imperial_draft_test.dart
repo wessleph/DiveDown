@@ -60,7 +60,7 @@ void main() {
     expect(d.startPressure, '2920');
     expect(d.endPressure, '864');
     expect(d.weight, '13.2');
-    expect(d.tankVolume, '11.1', reason: 'litres until T77');
+    expect(d.tankVolume, '11.1', reason: 'no working pressure: litres');
   });
 
   test('T76.6 fields left alone keep the exact value', () {

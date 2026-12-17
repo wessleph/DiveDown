@@ -159,6 +159,9 @@ class DiveTanks extends Table {
       text().references(Dives, #id, onDelete: KeyAction.cascade)();
   IntColumn get tankIndex => integer()();
   RealColumn get volumeL => real().nullable()();
+
+  /// Null when unknown; needed for the size in cubic feet (ADR 0010).
+  RealColumn get workingPressureBar => real().nullable()();
   RealColumn get startPressureBar => real().nullable()();
   RealColumn get endPressureBar => real().nullable()();
   RealColumn get o2 => real().nullable()();

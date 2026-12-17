@@ -897,6 +897,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get fieldTankVolume => 'Flasche (l)';
 
   @override
+  String get fieldTankVolumeImperial => 'Flasche (cuft)';
+
+  @override
+  String get fieldWorkingPressure => 'Arbeitsdruck (psi)';
+
+  @override
   String get fieldStartPressure => 'Startdruck (bar)';
 
   @override
@@ -978,6 +984,14 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get errorVolume =>
       'Die Flaschengröße muss zwischen 0 und 30 l liegen.';
+
+  @override
+  String get errorVolumeImperial =>
+      'Flaschengröße und Arbeitsdruck passen nicht zusammen.';
+
+  @override
+  String get errorWorkingPressure =>
+      'Arbeitsdruck muss zwischen 1 und 5.801 psi liegen.';
 
   @override
   String get errorPressure => 'Druck muss zwischen 0 und 400 bar liegen.';
