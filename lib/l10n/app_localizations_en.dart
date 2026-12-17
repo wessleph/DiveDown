@@ -441,7 +441,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'You decide which app you use to send the image.';
 
   @override
-  String get tourGearTitle => 'Your equipment';
+  String get tourGearTitle => 'Equipment and dive partners';
 
   @override
   String get tourGearAdd => 'Add';
@@ -462,6 +462,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get tourGearWeightText =>
       'Enter your weight for each dive. Next time at the same site you will see how much it was.';
+
+  @override
+  String get tourGearPartners => 'Dive partners';
+
+  @override
+  String get tourGearPartnersText =>
+      'Enter who was with you on the dive. You add new people there as a buddy or guide.';
 
   @override
   String get tourSafeTitle => 'Backup and help';

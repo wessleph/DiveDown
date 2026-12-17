@@ -92,7 +92,7 @@ const List<_Page> _pages = [
     ],
   ),
   (
-    title: 'Deine Ausrüstung',
+    title: 'Ausrüstung und Tauchpartner',
     points: [
       ('Anlegen', 'Trage deine Ausrüstung in den Einstellungen ein.'),
       (
@@ -103,6 +103,11 @@ const List<_Page> _pages = [
         'Blei',
         'Trage dein Blei beim Tauchgang ein. Beim nächsten Mal am selben '
             'Platz siehst du, wie viel es war.',
+      ),
+      (
+        'Tauchpartner',
+        'Trage beim Tauchgang ein, wer dabei war. Neue Personen legst du '
+            'dort als Buddy oder Guide an.',
       ),
     ],
   ),

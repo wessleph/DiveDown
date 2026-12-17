@@ -300,6 +300,11 @@ List<_Page> _pages(AppLocalizations l10n, {required bool health}) => [
         title: l10n.tourGearWeight,
         text: l10n.tourGearWeightText,
       ),
+      (
+        icon: Icons.people_outline,
+        title: l10n.tourGearPartners,
+        text: l10n.tourGearPartnersText,
+      ),
     ],
     note: null,
   ),

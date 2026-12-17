@@ -446,7 +446,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get tourShareSendText => 'Tú decides con qué app envías la imagen.';
 
   @override
-  String get tourGearTitle => 'Tu equipo';
+  String get tourGearTitle => 'Equipo y compañeros de buceo';
 
   @override
   String get tourGearAdd => 'Añadir';
@@ -467,6 +467,13 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get tourGearWeightText =>
       'Anota tu lastre en cada inmersión. La próxima vez en el mismo sitio verás cuánto llevabas.';
+
+  @override
+  String get tourGearPartners => 'Compañeros de buceo';
+
+  @override
+  String get tourGearPartnersText =>
+      'Anota en la inmersión quién te acompañó. Ahí mismo añades a personas nuevas como compañero o guía.';
 
   @override
   String get tourSafeTitle => 'Copias y ayuda';

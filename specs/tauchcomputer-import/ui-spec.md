@@ -1,7 +1,7 @@
 # UI-Spezifikation: DiveDown 1.0
 
 > Phase 30 · Stand: 2026-11-22 · Status: **abgenommen (2026-11-18)**, Mockups: https://claude.ai/artifact/7LP8HdXzTK33X75euzkU9X
-> **Änderung 2026-12-17b (abgenommen 2026-12-17):** Tauchpartner (§5.3, §5.4, §5.11, §5.15), T78, ADR 0011.
+> **Änderung 2026-12-17b (abgenommen 2026-12-17):** Tauchpartner (§5.3, §5.4, §5.11, §5.15, §5.17), T78, ADR 0011.
 > **Änderung 2026-12-17 (abgenommen 2026-12-17):** imperiale Einheiten (§3, §5.1, §5.4, §5.11, §6), T76, T77, ADR 0010.
 > **Änderung 2026-12-04 (abgenommen 2026-12-04):** Englisch und Spanisch, Zeile „Sprache“ (§3, §5.11, §5.13, §5.14, §5.16, §9), T74, ADR 0009.
 > **Änderung 2026-12-03 (abgenommen 2026-12-03):** Rundgang bei der ersten Nutzung (§5.17, Verweise in §2, §5.1, §5.11), T69.
@@ -393,7 +393,7 @@ Blättern geht durch Wischen oder mit „Weiter“ und „Zurück“. Die Zurüc
 | 2 | **Logbuch und Statistik** | **Logbuch:** „Hier stehen alle deine Tauchgänge, der neueste oben. Tippe auf einen Tauchgang, um alle Angaben zu sehen.“ · **Statistik:** „Sobald du Tauchgänge hast, stehen oben im Logbuch zwei Kacheln. Tippe darauf, um Rekorde, Jahre und Tauchplätze zu sehen.“ |
 | 3 | **Dein Tauchprofil** | „Bei Tauchgängen mit aufgezeichneten Messwerten kannst du mehr sehen:“ **Werte:** „Tippe auf die Kurve, um Tiefe und andere Werte zu diesem Zeitpunkt zu sehen.“ · **Ebenen:** „Blende Temperatur, Flaschendruck, Luftverbrauch oder Puls ein, wenn es diese Werte gibt.“ · **Vollbild:** „Tippe auf ‚Vollbild‘. Mit zwei Fingern vergrößerst du die Kurve.“ · klein: „Alle Werte sind nur zur Anzeige.“ |
 | 4 | **Tauchgang teilen** | **Bild erstellen:** „Öffne einen Tauchgang und tippe oben auf das Teilen-Symbol.“ · **Eigenes Foto:** „Wähle ein Foto als Hintergrund und schiebe die Karte mit den Tauchangaben an die richtige Stelle.“ · **Teilen:** „Du entscheidest, mit welcher App du das Bild verschickst.“ |
-| 5 | **Deine Ausrüstung** | **Anlegen:** „Trage deine Ausrüstung in den Einstellungen ein.“ · **Standard:** „Teile mit ‚Standard‘ kommen automatisch in neue Tauchgänge.“ · **Blei:** „Trage dein Blei beim Tauchgang ein. Beim nächsten Mal am selben Platz siehst du, wie viel es war.“ |
+| 5 | **Ausrüstung und Tauchpartner** *(bis T78: „Deine Ausrüstung“)* | **Anlegen:** „Trage deine Ausrüstung in den Einstellungen ein.“ · **Standard:** „Teile mit ‚Standard‘ kommen automatisch in neue Tauchgänge.“ · **Blei:** „Trage dein Blei beim Tauchgang ein. Beim nächsten Mal am selben Platz siehst du, wie viel es war.“ · **Tauchpartner** *(neu 2026-12-17, T78)*: „Trage beim Tauchgang ein, wer dabei war. Neue Personen legst du dort als Buddy oder Guide an.“ |
 | 6 | **Sichern und Hilfe** | **Sichern:** „Deine Daten liegen nur auf diesem Gerät. Tippe in den Einstellungen regelmäßig auf ‚Logbuch sichern‘.“ · **Wiederherstellen:** „Mit ‚Logbuch wiederherstellen‘ holst du eine Sicherung zurück, auch auf einem neuen Handy.“ · **Hilfe:** „In den Einstellungen unter HILFE kannst du einen Fehler melden, eine Verbesserung vorschlagen oder diesen Rundgang noch einmal ansehen.“ |
 
 **Zustände:**

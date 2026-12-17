@@ -447,7 +447,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Du entscheidest, mit welcher App du das Bild verschickst.';
 
   @override
-  String get tourGearTitle => 'Deine Ausrüstung';
+  String get tourGearTitle => 'Ausrüstung und Tauchpartner';
 
   @override
   String get tourGearAdd => 'Anlegen';
@@ -469,6 +469,13 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get tourGearWeightText =>
       'Trage dein Blei beim Tauchgang ein. Beim nächsten Mal am selben Platz siehst du, wie viel es war.';
+
+  @override
+  String get tourGearPartners => 'Tauchpartner';
+
+  @override
+  String get tourGearPartnersText =>
+      'Trage beim Tauchgang ein, wer dabei war. Neue Personen legst du dort als Buddy oder Guide an.';
 
   @override
   String get tourSafeTitle => 'Sichern und Hilfe';

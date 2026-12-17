@@ -835,7 +835,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourGearTitle.
   ///
   /// In de, this message translates to:
-  /// **'Deine Ausrüstung'**
+  /// **'Ausrüstung und Tauchpartner'**
   String get tourGearTitle;
 
   /// No description provided for @tourGearAdd.
@@ -873,6 +873,18 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Trage dein Blei beim Tauchgang ein. Beim nächsten Mal am selben Platz siehst du, wie viel es war.'**
   String get tourGearWeightText;
+
+  /// No description provided for @tourGearPartners.
+  ///
+  /// In de, this message translates to:
+  /// **'Tauchpartner'**
+  String get tourGearPartners;
+
+  /// No description provided for @tourGearPartnersText.
+  ///
+  /// In de, this message translates to:
+  /// **'Trage beim Tauchgang ein, wer dabei war. Neue Personen legst du dort als Buddy oder Guide an.'**
+  String get tourGearPartnersText;
 
   /// No description provided for @tourSafeTitle.
   ///

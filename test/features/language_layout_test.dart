@@ -9,6 +9,7 @@ import 'package:divedown/features/onboarding/tour_screen.dart';
 import 'package:divedown/features/onboarding/welcome_screen.dart';
 import 'package:divedown/features/settings/settings_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -51,6 +52,31 @@ void main() {
           Locale(language),
         );
       }
+
+      testWidgets('all pages of the tour', (tester) async {
+        await open(tester, TourScreen.path);
+        final next = language == 'en' ? 'Next' : 'Siguiente';
+        for (var page = 1; page <= 6; page++) {
+          expect(tester.takeException(), isNull, reason: 'page $page');
+          for (final e in find.byType(RichText).hitTestable().evaluate()) {
+            final text = e.renderObject! as RenderParagraph;
+            expect(text.didExceedMaxLines, isFalse);
+            final right = text.localToGlobal(Offset(text.size.width, 0)).dx;
+            expect(right, lessThanOrEqualTo(320), reason: 'page $page');
+          }
+          if (page == 5) {
+            expect(
+              find.textContaining(
+                language == 'en' ? 'as a buddy or guide' : 'compañero o guía',
+              ),
+              findsOneWidget,
+            );
+          }
+          if (page == 6) break;
+          await tester.tap(find.text(next).hitTestable());
+          await tester.pumpAndSettle();
+        }
+      });
 
       for (final location in [
         WelcomeScreen.path,
