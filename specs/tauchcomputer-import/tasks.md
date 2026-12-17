@@ -2035,6 +2035,8 @@ Die App speichert nicht, ob ein Wert von Hand oder aus einem Import stammt. Desh
 
 **Stand 2026-12-17:** 9 Tests rot, 6 Wächter grün, alle bisherigen Tests grün. Datei: `test/data/local/replace_tank_test.dart`.
 
+**Umgesetzt 2026-12-17** (rote Tests am selben Tag vom Nutzer abgenommen): `lib/domain/import/replaced_values.dart`. Nachweis: `flutter test`, `flutter analyze`.
+
 ### Umsetzung in Schritten
 1. ui-spec §5.9, rote Tests, Abnahme.
 2. Zusammenführen als reine Funktion in `lib/domain/import/`, Aufruf in `ImportService._replace`.

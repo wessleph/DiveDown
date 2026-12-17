@@ -3,6 +3,7 @@ import '../dive/dive.dart';
 import '../dive/dive_repository.dart';
 import 'imported_dive.dart';
 import 'plausibility.dart';
+import 'replaced_values.dart';
 
 /// Time and depth tolerance for possible duplicates (ADR 0003).
 const duplicateStartTolerance = Duration(minutes: 2);
@@ -258,8 +259,8 @@ class ImportService {
   )).dive;
 
   /// Confirmed new content for a stored dive with the same source id:
-  /// the measured data is replaced; site, notes and rating stay. The number
-  /// follows the start (T72).
+  /// the measured data is replaced; site, notes, rating and what is known
+  /// about the tank stay (T79). The number follows the start (T72).
   Future<Dive> _replace(
     String id,
     ImportedDive dive,
@@ -269,6 +270,12 @@ class ImportService {
     final fresh = dive.toDive(
       diverId: old.diverId,
       diveComputerId: diveComputerId ?? old.diveComputerId,
+    );
+    final (maxTemperature, minTemperature) = mergeRange(
+      oldHigh: old.maxTemperatureC,
+      oldLow: old.minTemperatureC,
+      high: fresh.maxTemperatureC,
+      low: fresh.minTemperatureC,
     );
     return (await _dives.save(
       Dive(
@@ -291,9 +298,13 @@ class ImportService {
         utcOffsetS: fresh.utcOffsetS,
         durationS: fresh.durationS,
         maxDepthM: fresh.maxDepthM,
-        avgDepthM: fresh.avgDepthM,
-        minTemperatureC: fresh.minTemperatureC,
-        maxTemperatureC: fresh.maxTemperatureC,
+        avgDepthM: mergeAvgDepth(
+          old.avgDepthM,
+          fresh.avgDepthM,
+          maxDepthM: fresh.maxDepthM,
+        ),
+        minTemperatureC: minTemperature,
+        maxTemperatureC: maxTemperature,
         waterType: old.waterType,
         notes: old.notes,
         rating: old.rating,
@@ -304,7 +315,7 @@ class ImportService {
         current: old.current,
         kinds: old.kinds,
         samples: fresh.samples,
-        tanks: fresh.tanks,
+        tanks: mergeTanks(old.tanks, fresh.tanks),
         events: fresh.events,
       ),
     )).dive;
