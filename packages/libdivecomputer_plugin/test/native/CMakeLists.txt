@@ -267,6 +267,9 @@ list(FILTER LIBDC_ALL_SOURCES EXCLUDE REGEX "serial_posix\\.c$")
 if(NOT WIN32)
     list(FILTER LIBDC_ALL_SOURCES EXCLUDE REGEX "serial_win32\\.c$")
 endif()
+if(UNIX AND NOT APPLE)
+    link_libraries(m)
+endif()
 
 add_executable(test_parse_raw_dive
     test_parse_raw_dive.c

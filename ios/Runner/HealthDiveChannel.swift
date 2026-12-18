@@ -132,10 +132,15 @@ final class HealthDiveChannel {
     let utcOffsetS: Int
   }
 
+  private enum WorkoutQueryOutcome {
+    case success([WorkoutWindow])
+    case failure(FlutterError)
+  }
+
   @available(iOS 17.0, *)
   private func queryWorkoutWindows(
     from: Date, to: Date,
-    _ done: @escaping (Result<[WorkoutWindow], FlutterError>) -> Void
+    _ done: @escaping (WorkoutQueryOutcome) -> Void
   ) {
     guard HKHealthStore.isHealthDataAvailable() else {
       DispatchQueue.main.async {
