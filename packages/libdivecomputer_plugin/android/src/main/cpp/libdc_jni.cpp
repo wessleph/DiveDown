@@ -4,9 +4,11 @@
 // Exposes libdc_wrapper functions to Kotlin via JNI.
 
 #include <jni.h>
+#include <climits>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <pthread.h>
 #include <android/log.h>
 
 extern "C" {
@@ -283,8 +285,10 @@ Java_com_submersion_libdivecomputer_LibdcWrapper_nativeDownloadSessionFree(
 // DiveDownloadService's __crash_test__ path; never in normal operation.
 extern "C" JNIEXPORT void JNICALL
 Java_com_submersion_libdivecomputer_LibdcWrapper_nativeDebugCrash(JNIEnv *, jclass) {
+#ifndef NDEBUG
     volatile int *p = nullptr;
     *p = 42;
+#endif
 }
 
 // Structs for passing callback context through JNI.
@@ -293,21 +297,31 @@ struct JniDownloadContext {
     jobject callback;  // Global ref to Kotlin callback object
 };
 
+static bool attach_jni_env(JavaVM *jvm, JNIEnv **envOut, bool *attachedOut) {
+    *attachedOut = false;
+    if (jvm->GetEnv(reinterpret_cast<void **>(envOut), JNI_VERSION_1_6) == JNI_OK) {
+        return true;
+    }
+    if (jvm->AttachCurrentThread(envOut, nullptr) != JNI_OK || *envOut == nullptr) {
+        return false;
+    }
+    *attachedOut = true;
+    return true;
+}
+
 static void jni_on_progress(unsigned int current, unsigned int maximum, void *userdata) {
     auto *ctx = static_cast<JniDownloadContext *>(userdata);
     JNIEnv *env;
     bool attached = false;
-    if (ctx->jvm->GetEnv(reinterpret_cast<void **>(&env), JNI_VERSION_1_6) != JNI_OK) {
-        ctx->jvm->AttachCurrentThread(&env, nullptr);
-        attached = true;
-    }
+    if (!attach_jni_env(ctx->jvm, &env, &attached)) return;
 
     jclass cls = env->GetObjectClass(ctx->callback);
-    jmethodID method = env->GetMethodID(cls, "onProgress", "(II)V");
-    env->DeleteLocalRef(cls);
+    jmethodID method = cls ? env->GetMethodID(cls, "onProgress", "(II)V") : nullptr;
+    if (cls) env->DeleteLocalRef(cls);
     if (method) {
         env->CallVoidMethod(ctx->callback, method,
             static_cast<jint>(current), static_cast<jint>(maximum));
+        clear_jni_exception(env, "onProgress");
     } else {
         env->ExceptionClear();
     }
@@ -319,18 +333,16 @@ static void jni_on_dive(const libdc_parsed_dive_t *dive, void *userdata) {
     auto *ctx = static_cast<JniDownloadContext *>(userdata);
     JNIEnv *env;
     bool attached = false;
-    if (ctx->jvm->GetEnv(reinterpret_cast<void **>(&env), JNI_VERSION_1_6) != JNI_OK) {
-        ctx->jvm->AttachCurrentThread(&env, nullptr);
-        attached = true;
-    }
+    if (!attach_jni_env(ctx->jvm, &env, &attached)) return;
 
     jclass cls = env->GetObjectClass(ctx->callback);
-    jmethodID method = env->GetMethodID(cls, "onDive", "(J)V");
-    env->DeleteLocalRef(cls);
+    jmethodID method = cls ? env->GetMethodID(cls, "onDive", "(J)V") : nullptr;
+    if (cls) env->DeleteLocalRef(cls);
     if (method) {
         // Pass the dive pointer so Kotlin can read fields via additional JNI calls.
         env->CallVoidMethod(ctx->callback, method,
             reinterpret_cast<jlong>(dive));
+        clear_jni_exception(env, "onDive");
     } else {
         env->ExceptionClear();
     }
@@ -354,25 +366,32 @@ static int jni_io_set_timeout(void *userdata, int timeout) {
 
 static int jni_io_read(void *userdata, void *data, size_t size, size_t *actual) {
     auto *ctx = static_cast<JniIoContext *>(userdata);
+    if (data == nullptr && size > 0) {
+        *actual = 0;
+        return LIBDC_STATUS_INVALIDARGS;
+    }
     JNIEnv *env;
     bool attached = false;
-    if (ctx->jvm->GetEnv(reinterpret_cast<void **>(&env), JNI_VERSION_1_6) != JNI_OK) {
-        ctx->jvm->AttachCurrentThread(&env, nullptr);
-        attached = true;
+    if (!attach_jni_env(ctx->jvm, &env, &attached)) {
+        *actual = 0;
+        return LIBDC_STATUS_IO;
     }
 
     jclass cls = env->GetObjectClass(ctx->ioHandler);
-    jmethodID method = env->GetMethodID(cls, "read", "(II)[B");
-    env->DeleteLocalRef(cls);
+    jmethodID method = cls ? env->GetMethodID(cls, "read", "(II)[B") : nullptr;
+    if (cls) env->DeleteLocalRef(cls);
     if (!method) {
         env->ExceptionClear();
+        *actual = 0;
         if (attached) ctx->jvm->DetachCurrentThread();
         return LIBDC_STATUS_IO;
     }
 
+    jint requested = size > static_cast<size_t>(INT_MAX)
+        ? INT_MAX : static_cast<jint>(size);
     auto result = static_cast<jbyteArray>(
         env->CallObjectMethod(ctx->ioHandler, method,
-            static_cast<jint>(size), static_cast<jint>(ctx->timeout_ms)));
+            requested, static_cast<jint>(ctx->timeout_ms)));
 
     // A pending Java exception (e.g. an IOException from a serial read on an
     // unplugged device or after a revoked USB permission) is a real I/O
@@ -396,7 +415,17 @@ static int jni_io_read(void *userdata, void *data, size_t size, size_t *actual) 
     }
 
     jsize len = env->GetArrayLength(result);
-    env->GetByteArrayRegion(result, 0, len, static_cast<jbyte *>(data));
+    if (len < 0 || static_cast<size_t>(len) > size) {
+        LOGCAT(ANDROID_LOG_ERROR, TAG,
+            "jni_io_read: handler returned %d bytes for buffer of %zu", len, size);
+        env->DeleteLocalRef(result);
+        *actual = 0;
+        if (attached) ctx->jvm->DetachCurrentThread();
+        return LIBDC_STATUS_IO;
+    }
+    if (len > 0) {
+        env->GetByteArrayRegion(result, 0, len, static_cast<jbyte *>(data));
+    }
     env->DeleteLocalRef(result);
     *actual = static_cast<size_t>(len);
 
@@ -406,29 +435,47 @@ static int jni_io_read(void *userdata, void *data, size_t size, size_t *actual) 
 
 static int jni_io_write(void *userdata, const void *data, size_t size, size_t *actual) {
     auto *ctx = static_cast<JniIoContext *>(userdata);
+    if (size > static_cast<size_t>(INT_MAX) || (data == nullptr && size > 0)) {
+        *actual = 0;
+        return LIBDC_STATUS_INVALIDARGS;
+    }
     JNIEnv *env;
     bool attached = false;
-    if (ctx->jvm->GetEnv(reinterpret_cast<void **>(&env), JNI_VERSION_1_6) != JNI_OK) {
-        ctx->jvm->AttachCurrentThread(&env, nullptr);
-        attached = true;
+    if (!attach_jni_env(ctx->jvm, &env, &attached)) {
+        *actual = 0;
+        return LIBDC_STATUS_IO;
     }
 
     jclass cls = env->GetObjectClass(ctx->ioHandler);
-    jmethodID method = env->GetMethodID(cls, "write", "([BI)I");
-    env->DeleteLocalRef(cls);
+    jmethodID method = cls ? env->GetMethodID(cls, "write", "([BI)I") : nullptr;
+    if (cls) env->DeleteLocalRef(cls);
     if (!method) {
         env->ExceptionClear();
+        *actual = 0;
         if (attached) ctx->jvm->DetachCurrentThread();
         return LIBDC_STATUS_IO;
     }
 
     jbyteArray arr = env->NewByteArray(static_cast<jint>(size));
-    env->SetByteArrayRegion(arr, 0, static_cast<jint>(size),
-        static_cast<const jbyte *>(data));
+    if (arr == nullptr) {
+        env->ExceptionClear();
+        *actual = 0;
+        if (attached) ctx->jvm->DetachCurrentThread();
+        return LIBDC_STATUS_NOMEMORY;
+    }
+    if (size > 0) {
+        env->SetByteArrayRegion(arr, 0, static_cast<jint>(size),
+            static_cast<const jbyte *>(data));
+    }
 
     jint result = env->CallIntMethod(ctx->ioHandler, method, arr,
         static_cast<jint>(ctx->timeout_ms));
     env->DeleteLocalRef(arr);
+    if (clear_jni_exception(env, "write")) {
+        *actual = 0;
+        if (attached) ctx->jvm->DetachCurrentThread();
+        return LIBDC_STATUS_IO;
+    }
 
     if (result < 0) {
         *actual = 0;
@@ -451,21 +498,22 @@ static int jni_io_configure(void *userdata, unsigned int baudrate,
     auto *ctx = static_cast<JniIoContext *>(userdata);
     JNIEnv *env;
     bool attached = false;
-    if (ctx->jvm->GetEnv(reinterpret_cast<void **>(&env), JNI_VERSION_1_6) != JNI_OK) {
-        ctx->jvm->AttachCurrentThread(&env, nullptr);
-        attached = true;
-    }
+    if (!attach_jni_env(ctx->jvm, &env, &attached)) return LIBDC_STATUS_IO;
 
     jclass cls = env->GetObjectClass(ctx->ioHandler);
-    jmethodID method = env->GetMethodID(cls, "configure", "(IIIII)I");
-    env->DeleteLocalRef(cls);
+    jmethodID method = cls ? env->GetMethodID(cls, "configure", "(IIIII)I") : nullptr;
+    if (cls) env->DeleteLocalRef(cls);
     int status = LIBDC_STATUS_UNSUPPORTED;
     if (method != nullptr) {
         jint r = env->CallIntMethod(ctx->ioHandler, method,
             static_cast<jint>(baudrate), static_cast<jint>(databits),
             static_cast<jint>(parity), static_cast<jint>(stopbits),
             static_cast<jint>(flowcontrol));
-        status = (r == 0) ? LIBDC_STATUS_SUCCESS : LIBDC_STATUS_IO;
+        if (clear_jni_exception(env, "configure")) {
+            status = LIBDC_STATUS_IO;
+        } else {
+            status = (r == 0) ? LIBDC_STATUS_SUCCESS : LIBDC_STATUS_IO;
+        }
     } else {
         env->ExceptionClear();
     }
@@ -478,18 +526,19 @@ static int jni_io_set_modem_line(JniIoContext *ctx, const char *methodName,
                                  unsigned int value) {
     JNIEnv *env;
     bool attached = false;
-    if (ctx->jvm->GetEnv(reinterpret_cast<void **>(&env), JNI_VERSION_1_6) != JNI_OK) {
-        ctx->jvm->AttachCurrentThread(&env, nullptr);
-        attached = true;
-    }
+    if (!attach_jni_env(ctx->jvm, &env, &attached)) return LIBDC_STATUS_IO;
 
     jclass cls = env->GetObjectClass(ctx->ioHandler);
-    jmethodID method = env->GetMethodID(cls, methodName, "(I)I");
-    env->DeleteLocalRef(cls);
+    jmethodID method = cls ? env->GetMethodID(cls, methodName, "(I)I") : nullptr;
+    if (cls) env->DeleteLocalRef(cls);
     int status = LIBDC_STATUS_UNSUPPORTED;
     if (method != nullptr) {
         jint r = env->CallIntMethod(ctx->ioHandler, method, static_cast<jint>(value));
-        status = (r == 0) ? LIBDC_STATUS_SUCCESS : LIBDC_STATUS_IO;
+        if (clear_jni_exception(env, methodName)) {
+            status = LIBDC_STATUS_IO;
+        } else {
+            status = (r == 0) ? LIBDC_STATUS_SUCCESS : LIBDC_STATUS_IO;
+        }
     } else {
         env->ExceptionClear();
     }
@@ -549,38 +598,49 @@ static int jni_io_ioctl(void *userdata, unsigned int request,
 
         JNIEnv *env;
         bool attached = false;
-        if (ctx->jvm->GetEnv(reinterpret_cast<void **>(&env), JNI_VERSION_1_6) != JNI_OK) {
-            ctx->jvm->AttachCurrentThread(&env, nullptr);
-            attached = true;
-        }
+        if (!attach_jni_env(ctx->jvm, &env, &attached)) return LIBDC_STATUS_IO;
 
         // Call ioHandler.onPinCodeRequired(address) -- blocks until PIN is entered.
         jclass cls = env->GetObjectClass(ctx->ioHandler);
-        jmethodID method = env->GetMethodID(cls, "onPinCodeRequired",
-            "(Ljava/lang/String;)Ljava/lang/String;");
+        jmethodID method = cls ? env->GetMethodID(cls, "onPinCodeRequired",
+            "(Ljava/lang/String;)Ljava/lang/String;") : nullptr;
         if (method == nullptr) {
             env->ExceptionClear();
-            env->DeleteLocalRef(cls);
+            if (cls) env->DeleteLocalRef(cls);
             if (attached) ctx->jvm->DetachCurrentThread();
             return LIBDC_STATUS_UNSUPPORTED;
         }
 
         jstring jAddress = env->NewStringUTF(ctx->ble_name);
+        if (jAddress == nullptr) {
+            env->ExceptionClear();
+            env->DeleteLocalRef(cls);
+            if (attached) ctx->jvm->DetachCurrentThread();
+            return LIBDC_STATUS_NOMEMORY;
+        }
         jstring jPin = (jstring)env->CallObjectMethod(ctx->ioHandler, method, jAddress);
         env->DeleteLocalRef(jAddress);
+        if (clear_jni_exception(env, "onPinCodeRequired")) {
+            jPin = nullptr;
+        }
 
         int status = LIBDC_STATUS_SUCCESS;
         if (jPin == nullptr || env->GetStringLength(jPin) == 0) {
             status = LIBDC_STATUS_CANCELLED;
         } else {
             const char *pin_chars = env->GetStringUTFChars(jPin, nullptr);
-            size_t pin_len = strlen(pin_chars) + 1;
-            size_t copy_len = pin_len < size ? pin_len : size;
-            memcpy(data, pin_chars, copy_len);
-            static_cast<char *>(data)[copy_len - 1] = '\0';
-            env->ReleaseStringUTFChars(jPin, pin_chars);
-            LOGCAT(ANDROID_LOG_DEBUG, TAG,
-                "ioctl BLE_GET_PINCODE -> PIN provided (%zu chars)", pin_len - 1);
+            if (pin_chars == nullptr) {
+                env->ExceptionClear();
+                status = LIBDC_STATUS_NOMEMORY;
+            } else {
+                size_t pin_len = strlen(pin_chars) + 1;
+                size_t copy_len = pin_len < size ? pin_len : size;
+                memcpy(data, pin_chars, copy_len);
+                static_cast<char *>(data)[copy_len - 1] = '\0';
+                env->ReleaseStringUTFChars(jPin, pin_chars);
+                LOGCAT(ANDROID_LOG_DEBUG, TAG,
+                    "ioctl BLE_GET_PINCODE -> PIN provided (%zu chars)", pin_len - 1);
+            }
         }
 
         if (jPin != nullptr) env->DeleteLocalRef(jPin);
@@ -650,16 +710,21 @@ static int jni_io_ioctl(void *userdata, unsigned int request,
                 return LIBDC_STATUS_UNSUPPORTED;
             }
             jbyteArray jCode = env->NewByteArray((jsize)size);
-            env->SetByteArrayRegion(jCode, 0, (jsize)size,
-                reinterpret_cast<const jbyte *>(data));
-            env->CallVoidMethod(ctx->ioHandler, method, jAddress, jCode);
-            // Storing the PIN is optional: a failure (Keystore) only means
-            // it is asked for again next time, the download goes on.
-            clear_jni_exception(env, "setAccessCode");
-            env->DeleteLocalRef(jCode);
-            status = LIBDC_STATUS_SUCCESS;
-            LOGCAT(ANDROID_LOG_DEBUG, TAG,
-                "ioctl BLE_SET_ACCESSCODE -> stored (%zu bytes)", size);
+            if (jCode == nullptr) {
+                env->ExceptionClear();
+                status = LIBDC_STATUS_NOMEMORY;
+            } else {
+                env->SetByteArrayRegion(jCode, 0, (jsize)size,
+                    reinterpret_cast<const jbyte *>(data));
+                env->CallVoidMethod(ctx->ioHandler, method, jAddress, jCode);
+                // Storing the PIN is optional: a failure (Keystore) only means
+                // it is asked for again next time, the download goes on.
+                clear_jni_exception(env, "setAccessCode");
+                env->DeleteLocalRef(jCode);
+                status = LIBDC_STATUS_SUCCESS;
+                LOGCAT(ANDROID_LOG_DEBUG, TAG,
+                    "ioctl BLE_SET_ACCESSCODE -> stored (%zu bytes)", size);
+            }
         }
 
         env->DeleteLocalRef(jAddress);
@@ -736,16 +801,14 @@ static int jni_io_purge(void *userdata, unsigned int direction) {
     auto *ctx = static_cast<JniIoContext *>(userdata);
     JNIEnv *env;
     bool attached = false;
-    if (ctx->jvm->GetEnv(reinterpret_cast<void **>(&env), JNI_VERSION_1_6) != JNI_OK) {
-        ctx->jvm->AttachCurrentThread(&env, nullptr);
-        attached = true;
-    }
+    if (!attach_jni_env(ctx->jvm, &env, &attached)) return LIBDC_STATUS_IO;
 
     jclass cls = env->GetObjectClass(ctx->ioHandler);
-    jmethodID method = env->GetMethodID(cls, "purge", "(I)V");
-    env->DeleteLocalRef(cls);
+    jmethodID method = cls ? env->GetMethodID(cls, "purge", "(I)V") : nullptr;
+    if (cls) env->DeleteLocalRef(cls);
     if (method) {
         env->CallVoidMethod(ctx->ioHandler, method, static_cast<jint>(direction));
+        clear_jni_exception(env, "purge");
     } else {
         // A failed GetMethodID leaves a pending NoSuchMethodError; every
         // JNI call made while an exception is pending is undefined behavior,
@@ -764,16 +827,14 @@ static int jni_io_close(void *userdata) {
     auto *ctx = static_cast<JniIoContext *>(userdata);
     JNIEnv *env;
     bool attached = false;
-    if (ctx->jvm->GetEnv(reinterpret_cast<void **>(&env), JNI_VERSION_1_6) != JNI_OK) {
-        ctx->jvm->AttachCurrentThread(&env, nullptr);
-        attached = true;
-    }
+    if (!attach_jni_env(ctx->jvm, &env, &attached)) return LIBDC_STATUS_IO;
 
     jclass cls = env->GetObjectClass(ctx->ioHandler);
-    jmethodID method = env->GetMethodID(cls, "close", "()V");
-    env->DeleteLocalRef(cls);
+    jmethodID method = cls ? env->GetMethodID(cls, "close", "()V") : nullptr;
+    if (cls) env->DeleteLocalRef(cls);
     if (method) {
         env->CallVoidMethod(ctx->ioHandler, method);
+        clear_jni_exception(env, "close");
     } else {
         env->ExceptionClear();
     }
@@ -783,15 +844,16 @@ static int jni_io_close(void *userdata) {
 }
 
 // Context for the libdivecomputer log callback: WARNING/ERROR messages are
-// forwarded to NativeTrace.writeLibdc so they land in the user-exportable
-// debug log, not only logcat. Cached once per process; the global ref and
-// jmethodID stay valid for the app's lifetime.
+// forwarded to NativeLogger (category "LDC") so they reach DiveDown's
+// diagnostic log via Pigeon instead of dead Submersion trace files.
 struct LogForwardContext {
     JavaVM *jvm;
-    jobject traceInstance;  // global ref to NativeTrace.INSTANCE
-    jmethodID writeLibdc;   // writeLibdc(String, String)
+    jobject loggerInstance;  // global ref to NativeLogger.INSTANCE
+    jmethodID warnMethod;    // w(String, String, String)
+    jmethodID errorMethod;   // e(String, String, String)
 };
-static LogForwardContext g_log_forward = {nullptr, nullptr, nullptr};
+static pthread_mutex_t g_log_forward_mutex = PTHREAD_MUTEX_INITIALIZER;
+static LogForwardContext g_log_forward = {nullptr, nullptr, nullptr, nullptr};
 
 extern "C" JNIEXPORT jint JNICALL
 Java_com_submersion_libdivecomputer_LibdcWrapper_nativeDownloadRun(
@@ -874,43 +936,57 @@ Java_com_submersion_libdivecomputer_LibdcWrapper_nativeDownloadRun(
     unsigned char *fp_data = nullptr;
     unsigned int fp_size = 0;
     if (fingerprint != nullptr) {
-        fp_size = static_cast<unsigned int>(env->GetArrayLength(fingerprint));
-        if (fp_size > 0) {
-            fp_data = new unsigned char[fp_size];
-            env->GetByteArrayRegion(fingerprint, 0, fp_size,
+        jsize raw_fp_size = env->GetArrayLength(fingerprint);
+        if (raw_fp_size > 0) {
+            fp_size = static_cast<unsigned int>(raw_fp_size);
+            fp_data = static_cast<unsigned char *>(malloc(fp_size));
+            if (fp_data == nullptr) {
+                env->ReleaseStringUTFChars(vendor, vendorStr);
+                env->ReleaseStringUTFChars(product, productStr);
+                env->DeleteGlobalRef(ioCtx.ioHandler);
+                env->DeleteGlobalRef(dlCtx.callback);
+                return LIBDC_STATUS_NOMEMORY;
+            }
+            env->GetByteArrayRegion(fingerprint, 0, raw_fp_size,
                 reinterpret_cast<jbyte *>(fp_data));
         }
     }
 
-    // Resolve NativeTrace once so the libdivecomputer log callback can
-    // forward WARNING/ERROR diagnostics into the user-exportable debug log.
-    // Issue #766 took three rounds of user logs to localize because the
-    // protocol-level messages only ever reached logcat.
-    if (g_log_forward.traceInstance == nullptr) {
-        jclass traceCls =
-            env->FindClass("com/submersion/libdivecomputer/NativeTrace");
-        if (traceCls != nullptr) {
-            jfieldID instField = env->GetStaticFieldID(traceCls, "INSTANCE",
-                "Lcom/submersion/libdivecomputer/NativeTrace;");
-            jmethodID writeMethod = env->GetMethodID(traceCls, "writeLibdc",
-                "(Ljava/lang/String;Ljava/lang/String;)V");
-            if (instField != nullptr && writeMethod != nullptr) {
-                jobject inst = env->GetStaticObjectField(traceCls, instField);
+    // Resolve NativeLogger once (thread-safe) so libdivecomputer WARNING/ERROR
+    // messages reach DiveDown's diagnostic log via Pigeon.
+    pthread_mutex_lock(&g_log_forward_mutex);
+    if (g_log_forward.loggerInstance == nullptr) {
+        jclass loggerCls =
+            env->FindClass("com/submersion/libdivecomputer/NativeLogger");
+        if (loggerCls != nullptr) {
+            jfieldID instField = env->GetStaticFieldID(loggerCls, "INSTANCE",
+                "Lcom/submersion/libdivecomputer/NativeLogger;");
+            jmethodID warnMethod = env->GetMethodID(loggerCls, "w",
+                "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V");
+            jmethodID errorMethod = env->GetMethodID(loggerCls, "e",
+                "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V");
+            if (instField != nullptr && warnMethod != nullptr &&
+                errorMethod != nullptr) {
+                jobject inst = env->GetStaticObjectField(loggerCls, instField);
                 if (inst != nullptr) {
-                    g_log_forward.jvm = jvm;
-                    g_log_forward.writeLibdc = writeMethod;
-                    g_log_forward.traceInstance = env->NewGlobalRef(inst);
+                    jobject globalRef = env->NewGlobalRef(inst);
+                    if (globalRef != nullptr) {
+                        g_log_forward.jvm = jvm;
+                        g_log_forward.warnMethod = warnMethod;
+                        g_log_forward.errorMethod = errorMethod;
+                        g_log_forward.loggerInstance = globalRef;
+                    }
                     env->DeleteLocalRef(inst);
                 }
             }
-            env->DeleteLocalRef(traceCls);
+            env->DeleteLocalRef(loggerCls);
         }
         env->ExceptionClear();
     }
+    pthread_mutex_unlock(&g_log_forward_mutex);
 
     // Register libdivecomputer log callback so internal diagnostic messages
-    // appear in logcat. Android's NativeLogger already wraps Log.d(), so
-    // logcat output is captured by the platform-level logging infrastructure.
+    // appear in logcat (debug) and WARNING/ERROR reach NativeLogger (LDC).
     libdc_set_log_callback(
         [](int level, const char *message, void *userdata) {
             // Map dc_loglevel_t: ERROR=1, WARNING=2, INFO=3, DEBUG=4+
@@ -931,26 +1007,27 @@ Java_com_submersion_libdivecomputer_LibdcWrapper_nativeDownloadRun(
             }
             LOGCAT(priority, "libdc", "%s", message);
 
-            // Forward WARNING/ERROR into the crash-survivable debug log so
-            // protocol-level failures reach user-exported logs.
+            // Forward WARNING/ERROR into DiveDown's diagnostic log.
             auto *fwd = static_cast<LogForwardContext *>(userdata);
-            if (fwd == nullptr || fwd->traceInstance == nullptr || level > 2)
+            if (fwd == nullptr || fwd->loggerInstance == nullptr ||
+                level > 2 || message == nullptr) {
                 return;
+            }
             JNIEnv *cbEnv;
             if (fwd->jvm->GetEnv(reinterpret_cast<void **>(&cbEnv),
                                  JNI_VERSION_1_6) != JNI_OK) {
-                // Only forward from already-attached threads (the download
-                // thread entered through JNI); logging must stay passive.
                 return;
             }
-            jstring jlevel = cbEnv->NewStringUTF(level == 1 ? "ERROR" : "WARN");
+            jstring jtag = cbEnv->NewStringUTF("libdc");
+            jstring jcat = cbEnv->NewStringUTF("LDC");
             jstring jmessage = cbEnv->NewStringUTF(message);
-            if (jlevel != nullptr && jmessage != nullptr) {
-                cbEnv->CallVoidMethod(fwd->traceInstance, fwd->writeLibdc,
-                                      jlevel, jmessage);
+            if (jtag != nullptr && jcat != nullptr && jmessage != nullptr) {
+                jmethodID m = (level == 1) ? fwd->errorMethod : fwd->warnMethod;
+                cbEnv->CallVoidMethod(fwd->loggerInstance, m, jtag, jcat, jmessage);
             }
             cbEnv->ExceptionClear();
-            if (jlevel != nullptr) cbEnv->DeleteLocalRef(jlevel);
+            if (jtag != nullptr) cbEnv->DeleteLocalRef(jtag);
+            if (jcat != nullptr) cbEnv->DeleteLocalRef(jcat);
             if (jmessage != nullptr) cbEnv->DeleteLocalRef(jmessage);
         },
         &g_log_forward
@@ -974,7 +1051,7 @@ Java_com_submersion_libdivecomputer_LibdcWrapper_nativeDownloadRun(
         error_buf, sizeof(error_buf));
 
     // Cleanup fingerprint.
-    delete[] fp_data;
+    free(fp_data);
 
     // Copy error message to output buffer.
     if (errorBuf && error_buf[0]) {

@@ -24,7 +24,8 @@ private const val RUNNER_LIBDC_STATUS_CANCELLED = -10
  */
 class SerialDownloadRunner(private val context: Context) {
 
-    @Volatile private var sessionPtr: Long = 0
+    private val sessionLock = Any()
+    private var sessionPtr: Long = 0
 
     // Buffering across the multi-port probe, exactly as the in-process version:
     // dives accumulate while probing >1 adapter so a wrong port cannot leak
@@ -34,8 +35,10 @@ class SerialDownloadRunner(private val context: Context) {
     private val bufferedDives = mutableListOf<ParsedDive>()
 
     fun cancel() {
-        val ptr = sessionPtr
-        if (ptr != 0L) LibdcWrapper.nativeDownloadCancel(ptr)
+        synchronized(sessionLock) {
+            val ptr = sessionPtr
+            if (ptr != 0L) LibdcWrapper.nativeDownloadCancel(ptr)
+        }
     }
 
     fun run(request: SerialDownloadRequest, cb: IDiveDownloadCallback) {
@@ -50,12 +53,16 @@ class SerialDownloadRunner(private val context: Context) {
             cb.onError("download_error", "Could not start a download session.")
             return
         }
-        sessionPtr = session
+        synchronized(sessionLock) {
+            sessionPtr = session
+        }
         try {
             runProbe(request, session, cb)
         } finally {
-            LibdcWrapper.nativeDownloadSessionFree(session)
-            sessionPtr = 0
+            synchronized(sessionLock) {
+                sessionPtr = 0
+                LibdcWrapper.nativeDownloadSessionFree(session)
+            }
         }
     }
 

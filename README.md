@@ -1,17 +1,44 @@
 # DiveDown
 
 Tauch-Logbuch für iOS und Android, für mich, Familie und Freunde.
-Tauchgänge vom Tauchcomputer (Bluetooth), aus FIT-Dateien und aus Apple Health übernehmen, Profile mit Tiefe, Temperatur, Flaschendruck und Luftverbrauch ansehen, alles offline.
+Tauchgänge vom Tauchcomputer (Bluetooth), aus FIT-Dateien und aus Apple Health übernehmen, Profile mit Tiefe, Temperatur, Flaschendruck und Luftverbrauch ansehen, alles offline — auf Deutsch, Englisch und Spanisch.
 
-> Status: **Planung abgeschlossen (Phasen 00–30)**, als Nächstes kommen Tests und Implementierung. Ziel: Version 1.0 zu Weihnachten 2026.
+> Status: **Version 1.2 (Schema v5)** — veröffentlicht im Apple App Store sowie als Android-APK / Google Play interner Test.
+
+## Entwickler-Quickstart (5 Minuten)
+
+Voraussetzungen: Flutter **`3.47.0`** (siehe [`.github/flutter-version.txt`](.github/flutter-version.txt) und [`.github/flutter-commit.txt`](.github/flutter-commit.txt)), Git, Android SDK + NDK (für Android-Builds). Ausführliche PC-Einrichtung: [`docs/entwickler/pc-einrichtung.md`](docs/entwickler/pc-einrichtung.md).
+
+```bash
+# 1. Repo inkl. libdivecomputer-Submodul klonen
+git clone --recurse-submodules https://github.com/wessleph/DiveDown.git
+cd DiveDown
+
+# 2. Abhängigkeiten laden
+flutter pub get
+
+# 3. Format, statische Analyse und alle Tests ausführen
+dart format --output=none --set-exit-if-changed lib test tool integration_test
+flutter analyze
+flutter test
+
+# 4. Android Debug-APK bauen oder auf verbundenem Gerät starten
+flutter build apk --debug
+# flutter run
+```
+
+iOS-Builds laufen über GitHub Actions auf macOS-Runnern (es gibt keinen lokalen Mac, ADR 0005). Details: [`docs/entwickler/runbooks/release.md`](docs/entwickler/runbooks/release.md).
 
 ## Projektstruktur
 | Pfad | Inhalt |
 |---|---|
 | `docs/constitution.md` | Feste Regeln des Projekts (Stack, No-Gos, Workflow) |
-| `docs/roadmap.md` | Umfang und Zeitplan bis Weihnachten |
-| `docs/adr/` | Architekturentscheidungen (ADR 0001–0006) |
-| `specs/tauchcomputer-import/` | Recherche, Design, Security, UI-Spezifikation |
+| `docs/entwickler/architektur.md` | Architekturüberblick und Schichtenmodell |
+| `docs/entwickler/runbooks/` | Runbooks für `libdivecomputer`-Updates und Releases |
+| `docs/adr/` | Architekturentscheidungen (ADR 0001–0011) |
+| `docs/roadmap.md` | Ursprüngliche Planung und Meilensteine |
+| `specs/tauchcomputer-import/` | Recherche, Design, Security, UI-Spezifikation, Reviews |
+| `packages/libdivecomputer_plugin/` | Natives Tauchcomputer-Plugin (C/JNI/Kotlin/Swift, BLE) |
 | `.agents/skills/` | Phasen des Entwicklungsablaufs (Recherche → Review → Doku) |
 
 Der Referenz-Checkout von Submersion (`submersion-referenz/`) ist **nicht** Teil des Repos. Er lässt sich so neu anlegen:

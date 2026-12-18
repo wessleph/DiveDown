@@ -70,13 +70,26 @@ class _ShareDiveScreenState extends ConsumerState<ShareDiveScreen> {
       .catchError((Object _) {});
 
   Future<void> _pickPhoto() async {
+    if (_busy) return;
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
-    final result = await ref.read(sharePhotoLoaderProvider)();
+    final loader = ref.read(sharePhotoLoaderProvider);
+    setState(() => _busy = true);
+    final SharePhotoResult? result;
+    try {
+      result = await loader();
+    } on Object {
+      if (mounted) {
+        setState(() => _busy = false);
+        messenger.showSnackBar(SnackBar(content: Text(l10n.sharePhotoFailed)));
+      }
+      return;
+    }
     if (!mounted) {
       if (result is SharePhoto) result.image.dispose();
       return;
     }
+    setState(() => _busy = false);
     switch (result) {
       case null:
         return;
@@ -90,33 +103,42 @@ class _ShareDiveScreenState extends ConsumerState<ShareDiveScreen> {
   }
 
   void _removePhoto() {
+    if (_busy) return;
     final old = _photo;
     setState(() => _photo = null);
     old?.dispose();
   }
 
   Future<void> _share(Dive dive) async {
+    if (_busy) return;
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final log = ref.read(diagnosticLogProvider);
+    final render = ref.read(shareImageRendererProvider);
+    final shareFile = ref.read(shareFileProvider);
     setState(() => _busy = true);
+    final photoClone = _photo?.clone();
     try {
-      final bytes = await ref.read(shareImageRendererProvider)(
+      final bytes = await render(
         content: _content(dive, l10n),
         layout: _layout,
         l10n: l10n,
-        photo: _photo,
+        photo: photoClone,
       );
       await log.log(appLogCategory, LogLevel.info, 'share image created');
-      await ref.read(shareFileProvider)(shareImageName(dive), bytes);
+      if (!mounted) return;
+      await shareFile(shareImageName(dive), bytes);
     } on Object catch (e) {
       await log.log(
         appLogCategory,
         LogLevel.error,
         'share failed: ${e.runtimeType}',
       );
-      messenger.showSnackBar(SnackBar(content: Text(l10n.shareFailed)));
+      if (mounted) {
+        messenger.showSnackBar(SnackBar(content: Text(l10n.shareFailed)));
+      }
     } finally {
+      photoClone?.dispose();
       if (mounted) setState(() => _busy = false);
     }
   }

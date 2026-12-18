@@ -15,8 +15,13 @@ build/
 *.keystore
 *.p8
 *.p12
+*.key
+*.csr
+*.cer
+*.b64
 *.mobileprovision
 key.properties
+upload-key.properties
 .env
 
 # Python

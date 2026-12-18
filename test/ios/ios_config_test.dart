@@ -146,4 +146,40 @@ void main() {
   test('T44.2 no iPad orientations in Info.plist', () {
     expect(info.containsKey('UISupportedInterfaceOrientations~ipad'), isFalse);
   });
+
+  group('Apple Privacy Manifest (PrivacyInfo.xcprivacy)', () {
+    for (final path in [
+      'ios/Runner/PrivacyInfo.xcprivacy',
+      'packages/libdivecomputer_plugin/ios/Resources/PrivacyInfo.xcprivacy',
+    ]) {
+      test('$path declares no tracking and CA92.1 for UserDefaults', () {
+        expect(File(path).existsSync(), isTrue, reason: '$path missing');
+        final manifest = _plist(path);
+        expect(manifest['NSPrivacyTracking']?.name.local, 'false');
+        expect(manifest['NSPrivacyCollectedDataTypes']?.childElements, isEmpty);
+        final apis =
+            manifest['NSPrivacyAccessedAPITypes']?.childElements
+                .map(_dict)
+                .toList() ??
+            [];
+        expect(apis, isNotEmpty);
+        final ud = apis.firstWhere(
+          (a) =>
+              a['NSPrivacyAccessedAPIType']?.innerText ==
+              'NSPrivacyAccessedAPICategoryUserDefaults',
+        );
+        expect(_strings(ud['NSPrivacyAccessedAPITypeReasons']), ['CA92.1']);
+      });
+    }
+
+    test('manifests are wired into Xcode project and plugin podspec', () {
+      final pbx = File('ios/Runner.xcodeproj/project.pbxproj')
+          .readAsStringSync();
+      expect(pbx, contains('PrivacyInfo.xcprivacy in Resources'));
+      final podspec = File(
+        'packages/libdivecomputer_plugin/ios/libdivecomputer_plugin.podspec',
+      ).readAsStringSync();
+      expect(podspec, contains('Resources/PrivacyInfo.xcprivacy'));
+    });
+  });
 }

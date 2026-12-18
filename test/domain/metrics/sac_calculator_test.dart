@@ -99,4 +99,18 @@ void main() {
     );
     expect(r.litresPerMinute, closeTo(18.0, 0.1));
   });
+
+  test(
+    'end pressure at or above start pressure is missing, never negative',
+    () {
+      expect(
+        sac.average(_dive(startBar: 200, endBar: 202)).missing,
+        SacMissing.pressure,
+      );
+      expect(
+        sac.average(_dive(startBar: 200, endBar: 200)).missing,
+        SacMissing.pressure,
+      );
+    },
+  );
 }

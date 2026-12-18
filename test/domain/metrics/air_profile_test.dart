@@ -136,5 +136,40 @@ void main() {
       final dive = _dive(samples: _flat10m()).copyWith(samples: const []);
       expect(AirProfile(dive).at(600).missing, AirMissing.pressure);
     });
+
+    test('rising start/end pressure is missing, never negative', () {
+      final air = AirProfile(
+        _dive(
+          samples: _flat10m(),
+          tanks: const [
+            DiveTank(
+              index: 0,
+              volumeL: 12,
+              startPressureBar: 200,
+              endPressureBar: 202,
+            ),
+          ],
+        ),
+      );
+      expect(air.at(600).missing, AirMissing.pressure);
+    });
+
+    test('measured pressure rising slightly clamps usedLitres at 0', () {
+      final samples = [
+        const DiveSample(
+          timeS: 0,
+          depthM: 10,
+          pressures: [TankPressure(tankIndex: 0, pressureBar: 200)],
+        ),
+        const DiveSample(
+          timeS: 60,
+          depthM: 10,
+          pressures: [TankPressure(tankIndex: 0, pressureBar: 201)],
+        ),
+      ];
+      final at = AirProfile(_dive(samples: samples)).at(60);
+      expect(at.usedLitres, 0);
+      expect(at.litresPerMinuteNow, 0);
+    });
   });
 }

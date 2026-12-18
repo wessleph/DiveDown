@@ -95,7 +95,13 @@ class AirProfile {
 
     final start = tank?.startPressureBar;
     final end = tank?.endPressureBar;
-    if (tank == null || start == null || end == null || _samples.length < 2) {
+    if (tank == null ||
+        start == null ||
+        end == null ||
+        !start.isFinite ||
+        !end.isFinite ||
+        start <= end ||
+        _samples.length < 2) {
       _missing = AirMissing.pressure;
       return;
     }
@@ -174,7 +180,9 @@ class AirProfile {
     return AirAtTime(
       source: AirSource.measured,
       pressureBar: pressure,
-      usedLitres: (_pressures.first - pressure) * _volume,
+      usedLitres: ((_pressures.first - pressure) * _volume)
+          .clamp(0, double.infinity)
+          .toDouble(),
       litresPerMinuteNow: now,
     );
   }

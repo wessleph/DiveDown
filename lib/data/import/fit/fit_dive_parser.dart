@@ -12,6 +12,7 @@ import 'package:logger/logger.dart' show Level, Logger;
 import '../../../domain/dive/dive.dart';
 import '../../../domain/import/file_import.dart';
 import '../../../domain/import/imported_dive.dart';
+import '../../../domain/import/plausibility.dart';
 import '../../../domain/metrics/profile_stats.dart';
 import 'fit_gas_extractor.dart';
 import 'fit_profile_extractor.dart';
@@ -149,6 +150,9 @@ void _isolateMain((SendPort, Uint8List) args) {
   }
 }
 
+/// Upper bound for total FIT records accepted in one file (security.md A2).
+const maxFitRecords = 200000;
+
 /// Translates a FIT activity into dives, in the current isolate. Null when
 /// the activity is no dive. Throws on content fit_tool cannot read.
 ///
@@ -159,7 +163,11 @@ List<ImportedDive>? importedFromFit(Uint8List bytes) {
   // fit_tool warns about its outdated FIT profile on every unknown field.
   fit_log.logger = Logger(level: Level.error);
 
-  final messages = FitFile.fromBytes(bytes).records
+  final fitRecords = FitFile.fromBytes(bytes).records;
+  if (fitRecords.length > maxFitRecords) {
+    throw const FormatException('too many FIT records');
+  }
+  final messages = fitRecords
       .map((r) => r.message)
       .whereType<Message>()
       .toList();
@@ -167,8 +175,9 @@ List<ImportedDive>? importedFromFit(Uint8List bytes) {
 
   final session = first<SessionMessage>();
   if (session == null || session.sport != Sport.diving) return null;
-  final startMs = session.startTime;
-  if (startMs == null) return null;
+  final rawStartMs = session.startTime;
+  if (rawStartMs == null) return null;
+  final startMs = FitTimeResolver.toUnixMs(rawStartMs);
 
   final fileId = first<FileIdMessage>();
   final activity = first<ActivityMessage>();
@@ -176,9 +185,11 @@ List<ImportedDive>? importedFromFit(Uint8List bytes) {
   final records = messages.whereType<RecordMessage>().toList();
 
   // Wall clock at the dive site; the activity's local timestamp gives the
-  // offset. Without it, only the UTC instant is known.
-  final hasLocal =
-      activity?.timestamp != null && activity?.localTimestamp != null;
+  // offset. Without a plausible offset, only the UTC instant is known.
+  final utcOffsetS = FitTimeResolver.utcOffsetSeconds(
+    utcTimestampMs: activity?.timestamp,
+    localTimestampMs: activity?.localTimestamp,
+  );
   final start = FitTimeResolver.wallClockStart(
     utcStartMs: startMs,
     localStartMs: null,
@@ -191,9 +202,11 @@ List<ImportedDive>? importedFromFit(Uint8List bytes) {
   );
 
   final elapsed = session.totalElapsedTime;
-  final durationS = elapsed != null
+  final rawEndMs = session.timestamp;
+  final endMs = rawEndMs == null ? startMs : FitTimeResolver.toUnixMs(rawEndMs);
+  final durationS = elapsed != null && elapsed.isFinite
       ? elapsed.round()
-      : ((session.timestamp ?? startMs) - startMs) ~/ 1000;
+      : (endMs - startMs) ~/ 1000;
 
   final tankData = FitTankExtractor.extract(messages);
   // A configured but unused transmitter reports all-zero start and end.
@@ -205,30 +218,53 @@ List<ImportedDive>? importedFromFit(Uint8List bytes) {
   final gases = FitGasExtractor.extract(messages);
 
   final orderBySensor = {for (final (i, t) in tanks.indexed) t.sensorId: i};
-  final pressuresAt = <int, List<TankPressure>>{};
+  final pressuresAt = <int, Map<int, double>>{};
   for (final p in tankData.pressures) {
     final order = orderBySensor[p.sensorId];
-    if (order == null) continue;
-    final t = ((p.timestampMs - startMs) / 1000).round();
-    (pressuresAt[t] ??= []).add(
-      TankPressure(tankIndex: order, pressureBar: p.pressureBar),
-    );
+    if (order == null || !p.pressureBar.isFinite) continue;
+    final rawT = ((FitTimeResolver.toUnixMs(p.timestampMs) - startMs) / 1000)
+        .round();
+    final t = rawT < 0 ? 0 : rawT;
+    (pressuresAt[t] ??= {})[order] = p.pressureBar;
   }
 
   final samples = [
     for (final s in FitProfileExtractor.extract(records))
-      if (((s.timestampMs - startMs) / 1000).round() case final t)
-        DiveSample(
-          timeS: t < 0 ? 0 : t,
-          depthM: s.depth,
-          temperatureC: s.temperature,
-          heartRate: s.heartRate,
-          ndlS: s.ndlSeconds != null && s.ndlSeconds! > 0 ? s.ndlSeconds : null,
-          decoCeilingM: (s.ceiling ?? 0) > 0 ? s.ceiling : null,
-          decoTimeS: (s.ceiling ?? 0) > 0 ? s.ttsSeconds : null,
-          pressures: pressuresAt[t] ?? const [],
-        ),
+      if (((FitTimeResolver.toUnixMs(s.timestampMs) - startMs) / 1000).round()
+          case final rawT)
+        if ((rawT < 0 ? 0 : rawT) case final timeS)
+          DiveSample(
+            timeS: timeS,
+            depthM: s.depth,
+            temperatureC: s.temperature,
+            heartRate: s.heartRate,
+            ndlS: s.ndlSeconds != null && s.ndlSeconds! > 0
+                ? s.ndlSeconds
+                : null,
+            decoCeilingM:
+                s.ceiling != null && s.ceiling!.isFinite && s.ceiling! > 0
+                ? s.ceiling
+                : null,
+            decoTimeS:
+                s.ceiling != null && s.ceiling!.isFinite && s.ceiling! > 0
+                ? s.ttsSeconds
+                : null,
+            pressures: [
+              for (final e in (pressuresAt[timeS] ?? const {}).entries)
+                TankPressure(tankIndex: e.key, pressureBar: e.value),
+            ],
+          ),
   ];
+
+  final plausibleDepths = [
+    for (final s in samples)
+      if (s.depthM >= 0 && s.depthM <= maxDepthLimitM) s.depthM,
+  ];
+  final maxDepthM = samples.isEmpty
+      ? (summary?.maxDepth ?? 0)
+      : plausibleDepths.isNotEmpty
+      ? plausibleDepths.reduce((a, b) => a > b ? a : b)
+      : samples.map((s) => s.depthM).reduce((a, b) => a > b ? a : b);
 
   final temps = [for (final s in samples) ?s.temperatureC];
   final count = tanks.length > gases.length ? tanks.length : gases.length;
@@ -248,14 +284,12 @@ List<ImportedDive>? importedFromFit(Uint8List bytes) {
       source: DiveSource.fit,
       sourceId:
           '${fileId?.serialNumber ?? 0}:'
-          '${(fileId?.timeCreated ?? startMs) ~/ 1000}',
+          '${(fileId?.timeCreated == null ? startMs : FitTimeResolver.toUnixMs(fileId!.timeCreated!)) ~/ 1000}',
       start: start,
       startInstant: instant,
-      utcOffsetS: hasLocal ? start.difference(instant).inSeconds : null,
+      utcOffsetS: utcOffsetS,
       durationS: durationS,
-      maxDepthM: samples.isEmpty
-          ? (summary?.maxDepth ?? 0)
-          : samples.map((s) => s.depthM).reduce((a, b) => a > b ? a : b),
+      maxDepthM: maxDepthM,
       avgDepthM: meanDepthFromSamples(samples) ?? summary?.avgDepth,
       minTemperatureC: temps.isEmpty
           ? null

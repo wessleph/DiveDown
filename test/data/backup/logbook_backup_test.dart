@@ -329,6 +329,52 @@ void main() {
         BackupProblem.invalid,
       );
     });
+
+    test(
+      'valid SQLite file without DiveDown tables is rejected as corrupt',
+      () async {
+        final (dir, bytes) = await good();
+        final emptyFile = File(p.join(dir.path, 'empty.sqlite'));
+        final raw = sqlite3.open(emptyFile.path);
+        raw.execute('CREATE TABLE unrelated (x INT); PRAGMA user_version = 5;');
+        raw.close();
+        final emptyBytes = emptyFile.readAsBytesSync();
+        await expectRejected(
+          dir,
+          tampered(bytes, emptyBytes),
+          BackupProblem.corrupt,
+        );
+      },
+    );
+
+    test(
+      'ZIP bomb with spoofed small uncompressed header is rejected',
+      () async {
+        final (dir, bytes) = await good();
+        // Create a 2 MB zero payload compressed to a few KB, then overwrite the
+        // ZIP uncompressedSize fields (both local file header and central dir)
+        // to claim only 100 bytes.
+        final bomb = Uint8List.fromList(
+          tampered(bytes, Uint8List(2 * 1024 * 1024)),
+        );
+        final view = ByteData.sublistView(bomb);
+        const targetSize = 2 * 1024 * 1024;
+        var patched = 0;
+        for (var i = 0; i <= bomb.length - 4; i++) {
+          if (view.getUint32(i, Endian.little) == targetSize) {
+            view.setUint32(i, 100, Endian.little);
+            patched++;
+          }
+        }
+        expect(patched, greaterThanOrEqualTo(2));
+        await expectRejected(
+          dir,
+          bomb,
+          BackupProblem.corrupt,
+          maxUnpackedBytes: 256 * 1024,
+        );
+      },
+    );
   });
 
   group('T11.5 invalid files', () {

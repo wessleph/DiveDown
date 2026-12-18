@@ -35,10 +35,27 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
   bool _submitted = false;
   bool _busy = false;
 
-  /// Whether there is a log to attach; null while it is read.
-  late final Future<bool> _hasLog = widget.kind == FeedbackKind.bug
-      ? ref.read(diagnosticLogProvider).lines().then((l) => l.isNotEmpty)
-      : Future.value(false);
+  /// Whether there is a log to attach; null until checked so the log is never
+  /// attached before the switch was visible to the user.
+  bool? _hasLog;
+
+  @override
+  void initState() {
+    super.initState();
+    if (_isBug) {
+      ref
+          .read(diagnosticLogProvider)
+          .lines()
+          .then((l) {
+            if (mounted) setState(() => _hasLog = l.isNotEmpty);
+          })
+          .catchError((Object _) {
+            if (mounted) setState(() => _hasLog = false);
+          });
+    } else {
+      _hasLog = false;
+    }
+  }
 
   @override
   void dispose() {
@@ -56,12 +73,18 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
       return;
     }
     final l10n = AppLocalizations.of(context);
+    final headerFuture = ref.read(diagnosticHeaderProvider.future);
+    final log = ref.read(diagnosticLogProvider);
+    final mailer = ref.read(feedbackMailerProvider);
+    final attachVisibleLog = _isBug && _hasLog == true && _attachLog;
     setState(() => _busy = true);
     try {
-      final header = await ref.read(diagnosticHeaderProvider.future);
+      final header = await headerFuture;
+      if (!mounted) return;
       ({String name, Uint8List bytes})? attachment;
-      if (_isBug && _attachLog && await _hasLog) {
-        final text = await ref.read(diagnosticLogProvider).export(header);
+      if (attachVisibleLog) {
+        final text = await log.export(header);
+        if (!mounted) return;
         final day = DateFormat('yyyy-MM-dd').format(clock.now());
         attachment = (
           name: '${l10n.diagnosticsFilePrefix}-$day.txt',
@@ -75,8 +98,10 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
         attachment: attachment,
         subject: _isBug ? l10n.feedbackSubjectBug : l10n.feedbackSubjectIdea,
       );
-      final result = await ref.read(feedbackMailerProvider).compose(mail);
+      final result = await mailer.compose(mail);
       if (result == MailResult.noMailApp && mounted) await _noMailApp();
+    } on Object {
+      if (mounted) await _noMailApp();
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -167,32 +192,26 @@ class _FeedbackScreenState extends ConsumerState<FeedbackScreen> {
                     : l10n.feedbackIdeaMissing,
               ),
             ),
-            if (_isBug)
-              FutureBuilder<bool>(
-                future: _hasLog,
-                builder: (context, snapshot) {
-                  if (snapshot.data != true) return const SizedBox.shrink();
-                  return Padding(
-                    padding: const EdgeInsets.only(top: 12),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        SwitchListTile(
-                          contentPadding: EdgeInsets.zero,
-                          title: Text(l10n.feedbackAttachLog),
-                          subtitle: Text(l10n.feedbackAttachLogHint),
-                          value: _attachLog,
-                          onChanged: (v) => setState(() => _attachLog = v),
-                        ),
-                        TextButton.icon(
-                          onPressed: () => context.push(DiagnosticsScreen.path),
-                          icon: const Icon(Icons.visibility_outlined),
-                          label: Text(l10n.feedbackViewLog),
-                        ),
-                      ],
+            if (_isBug && _hasLog == true)
+              Padding(
+                padding: const EdgeInsets.only(top: 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(l10n.feedbackAttachLog),
+                      subtitle: Text(l10n.feedbackAttachLogHint),
+                      value: _attachLog,
+                      onChanged: (v) => setState(() => _attachLog = v),
                     ),
-                  );
-                },
+                    TextButton.icon(
+                      onPressed: () => context.push(DiagnosticsScreen.path),
+                      icon: const Icon(Icons.visibility_outlined),
+                      label: Text(l10n.feedbackViewLog),
+                    ),
+                  ],
+                ),
               ),
           ],
         ),

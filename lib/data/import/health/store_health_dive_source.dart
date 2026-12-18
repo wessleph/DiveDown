@@ -39,9 +39,19 @@ class StoreHealthDiveSource implements HealthDiveSource {
     }
     final dives = <ImportedDive>[];
     var skipped = 0;
+    var dropped = 0;
     for (final w in workouts) {
-      final dive = mapHealthDive(w);
-      dive == null ? skipped++ : dives.add(dive);
+      try {
+        final dive = mapHealthDive(w);
+        dive == null ? skipped++ : dives.add(dive);
+      } on Object catch (error) {
+        dropped++;
+        await _log.log(
+          healthLogCategory,
+          LogLevel.warn,
+          'workout skipped after map error: ${error.runtimeType}',
+        );
+      }
     }
     dives.sort((a, b) => b.start.compareTo(a.start));
     final samples = dives.fold(0, (n, d) => n + d.samples.length);
@@ -49,7 +59,8 @@ class StoreHealthDiveSource implements HealthDiveSource {
       healthLogCategory,
       LogLevel.info,
       'fetch: ${workouts.length} workouts, ${dives.length} dives, '
-      '$skipped without depth, $samples samples',
+      '$skipped without depth${dropped > 0 ? ', $dropped invalid' : ''}, '
+      '$samples samples',
     );
     return HealthFetchResult(dives, skippedWithoutDepth: skipped);
   }

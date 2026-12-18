@@ -44,17 +44,20 @@ class FitProfileExtractor {
     for (final r in records) {
       final depth = r.depth;
       final ts = r.timestamp;
-      if (depth == null || ts == null) continue;
+      if (depth == null || !depth.isFinite || ts == null) continue;
+      final temp = r.temperature?.toDouble();
+      final ceiling = r.nextStopDepth;
+      final cns = r.cnsLoad?.toDouble();
       samples.add(
         FitSample(
           timestampMs: ts,
           depth: depth,
-          temperature: r.temperature?.toDouble(),
+          temperature: temp != null && temp.isFinite ? temp : null,
           heartRate: r.heartRate,
-          ceiling: r.nextStopDepth,
+          ceiling: ceiling != null && ceiling.isFinite ? ceiling : null,
           ndlSeconds: r.ndlTime,
           ttsSeconds: r.timeToSurface,
-          cns: r.cnsLoad?.toDouble(),
+          cns: cns != null && cns.isFinite ? cns : null,
           n2Load: _validN2Load(r.n2Load),
         ),
       );

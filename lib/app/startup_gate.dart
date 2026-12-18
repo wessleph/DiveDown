@@ -32,7 +32,8 @@ class AppStartupGate extends StatefulWidget {
 class _AppStartupGateState extends State<AppStartupGate> {
   late Future<AppDatabase> _opening = widget.openDatabase();
 
-  /// New after a restore, so every provider starts fresh (T11).
+  /// New after a restore or retry, so the FutureBuilder never reuses a closed
+  /// database snapshot and every provider starts fresh (T11).
   var _generation = 0;
 
   void _restart() => setState(() {
@@ -43,8 +44,12 @@ class _AppStartupGateState extends State<AppStartupGate> {
   @override
   Widget build(BuildContext context) {
     return FutureBuilder(
+      key: ValueKey(_generation),
       future: _opening,
       builder: (context, snapshot) {
+        if (snapshot.connectionState != ConnectionState.done) {
+          return const SizedBox.shrink();
+        }
         if (snapshot.data case final db?) {
           return ProviderScope(
             key: ValueKey(_generation),
@@ -58,11 +63,7 @@ class _AppStartupGateState extends State<AppStartupGate> {
           );
         }
         if (!snapshot.hasError) return const SizedBox.shrink();
-        return _StartupError(
-          onRetry: () => setState(() {
-            _opening = widget.openDatabase();
-          }),
-        );
+        return _StartupError(onRetry: _restart);
       },
     );
   }

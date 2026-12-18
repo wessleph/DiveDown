@@ -1,7 +1,11 @@
 // T16.4: the database cannot be opened at start (ui-spec §4).
+import 'dart:async';
+
+import 'package:divedown/app/providers.dart';
 import 'package:divedown/app/startup_gate.dart';
 import 'package:divedown/data/local/database.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/test_app.dart';
@@ -54,6 +58,49 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets(
+    'restart waits for the new database instead of mounting the closed one',
+    (tester) async {
+      final first = newTestDatabase();
+      final second = newTestDatabase();
+      addTearDown(second.close);
+      await seedActiveDiver(first);
+      await seedActiveDiver(second);
+      final reopen = Completer<AppDatabase>();
+      var calls = 0;
+
+      await tester.pumpWidget(
+        AppStartupGate(
+          openDatabase: () {
+            calls++;
+            return calls == 1 ? Future.value(first) : reopen.future;
+          },
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(NavigationBar), findsOneWidget);
+
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(NavigationBar)),
+      );
+      final restart = container.read(restartAppProvider);
+      await first.close();
+      restart();
+      await tester.pump();
+
+      // While the new database is still opening, nothing is mounted against
+      // the closed first database.
+      expect(find.byType(NavigationBar), findsNothing);
+      expect(tester.takeException(), isNull);
+
+      reopen.complete(second);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(NavigationBar), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
 }
 
 /// Stand-in for an I/O error such as a full disk.

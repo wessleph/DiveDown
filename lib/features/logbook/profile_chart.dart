@@ -238,7 +238,7 @@ class _ProfileChartState extends ConsumerState<ProfileChart> {
         );
       }
     }
-    ref.read(profileLayersProvider.notifier).set(on);
+    ref.read(profileLayersProvider.notifier).set(on).catchError((Object _) {});
   }
 
   String _label(ProfileLayer layer, AppLocalizations l10n) => switch (layer) {

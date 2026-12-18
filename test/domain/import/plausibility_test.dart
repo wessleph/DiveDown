@@ -12,22 +12,28 @@ ImportedDive _dive({
   int durationS = 47 * 60,
   DateTime? start,
   DateTime? startInstant,
+  int? utcOffsetS,
   List<DiveSample>? samples,
   double? avgDepthM,
   double? minTemperatureC = 21,
   double? maxTemperatureC,
   List<DiveTank> tanks = const [],
+  double? siteLat,
+  double? siteLon,
 }) => ImportedDive(
   source: DiveSource.diveComputer,
   sourceId: 'EON Core:5576006a',
   start: start ?? DateTime.utc(2026, 11, 14, 10, 42),
   startInstant: startInstant,
+  utcOffsetS: utcOffsetS,
   durationS: durationS,
   maxDepthM: maxDepthM,
   avgDepthM: avgDepthM,
   minTemperatureC: minTemperatureC,
   maxTemperatureC: maxTemperatureC,
   tanks: tanks,
+  siteLat: siteLat,
+  siteLon: siteLon,
   samples:
       samples ??
       [
@@ -325,6 +331,34 @@ void main() {
         (good.volumeL, good.startPressureBar, good.endPressureBar),
         (12.0, 200.0, 50.0),
       );
+    });
+
+    test('duplicate tank indices, invalid gas, workingPressure and coords', () {
+      final r = ok(
+        _dive(
+          maxDepthM: 20,
+          avgDepthM: 25,
+          tanks: const [
+            DiveTank(
+              index: 0,
+              volumeL: 12,
+              workingPressureBar: -10,
+              gas: GasMix(o2: double.nan, he: 0),
+            ),
+            DiveTank(index: 0, volumeL: 15),
+          ],
+          siteLat: 95,
+          siteLon: 10,
+          utcOffsetS: 999999,
+        ),
+      );
+      expect(r.dive.tanks, hasLength(1));
+      expect(r.dive.tanks.single.workingPressureBar, isNull);
+      expect(r.dive.tanks.single.gas, isNull);
+      expect(r.dive.avgDepthM, isNull);
+      expect(r.dive.siteLat, isNull);
+      expect(r.dive.siteLon, isNull);
+      expect(r.dive.utcOffsetS, isNull);
     });
   });
 }

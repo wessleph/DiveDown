@@ -76,17 +76,17 @@ void main() {
   });
 
   test('T7.3 ambient pressure of the segment\'s own depth', () {
-    // 20 m in the second minute: 3,01 bar.
+    // 10 m in minute 1, transition during minute 2, 20 m in minute 3 (3,01 bar).
     final segments = sac.segments(
       _dive(
-        endS: 120,
+        endS: 180,
         pressure: (t) => 200 - t / 20,
-        depth: (t) => t < 60 ? 10 : 20,
+        depth: (t) => t <= 60 ? 10 : 20,
       ),
     );
 
-    expect(segments[0].litresPerMinute, closeTo(perMinute, 0.2));
-    expect(segments[1].litresPerMinute, closeTo(3 * 12 / 3.01, 0.2));
+    expect(segments[0].litresPerMinute, closeTo(perMinute, 0.01));
+    expect(segments[2].litresPerMinute, closeTo(3 * 12 / 3.01, 0.01));
   });
 
   test('T7.3 readings only every 30 s: interpolated at the boundaries', () {
@@ -108,5 +108,74 @@ void main() {
       ),
       isEmpty,
     );
+  });
+
+  test('30 s descent samples integrate over the full minute [0, 60]', () {
+    // Descent 0 m -> 10 m -> 20 m over 0, 30, 60 s: true mean depth is 10 m
+    // (ambient 2.005 bar), not 5 m from [0, 30] alone.
+    final dive = Dive(
+      diverId: 'd',
+      source: DiveSource.diveComputer,
+      start: DateTime.utc(2026, 11, 14, 10),
+      durationS: 60,
+      maxDepthM: 20,
+      waterType: WaterType.salt,
+      tanks: const [DiveTank(index: 0, volumeL: 12)],
+      samples: const [
+        DiveSample(
+          timeS: 0,
+          depthM: 0,
+          pressures: [TankPressure(tankIndex: 0, pressureBar: 200)],
+        ),
+        DiveSample(
+          timeS: 30,
+          depthM: 10,
+          pressures: [TankPressure(tankIndex: 0, pressureBar: 198.5)],
+        ),
+        DiveSample(
+          timeS: 60,
+          depthM: 20,
+          pressures: [TankPressure(tankIndex: 0, pressureBar: 197)],
+        ),
+      ],
+    );
+    final segments = sac.segments(dive);
+    expect(segments, hasLength(1));
+    expect(segments.single.litresPerMinute, closeTo(perMinute, 0.01));
+  });
+
+  test('late first pressure and short trailing tail do not create spikes', () {
+    // First pressure at 60 s, last at 122 s (2 s tail merged into [60, 122]).
+    final dive = Dive(
+      diverId: 'd',
+      source: DiveSource.diveComputer,
+      start: DateTime.utc(2026, 11, 14, 10),
+      durationS: 122,
+      maxDepthM: 10,
+      waterType: WaterType.salt,
+      tanks: const [DiveTank(index: 0, volumeL: 12)],
+      samples: const [
+        DiveSample(timeS: 0, depthM: 10),
+        DiveSample(
+          timeS: 60,
+          depthM: 10,
+          pressures: [TankPressure(tankIndex: 0, pressureBar: 200)],
+        ),
+        DiveSample(
+          timeS: 120,
+          depthM: 10,
+          pressures: [TankPressure(tankIndex: 0, pressureBar: 197)],
+        ),
+        DiveSample(
+          timeS: 122,
+          depthM: 10,
+          pressures: [TankPressure(tankIndex: 0, pressureBar: 196)],
+        ),
+      ],
+    );
+    final segments = sac.segments(dive);
+    expect(segments, hasLength(1));
+    expect((segments.single.startS, segments.single.endS), (60, 122));
+    expect(segments.single.litresPerMinute, lessThan(30));
   });
 }

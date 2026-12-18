@@ -198,7 +198,13 @@ class ManualDiveDraft {
         : ManualDiveDraft.fromDive(original, units: units);
     final oldTank = original == null ? null : _firstTank(original);
 
-    if (_wallClock(start).isAfter(_wallClock(clock.now()))) {
+    final inFuture = switch (original?.utcOffsetS) {
+      final offset? => _wallClock(
+        start,
+      ).subtract(Duration(seconds: offset)).isAfter(clock.now().toUtc()),
+      null => _wallClock(start).isAfter(_wallClock(clock.now())),
+    };
+    if (inFuture) {
       errors[ManualDiveField.start] = ManualDiveError.dateInFuture;
     }
 
@@ -431,7 +437,7 @@ class ManualDiveDraft {
       // Raised only when the minimum was changed (T48.9).
       maxTemperatureC: switch ((minTemperature, original?.maxTemperatureC)) {
         (final min?, final max?)
-            when min > max && temperature != before?.temperature =>
+            when min > max && !_same(temperature, before?.temperature) =>
           min,
         (_, final max) => max,
       },
@@ -552,9 +558,11 @@ class ManualDiveDraft {
     return grouped ? text.replaceAll(RegExp('[.,]'), '') : text;
   }
 
-  /// Accepts `18,4` and `18.4`; null for empty or invalid text.
-  static double? _parse(String text) =>
-      double.tryParse(text.trim().replaceAll(',', '.'));
+  /// Accepts `18,4` and `18.4`; null for empty, non-finite or invalid text.
+  static double? _parse(String text) {
+    final value = double.tryParse(text.trim().replaceAll(',', '.'));
+    return value != null && value.isFinite ? value : null;
+  }
 
   /// Compares wall-clock fields only, whatever the time zone flag says.
   static DateTime _wallClock(DateTime t) =>

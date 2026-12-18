@@ -125,4 +125,26 @@ void main() {
       ['M5 application needs android:dataExtractionRules'],
     );
   });
+
+  test('M6 unused USB host feature and DiveDownloadService are refused', () {
+    final usb = checkAndroidManifest(
+      _manifest(
+        permissions:
+            '<uses-feature android:name="android.hardware.usb.host" '
+            'android:required="false" />',
+      ),
+    );
+    expect(usb.single, startsWith('M6'));
+
+    final svc = checkAndroidManifest(
+      _manifest(
+        app:
+            '<application android:dataExtractionRules="@xml/data_extraction_rules" '
+            'android:fullBackupContent="@xml/backup_rules">'
+            '<service android:name="com.submersion.libdivecomputer.DiveDownloadService" />'
+            '</application>',
+      ),
+    );
+    expect(svc.single, startsWith('M6'));
+  });
 }

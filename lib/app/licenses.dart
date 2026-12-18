@@ -6,10 +6,20 @@ const catalogueLicenceName = 'Tauchplatz-Katalog';
 /// Package name of the bundled font on the licence page.
 const fontLicenceName = 'Manrope (Schrift)';
 
+/// Package name of the bundled libdivecomputer C library (LGPL-2.1+).
+const libdivecomputerLicenceName = 'libdivecomputer';
+
+/// Package name of the Submersion-derived dive computer plugin (GPL-3.0).
+const pluginLicenceName = 'libdivecomputer_plugin (Submersion)';
+
+/// Package name of the vendored Android USB-serial library (MIT).
+const usbSerialLicenceName = 'usb-serial-for-android';
+
 bool _registered = false;
 
-/// Adds the ODbL notice of the bundled site catalogue to the licence page
-/// (ADR 0006, ui-spec §5.11). Call once at start.
+/// Adds the notices of bundled non-pub data, fonts and native libraries to
+/// Flutter's licence page (ADR 0006, ui-spec §5.11, THIRD_PARTY.md).
+/// Call once at start.
 void registerCatalogueLicence() {
   if (_registered) return;
   _registered = true;
@@ -25,6 +35,25 @@ void registerCatalogueLicence() {
   LicenseRegistry.addLicense(
     () => Stream.value(
       const LicenseEntryWithLineBreaks([fontLicenceName], _fontLicence),
+    ),
+  );
+  LicenseRegistry.addLicense(
+    () => Stream.value(
+      const LicenseEntryWithLineBreaks([
+        libdivecomputerLicenceName,
+      ], _libdivecomputerLicence),
+    ),
+  );
+  LicenseRegistry.addLicense(
+    () => Stream.value(
+      const LicenseEntryWithLineBreaks([pluginLicenceName], _pluginLicence),
+    ),
+  );
+  LicenseRegistry.addLicense(
+    () => Stream.value(
+      const LicenseEntryWithLineBreaks([
+        usbSerialLicenceName,
+      ], _usbSerialLicence),
     ),
   );
 }
@@ -130,3 +159,60 @@ INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
 DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.''';
+
+const _libdivecomputerLicence = '''
+libdivecomputer
+Copyright (C) libdivecomputer contributors (https://www.libdivecomputer.org/)
+
+This library is free software; you can redistribute it and/or modify it under
+the terms of the GNU Lesser General Public License as published by the Free
+Software Foundation; either version 2.1 of the License, or (at your option)
+any later version.
+
+This library is distributed in the hope that it will be useful, but WITHOUT
+ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+FOR A PARTICULAR PURPOSE. See the GNU Lesser General Public License for more
+details (https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html).
+
+Source code (including patches used by DiveDown):
+https://github.com/wessleph/libdivecomputer
+https://github.com/wessleph/DiveDown''';
+
+const _pluginLicence = '''
+libdivecomputer_plugin (derived from Submersion)
+Copyright (C) Submersion contributors (https://github.com/submersion-app/submersion)
+Modified for DiveDown (https://github.com/wessleph/DiveDown)
+
+This program is free software: you can redistribute it and/or modify it under
+the terms of the GNU General Public License as published by the Free Software
+Foundation, either version 3 of the License, or (at your option) any later
+version.
+
+This program is distributed in the hope that it will be useful, but WITHOUT
+ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details
+(https://www.gnu.org/licenses/gpl-3.0.html).''';
+
+const _usbSerialLicence = '''
+MIT License
+
+Copyright (c) 2011-2013 Google Inc.
+Copyright (c) 2013 Mike Wakerly
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.''';

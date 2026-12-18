@@ -140,10 +140,10 @@ class _ImportPreviewState extends ConsumerState<ImportPreview> {
       await showSaveFailed(context, ref, error, what: 'import');
       return;
     }
+    if (!mounted) return;
     ref.refreshDives();
     // Highlighted once in the logbook (ui-spec §5.2, T32).
     ref.read(recentlyImportedProvider.notifier).mark(saved);
-    if (!mounted) return;
     final text = l10n.importedSnack(saved.length);
     messenger.showSnackBar(
       SnackBar(

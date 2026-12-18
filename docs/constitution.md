@@ -10,7 +10,7 @@ Tauchgänge teilen — und Tauchgänge direkt vom Tauchcomputer übertragen.
 
 ## Tech-Stack
 - **App:** Flutter 3.47 (Dart), eine Codebasis für iOS (≥ 15) und Android (minSdk 26).
-  Riverpod, go_router, fl_chart (ADR 0005).
+  Riverpod, go_router, eigene `CustomPainter` für Diagramme (ADR 0005).
 - **Lokale Daten:** Drift/SQLite, die lokale DB ist die Quelle der Wahrheit. UUIDs, Soft Delete, SI-Einheiten (ADR 0004).
 - **Tauchcomputer:** `libdivecomputer` über das native Plugin `packages/libdivecomputer_plugin`
   (aus Submersion übernommen, Pigeon + Kotlin/Swift, BLE). Importwege: BLE, FIT, Apple Health, manuell (ADR 0002, 0003).

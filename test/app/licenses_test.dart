@@ -20,6 +20,31 @@ void main() {
     expect(text, contains('Wikidata'));
   });
 
+  test('native and bundled third-party licences are registered', () async {
+    registerCatalogueLicence();
+
+    Future<String> textOf(String name) async {
+      final entries = await LicenseRegistry.licenses
+          .where((e) => e.packages.contains(name))
+          .toList();
+      expect(entries, hasLength(1), reason: name);
+      return entries.single.paragraphs.map((p) => p.text).join('\n');
+    }
+
+    expect(
+      await textOf(libdivecomputerLicenceName),
+      contains('GNU Lesser General Public License'),
+    );
+    expect(
+      await textOf(pluginLicenceName),
+      contains('GNU General Public License'),
+    );
+    expect(
+      await textOf(usbSerialLicenceName),
+      contains('Copyright (c) 2013 Mike Wakerly'),
+    );
+  });
+
   testWidgets('T9.20 settings open the open source licences', (tester) async {
     final db = newTestDatabase();
     addTearDown(db.close);

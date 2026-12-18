@@ -60,9 +60,13 @@ void main() {
       await log.log('app', LogLevel.info, 'new');
     });
 
-    await withClock(Clock.fixed(DateTime.utc(2026, 11, 23)), log.prune);
-
-    final lines = await log.lines();
+    final lines = await withClock(
+      Clock.fixed(DateTime.utc(2026, 11, 23)),
+      () async {
+        await log.prune();
+        return log.lines();
+      },
+    );
     expect(lines, hasLength(1));
     expect(lines.single, endsWith('INFO app new'));
   });
@@ -128,6 +132,41 @@ void main() {
       expect(text, contains('ERROR error Bad state: boom'));
       expect(text, contains('#0 main'));
       expect(text, isNot(contains('anna')));
+    },
+  );
+
+  test(
+    'lines() enforces the 7-day retention window without restarting',
+    () async {
+      final start = DateTime.utc(2026, 11, 1, 10);
+      final log = FileDiagnosticLog(file, release: true);
+      await withClock(
+        Clock.fixed(start),
+        () => log.log('BLE', LogLevel.info, 'old entry'),
+      );
+      await withClock(
+        Clock.fixed(start.add(const Duration(days: 8))),
+        () async {
+          final lines = await log.lines();
+          expect(lines, isEmpty);
+        },
+      );
+    },
+  );
+
+  test(
+    'carriage returns stay on one line and oversized lines survive trim',
+    () async {
+      final log = FileDiagnosticLog(file, release: true, maxBytes: 120);
+      await log.log('BLE', LogLevel.info, 'first\rsecond');
+      final single = await log.lines();
+      expect(single, hasLength(1));
+      expect(single.single, contains('first | second'));
+
+      await log.log('BLE', LogLevel.error, 'x' * 200);
+      final trimmed = await log.lines();
+      expect(trimmed, hasLength(1));
+      expect(trimmed.single, contains('ERROR BLE'));
     },
   );
 }

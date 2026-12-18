@@ -16,6 +16,19 @@ import 'fit_constants.dart';
 class FitTimeResolver {
   const FitTimeResolver._();
 
+  static const _minOffsetMs = -12 * 3600 * 1000;
+  static const _maxOffsetMs = 14 * 3600 * 1000;
+
+  static int? utcOffsetSeconds({
+    required int? utcTimestampMs,
+    required int? localTimestampMs,
+  }) {
+    if (utcTimestampMs == null || localTimestampMs == null) return null;
+    final offsetMs = toUnixMs(localTimestampMs) - toUnixMs(utcTimestampMs);
+    if (offsetMs < _minOffsetMs || offsetMs > _maxOffsetMs) return null;
+    return offsetMs ~/ 1000;
+  }
+
   static DateTime wallClockStart({
     required int? utcStartMs,
     required int? localStartMs,
@@ -23,13 +36,13 @@ class FitTimeResolver {
     required int? localTimestampMs,
   }) {
     final rawStart = utcStartMs ?? localStartMs;
-    final startMs = rawStart == null ? 0 : _toUnixMs(rawStart);
-    var offsetMs = 0;
-    if (utcTimestampMs != null && localTimestampMs != null) {
-      offsetMs = _toUnixMs(localTimestampMs) - _toUnixMs(utcTimestampMs);
-    }
+    final startMs = rawStart == null ? 0 : toUnixMs(rawStart);
+    final offsetS = utcOffsetSeconds(
+      utcTimestampMs: utcTimestampMs,
+      localTimestampMs: localTimestampMs,
+    );
     final wall = DateTime.fromMillisecondsSinceEpoch(
-      startMs + offsetMs,
+      startMs + (offsetS ?? 0) * 1000,
       isUtc: true,
     );
     // Truncate to whole seconds and keep the UTC flag.
@@ -45,6 +58,6 @@ class FitTimeResolver {
 
   /// Normalizes a fit_tool timestamp to Unix ms. Values at or below the uint32
   /// max are raw FIT-epoch seconds; larger values are already Unix ms.
-  static int _toUnixMs(int ts) =>
+  static int toUnixMs(int ts) =>
       ts > 4294967295 ? ts : (ts + FitConstants.fitEpochToUnixSeconds) * 1000;
 }

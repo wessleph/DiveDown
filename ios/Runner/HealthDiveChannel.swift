@@ -11,6 +11,10 @@ final class HealthDiveChannel {
   /// Newest first; like the 2,000 dives per download (security.md D, T47.9).
   static let maxWorkouts = 2000
 
+  /// One more than Dart's max samples per dive so one broken workout cannot
+  /// exhaust memory.
+  static let maxPointsPerSeries = 100001
+
   private let store = HKHealthStore()
   private let channel: FlutterMethodChannel
 
@@ -18,7 +22,11 @@ final class HealthDiveChannel {
     channel = FlutterMethodChannel(
       name: "io.github.wessleph.divedown/health", binaryMessenger: messenger)
     channel.setMethodCallHandler { [weak self] call, result in
-      self?.handle(call, result)
+      guard let self else {
+        result(FlutterError(code: "unavailable", message: nil, details: nil))
+        return
+      }
+      self.handle(call, result)
     }
   }
 
@@ -32,6 +40,32 @@ final class HealthDiveChannel {
         return
       }
       requestReadAccess(result)
+    case "diveWorkoutHeaders":
+      guard #available(iOS 17.0, *) else {
+        result(FlutterError(code: "needs_ios_17", message: nil, details: nil))
+        return
+      }
+      guard let args = call.arguments as? [String: Any],
+        let from = args["from"] as? NSNumber,
+        let to = args["to"] as? NSNumber
+      else {
+        result(FlutterError(code: "bad_arguments", message: nil, details: nil))
+        return
+      }
+      diveWorkoutHeaders(
+        from: Date(timeIntervalSince1970: from.doubleValue / 1000),
+        to: Date(timeIntervalSince1970: to.doubleValue / 1000),
+        result)
+    case "diveWorkoutBatch":
+      guard #available(iOS 17.0, *) else {
+        result(FlutterError(code: "needs_ios_17", message: nil, details: nil))
+        return
+      }
+      guard let rawItems = call.arguments as? [[String: Any]] else {
+        result(FlutterError(code: "bad_arguments", message: nil, details: nil))
+        return
+      }
+      diveWorkoutBatch(rawItems, result)
     case "diveWorkouts":
       guard #available(iOS 17.0, *) else {
         result(FlutterError(code: "needs_ios_17", message: nil, details: nil))
@@ -91,8 +125,24 @@ final class HealthDiveChannel {
     }
   }
 
+  private struct WorkoutWindow {
+    let uuid: String
+    let startDate: Date
+    let endDate: Date
+    let utcOffsetS: Int
+  }
+
   @available(iOS 17.0, *)
-  private func diveWorkouts(from: Date, to: Date, _ result: @escaping FlutterResult) {
+  private func queryWorkoutWindows(
+    from: Date, to: Date,
+    _ done: @escaping (Result<[WorkoutWindow], FlutterError>) -> Void
+  ) {
+    guard HKHealthStore.isHealthDataAvailable() else {
+      DispatchQueue.main.async {
+        done(.failure(FlutterError(code: "unavailable", message: nil, details: nil)))
+      }
+      return
+    }
     let predicate = NSCompoundPredicate(andPredicateWithSubpredicates: [
       HKQuery.predicateForSamples(withStart: from, end: to, options: .strictStartDate),
       HKQuery.predicateForWorkouts(with: HKWorkoutActivityType.underwaterDiving),
@@ -100,24 +150,97 @@ final class HealthDiveChannel {
     let query = HKSampleQuery(
       sampleType: .workoutType(), predicate: predicate, limit: Self.maxWorkouts,
       sortDescriptors: [NSSortDescriptor(key: HKSampleSortIdentifierStartDate, ascending: false)]
-    ) { [weak self] _, samples, error in
-      guard let self else { return }
+    ) { _, samples, error in
       if error != nil {
         DispatchQueue.main.async {
-          result(FlutterError(code: "query_failed", message: nil, details: nil))
+          done(.failure(FlutterError(code: "query_failed", message: nil, details: nil)))
         }
         return
       }
-      self.collect((samples as? [HKWorkout]) ?? [], result)
+      let workouts = (samples as? [HKWorkout]) ?? []
+      let windows = workouts.map {
+        WorkoutWindow(
+          uuid: $0.uuid.uuidString,
+          startDate: $0.startDate,
+          endDate: $0.endDate,
+          utcOffsetS: Self.utcOffset($0))
+      }
+      done(.success(windows))
     }
     store.execute(query)
+  }
+
+  @available(iOS 17.0, *)
+  private func diveWorkoutHeaders(from: Date, to: Date, _ result: @escaping FlutterResult) {
+    queryWorkoutWindows(from: from, to: to) { outcome in
+      DispatchQueue.main.async {
+        switch outcome {
+        case .failure(let err):
+          result(err)
+        case .success(let windows):
+          result(windows.map {
+            [
+              "uuid": $0.uuid,
+              "start": Self.ms($0.startDate),
+              "end": Self.ms($0.endDate),
+              "utcOffsetS": $0.utcOffsetS,
+            ] as [String: Any]
+          })
+        }
+      }
+    }
+  }
+
+  @available(iOS 17.0, *)
+  private func diveWorkoutBatch(_ rawItems: [[String: Any]], _ result: @escaping FlutterResult) {
+    guard HKHealthStore.isHealthDataAvailable() else {
+      result(FlutterError(code: "unavailable", message: nil, details: nil))
+      return
+    }
+    var windows: [WorkoutWindow] = []
+    windows.reserveCapacity(rawItems.count)
+    for item in rawItems {
+      guard let uuid = item["uuid"] as? String,
+        let start = item["start"] as? NSNumber,
+        let end = item["end"] as? NSNumber,
+        let utcOffsetS = item["utcOffsetS"] as? NSNumber
+      else {
+        result(FlutterError(code: "bad_arguments", message: nil, details: nil))
+        return
+      }
+      windows.append(WorkoutWindow(
+        uuid: uuid,
+        startDate: Date(timeIntervalSince1970: start.doubleValue / 1000),
+        endDate: Date(timeIntervalSince1970: end.doubleValue / 1000),
+        utcOffsetS: utcOffsetS.intValue))
+    }
+    collect(windows, result)
+  }
+
+  @available(iOS 17.0, *)
+  private func diveWorkouts(from: Date, to: Date, _ result: @escaping FlutterResult) {
+    queryWorkoutWindows(from: from, to: to) { [weak self] outcome in
+      guard let self else {
+        DispatchQueue.main.async {
+          result(FlutterError(code: "unavailable", message: nil, details: nil))
+        }
+        return
+      }
+      switch outcome {
+      case .failure(let err):
+        DispatchQueue.main.async { result(err) }
+      case .success(let windows):
+        self.collect(windows, result)
+      }
+    }
   }
 
   /// One workout after the other, one series after the other: the
   /// callbacks never run at the same time, so `out` needs no lock.
   @available(iOS 17.0, *)
-  private func collect(_ workouts: [HKWorkout], _ result: @escaping FlutterResult) {
+  private func collect(_ workouts: [WorkoutWindow], _ result: @escaping FlutterResult) {
     var out: [[String: Any]] = []
+    out.reserveCapacity(workouts.count)
     let bpm = HKUnit.count().unitDivided(by: .minute())
     func next(_ i: Int) {
       guard i < workouts.count else {
@@ -125,25 +248,37 @@ final class HealthDiveChannel {
         return
       }
       let w = workouts[i]
-      series(.underwaterDepth, .meter(), w) { depth in
-        // Without depth there is no dive. A failed depth query (no access,
-        // phone locked) is an error, not „Training ohne Tiefe“ (review W2).
+      series(.underwaterDepth, .meter(), from: w.startDate, to: w.endDate) { depth in
+        // Any failed HealthKit query (no access, phone locked mid-import)
+        // must surface as an error instead of silently dropping data.
         guard let depth else {
           DispatchQueue.main.async {
             result(FlutterError(code: "query_failed", message: nil, details: nil))
           }
           return
         }
-        self.series(.waterTemperature, .degreeCelsius(), w) { temperature in
-          self.series(.heartRate, bpm, w) { heartRate in
+        self.series(.waterTemperature, .degreeCelsius(), from: w.startDate, to: w.endDate) { temperature in
+          guard let temperature else {
+            DispatchQueue.main.async {
+              result(FlutterError(code: "query_failed", message: nil, details: nil))
+            }
+            return
+          }
+          self.series(.heartRate, bpm, from: w.startDate, to: w.endDate) { heartRate in
+            guard let heartRate else {
+              DispatchQueue.main.async {
+                result(FlutterError(code: "query_failed", message: nil, details: nil))
+              }
+              return
+            }
             out.append([
-              "uuid": w.uuid.uuidString,
+              "uuid": w.uuid,
               "start": Self.ms(w.startDate),
               "end": Self.ms(w.endDate),
-              "utcOffsetS": Self.utcOffset(w),
+              "utcOffsetS": w.utcOffsetS,
               "depth": depth,
-              "temperature": temperature ?? [],
-              "heartRate": heartRate ?? [],
+              "temperature": temperature,
+              "heartRate": heartRate,
             ])
             next(i + 1)
           }
@@ -153,20 +288,19 @@ final class HealthDiveChannel {
     next(0)
   }
 
-  /// Every reading of one type during [workout], also those inside series
+  /// Every reading of one type during [from, to], also those inside series
   /// samples (heart rate is often stored as a series); nil when the query
   /// failed. Readings of overlapping series outside the workout are dropped
   /// in Dart.
   private func series(
-    _ id: HKQuantityTypeIdentifier, _ unit: HKUnit, _ workout: HKWorkout,
+    _ id: HKQuantityTypeIdentifier, _ unit: HKUnit, from: Date, to: Date,
     _ done: @escaping ([[Double]]?) -> Void
   ) {
     var points: [[Double]] = []
     var finished = false
     let query = HKQuantitySeriesSampleQuery(
       quantityType: HKQuantityType(id),
-      predicate: HKQuery.predicateForSamples(
-        withStart: workout.startDate, end: workout.endDate, options: [])
+      predicate: HKQuery.predicateForSamples(withStart: from, end: to, options: [])
     ) { _, quantity, interval, _, last, error in
       guard !finished else { return }
       if error != nil {
@@ -174,7 +308,7 @@ final class HealthDiveChannel {
         done(nil)
         return
       }
-      if let quantity, let interval {
+      if let quantity, let interval, points.count < Self.maxPointsPerSeries {
         points.append([Self.ms(interval.start), quantity.doubleValue(for: unit)])
       }
       if last {

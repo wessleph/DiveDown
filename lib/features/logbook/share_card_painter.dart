@@ -372,8 +372,12 @@ Future<Uint8List> renderShareImage({
     Size(shareImageWidth.toDouble(), shareImageHeight.toDouble()),
   );
   final picture = recorder.endRecording();
-  final image = await picture.toImage(shareImageWidth, shareImageHeight);
-  picture.dispose();
+  final ui.Image image;
+  try {
+    image = await picture.toImage(shareImageWidth, shareImageHeight);
+  } finally {
+    picture.dispose();
+  }
   try {
     final data = await image.toByteData(format: ui.ImageByteFormat.png);
     return data!.buffer.asUint8List();

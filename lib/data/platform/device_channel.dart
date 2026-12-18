@@ -19,11 +19,25 @@ class DeviceChannel {
       await _channel.invokeMethod<bool>('isBluetoothOn') ?? false;
 
   /// Android: the system dialog „Bluetooth einschalten?“.
-  Future<void> requestBluetoothEnable() =>
-      _channel.invokeMethod<void>('requestBluetoothEnable');
+  Future<void> requestBluetoothEnable() async {
+    try {
+      await _channel.invokeMethod<void>('requestBluetoothEnable');
+    } on PlatformException {
+      // Permission revoked or dialog unavailable: the caller re-checks state.
+    } on MissingPluginException {
+      // Non-Android / tests without platform handler.
+    }
+  }
 
-  Future<void> keepScreenOn(bool on) =>
-      _channel.invokeMethod<void>('keepScreenOn', on);
+  Future<void> keepScreenOn(bool on) async {
+    try {
+      await _channel.invokeMethod<void>('keepScreenOn', on);
+    } on PlatformException {
+      // Keeping the screen awake is best-effort.
+    } on MissingPluginException {
+      // Non-mobile / tests without platform handler.
+    }
+  }
 }
 
 class ChannelScreenAwake implements ScreenAwake {

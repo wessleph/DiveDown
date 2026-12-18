@@ -25,6 +25,7 @@ class _Fakes {
   SharePhotoResult? nextPhoto;
   int photoCalls = 0;
   final rendered = <({ShareCardLayout layout, ui.Image? photo})>[];
+  void Function(ui.Image? photo)? onRender;
   final shared = <(String, Uint8List)>[];
   Object? shareError;
   Completer<void>? renderGate;
@@ -42,6 +43,7 @@ class _Fakes {
       ui.Image? photo,
     }) async {
       rendered.add((layout: layout, photo: photo));
+      onRender?.call(photo);
       await renderGate?.future;
       return Uint8List.fromList([1, 2, 3]);
     }),
@@ -231,11 +233,15 @@ void main() {
     await tester.tap(find.text('Oben'));
     await tester.pumpAndSettle();
 
+    var renderedPhotoMatches = false;
+    fakes.onRender = (photo) {
+      renderedPhotoMatches = photo != null && photo.isCloneOf(image);
+    };
     await tester.tap(find.text('Teilen'));
     await tester.pumpAndSettle();
 
     expect(fakes.rendered, hasLength(1));
-    expect(fakes.rendered.single.photo, same(image));
+    expect(renderedPhotoMatches, isTrue);
     expect(fakes.rendered.single.layout.y, 0);
     expect(fakes.shared, hasLength(1));
     expect(fakes.shared.single.$1, 'DiveDown-2026-11-14-42.png');

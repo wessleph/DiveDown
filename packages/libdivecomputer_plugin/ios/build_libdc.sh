@@ -120,10 +120,10 @@ SOURCES=(
 
 if [ "${PLATFORM_NAME}" = "iphonesimulator" ]; then
     SDKROOT=$(xcrun --sdk iphonesimulator --show-sdk-path)
-    MIN_VERSION="-mios-simulator-version-min=14.0"
+    MIN_VERSION="-mios-simulator-version-min=${IPHONEOS_DEPLOYMENT_TARGET:-15.0}"
 else
     SDKROOT=$(xcrun --sdk iphoneos --show-sdk-path)
-    MIN_VERSION="-miphoneos-version-min=14.0"
+    MIN_VERSION="-miphoneos-version-min=${IPHONEOS_DEPLOYMENT_TARGET:-15.0}"
 fi
 
 CFLAGS=(
@@ -136,7 +136,6 @@ CFLAGS=(
     -I"${CONFIG_DIR}"
     -include "${CONFIG_DIR}/config.h"
     -DHAVE_CONFIG_H
-    -fembed-bitcode
 )
 
 echo "Building libdivecomputer for iOS (architectures: ${ARCHS}, ${PLATFORM_NAME})..."

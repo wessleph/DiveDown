@@ -23,7 +23,9 @@ class NativeLogger {
     // queue before the call even returns, which is exactly the work we are
     // trying to keep off that queue (issue #394).
     static func d(_ tag: String, category: String, _ message: @autoclosure @escaping () -> String) {
+        #if DEBUG
         log(tag: tag, category: category, level: "DEBUG", message: message)
+        #endif
     }
 
     static func i(_ tag: String, category: String, _ message: @autoclosure @escaping () -> String) {

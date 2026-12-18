@@ -53,30 +53,39 @@ void main() {
     expect(calls.single.method, 'requestReadAccess');
   });
 
-  test('T6.2 workouts decoded', () async {
-    answer = (_) => [
-      {
-        'uuid': 'W-1',
-        'start': ms,
-        'end': ms + 2820000,
-        'utcOffsetS': 7200,
-        'depth': [
-          [ms, 0.0],
-          [ms + 1000, 0.4],
-        ],
-        'temperature': [
-          [ms, 24],
-        ],
-        'heartRate': <Object>[],
-      },
-    ];
+  test('T6.2 workouts decoded in batches', () async {
+    answer = (call) => switch (call.method) {
+      'diveWorkoutHeaders' => [
+        {'uuid': 'W-1', 'start': ms, 'end': ms + 2820000, 'utcOffsetS': 7200},
+      ],
+      'diveWorkoutBatch' => [
+        {
+          'uuid': 'W-1',
+          'start': ms,
+          'end': ms + 2820000,
+          'utcOffsetS': 7200,
+          'depth': [
+            [ms, 0.0],
+            [ms + 1000, 0.4],
+          ],
+          'temperature': [
+            [ms, 24],
+          ],
+          'heartRate': <Object>[],
+        },
+      ],
+      _ => null,
+    };
 
     final from = DateTime.utc(2025, 11, 26);
     final to = DateTime.utc(2026, 11, 26);
     final workouts = await store.diveWorkouts(from, to);
 
-    expect(calls.single.method, 'diveWorkouts');
-    expect(calls.single.arguments, {
+    expect(calls.map((c) => c.method), [
+      'diveWorkoutHeaders',
+      'diveWorkoutBatch',
+    ]);
+    expect(calls.first.arguments, {
       'from': from.millisecondsSinceEpoch,
       'to': to.millisecondsSinceEpoch,
     });
@@ -90,6 +99,39 @@ void main() {
     expect(w.depth[1].at, start.add(const Duration(seconds: 1)));
     expect(w.temperature.single.value, 24.0);
     expect(w.heartRate, isEmpty);
+  });
+
+  test('splits large workout header lists into small batches', () async {
+    final headers = [
+      for (var i = 0; i < ChannelHealthStore.batchSize + 3; i++)
+        {
+          'uuid': 'W-$i',
+          'start': ms + i * 1000,
+          'end': ms + i * 1000 + 60000,
+          'utcOffsetS': 0,
+        },
+    ];
+    answer = (call) => switch (call.method) {
+      'diveWorkoutHeaders' => headers,
+      'diveWorkoutBatch' => [
+        for (final h in call.arguments as List)
+          {
+            ...(h as Map),
+            'depth': <Object>[],
+            'temperature': <Object>[],
+            'heartRate': <Object>[],
+          },
+      ],
+      _ => null,
+    };
+
+    final workouts = await store.diveWorkouts(start, start);
+    expect(workouts, hasLength(ChannelHealthStore.batchSize + 3));
+    expect(calls.map((c) => c.method), [
+      'diveWorkoutHeaders',
+      'diveWorkoutBatch',
+      'diveWorkoutBatch',
+    ]);
   });
 
   test('T6.2 broken data or a platform error: HealthReadFailure', () async {

@@ -14,6 +14,7 @@ import '../../domain/import/dive_computer_source.dart';
 import '../../domain/import/import_service.dart';
 import '../../domain/import/imported_dive.dart';
 import '../../l10n/app_localizations.dart';
+import '../common/save_failed_dialog.dart';
 import '../settings/diagnostics_screen.dart';
 import 'import_preview.dart';
 import 'import_screen.dart';
@@ -64,6 +65,8 @@ class _DiveComputerScreenState extends ConsumerState<DiveComputerScreen> {
   int _received = 0;
   TransferProgress? _progress;
   bool _pinTimedOut = false;
+  bool _startingDownload = false;
+  bool _pinDialogOpen = false;
   DownloadResult? _result;
 
   // Preview
@@ -129,10 +132,14 @@ class _DiveComputerScreenState extends ConsumerState<DiveComputerScreen> {
 
   Future<void> _enableBluetooth() async {
     await _access.requestEnable();
+    if (!mounted) return;
     await _check();
   }
 
   void _startScan() {
+    _scanTimer?.cancel();
+    unawaited(_scan?.cancel());
+    _scan = null;
     final repo = ref.read(diveComputerRepositoryProvider);
     setState(() {
       _found.clear();
@@ -141,6 +148,7 @@ class _DiveComputerScreenState extends ConsumerState<DiveComputerScreen> {
     _scanTimer = Timer(DiveComputerScreen.scanTimeout, _stopScan);
     _scan = _source.discover().listen(
       (computer) async {
+        if (!mounted) return;
         final entry = _Found(computer);
         setState(() => _found.add(entry));
         final known = await repo.findByAddress(computer.address);
@@ -165,38 +173,68 @@ class _DiveComputerScreenState extends ConsumerState<DiveComputerScreen> {
     _scanEnded();
   }
 
-  Future<void> _download(DiscoveredComputer computer) async {
-    if (!computer.supported) return;
-    await _stopScan();
-    // Already stopped; waiting on a closed scan can hang.
-    unawaited(_scan?.cancel());
-    _scan = null;
-    setState(() {
-      _computer = computer;
-      _received = 0;
-      _progress = null;
-      _pinTimedOut = false;
-      _asNewDevice = false;
-      _phase = _Phase.transferring;
-    });
-    await _awake.keepOn(true);
-    final result = await _import.download(computer, onEvent: _onEvent);
-    await _awake.keepOn(false);
-    if (!mounted) return;
-    _result = result;
+  void _closeOpenPinDialog() {
+    if (_pinDialogOpen && mounted) {
+      _pinDialogOpen = false;
+      Navigator.of(context, rootNavigator: true).pop();
+    }
+  }
 
-    if (_pinTimedOut) return setState(() => _phase = _Phase.ended);
-    switch (result.end) {
-      case DownloadEnd.completed when result.dives.isEmpty:
-        setState(() => _phase = _Phase.ended);
-      case DownloadEnd.completed when result.serialMismatch != null:
-        await _confirmSerial(result);
-      case DownloadEnd.completed:
-        await _openPreview();
-      case DownloadEnd.cancelled when result.dives.isNotEmpty:
-        await _openPreview();
-      case _:
-        setState(() => _phase = _Phase.ended);
+  Future<void> _download(DiscoveredComputer computer) async {
+    if (!computer.supported ||
+        _startingDownload ||
+        _phase == _Phase.transferring) {
+      return;
+    }
+    _startingDownload = true;
+    final log = ref.read(diagnosticLogProvider);
+    try {
+      await _stopScan();
+      // Already stopped; waiting on a closed scan can hang.
+      unawaited(_scan?.cancel());
+      _scan = null;
+      if (!mounted) return;
+      setState(() {
+        _computer = computer;
+        _received = 0;
+        _progress = null;
+        _pinTimedOut = false;
+        _asNewDevice = false;
+        _phase = _Phase.transferring;
+      });
+      await _awake.keepOn(true);
+      final DownloadResult result;
+      try {
+        result = await _import.download(computer, onEvent: _onEvent);
+      } finally {
+        await _awake.keepOn(false);
+        _closeOpenPinDialog();
+      }
+      if (!mounted) return;
+      _result = result;
+
+      if (_pinTimedOut) return setState(() => _phase = _Phase.ended);
+      switch (result.end) {
+        case DownloadEnd.completed when result.dives.isEmpty:
+          setState(() => _phase = _Phase.ended);
+        case DownloadEnd.completed when result.serialMismatch != null:
+          await _confirmSerial(result);
+        case DownloadEnd.completed:
+          await _openPreview();
+        case DownloadEnd.cancelled when result.dives.isNotEmpty:
+          await _openPreview();
+        case _:
+          setState(() => _phase = _Phase.ended);
+      }
+    } on Object catch (error) {
+      if (!mounted) {
+        unawaited(logSaveFailed(log, error, what: 'download'));
+        return;
+      }
+      setState(() => _phase = _Phase.scanEnded);
+      await showSaveFailed(context, ref, error, what: 'download');
+    } finally {
+      _startingDownload = false;
     }
   }
 
@@ -210,17 +248,21 @@ class _DiveComputerScreenState extends ConsumerState<DiveComputerScreen> {
       case PinRequested():
         _askPin();
       case TransferCompleted() || TransferCancelled() || TransferFailed():
-        break;
+        _closeOpenPinDialog();
     }
   }
 
   Future<void> _askPin() async {
+    if (_pinDialogOpen || _phase != _Phase.transferring) return;
     final computer = _computer!;
+    _pinDialogOpen = true;
     final answer = await showDialog<_PinAnswer>(
       context: context,
       barrierDismissible: false,
       builder: (context) => _PinDialog(computer: computer),
     );
+    _pinDialogOpen = false;
+    if (!mounted || _phase != _Phase.transferring) return;
     switch (answer) {
       case _PinEntered(:final pin):
         await _import.submitPin(pin);
@@ -262,13 +304,23 @@ class _DiveComputerScreenState extends ConsumerState<DiveComputerScreen> {
   }
 
   Future<void> _openPreview() async {
-    final diverId = (await ref.read(activeDiverProvider.future))!.id!;
-    final checks = await _import.preview(diverId, _result!);
-    if (!mounted) return;
-    setState(() {
-      _checks = checks;
-      _phase = _Phase.preview;
-    });
+    final log = ref.read(diagnosticLogProvider);
+    try {
+      final diverId = (await ref.read(activeDiverProvider.future))!.id!;
+      final checks = await _import.preview(diverId, _result!);
+      if (!mounted) return;
+      setState(() {
+        _checks = checks;
+        _phase = _Phase.preview;
+      });
+    } on Object catch (error) {
+      if (!mounted) {
+        unawaited(logSaveFailed(log, error, what: 'preview'));
+        return;
+      }
+      setState(() => _phase = _Phase.ended);
+      await showSaveFailed(context, ref, error, what: 'preview');
+    }
   }
 
   Future<Set<String>> _save(

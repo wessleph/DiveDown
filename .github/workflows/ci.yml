@@ -45,6 +45,8 @@ jobs:
       - run: dart format --output=none --set-exit-if-changed lib test tool integration_test
       - run: flutter analyze
       - run: flutter test
+      - name: Plugin Dart tests
+        run: (cd packages/libdivecomputer_plugin && flutter pub get && flutter test)
       - name: Site catalogue script tests
         run: python3 -I -m unittest discover -s tool -p 'test_*.py'
 
@@ -75,6 +77,11 @@ jobs:
       # unsupported computers (T50.1).
       - name: Kotlin unit tests
         run: (cd android && ./gradlew :app:testDebugUnitTest :libdivecomputer_plugin:testDebugUnitTest)
+      - name: Native C tests (libdivecomputer wrapper)
+        run: |
+          cmake -S packages/libdivecomputer_plugin/test/native -B build/libdc-native-tests
+          cmake --build build/libdc-native-tests -j
+          ctest --test-dir build/libdc-native-tests --output-on-failure
 
   ios:
     name: iOS build and tests (simulator, unsigned)
@@ -151,6 +158,10 @@ jobs:
             -configuration Debug \
             -destination "id=$UDID" \
             CODE_SIGNING_ALLOWED=NO
+
+      - name: Darwin plugin native tests
+        timeout-minutes: 10
+        run: packages/libdivecomputer_plugin/darwin/run_native_tests.sh
 
       # Which PERMISSION_* macros the permission_handler package is built
       # with (Swift Package Manager, from Info.plist and env); only

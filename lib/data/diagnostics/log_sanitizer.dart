@@ -52,7 +52,11 @@ String sanitizeLogText(String text) => text
     .replaceAllMapped(_mac, (m) => '••:${m[1]}:${m[2]}')
     .replaceAllMapped(_serial, (m) {
       final value = m[2]!.replaceAll('-', '');
-      final tail = value.length <= 3 ? '' : value.substring(value.length - 4);
+      final tail = value.length <= 4
+          ? ''
+          : value.length <= 6
+          ? value.substring(value.length - 2)
+          : value.substring(value.length - 4);
       return '${m[1]}••$tail';
     })
     .replaceAll(_degrees, '[Ort entfernt]')
@@ -66,7 +70,10 @@ final _unmatched = RegExp(
 );
 
 /// Raw BLE bytes of the iOS plugin: `data=0a1b2c…(+4)`; `<empty>` stays.
-final _packetBytes = RegExp(r'(\bdata=)[0-9A-Fa-f]+(?:\.\.\.\(\+\d+\))?');
+final _packetBytes = RegExp(
+  r'(\bdata=)[0-9A-Fa-f]+(?:\.\.\.\(\+\d+\))?',
+  caseSensitive: false,
+);
 
 /// A full UUID (iOS names BLE devices by one); keeps the last four.
 final _uuid = RegExp(
@@ -79,27 +86,28 @@ final _mac = RegExp(
   r'\b(?:[0-9A-Fa-f]{2}[:-]){4}([0-9A-Fa-f]{2})[:-]([0-9A-Fa-f]{2})\b',
 );
 
-/// `serial=…`, `serial: …`, `serialNumber=…`, `serial_number=…`, `sn=…`,
-/// JSON `"serial":"…"` and `Serial 123…`; hex or decimal, optional `0x`,
-/// groups with dashes; the value holds a digit (T48.2, T48.8).
+/// `serial=…`, `serial: …`, `serialNumber=…`, `serial_number=…`,
+/// `device_serial=…`, `sn=…`, `S/N: …`, JSON `"serial":"…"` and `Serial 123…`;
+/// hex or decimal, optional `0x`, groups with dashes; the value holds a digit.
 final _serial = RegExp(
-  r'''\b((?:serial(?:_?number)?|sn)["']?(?:\s*[=:]\s*|\s+)["']?)(?:0x)?'''
+  r'''\b((?:(?:device_)?serial(?:_?number)?|s/n|sn)["']?(?:\s*[=:]\s*|\s+)["']?)(?:0x)?'''
   r'(?=[0-9A-Za-z-]*\d)([0-9A-Za-z]+(?:-[0-9A-Za-z]+)*)',
   caseSensitive: false,
 );
 
 /// Decimal degrees with at least four decimals, with point or comma and an
-/// optional N/S/E/W (capitals: `12.3456s` is seconds). Depths (18.4), versions (1.0.1234), clock times
-/// (10:00:00.123456) and values with a unit (12.3456s) stay (T10.5, T48.8).
+/// optional N/S/E/W (capitals: `12.3456s` is seconds). Depths (18.4), versions
+/// (1.0.1234), clock times (10:00:00.123456) and values with a unit (12.3456s)
+/// stay, while `lat:27.8123` or `{"lat":27.8123}` are redacted (T10.5, T48.8).
 final _coordinate = RegExp(
-  r'(?<![\d.:])-?\b\d{1,3}[.,]\d{4,}(?:[NSEW]\b|(?![\dA-Za-z.]))',
+  r'(?<![\d.])(?<!\d:)-?\b\d{1,3}[.,]\d{4,}(?:[NSEW]\b|(?![\dA-Za-z.]))',
 );
 
 /// „27.812, 33.920“ is one place (three decimals, about 100 m), so it
 /// becomes one marker; without comma only with N/S/E/W. Two plain values
 /// like „12.345 13.456“ stay (T48.8).
 final _coordinatePair = RegExp(
-  r'(?<![\d.:])-?\b(?:\d{1,3}\.\d{3,}\s*[,;]\s*-?\d{1,3}\.\d{3,}'
+  r'(?<![\d.])(?<!\d:)-?\b(?:\d{1,3}\.\d{3,}\s*[,;]\s*-?\d{1,3}\.\d{3,}'
   r'(?![\dA-Za-z.])|\d{1,3}\.\d{3,}[NSEW]\s*[,;]?\s*-?\d{1,3}\.\d{3,}'
   r'[NSEW]\b)',
 );
@@ -113,12 +121,11 @@ final _degrees = RegExp(
 
 final _email = RegExp(r'[\w.+-]+@[\w-]+(?:\.[\w-]+)+');
 
-/// Windows, macOS and Linux paths below a user folder. The user name may
-/// hold spaces when a separator follows it (T48.2), else it ends at the
-/// first space or colon (T48.8); then the rest up to the next space,
-/// closing bracket or the end.
+/// Windows, macOS, Linux, Android and iOS paths below a user or app folder.
 final _userPath = RegExp(
-  r'(?:[A-Za-z]:[\\/]Users[\\/]|/Users/|/home/)'
+  r'(?:[A-Za-z]:[\\/]Users[\\/]|/Users/|/home/|'
+  r'/storage/emulated/\d+/|/sdcard/|/data/user/\d+/|'
+  r'/private/var/mobile/|/var/mobile/)'
   r'(?:[^\\/\n:]{1,64}(?=[\\/])|[^\s\\/:)\]]+)(?:[\\/][^\s)\]]*)?',
   caseSensitive: false,
 );

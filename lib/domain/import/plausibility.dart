@@ -1,6 +1,7 @@
 import 'package:clock/clock.dart';
 
 import '../dive/dive.dart';
+import '../metrics/profile_stats.dart';
 import 'imported_dive.dart';
 
 // Plausibility limits for every import source (security.md G1/A1). All
@@ -106,25 +107,43 @@ PlausibilityResult checkPlausibility(ImportedDive dive) {
         if (_pressureOk(p.pressureBar) && tanksSeen.add(p.tankIndex)) p,
     ];
     pressuresDropped += s.pressures.length - pressures.length;
+    final hr = s.heartRate;
+    final validHr = hr != null && hr >= 1 && hr <= 300 ? hr : null;
+    final ndl = s.ndlS;
+    final validNdl = ndl != null && ndl >= 0 && ndl <= maxDurationS
+        ? ndl
+        : null;
+    final ceiling = s.decoCeilingM;
+    final validCeiling = ceiling != null && _depthOk(ceiling) ? ceiling : null;
+    final deco = s.decoTimeS;
+    final validDeco = deco != null && deco >= 0 && deco <= maxDurationS
+        ? deco
+        : null;
+    final changed =
+        pressures.length != s.pressures.length ||
+        validHr != hr ||
+        validNdl != ndl ||
+        validCeiling != ceiling ||
+        validDeco != deco;
     kept.add(
-      pressures.length == s.pressures.length
+      !changed
           ? s
           : DiveSample(
               timeS: s.timeS,
               depthM: s.depthM,
               temperatureC: s.temperatureC,
               pressures: pressures,
-              heartRate: s.heartRate,
-              ndlS: s.ndlS,
-              decoCeilingM: s.decoCeilingM,
-              decoTimeS: s.decoTimeS,
+              heartRate: validHr,
+              ndlS: validNdl,
+              decoCeilingM: validCeiling,
+              decoTimeS: validDeco,
               gasIndex: s.gasIndex,
             ),
     );
   }
 
   return Plausible(
-    _withCheckedHeader(dive, kept),
+    _withCheckedHeader(dive, kept, samplesChanged: dropped > 0 || reordered),
     warnings: PlausibilityWarnings(
       samplesDropped: dropped,
       pressuresDropped: pressuresDropped,
@@ -140,13 +159,29 @@ bool _temperatureOk(double c) =>
 
 bool _pressureOk(double bar) => bar >= 0 && bar <= maxPressureLimitBar;
 
+bool _gasOk(GasMix gas) =>
+    gas.o2.isFinite &&
+    gas.he.isFinite &&
+    gas.o2 > 0 &&
+    gas.o2 <= 1 &&
+    gas.he >= 0 &&
+    gas.he <= 1 &&
+    gas.o2 + gas.he <= 1.001;
+
+const _minUtcOffsetS = -12 * 3600;
+const _maxUtcOffsetS = 14 * 3600;
+
 /// Largest tank volume taken as plausible (twin sets and sidemount stay).
 const maxTankVolumeL = 50.0;
 
 /// [dive] with [samples], and header and tank values that are out of range
 /// replaced (K11, T47.6): temperatures from the kept samples, else none;
 /// mean depth and tank values out of range are left empty.
-ImportedDive _withCheckedHeader(ImportedDive dive, List<DiveSample> samples) {
+ImportedDive _withCheckedHeader(
+  ImportedDive dive,
+  List<DiveSample> samples, {
+  required bool samplesChanged,
+}) {
   final temps = [for (final s in samples) ?s.temperatureC];
   double? temperature(double? header, bool min) {
     if (header != null && _temperatureOk(header)) return header;
@@ -154,17 +189,25 @@ ImportedDive _withCheckedHeader(ImportedDive dive, List<DiveSample> samples) {
     return temps.reduce((a, b) => min ? (a < b ? a : b) : (a > b ? a : b));
   }
 
-  final avg = dive.avgDepthM;
-  return dive.checked(
-    samples: samples,
-    avgDepthM: avg != null && _depthOk(avg) ? avg : null,
-    minTemperatureC: temperature(dive.minTemperatureC, true),
-    maxTemperatureC: temperature(dive.maxTemperatureC, false),
-    tanks: [
-      for (final t in dive.tanks)
+  final headerAvgOk = dive.avgDepthM != null && _depthOk(dive.avgDepthM!);
+  final rawAvg = headerAvgOk && samplesChanged && samples.isNotEmpty
+      ? meanDepthFromSamples(samples)
+      : dive.avgDepthM;
+  final validAvg =
+      rawAvg != null && _depthOk(rawAvg) && rawAvg <= dive.maxDepthM
+      ? rawAvg
+      : null;
+
+  final seenTanks = <int>{};
+  final tanks = <DiveTank>[
+    for (final t in dive.tanks)
+      if (seenTanks.add(t.index))
         DiveTank(
           index: t.index,
-          workingPressureBar: t.workingPressureBar,
+          workingPressureBar: switch (t.workingPressureBar) {
+            final b? when b > 0 && b <= maxPressureLimitBar => b,
+            _ => null,
+          },
           volumeL: switch (t.volumeL) {
             final v? when v > 0 && v <= maxTankVolumeL => v,
             _ => null,
@@ -177,9 +220,41 @@ ImportedDive _withCheckedHeader(ImportedDive dive, List<DiveSample> samples) {
             final b? when _pressureOk(b) => b,
             _ => null,
           },
-          gas: t.gas,
+          gas: switch (t.gas) {
+            final g? when _gasOk(g) => g,
+            _ => null,
+          },
         ),
-    ],
+  ];
+
+  final lat = dive.siteLat;
+  final lon = dive.siteLon;
+  final coordsOk =
+      lat != null &&
+      lon != null &&
+      lat.isFinite &&
+      lon.isFinite &&
+      lat >= -90 &&
+      lat <= 90 &&
+      lon >= -180 &&
+      lon <= 180;
+
+  final offset = dive.utcOffsetS;
+  final validOffset =
+      offset != null && offset >= _minUtcOffsetS && offset <= _maxUtcOffsetS
+      ? offset
+      : null;
+
+  return dive.checked(
+    samples: samples,
+    avgDepthM: validAvg,
+    minTemperatureC: temperature(dive.minTemperatureC, true),
+    maxTemperatureC: temperature(dive.maxTemperatureC, false),
+    tanks: tanks,
+    utcOffsetS: validOffset,
+    siteLat: coordsOk ? lat : null,
+    siteLon: coordsOk ? lon : null,
+    updateMeta: true,
   );
 }
 

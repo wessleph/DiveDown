@@ -39,6 +39,10 @@ class PluginDiveComputerSource implements DiveComputerSource {
 
   @override
   Stream<DiscoveredComputer> discover() {
+    final previous = _scan;
+    if (previous != null && !previous.isClosed) {
+      unawaited(previous.close());
+    }
     final seen = <String>{};
     final subscriptions = <StreamSubscription<Object?>>[];
     late final StreamController<DiscoveredComputer> scan;
@@ -92,12 +96,17 @@ class PluginDiveComputerSource implements DiveComputerSource {
     DiscoveredComputer computer, {
     Uint8List? sinceFingerprint,
   }) {
+    final previous = _transfer;
+    if (previous != null && !previous.isClosed) {
+      unawaited(previous.close());
+    }
     StreamSubscription<dc.DownloadEvent>? subscription;
     late final StreamController<TransferEvent> transfer;
 
     void finish(TransferEvent last) {
       if (transfer.isClosed) return;
       transfer.add(last);
+      unawaited(subscription?.cancel());
       transfer.close();
     }
 
@@ -164,11 +173,14 @@ class PluginDiveComputerSource implements DiveComputerSource {
   /// nothing afterwards, and late events (USB flush) are not waited for.
   @override
   Future<void> cancel() async {
-    await _service.cancelDownload();
-    final transfer = _transfer;
-    if (transfer != null && !transfer.isClosed) {
-      transfer.add(const TransferCancelled());
-      await transfer.close();
+    try {
+      await _service.cancelDownload();
+    } finally {
+      final transfer = _transfer;
+      if (transfer != null && !transfer.isClosed) {
+        transfer.add(const TransferCancelled());
+        await transfer.close();
+      }
     }
   }
 

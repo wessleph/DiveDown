@@ -239,5 +239,39 @@ void main() {
       expect(_clean('{"serial":"12345678"}'), '{"serial":"••5678"}');
       expect(_clean('Serial 87654321 ok'), 'Serial ••4321 ok');
     });
+
+    test('colon-prefixed coordinates, short serials and mobile paths', () {
+      expect(
+        _clean('lat:27.8123 lon:-15.4321', category: 'import'),
+        'lat:[Ort entfernt] lon:[Ort entfernt]',
+      );
+      expect(
+        _clean('{"lat":27.8123,"lon":33.9201}', category: 'import'),
+        '{"lat":[Ort entfernt],"lon":[Ort entfernt]}',
+      );
+      expect(
+        _clean('gps:27.812, 33.920', category: 'import'),
+        'gps:[Ort entfernt]',
+      );
+      // 4-digit serials must not leak in full.
+      expect(_clean('serial=1234'), 'serial=••');
+      expect(_clean('device_serial=12345678'), 'device_serial=••5678');
+      expect(_clean('S/N: 12345678'), 'S/N: ••5678');
+      // Mobile storage paths.
+      expect(
+        _clean(
+          'open /storage/emulated/0/Download/Max_Mustermann.fit',
+          category: 'error',
+        ),
+        'open [entfernt]',
+      );
+      expect(
+        _clean(
+          'open /private/var/mobile/Containers/Data/dive.fit',
+          category: 'error',
+        ),
+        'open [entfernt]',
+      );
+    });
   });
 }

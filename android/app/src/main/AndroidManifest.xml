@@ -20,6 +20,10 @@
         android:name="android.permission.ACCESS_FINE_LOCATION"
         android:maxSdkVersion="30"
         tools:node="replace" />
+    <!-- DiveDown uses BLE only; drop unused USB host feature from the plugin. -->
+    <uses-feature
+        android:name="android.hardware.usb.host"
+        tools:node="remove" />
 
     <application
         android:label="DiveDown"
@@ -66,6 +70,10 @@
                 <data android:mimeType="application/fit"/>
             </intent-filter>
         </activity>
+        <!-- DiveDown uses BLE only; drop unused :dc USB-serial service from the plugin. -->
+        <service
+            android:name="com.submersion.libdivecomputer.DiveDownloadService"
+            tools:node="remove" />
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

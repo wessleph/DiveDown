@@ -5,7 +5,11 @@ project(libdc_wrapper_tests LANGUAGES C CXX)
 
 set(WRAPPER_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../macos/Classes")
 set(LIBDC_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../third_party/libdivecomputer")
-set(CONFIG_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../macos/config")
+if(APPLE)
+    set(CONFIG_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../ios/config")
+else()
+    set(CONFIG_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../android/config")
+endif()
 
 # Test the wrapper struct definitions and sentinel conventions.
 add_executable(test_dive_converter
@@ -252,12 +256,7 @@ target_include_directories(test_uwatec_smart_ble_download PRIVATE
 )
 
 # test_parse_raw_dive requires the full libdivecomputer + wrapper linked in.
-# Use the Windows config on Windows, macOS config otherwise.
-if(WIN32)
-    set(PLATFORM_CONFIG_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../windows/config")
-else()
-    set(PLATFORM_CONFIG_DIR "${CONFIG_DIR}")
-endif()
+set(PLATFORM_CONFIG_DIR "${CONFIG_DIR}")
 
 # Collect libdivecomputer sources needed for parsing (exclude platform I/O
 # files that don't compile cross-platform). CONFIGURE_DEPENDS re-runs the glob
@@ -494,46 +493,6 @@ if(WIN32)
 endif()
 
 enable_testing()
-# Issue #4094: how the Windows BLE transport classifies a failed connect.
-# The classifier is plain C++ with no WinRT, so it builds on any host;
-# windows/ble_io_stream.cc pins its GATT status values against the real enum.
-add_executable(test_ble_connect_failure
-    test_ble_connect_failure.cc
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../windows/ble_connect_failure.cc
-)
-target_include_directories(test_ble_connect_failure PRIVATE
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../windows
-)
-set_target_properties(test_ble_connect_failure PROPERTIES
-    CXX_STANDARD 17
-    CXX_STANDARD_REQUIRED ON
-)
-
-# Issue #4094: when the Windows Bluetooth download retries LE discovery, and
-# when it takes the Classic RFCOMM route for a dual-mode computer.
-add_executable(test_bluetooth_route_policy
-    test_bluetooth_route_policy.cc
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../windows/bluetooth_route_policy.cc
-)
-target_include_directories(test_bluetooth_route_policy PRIVATE
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../windows
-    ${WRAPPER_DIR}
-)
-set_target_properties(test_bluetooth_route_policy PROPERTIES
-    CXX_STANDARD 17
-    CXX_STANDARD_REQUIRED ON
-)
-
-# Issue #4575: the Linux BLE transport waits for BlueZ to resolve the GATT
-# services before enumerating them. The wait loop is plain C with no GLib, so
-# it builds on any host; linux/ble_io_stream.c supplies the D-Bus probes.
-add_executable(test_ble_services_wait
-    test_ble_services_wait.c
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../linux/ble_services_wait.c
-)
-target_include_directories(test_ble_services_wait PRIVATE
-    ${CMAKE_CURRENT_SOURCE_DIR}/../../linux
-)
 
 add_test(NAME test_dive_converter COMMAND test_dive_converter)
 add_test(NAME test_serial_callbacks COMMAND test_serial_callbacks)
@@ -569,6 +528,3 @@ add_test(NAME test_shearwater_avelo_hydrotank COMMAND test_shearwater_avelo_hydr
 )
 add_test(NAME test_ratio_ix3m2_record_type COMMAND test_ratio_ix3m2_record_type)
 add_test(NAME test_cressi_leonardo_deco COMMAND test_cressi_leonardo_deco)
-add_test(NAME test_ble_connect_failure COMMAND test_ble_connect_failure)
-add_test(NAME test_bluetooth_route_policy COMMAND test_bluetooth_route_policy)
-add_test(NAME test_ble_services_wait COMMAND test_ble_services_wait)

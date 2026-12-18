@@ -123,12 +123,16 @@ class ImportedDive {
     required double? minTemperatureC,
     required double? maxTemperatureC,
     required List<DiveTank> tanks,
+    int? utcOffsetS,
+    double? siteLat,
+    double? siteLon,
+    bool updateMeta = false,
   }) => ImportedDive(
     source: source,
     sourceId: sourceId,
     start: start,
     startInstant: startInstant,
-    utcOffsetS: utcOffsetS,
+    utcOffsetS: updateMeta ? utcOffsetS : this.utcOffsetS,
     durationS: durationS,
     maxDepthM: maxDepthM,
     avgDepthM: avgDepthM,
@@ -138,8 +142,8 @@ class ImportedDive {
     tanks: tanks,
     events: events,
     fingerprint: fingerprint,
-    siteLat: _deviceLat,
-    siteLon: _deviceLon,
+    siteLat: updateMeta ? siteLat : _deviceLat,
+    siteLon: updateMeta ? siteLon : _deviceLon,
     site: site,
   );
 

@@ -22,9 +22,14 @@ class SystemFilePicker implements ImportFilePicker {
 
   @override
   Future<PickResult?> pick() async {
-    final files = await FilePicker.pickFiles(
-      type: imagesOnly ? FileType.image : FileType.any,
-    );
+    final List<PlatformFile> files;
+    try {
+      files = await FilePicker.pickFiles(
+        type: imagesOnly ? FileType.image : FileType.any,
+      );
+    } on Object {
+      return null;
+    }
     if (files.isEmpty) return null;
     final file = files.first;
     try {
@@ -36,10 +41,14 @@ class SystemFilePicker implements ImportFilePicker {
         return PickFailed(file.name, FileImportFailure.tooLarge);
       }
       return Picked(ImportFile(file.name, await file.readAsBytes()));
-    } on Exception {
+    } on Object {
       return PickFailed(file.name, FileImportFailure.unreadable);
     } finally {
-      await FilePicker.clearTemporaryFiles();
+      try {
+        await FilePicker.clearTemporaryFiles();
+      } on Object {
+        // Best effort: never discard a read file when temp cleanup fails.
+      }
     }
   }
 }

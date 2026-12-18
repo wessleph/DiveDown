@@ -66,16 +66,29 @@ class _HealthImportScreenState extends ConsumerState<HealthImportScreen> {
       if (mounted && run == _run) setState(() => _slowSearch = true);
     });
     final source = ref.read(healthDiveSourceProvider);
+    final importService = ref.read(importServiceProvider);
+    final log = ref.read(diagnosticLogProvider);
+    final diverFuture = ref.read(activeDiverProvider.future);
     HealthFetchResult? result;
     var checks = const <ImportResult>[];
     try {
       await source.requestPermission();
+      if (!mounted || run != _run) {
+        _slow?.cancel();
+        return;
+      }
       result = await source.fetch(from: from, to: now);
+      if (!mounted || run != _run) {
+        _slow?.cancel();
+        return;
+      }
       if (result.dives.isNotEmpty) {
-        final diver = (await ref.read(activeDiverProvider.future))!;
-        checks = await ref
-            .read(importServiceProvider)
-            .preview(diver.id!, result.dives);
+        final diver = (await diverFuture)!;
+        if (!mounted || run != _run) {
+          _slow?.cancel();
+          return;
+        }
+        checks = await importService.preview(diver.id!, result.dives);
       }
     } on HealthReadFailure {
       result = null;
@@ -83,13 +96,11 @@ class _HealthImportScreenState extends ConsumerState<HealthImportScreen> {
       // Anything else (database, preview) must not leave the search hanging
       // (review W1). Only the type goes to the log, no data.
       result = null;
-      await ref
-          .read(diagnosticLogProvider)
-          .log(
-            healthLogCategory,
-            LogLevel.error,
-            'search failed: ${e.runtimeType}',
-          );
+      await log.log(
+        healthLogCategory,
+        LogLevel.error,
+        'search failed: ${e.runtimeType}',
+      );
     }
     _slow?.cancel();
     if (!mounted || run != _run) return;

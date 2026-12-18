@@ -31,16 +31,22 @@ class _DiagnosticsScreenState extends ConsumerState<DiagnosticsScreen> {
   Future<void> _share() async {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
+    final headerFuture = ref.read(diagnosticHeaderProvider.future);
+    final log = ref.read(diagnosticLogProvider);
+    final shareFile = ref.read(shareFileProvider);
     try {
-      final header = await ref.read(diagnosticHeaderProvider.future);
-      final text = await ref.read(diagnosticLogProvider).export(header);
+      final header = await headerFuture;
+      final text = await log.export(header);
+      if (!mounted) return;
       final day = DateFormat('yyyy-MM-dd').format(clock.now());
-      await ref.read(shareFileProvider)(
+      await shareFile(
         '${l10n.diagnosticsFilePrefix}-$day.txt',
         utf8.encode(text),
       );
-    } on Exception {
-      messenger.showSnackBar(SnackBar(content: Text(l10n.diagnosticsFailed)));
+    } on Object {
+      if (mounted) {
+        messenger.showSnackBar(SnackBar(content: Text(l10n.diagnosticsFailed)));
+      }
     }
   }
 

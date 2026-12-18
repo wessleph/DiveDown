@@ -96,23 +96,30 @@ class _EquipmentEditScreenState extends ConsumerState<EquipmentEditScreen> {
       return;
     }
     setState(() => _saving = true);
+    final repo = ref.read(equipmentRepositoryProvider);
+    final diverFuture = _original?.diverId != null
+        ? Future.value(_original!.diverId)
+        : ref.read(activeDiverProvider.future).then((d) => d!.id!);
     try {
-      final diver = await ref.read(activeDiverProvider.future);
+      final diverId = await diverFuture;
+      if (!mounted) return;
       final item = Equipment(
         id: _original?.id,
-        diverId: _original?.diverId ?? diver!.id!,
+        diverId: diverId,
         kind: _kind!,
         name: _name.text.trim(),
         notes: _notes.text.trim().isEmpty ? null : _notes.text.trim(),
         isDefault: _isDefault,
       );
-      await ref.read(equipmentRepositoryProvider).save(item);
+      await repo.save(item);
     } on Object catch (error) {
       await _failed(error);
       return;
     }
+    if (!mounted) return;
     ref.invalidate(equipmentListProvider);
-    if (mounted) context.pop();
+    ref.invalidate(diveEquipmentProvider);
+    context.pop();
   }
 
   Future<void> _delete() async {
@@ -138,7 +145,7 @@ class _EquipmentEditScreenState extends ConsumerState<EquipmentEditScreen> {
         ],
       ),
     );
-    if (ok != true) return;
+    if (ok != true || !mounted) return;
     setState(() => _saving = true);
     try {
       await ref.read(equipmentRepositoryProvider).delete(e.id!);
@@ -146,8 +153,10 @@ class _EquipmentEditScreenState extends ConsumerState<EquipmentEditScreen> {
       await _failed(error);
       return;
     }
+    if (!mounted) return;
     ref.invalidate(equipmentListProvider);
-    if (mounted) context.pop();
+    ref.invalidate(diveEquipmentProvider);
+    context.pop();
   }
 
   /// The page stays as it was; the buttons work again (K10, T46.9).

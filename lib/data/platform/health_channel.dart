@@ -42,14 +42,62 @@ class ChannelHealthStore implements HealthStore {
     }
   }
 
+  static const batchSize = 10;
+
   @override
   Future<List<HealthWorkout>> diveWorkouts(DateTime from, DateTime to) async {
+    final args = {
+      'from': from.millisecondsSinceEpoch,
+      'to': to.millisecondsSinceEpoch,
+    };
+    final Object? headers;
+    try {
+      headers = await _channel.invokeMethod<Object?>(
+        'diveWorkoutHeaders',
+        args,
+      );
+    } on MissingPluginException {
+      return _diveWorkoutsSingleCall(args);
+    } on PlatformException catch (e) {
+      throw HealthReadFailure(e.code);
+    }
+    if (headers is! List) throw const HealthReadFailure('bad_data');
+    if (headers.isEmpty) return const [];
+
+    final out = <HealthWorkout>[];
+    for (var i = 0; i < headers.length; i += batchSize) {
+      final end = (i + batchSize < headers.length)
+          ? i + batchSize
+          : headers.length;
+      final Object? batch;
+      try {
+        batch = await _channel.invokeMethod<Object?>(
+          'diveWorkoutBatch',
+          headers.sublist(i, end),
+        );
+      } on PlatformException catch (e) {
+        throw HealthReadFailure(e.code);
+      } on MissingPluginException {
+        throw const HealthReadFailure('no_channel');
+      }
+      if (batch is! List) throw const HealthReadFailure('bad_data');
+      try {
+        for (final w in batch) {
+          out.add(_workout(w as Map));
+        }
+      } on Error {
+        throw const HealthReadFailure('bad_data');
+      }
+    }
+    return out;
+  }
+
+  Future<List<HealthWorkout>> _diveWorkoutsSingleCall(
+    Map<String, int> args,
+  ) async {
     final Object? raw;
     try {
-      raw = await _channel.invokeMethod<Object?>('diveWorkouts', {
-        'from': from.millisecondsSinceEpoch,
-        'to': to.millisecondsSinceEpoch,
-      });
+      raw = await _channel.invokeMethod<Object?>('diveWorkouts', args);
     } on PlatformException catch (e) {
       throw HealthReadFailure(e.code);
     } on MissingPluginException {

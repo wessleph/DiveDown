@@ -61,20 +61,30 @@ Future<void> showCreateBackup(BuildContext context, WidgetRef ref) async {
   );
   if (ok != true || !context.mounted) return;
   final messenger = ScaffoldMessenger.of(context);
+  final backupActions = ref.read(backupActionsProvider);
+  final shareFile = ref.read(shareFileProvider);
+  final settings = ref.read(appSettingsProvider);
+  final log = ref.read(diagnosticLogProvider);
   try {
-    final file = await ref
-        .read(backupActionsProvider)
-        .create(fileNamePrefix: l10n.backupFilePrefix);
+    final file = await backupActions.create(
+      fileNamePrefix: l10n.backupFilePrefix,
+    );
     // Closed without a target: nothing was saved anywhere (T49.4).
-    if (!await ref.read(shareFileProvider)(file.name, file.bytes)) return;
-    await ref.read(appSettingsProvider).setLastBackupAt(clock.now().toUtc());
-    ref.invalidate(backupReminderProvider);
-    messenger.showSnackBar(SnackBar(content: Text(l10n.backupCreated)));
-  } on Exception catch (e) {
-    await ref
-        .read(diagnosticLogProvider)
-        .log(backupLogCategory, LogLevel.error, 'backup failed: $e');
-    messenger.showSnackBar(SnackBar(content: Text(l10n.backupFailed)));
+    if (!await shareFile(file.name, file.bytes)) return;
+    await settings.setLastBackupAt(clock.now().toUtc());
+    if (context.mounted) {
+      ref.invalidate(backupReminderProvider);
+      messenger.showSnackBar(SnackBar(content: Text(l10n.backupCreated)));
+    }
+  } on Object catch (e) {
+    await log.log(
+      backupLogCategory,
+      LogLevel.error,
+      'backup failed: ${e.runtimeType}',
+    );
+    if (context.mounted) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.backupFailed)));
+    }
   }
 }
 
@@ -171,7 +181,8 @@ Future<void> runRestore(BuildContext context, WidgetRef ref) async {
   }
   if (!context.mounted) return;
 
-  final check = actions.inspect(file.bytes);
+  final check = await actions.inspect(file.bytes);
+  if (!context.mounted) return;
   if (check case BackupRejected(:final problem)) {
     await tell(problemText(problem));
     return;

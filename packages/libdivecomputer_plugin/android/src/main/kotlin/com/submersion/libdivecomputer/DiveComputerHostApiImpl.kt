@@ -51,8 +51,9 @@ class DiveComputerHostApiImpl(
     private val parseExecutor = Executors.newSingleThreadExecutor()
     private val mainHandler = Handler(Looper.getMainLooper())
     private var bleScanner: BleScanner? = null
+    private val sessionLock = Any()
     private var downloadSessionPtr: Long = 0
-    private var activeBleStream: BleIoStream? = null
+    @Volatile private var activeBleStream: BleIoStream? = null
     private var activeSerialStream: UsbSerialIoStream? = null
 
     // Serial/USB downloads run in the :dc process via this client so a native
@@ -255,8 +256,19 @@ class DiveComputerHostApiImpl(
             serialDownloadClient.cancel()
             return
         }
-        if (downloadSessionPtr != 0L) {
-            LibdcWrapper.nativeDownloadCancel(downloadSessionPtr)
+        synchronized(sessionLock) {
+            if (downloadSessionPtr != 0L) {
+                LibdcWrapper.nativeDownloadCancel(downloadSessionPtr)
+            }
+        }
+    }
+
+    private fun releaseDownloadSession(sessionPtr: Long) {
+        synchronized(sessionLock) {
+            if (downloadSessionPtr == sessionPtr) {
+                downloadSessionPtr = 0
+            }
+            LibdcWrapper.nativeDownloadSessionFree(sessionPtr)
         }
     }
 
@@ -280,7 +292,9 @@ class DiveComputerHostApiImpl(
             reportError("session_failed", "Failed to create download session")
             return
         }
-        downloadSessionPtr = sessionPtr
+        synchronized(sessionLock) {
+            downloadSessionPtr = sessionPtr
+        }
 
         // Dispatch by transport. Exhaustive (no `else`) on purpose so a future
         // transport must be handled explicitly rather than silently mis-routed.
@@ -294,13 +308,11 @@ class DiveComputerHostApiImpl(
                 // defensively so they can never silently run in-process again.
                 reportError("download_error",
                     "Serial downloads must run in the download process.")
-                LibdcWrapper.nativeDownloadSessionFree(sessionPtr)
-                downloadSessionPtr = 0
+                releaseDownloadSession(sessionPtr)
             }
             TransportType.INFRARED -> {
                 reportError("unsupported_transport", "Infrared transport is not supported on Android")
-                LibdcWrapper.nativeDownloadSessionFree(sessionPtr)
-                downloadSessionPtr = 0
+                releaseDownloadSession(sessionPtr)
             }
         }
     }
@@ -353,8 +365,7 @@ class DiveComputerHostApiImpl(
         val btDevice = adapter?.getRemoteDevice(device.address)
         if (btDevice == null) {
             reportError("not_found", "Device not found")
-            LibdcWrapper.nativeDownloadSessionFree(sessionPtr)
-            downloadSessionPtr = 0
+            releaseDownloadSession(sessionPtr)
             return
         }
 
@@ -390,8 +401,7 @@ class DiveComputerHostApiImpl(
                 )
                 if (bleStream.removeBond()) {
                     activeBleStream = null
-                    LibdcWrapper.nativeDownloadSessionFree(sessionPtr)
-                    downloadSessionPtr = 0
+                    releaseDownloadSession(sessionPtr)
                     // Reconnecting immediately after tearing down the
                     // encrypted link and removing the bond races the
                     // Bluetooth stack and the device's advertising recovery;
@@ -408,8 +418,7 @@ class DiveComputerHostApiImpl(
                 )
             }
             reportError("connect_failed", "Failed to connect to device")
-            LibdcWrapper.nativeDownloadSessionFree(sessionPtr)
-            downloadSessionPtr = 0
+            releaseDownloadSession(sessionPtr)
             activeBleStream = null
             return
         }
@@ -442,8 +451,7 @@ class DiveComputerHostApiImpl(
                 if (BondPolicy.bondFailureAbortsDownload(device.vendor)) {
                     reportError("bond_failed", "Failed to pair with device: $reason")
                     bleStream.close()
-                    LibdcWrapper.nativeDownloadSessionFree(sessionPtr)
-                    downloadSessionPtr = 0
+                    releaseDownloadSession(sessionPtr)
                     activeBleStream = null
                     return
                 }
@@ -527,8 +535,7 @@ class DiveComputerHostApiImpl(
                 NativeLogger.w(TAG, "BLE", "Auth failure (GATT status 5), removing stale bond and retrying")
                 if (bleStream.removeBond()) {
                     activeBleStream = null
-                    LibdcWrapper.nativeDownloadSessionFree(sessionPtr)
-                    downloadSessionPtr = 0
+                    releaseDownloadSession(sessionPtr)
                     // Same settle wait as the connect-path repair: an
                     // immediate reconnect after removeBond fails to
                     // establish (status 147).
@@ -550,8 +557,7 @@ class DiveComputerHostApiImpl(
         }
 
         // Cleanup.
-        LibdcWrapper.nativeDownloadSessionFree(sessionPtr)
-        downloadSessionPtr = 0
+        releaseDownloadSession(sessionPtr)
         activeBleStream = null
     }
 

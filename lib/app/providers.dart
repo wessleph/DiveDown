@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:isolate';
 import 'dart:ui' as ui;
 
 import 'package:clock/clock.dart';
@@ -107,7 +108,12 @@ final appInfoProvider = FutureProvider<AppInfo>((ref) async {
 /// app itself needs no internet permission for that.
 final urlOpenerProvider = Provider<Future<void> Function(Uri)>(
   (ref) => (uri) async {
-    await launchUrl(uri, mode: LaunchMode.externalApplication);
+    if (uri.scheme != 'https') return;
+    try {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } on PlatformException {
+      // No browser available on the device.
+    }
   },
 );
 
@@ -145,8 +151,8 @@ class AppLanguageSetting extends AsyncNotifier<AppLanguage> {
   Future<AppLanguage> build() => ref.watch(appSettingsProvider).appLanguage();
 
   Future<void> set(AppLanguage language) async {
-    state = AsyncData(language);
     await ref.read(appSettingsProvider).setAppLanguage(language);
+    state = AsyncData(language);
   }
 }
 
@@ -163,8 +169,8 @@ class ProfileLayersSetting extends AsyncNotifier<List<ProfileLayer>?> {
       ref.watch(appSettingsProvider).profileLayers();
 
   Future<void> set(List<ProfileLayer> layers) async {
-    state = AsyncData(List.unmodifiable(layers));
     await ref.read(appSettingsProvider).setProfileLayers(layers);
+    state = AsyncData(List.unmodifiable(layers));
   }
 }
 
@@ -173,8 +179,8 @@ class ThemeModeSetting extends AsyncNotifier<AppThemeMode> {
   Future<AppThemeMode> build() => ref.watch(appSettingsProvider).themeMode();
 
   Future<void> set(AppThemeMode mode) async {
-    state = AsyncData(mode);
     await ref.read(appSettingsProvider).setThemeMode(mode);
+    state = AsyncData(mode);
   }
 }
 
@@ -302,10 +308,16 @@ class AppBackupActions implements BackupActions {
   }
 
   @override
-  BackupCheck inspect(Uint8List bytes) => LogbookBackup(
-    folder: Directory.systemTemp,
-    appVersion: '',
-  ).inspect(bytes);
+  Future<BackupCheck> inspect(Uint8List bytes) async {
+    final backup = await _backup();
+    final folderPath = backup.folder.path;
+    return Isolate.run(
+      () => LogbookBackup(
+        folder: Directory(folderPath),
+        appVersion: '',
+      ).inspect(bytes),
+    );
+  }
 
   @override
   Future<RestoreResult> restore(Uint8List bytes) async {

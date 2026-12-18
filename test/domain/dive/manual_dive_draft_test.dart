@@ -404,5 +404,30 @@ void main() {
       expect(gas.o2, closeTo(0.60, 1e-9));
       expect(gas.he, closeTo(0.40, 1e-9));
     });
+
+    test(
+      'unchanged temperature in English decimal format keeps stored max',
+      () {
+        final odd = imported.copyWith(
+          minTemperatureC: 24.5,
+          maxTemperatureC: 22,
+        );
+        final draft = ManualDiveDraft.fromDive(odd, decimalSeparator: '.');
+        expect(draft.temperature, '24.5');
+        final dive = draft.toDive(diverId: 'diver-1', original: odd);
+        expect((dive.minTemperatureC, dive.maxTemperatureC), (24.5, 22));
+      },
+    );
+
+    test('non-finite strings like NaN and Infinity are rejected', () {
+      expect(
+        _check(_valid(maxDepth: 'NaN'))[ManualDiveField.maxDepth],
+        ManualDiveError.notANumber,
+      );
+      expect(
+        _check(_valid(tankVolume: 'Infinity'))[ManualDiveField.tankVolume],
+        ManualDiveError.notANumber,
+      );
+    });
   });
 }

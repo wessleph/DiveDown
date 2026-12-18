@@ -11,6 +11,12 @@ class DiveComputerHostApiImpl: DiveComputerHostApi {
     private let messenger: FlutterBinaryMessenger
     private let flutterApi: DiveComputerFlutterApi
     private var bleScanner: BleScanner?
+    private let sessionLock = NSLock()
+    private let downloadQueue = DispatchQueue(
+        label: "io.github.wessleph.divedown.libdc.download",
+        qos: .userInitiated
+    )
+    private var isDownloading = false
     private var downloadSession: OpaquePointer?  // libdc_download_session_t*
     private var activeBleStream: BleIoStream?
     private var serialScanner: SerialScanner?
@@ -158,22 +164,43 @@ class DiveComputerHostApiImpl: DiveComputerHostApi {
     // MARK: - Download
 
     func startDownload(device: DiscoveredDevice, fingerprint: String?, syncClock: Bool, completion: @escaping (Result<Void, Error>) -> Void) {
+        sessionLock.lock()
+        if isDownloading {
+            sessionLock.unlock()
+            completion(.failure(PigeonError(
+                code: "already_downloading",
+                message: "A download is already in progress",
+                details: nil
+            )))
+            return
+        }
+        isDownloading = true
+        sessionLock.unlock()
+
         completion(.success(()))
 
-        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+        downloadQueue.async { [weak self] in
             guard let self = self else { return }
             self.performDownload(device: device, fingerprint: fingerprint, syncClock: syncClock)
         }
     }
 
     func cancelDownload() throws {
-        if let session = downloadSession {
+        sessionLock.lock()
+        let session = downloadSession
+        if let session {
             libdc_download_cancel(session)
         }
+        let stream = activeBleStream
+        sessionLock.unlock()
+        stream?.cancelPendingOperations()
     }
 
     func submitPinCode(pinCode: String) throws {
-        guard let stream = activeBleStream else {
+        sessionLock.lock()
+        let stream = activeBleStream
+        sessionLock.unlock()
+        guard let stream else {
             throw PigeonError(code: "no_stream", message: "No active BLE stream", details: nil)
         }
         stream.submitPinCode(pinCode)
@@ -196,10 +223,15 @@ class DiveComputerHostApiImpl: DiveComputerHostApi {
     private func performDownload(device: DiscoveredDevice, fingerprint: String?, syncClock: Bool) {
         // Create download session.
         guard let session = libdc_download_session_new() else {
+            sessionLock.lock()
+            isDownloading = false
+            sessionLock.unlock()
             reportError(code: "session_failed", message: "Failed to create download session")
             return
         }
+        sessionLock.lock()
         self.downloadSession = session
+        sessionLock.unlock()
 
         // Register a C-compatible log callback so libdivecomputer's internal
         // diagnostic messages flow through NativeLogger to Flutter.
@@ -250,11 +282,15 @@ class DiveComputerHostApiImpl: DiveComputerHostApi {
                 message: "Infrared transport is not supported on this platform")
         }
 
-        // Cleanup (single owner of the session, so no path double-frees).
-        libdc_download_session_free(session)
+        // Cleanup (single owner of the session; detach under lock before freeing
+        // so cancelDownload cannot touch freed memory).
+        sessionLock.lock()
         self.downloadSession = nil
         self.activeBleStream = nil
         self.activeSerialStream = nil
+        self.isDownloading = false
+        libdc_download_session_free(session)
+        sessionLock.unlock()
     }
 
     /// Builds the progress/dive callbacks. `on_dive` buffers instead of
@@ -278,8 +314,10 @@ class DiveComputerHostApiImpl: DiveComputerHostApi {
             let hostApi = Unmanaged<DiveComputerHostApiImpl>.fromOpaque(userdata!).takeUnretainedValue()
             guard let dive = divePtr else { return }
             let parsedDive = hostApi.convertParsedDive(dive.pointee)
+            #if DEBUG
             NativeLogger.d("DiveComputerHost", category: "LDC",
                 "Dive parsed: depth=\(parsedDive.maxDepthMeters)m, duration=\(parsedDive.durationSeconds)s, samples=\(parsedDive.samples.count)")
+            #endif
             hostApi.diveBufferLock.lock()
             let buffering = hostApi.isBufferingDives
             if buffering {
@@ -322,6 +360,13 @@ class DiveComputerHostApiImpl: DiveComputerHostApi {
         var dl = downloadCallbacks
         var serial: UInt32 = 0
         var firmware: UInt32 = 0
+        guard let modelU32 = UInt32(exactly: device.model) else {
+            return RunResult(
+                rc: -1, serial: 0, firmware: 0,
+                clockSyncStatus: "not_requested",
+                errorMessage: "Unsupported device model"
+            )
+        }
         var clockSync = LIBDC_CLOCK_SYNC_NOT_REQUESTED
         var errorBuf = [CChar](repeating: 0, count: 256)
         let syncFlag: Int32 = syncClock ? 1 : 0
@@ -330,7 +375,7 @@ class DiveComputerHostApiImpl: DiveComputerHostApi {
             result = fp.withUnsafeBufferPointer { buf in
                 libdc_download_run(
                     session,
-                    device.vendor, device.product, UInt32(device.model),
+                    device.vendor, device.product, modelU32,
                     transportValue,
                     &io,
                     buf.baseAddress, UInt32(buf.count),
@@ -343,7 +388,7 @@ class DiveComputerHostApiImpl: DiveComputerHostApi {
         } else {
             result = libdc_download_run(
                 session,
-                device.vendor, device.product, UInt32(device.model),
+                device.vendor, device.product, modelU32,
                 transportValue,
                 &io,
                 nil, 0,
@@ -534,8 +579,9 @@ class DiveComputerHostApiImpl: DiveComputerHostApi {
                 NativeLogger.i("DiveComputerHost", category: "HID", message)
             },
             isMatch: { vendorId, productId in
-                libdc_usbhid_match(
-                    device.vendor, device.product, UInt32(device.model),
+                guard let modelU32 = UInt32(exactly: device.model) else { return false }
+                return libdc_usbhid_match(
+                    device.vendor, device.product, modelU32,
                     vendorId, productId) != 0
             })
         return found.map { DownloadCandidate.usbHid($0) }
@@ -561,8 +607,12 @@ class DiveComputerHostApiImpl: DiveComputerHostApi {
         downloadCallbacks: libdc_download_callbacks_t, fingerprint: [UInt8]?,
         syncClock: Bool
     ) {
+        guard let modelU32 = UInt32(exactly: device.model) else {
+            reportError(code: "unsupported_model", message: "Unsupported device model")
+            return
+        }
         let transports = libdc_descriptor_transports(
-            device.vendor, device.product, UInt32(device.model))
+            device.vendor, device.product, modelU32)
         let hidCapable = transports & UInt32(LIBDC_TRANSPORT_USBHID) != 0
         // Hardware whose only wired transport is HID. Probing serial ports for
         // it would write dive-computer handshake bytes at unrelated hardware
@@ -766,7 +816,9 @@ class DiveComputerHostApiImpl: DiveComputerHostApi {
             stream.onPinCodeRequired = { [weak self] address in
                 self?.flutterApi.onPinCodeRequired(deviceAddress: address) { _ in }
             }
+            sessionLock.lock()
             self.activeBleStream = stream
+            sessionLock.unlock()
             guard let failure = stream.connectAndDiscover() else {
                 connectedStream = stream
                 break
@@ -793,7 +845,9 @@ class DiveComputerHostApiImpl: DiveComputerHostApi {
             reportError(
                 code: lastFailure.errorCode,
                 message: Self.connectFailureMessage(for: lastFailure))
+            sessionLock.lock()
             self.activeBleStream = nil
+            sessionLock.unlock()
             return nil
         }
         return bleStream.makeCallbacks()
@@ -1017,12 +1071,23 @@ class DiveComputerHostApiImpl: DiveComputerHostApi {
             var dive = libdc_parsed_dive_t()
             var errorBuf = [CChar](repeating: 0, count: 256)
 
+            guard let modelU32 = UInt32(exactly: model) else {
+                DispatchQueue.main.async {
+                    completion(.failure(PigeonError(
+                        code: "INVALID_MODEL",
+                        message: "Unsupported device model",
+                        details: nil
+                    )))
+                }
+                return
+            }
+
             let result = data.data.withUnsafeBytes { rawPtr -> Int32 in
                 guard let baseAddress = rawPtr.baseAddress else { return -1 }
                 return libdc_parse_raw_dive(
                     vendor,
                     product,
-                    UInt32(model),
+                    modelU32,
                     baseAddress.assumingMemoryBound(to: UInt8.self),
                     UInt32(data.data.count),
                     &dive,

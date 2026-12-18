@@ -76,30 +76,33 @@ class _FitImportScreenState extends ConsumerState<FitImportScreen> {
         _slow = Timer(FitImportScreen.quietLoad, () {
           if (mounted && run == _run) setState(() => _reading = true);
         });
+        final parser = ref.read(fileDiveSourceProvider);
+        final importService = ref.read(importServiceProvider);
+        final log = ref.read(diagnosticLogProvider);
+        final diverFuture = ref.read(activeDiverProvider.future);
         FileParseResult result;
         List<ImportResult> checks;
         try {
-          result = await ref.read(fileDiveSourceProvider).parse(picked.bytes);
+          result = await parser.parse(picked.bytes);
+          if (!mounted || run != _run) {
+            _slow?.cancel();
+            return;
+          }
           checks = switch (result) {
-            FileDives(:final dives) =>
-              await ref
-                  .read(importServiceProvider)
-                  .preview(
-                    (await ref.read(activeDiverProvider.future))!.id!,
-                    dives,
-                  ),
+            FileDives(:final dives) => await importService.preview(
+              (await diverFuture)!.id!,
+              dives,
+            ),
             FileFailed() => const <ImportResult>[],
           };
         } on Object catch (error) {
           // Not an endless „Wird gelesen …“ (K10, T46.10); the kind of error
           // only, the message can quote the file.
-          await ref
-              .read(diagnosticLogProvider)
-              .log(
-                importLogCategory,
-                LogLevel.error,
-                'fit read failed: ${error.runtimeType}',
-              );
+          await log.log(
+            importLogCategory,
+            LogLevel.error,
+            'fit read failed: ${error.runtimeType}',
+          );
           result = const FileFailed(FileImportFailure.unreadable);
           checks = const [];
         }

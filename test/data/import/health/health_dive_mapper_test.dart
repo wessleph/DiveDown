@@ -115,4 +115,26 @@ void main() {
   test('T6.5 workout without depth readings is skipped', () {
     expect(mapHealthDive(elphinstoneWorkout(withDepth: false)), isNull);
   });
+
+  test('non-finite depth, temperature and heart rate readings are ignored', () {
+    final s = elphinstoneStart;
+    DateTime at(int t) => s.add(Duration(seconds: t));
+    final dive = mapHealthDive(
+      HealthWorkout(
+        uuid: 'nan-case',
+        start: s,
+        end: at(60),
+        utcOffsetS: 0,
+        depth: [HealthPoint(at(0), double.nan), HealthPoint(at(30), 12)],
+        temperature: [
+          HealthPoint(at(30), double.infinity),
+          HealthPoint(at(31), 22),
+        ],
+        heartRate: [HealthPoint(at(30), double.nan), HealthPoint(at(31), 80)],
+      ),
+    )!;
+    expect(dive.maxDepthM, 12);
+    expect(dive.minTemperatureC, 22);
+    expect(dive.samples.single.heartRate, 80);
+  });
 }

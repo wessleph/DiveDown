@@ -11,6 +11,7 @@ Pod::Spec.new do |s|
   s.source           = { :path => '.' }
 
   s.source_files     = 'Classes/**/*.{swift,c,h}'
+  s.resource_bundles = { 'libdivecomputer_plugin_privacy' => ['Resources/PrivacyInfo.xcprivacy'] }
   # Matches the macOS podspec so the shared Swift sources compile identically.
   # No IOKit framework here: iOS has no USB host support, so ftdi_usb_darwin.c
   # compiles to stubs (issue #732).

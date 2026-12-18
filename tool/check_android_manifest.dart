@@ -28,6 +28,10 @@ void main(List<String> args) {
 }
 
 String? _find() {
+  const preferred =
+      'build/app/intermediates/merged_manifest/release/'
+      'processReleaseMainManifest/AndroidManifest.xml';
+  if (File(preferred).existsSync()) return preferred;
   final root = Directory('build/app/intermediates/merged_manifest/release');
   if (!root.existsSync()) return null;
   for (final f in root.listSync(recursive: true)) {

@@ -51,9 +51,10 @@ class FileDiagnosticLog implements DiagnosticLog {
       release: release,
     );
     if (entry == null) return Future.value();
+    final cleaned = entry.message.replaceAll(RegExp(r'\r\n|\r|\n'), ' | ');
     final line =
         '${entry.time.toIso8601String()} ${entry.level.name.toUpperCase()} '
-        '${entry.category} ${entry.message.replaceAll('\n', ' | ')}\n';
+        '${entry.category} $cleaned\n';
     return _serial(() async {
       try {
         await file.parent.create(recursive: true);
@@ -66,18 +67,36 @@ class FileDiagnosticLog implements DiagnosticLog {
   }
 
   /// Keeps the newest lines that fit into three quarters of [maxBytes],
-  /// so trimming does not happen on every write.
+  /// so trimming does not happen on every write. If the single newest line
+  /// exceeds that target, a truncated tail of it is still kept.
   Future<void> _trim() async {
     final lines = await _readLines();
+    final budget = maxBytes * 3 ~/ 4;
     final keep = <String>[];
     var size = 0;
     for (final line in lines.reversed) {
       final bytes = utf8.encode(line).length + 1;
-      if (size + bytes > maxBytes * 3 ~/ 4) break;
+      if (size + bytes > budget) {
+        if (keep.isEmpty && budget > 1) {
+          keep.add(_truncateUtf8(line, budget - 1));
+        }
+        break;
+      }
       keep.add(line);
       size += bytes;
     }
     await _write(keep.reversed.toList());
+  }
+
+  static String _truncateUtf8(String line, int maxUtf8Bytes) {
+    final bytes = utf8.encode(line);
+    if (bytes.length <= maxUtf8Bytes) return line;
+    var end = maxUtf8Bytes;
+    // Do not split a multi-byte UTF-8 sequence.
+    while (end > 0 && (bytes[end] & 0xC0) == 0x80) {
+      end--;
+    }
+    return utf8.decode(bytes.sublist(0, end), allowMalformed: true);
   }
 
   Future<List<String>> _readLines() async {
@@ -94,23 +113,34 @@ class FileDiagnosticLog implements DiagnosticLog {
     flush: true,
   );
 
-  /// Removes entries older than [maxAge] (app start, T10.9).
+  Future<List<String>> _pruneNow() async {
+    final limit = clock.now().toUtc().subtract(maxAge);
+    final lines = await _readLines();
+    final keep = [
+      for (final l in lines)
+        if (DateTime.tryParse(l.split(' ').first)?.isAfter(limit) ?? false) l,
+    ];
+    if (keep.length != lines.length) await _write(keep);
+    return keep;
+  }
+
+  /// Removes entries older than [maxAge] (app start and export, T10.9).
   Future<void> prune() => _serial(() async {
     try {
-      final limit = clock.now().toUtc().subtract(maxAge);
-      final lines = await _readLines();
-      final keep = [
-        for (final l in lines)
-          if (DateTime.tryParse(l.split(' ').first)?.isAfter(limit) ?? false) l,
-      ];
-      if (keep.length != lines.length) await _write(keep);
+      await _pruneNow();
     } on Exception {
       // Next start tries again.
     }
   });
 
   @override
-  Future<List<String>> lines() => _serial(_readLines);
+  Future<List<String>> lines() => _serial(() async {
+    try {
+      return await _pruneNow();
+    } on Exception {
+      return _readLines();
+    }
+  });
 
   @override
   Future<String> export(DiagnosticHeader header) async {

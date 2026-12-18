@@ -1,7 +1,9 @@
 // T35.2-T35.5: „Fehler melden“ and „Verbesserung vorschlagen“ (ui-spec §5.14).
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:divedown/app/providers.dart';
+import 'package:divedown/domain/diagnostics/diagnostic_log.dart';
 import 'package:divedown/domain/feedback/feedback_mail.dart';
 import 'package:divedown/features/settings/diagnostics_screen.dart';
 import 'package:divedown/features/settings/settings_screen.dart';
@@ -209,4 +211,59 @@ void main() {
     expect(copied, 'divedown-app@proton.me');
     expect(find.text('Adresse kopiert'), findsOneWidget);
   });
+
+  testWidgets('does not attach diagnostic log before the switch was visible', (
+    tester,
+  ) async {
+    final db = newTestDatabase();
+    addTearDown(db.close);
+    await seedActiveDiver(db);
+    final mailer = _FakeMailer();
+    final pendingLog = Completer<List<String>>();
+    final log = _SlowLog(pendingLog.future);
+
+    await pumpTestApp(
+      tester,
+      db: db,
+      size: const Size(400, 2200),
+      location: SettingsScreen.path,
+      diagnosticLog: log,
+      overrides: [
+        appInfoProvider.overrideWith(
+          (ref) async => const AppInfo(
+            version: '1.0.0',
+            build: '1',
+            libdivecomputer: '0.10.0',
+          ),
+        ),
+        feedbackMailerProvider.overrideWithValue(mailer),
+      ],
+    );
+
+    await _tap(tester, find.text('Fehler melden'));
+    expect(find.text('Diagnose-Protokoll anhängen'), findsNothing);
+
+    await tester.enterText(_field('Was ist passiert?'), 'Schneller Report.');
+    await tester.tap(find.text('Mail vorbereiten'));
+    await tester.pump();
+    pendingLog.complete(['INFO ble connected']);
+    await tester.pumpAndSettle();
+
+    expect(mailer.mails.single.attachment, isNull);
+  });
+}
+
+class _SlowLog implements DiagnosticLog {
+  _SlowLog(this._lines);
+
+  final Future<List<String>> _lines;
+
+  @override
+  Future<void> log(String category, LogLevel level, String message) async {}
+
+  @override
+  Future<List<String>> lines() => _lines;
+
+  @override
+  Future<String> export(DiagnosticHeader header) async => 'exported';
 }

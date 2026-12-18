@@ -24,9 +24,10 @@ ImportedDive? mapHealthDive(HealthWorkout workout) {
   final durationS = workout.end.toUtc().difference(start).inSeconds;
 
   // HealthKit can hold several readings of the same second from different
-  // sources; the deepest one counts.
+  // sources; the deepest one counts. Non-finite or negative depths are ignored.
   final deepest = <int, double>{};
   for (final p in workout.depth) {
+    if (!p.value.isFinite || p.value < 0) continue;
     final ms = p.at.toUtc().difference(start).inMilliseconds;
     // Overlapping series can reach before the start or past the end
     // (review W3).
@@ -37,8 +38,14 @@ ImportedDive? mapHealthDive(HealthWorkout workout) {
   }
   if (deepest.isEmpty) return null;
 
-  final temperature = _sorted(workout.temperature);
-  final heartRate = _sorted(workout.heartRate);
+  final temperature = _sorted([
+    for (final p in workout.temperature)
+      if (p.value.isFinite) p,
+  ]);
+  final heartRate = _sorted([
+    for (final p in workout.heartRate)
+      if (p.value.isFinite && p.value > 0) p,
+  ]);
   final seconds = deepest.keys.toList()..sort();
   final samples = [
     for (final t in seconds)

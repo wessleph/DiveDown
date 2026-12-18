@@ -598,12 +598,15 @@ class _BackupReminder extends ConsumerWidget {
               tooltip: l10n.reminderDismiss,
               icon: const Icon(Icons.close),
               onPressed: () async {
-                await ref
-                    .read(appSettingsProvider)
-                    .setBackupReminderSnoozedUntil(
-                      DateTime.now().toUtc().add(const Duration(days: 7)),
-                    );
-                ref.invalidate(backupReminderProvider);
+                final settings = ref.read(appSettingsProvider);
+                try {
+                  await settings.setBackupReminderSnoozedUntil(
+                    DateTime.now().toUtc().add(const Duration(days: 7)),
+                  );
+                  if (context.mounted) ref.invalidate(backupReminderProvider);
+                } on Object {
+                  // Snoozing a reminder is best effort.
+                }
               },
             ),
           ),

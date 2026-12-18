@@ -570,8 +570,20 @@ class _Appearance extends ConsumerWidget {
         ],
         selected: {mode},
         showSelectedIcon: false,
-        onSelectionChanged: (s) =>
-            ref.read(themeModeProvider.notifier).set(s.single),
+        onSelectionChanged: (s) async {
+          try {
+            await ref.read(themeModeProvider.notifier).set(s.single);
+          } on Object catch (error) {
+            if (!context.mounted) return;
+            await showSaveFailed(
+              context,
+              ref,
+              error,
+              what: 'theme',
+              text: l10n.changeFailed,
+            );
+          }
+        },
       ),
     );
   }
@@ -612,8 +624,19 @@ class _Language extends ConsumerWidget {
         ],
       ),
     );
-    if (chosen == null || chosen == current) return;
-    await ref.read(appLanguageProvider.notifier).set(chosen);
+    if (chosen == null || chosen == current || !context.mounted) return;
+    try {
+      await ref.read(appLanguageProvider.notifier).set(chosen);
+    } on Object catch (error) {
+      if (!context.mounted) return;
+      await showSaveFailed(
+        context,
+        ref,
+        error,
+        what: 'language',
+        text: l10n.changeFailed,
+      );
+    }
   }
 
   Future<void> _chooseUnits(BuildContext context, WidgetRef ref) async {
@@ -638,7 +661,7 @@ class _Language extends ConsumerWidget {
         ],
       ),
     );
-    if (chosen == null || chosen == current) return;
+    if (chosen == null || chosen == current || !context.mounted) return;
     try {
       await ref.read(unitSystemProvider.notifier).set(chosen);
     } on Object catch (error) {

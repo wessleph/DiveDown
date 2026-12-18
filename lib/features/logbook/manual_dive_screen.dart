@@ -166,29 +166,30 @@ class _ManualDiveScreenState extends ConsumerState<ManualDiveScreen> {
   /// Looks up the lead of the last dive at the current site.
   Future<void> _refreshWeightHint() async {
     final request = ++_hintRequest;
-    final diver =
-        _original?.diverId ?? (await ref.read(activeDiverProvider.future))?.id;
+    final repo = ref.read(diveRepositoryProvider);
+    final diverFuture = _original?.diverId != null
+        ? Future.value(_original!.diverId)
+        : ref.read(activeDiverProvider.future).then((d) => d?.id);
+    final diver = await diverFuture;
+    if (!mounted || request != _hintRequest) return;
     final site = _site.text.trim();
     final last = diver == null || (site.isEmpty && _siteLink.id == null)
         ? null
-        : await ref
-              .read(diveRepositoryProvider)
-              .lastWeightAt(
-                diver,
-                siteName: site,
-                siteCatalogueId: _siteLink.id,
-                excludeDiveId: _original?.id,
-              );
+        : await repo.lastWeightAt(
+            diver,
+            siteName: site,
+            siteCatalogueId: _siteLink.id,
+            excludeDiveId: _original?.id,
+          );
+    if (!mounted || request != _hintRequest) return;
     final conditions = diver == null || (site.isEmpty && _siteLink.id == null)
         ? null
-        : await ref
-              .read(diveRepositoryProvider)
-              .lastConditionsAt(
-                diver,
-                siteName: site,
-                siteCatalogueId: _siteLink.id,
-                excludeDiveId: _original?.id,
-              );
+        : await repo.lastConditionsAt(
+            diver,
+            siteName: site,
+            siteCatalogueId: _siteLink.id,
+            excludeDiveId: _original?.id,
+          );
     if (!mounted || request != _hintRequest) return;
     setState(() {
       _lastWeight = last;
@@ -352,13 +353,16 @@ class _ManualDiveScreenState extends ConsumerState<ManualDiveScreen> {
 
     setState(() => _saving = true);
     final SaveDiveResult result;
+    final repo = ref.read(diveRepositoryProvider);
+    final diverFuture = _original?.diverId != null
+        ? Future.value(_original!.diverId)
+        : ref.read(activeDiverProvider.future).then((d) => d!.id!);
     try {
-      final diverId =
-          _original?.diverId ??
-          (await ref.read(activeDiverProvider.future))!.id!;
-      result = await ref
-          .read(diveRepositoryProvider)
-          .save(_draft.toDive(diverId: diverId, original: _original));
+      final diverId = await diverFuture;
+      if (!mounted) return;
+      result = await repo.save(
+        _draft.toDive(diverId: diverId, original: _original),
+      );
     } on Object catch (error) {
       // The input stays; „Speichern“ works again (K10, T46.9).
       if (!mounted) return;
@@ -366,8 +370,8 @@ class _ManualDiveScreenState extends ConsumerState<ManualDiveScreen> {
       await showSaveFailed(context, ref, error);
       return;
     }
-    ref.refreshDives(diveId: result.dive.id);
     if (!mounted) return;
+    ref.refreshDives(diveId: result.dive.id);
 
     _initial = _draft; // nothing left to discard
     context.go(
@@ -406,7 +410,7 @@ class _ManualDiveScreenState extends ConsumerState<ManualDiveScreen> {
       firstDate: DateTime(1950),
       lastDate: now,
     );
-    if (picked == null) return;
+    if (picked == null || !mounted) return;
     _start = _withDate(_start, picked);
     _changed();
   }
@@ -416,7 +420,7 @@ class _ManualDiveScreenState extends ConsumerState<ManualDiveScreen> {
       context: context,
       initialTime: TimeOfDay(hour: _start.hour, minute: _start.minute),
     );
-    if (picked == null) return;
+    if (picked == null || !mounted) return;
     _start = _withTime(_start, picked.hour, picked.minute);
     _changed();
   }

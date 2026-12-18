@@ -8,6 +8,7 @@
 /// M3 `BLUETOOTH_SCAN` with `usesPermissionFlags="neverForLocation"`
 /// M4 never: background location, camera, contacts, microphone, storage
 /// M5 the application has `dataExtractionRules` and `fullBackupContent`
+/// M6 no unused USB-serial feature or `:dc` download service from the plugin
 library;
 
 import 'package:xml/xml.dart';
@@ -71,6 +72,17 @@ List<String> checkAndroidManifest(String manifestXml) {
   for (final a in ['dataExtractionRules', 'fullBackupContent']) {
     if (app == null || (attr(app, a) ?? '').trim().isEmpty) {
       problems.add('M5 application needs android:$a');
+    }
+  }
+  for (final f in doc.findAllElements('uses-feature')) {
+    if (attr(f, 'name') == 'android.hardware.usb.host') {
+      problems.add('M6 unused android.hardware.usb.host feature present');
+    }
+  }
+  for (final s in doc.findAllElements('service')) {
+    if (attr(s, 'name') ==
+        'com.submersion.libdivecomputer.DiveDownloadService') {
+      problems.add('M6 unused DiveDownloadService present');
     }
   }
   return problems;

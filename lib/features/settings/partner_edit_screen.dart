@@ -104,8 +104,9 @@ class _PartnerEditScreenState extends ConsumerState<PartnerEditScreen> {
       await _failed(error);
       return;
     }
+    if (!mounted) return;
     _refresh();
-    if (mounted) context.pop();
+    context.pop();
   }
 
   Future<void> _delete() async {
@@ -131,7 +132,7 @@ class _PartnerEditScreenState extends ConsumerState<PartnerEditScreen> {
         ],
       ),
     );
-    if (ok != true) return;
+    if (ok != true || !mounted) return;
     setState(() => _saving = true);
     try {
       await ref.read(partnerRepositoryProvider).delete(e.id!);
@@ -139,8 +140,9 @@ class _PartnerEditScreenState extends ConsumerState<PartnerEditScreen> {
       await _failed(error);
       return;
     }
+    if (!mounted) return;
     _refresh();
-    if (mounted) context.pop();
+    context.pop();
   }
 
   /// The page stays as it was; the buttons work again (K10, T46.9).

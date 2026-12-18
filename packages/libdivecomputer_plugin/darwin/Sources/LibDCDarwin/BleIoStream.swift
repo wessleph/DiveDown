@@ -496,6 +496,9 @@ class BleIoStream: NSObject, CBPeripheralDelegate {
             let writeReadyDeadline: DispatchTime =
                 timeoutMs == Int.max ? .distantFuture : .now() + .milliseconds(timeoutMs)
             let ready = writeReadySemaphore.wait(timeout: writeReadyDeadline)
+            if !linkUp {
+                return Int32(LIBDC_STATUS_IO)
+            }
             if ready == .timedOut {
                 NativeLogger.w("BleIoStream", category: "BLE",
                     "write blocked waiting for canSendWriteWithoutResponse")
@@ -1258,11 +1261,45 @@ extension BleIoStream: CBCentralManagerDelegate {
         // Nor does a notification or a read-poll reply (issue #2902). Without
         // this a dropped link only surfaced as a read timeout, which reads
         // the same in the log as a device that stopped answering.
+        // Wake any waiters blocked on write/credit/discovery so a dropped link
+        // never deadlocks the download thread (especially with .distantFuture).
+        let disconnectError = error ?? NSError(
+            domain: "BleIoStream",
+            code: -1,
+            userInfo: [NSLocalizedDescriptionKey: "BLE peripheral disconnected"]
+        )
+        lastWriteError = disconnectError
+        lastCreditWriteError = disconnectError
         if linkUp {
             linkUp = false
             withReadPoll { $0.close() }
             packetBuffer.close()
         }
+        writeSemaphore.signal()
+        writeReadySemaphore.signal()
+        creditSemaphore.signal()
+        discoverSemaphore.signal()
+    }
+
+    /// Wake any blocked BLE waits when the user cancels a download.
+    func cancelPendingOperations() {
+        let cancelled = NSError(
+            domain: "BleIoStream",
+            code: -2,
+            userInfo: [NSLocalizedDescriptionKey: "Download cancelled"]
+        )
+        pendingRead.cancel()
+        lastWriteError = cancelled
+        lastCreditWriteError = cancelled
+        linkUp = false
+        withReadPoll { $0.close() }
+        packetBuffer.close()
+        writeSemaphore.signal()
+        writeReadySemaphore.signal()
+        creditSemaphore.signal()
+        connectSemaphore.signal()
+        discoverSemaphore.signal()
+        pinSemaphore.signal()
     }
 
     func peripheralIsReady(toSendWriteWithoutResponse peripheral: CBPeripheral) {

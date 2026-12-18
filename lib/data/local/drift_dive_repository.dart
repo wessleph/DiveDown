@@ -669,7 +669,12 @@ Dive _fromRow(DiveRow r) {
     siteLat: r.siteLat,
     siteLon: r.siteLon,
     diveComputerId: r.diveComputerId,
-    source: _sourceNames.entries.firstWhere((e) => e.value == r.source).key,
+    source: _sourceNames.entries
+        .firstWhere(
+          (e) => e.value == r.source,
+          orElse: () => const MapEntry(DiveSource.manual, 'manual'),
+        )
+        .key,
     sourceId: r.sourceId,
     start: r.startLocal.toUtc(),
     utcOffsetS: r.utcOffsetS,
@@ -678,9 +683,7 @@ Dive _fromRow(DiveRow r) {
     avgDepthM: r.avgDepthM,
     minTemperatureC: r.minTemperatureC,
     maxTemperatureC: r.maxTemperatureC,
-    waterType: r.waterType == null
-        ? null
-        : WaterType.values.byName(r.waterType!),
+    waterType: WaterType.values.asNameMap()[r.waterType],
     notes: r.notes,
     rating: r.rating,
     weightKg: r.weightKg,

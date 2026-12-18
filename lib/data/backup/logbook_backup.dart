@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
@@ -146,6 +147,15 @@ class LogbookBackup {
   static const _manifestName = 'manifest.json';
   static const _databaseName = 'divedown.sqlite';
   static const _snapshotName = 'backup-snapshot.sqlite';
+  static const _maxManifestBytes = 64 * 1024;
+  static const _requiredTables = [
+    'divers',
+    'dives',
+    'dive_samples',
+    'dive_tanks',
+    'app_meta',
+  ];
+  static int _nextProbeId = 0;
 
   /// Copy of the database before the last restore, next to the live one.
   static const previousDatabaseName = 'before-restore.sqlite';
@@ -208,24 +218,27 @@ class LogbookBackup {
     } on Object {
       return invalid;
     }
-    // Exactly the two known names: nothing else, no paths (security A2).
+    // Exactly the two known names: nothing else, no paths or symlinks (security A2).
     final names = [for (final f in archive.files) f.name];
     if (names.length != 2 ||
         !names.contains(_manifestName) ||
         !names.contains(_databaseName) ||
-        archive.files.any((f) => !f.isFile)) {
+        archive.files.any((f) => !f.isFile || f.isSymbolicLink)) {
       return invalid;
     }
-    // Sizes from the archive directory, read before anything is unpacked.
+    // Sizes from the archive directory as fast pre-check before unpacking.
     final unpacked = archive.files.fold<int>(0, (sum, f) => sum + f.size);
     if (unpacked > maxUnpackedBytes) {
       return const BackupRejected(BackupProblem.tooLarge);
     }
     final BackupManifest manifest;
     try {
-      final json = jsonDecode(
-        utf8.decode(archive.findFile(_manifestName)!.content),
-      ) as Map<String, Object?>;
+      final manifestBytes = _unpackBounded(
+        archive.findFile(_manifestName)!,
+        _maxManifestBytes,
+      );
+      final json =
+          jsonDecode(utf8.decode(manifestBytes)) as Map<String, Object?>;
       manifest = BackupManifest(
         format: json['format']! as int,
         appVersion: json['appVersion']! as String,
@@ -234,6 +247,8 @@ class LogbookBackup {
         sha256: json['sha256']! as String,
         diveCount: json['diveCount']! as int,
       );
+    } on _UnpackedTooLargeException {
+      return const BackupRejected(BackupProblem.tooLarge);
     } on Object {
       return invalid;
     }
@@ -242,9 +257,13 @@ class LogbookBackup {
         manifest.diveCount < 0) {
       return invalid;
     }
-    final data = Uint8List.fromList(archive.findFile(_databaseName)!.content);
-    if (data.length > maxUnpackedBytes) {
+    final Uint8List data;
+    try {
+      data = _unpackBounded(archive.findFile(_databaseName)!, maxUnpackedBytes);
+    } on _UnpackedTooLargeException {
       return const BackupRejected(BackupProblem.tooLarge);
+    } on Object {
+      return const BackupRejected(BackupProblem.corrupt);
     }
     const corrupt = BackupRejected(BackupProblem.corrupt);
     if (sha256.convert(data).toString() != manifest.sha256 ||
@@ -263,16 +282,36 @@ class LogbookBackup {
     return (manifest, data);
   }
 
-  /// `PRAGMA quick_check` on a temporary copy next to the live database,
-  /// before the live one is touched (T47.5).
+  /// Decompresses [file] with a hard streaming byte limit so a spoofed ZIP
+  /// header cannot exhaust memory.
+  static Uint8List _unpackBounded(ArchiveFile file, int limit) {
+    final output = _BoundedOutputStream(limit);
+    file.writeContent(output, freeMemory: true);
+    return output.getBytes();
+  }
+
+  /// `PRAGMA quick_check` and required DiveDown tables on a unique temporary
+  /// copy inside [folder], before the live database is touched (T47.5).
   bool _intact(Uint8List data) {
-    final probe = File(p.join(folder.path, _probeName));
+    final probe = File(
+      p.join(folder.path, 'restore-check-$pid-${_nextProbeId++}.sqlite'),
+    );
     try {
+      folder.createSync(recursive: true);
       probe.writeAsBytesSync(data, flush: true);
       final db = sqlite3.open(probe.path, mode: OpenMode.readOnly);
       try {
         final rows = db.select('PRAGMA quick_check');
-        return rows.length == 1 && rows.single.values.single == 'ok';
+        if (rows.length != 1 || rows.single.values.single != 'ok') {
+          return false;
+        }
+        final tables = {
+          for (final r in db.select(
+            "SELECT name FROM sqlite_master WHERE type = 'table'",
+          ))
+            r['name'] as String,
+        };
+        return _requiredTables.every(tables.contains);
       } finally {
         db.close();
       }
@@ -286,8 +325,6 @@ class LogbookBackup {
       }
     }
   }
-
-  static const _probeName = 'restore-check.sqlite';
 
   static bool _startsWith(List<int> data, List<int> prefix) {
     for (var i = 0; i < prefix.length; i++) {
@@ -324,16 +361,39 @@ class LogbookBackup {
     } on Object catch (error) {
       return _failed(error, live);
     }
+    final stashedSidecars = <(File, File)>[];
     try {
       await writeDatabase(next, data);
-      // Leftovers of the closed database must not be applied to the new one.
+      // Move leftovers aside before rename; delete them only after rename
+      // succeeds, or roll them back if rename fails.
       for (final suffix in ['-wal', '-shm', '-journal']) {
         final side = File('${live.path}$suffix');
-        if (side.existsSync()) side.deleteSync();
+        if (side.existsSync()) {
+          final stash = File('${live.path}$suffix.old');
+          if (stash.existsSync()) stash.deleteSync();
+          await side.rename(stash.path);
+          stashedSidecars.add((side, stash));
+        }
       }
       await next.rename(live.path);
+      for (final (_, stash) in stashedSidecars) {
+        try {
+          if (stash.existsSync()) stash.deleteSync();
+        } on Object {
+          // Non-fatal cleanup.
+        }
+      }
       return Restored(manifest);
     } on Object catch (error) {
+      for (final (orig, stash) in stashedSidecars) {
+        try {
+          if (stash.existsSync() && !orig.existsSync()) {
+            stash.renameSync(orig.path);
+          }
+        } on Object {
+          // Never thrown on.
+        }
+      }
       try {
         if (next.existsSync()) next.deleteSync();
       } on Object {
@@ -381,10 +441,32 @@ class LogbookBackup {
     }
   }
 
-  static bool _same(File a, File b) =>
-      a.lengthSync() == b.lengthSync() &&
-      sha256.convert(a.readAsBytesSync()) ==
-          sha256.convert(b.readAsBytesSync());
+  static bool _same(File a, File b) {
+    final len = a.lengthSync();
+    if (len != b.lengthSync()) return false;
+    final ra = a.openSync();
+    final rb = b.openSync();
+    try {
+      const chunkSize = 64 * 1024;
+      final bufA = Uint8List(chunkSize);
+      final bufB = Uint8List(chunkSize);
+      var remaining = len;
+      while (remaining > 0) {
+        final n = remaining < chunkSize ? remaining : chunkSize;
+        final readA = ra.readIntoSync(bufA, 0, n);
+        final readB = rb.readIntoSync(bufB, 0, n);
+        if (readA != readB || readA == 0) return false;
+        for (var i = 0; i < readA; i++) {
+          if (bufA[i] != bufB[i]) return false;
+        }
+        remaining -= readA;
+      }
+      return true;
+    } finally {
+      ra.closeSync();
+      rb.closeSync();
+    }
+  }
 
   /// Copies to a part file first: a copy that fails half-way neither
   /// damages the last one nor stays behind.
@@ -408,7 +490,7 @@ class LogbookBackup {
   static bool _sound(File file) {
     try {
       if (!file.existsSync()) return false;
-      final db = sqlite3.open(file.path);
+      final db = sqlite3.open(file.path, mode: OpenMode.readOnly);
       try {
         return db.select('PRAGMA quick_check').single.values.single == 'ok' &&
             db
@@ -426,7 +508,8 @@ class LogbookBackup {
   /// in it is damaged (T68.4); never throws.
   static bool _readable(File file) {
     try {
-      final db = sqlite3.open(file.path);
+      if (!file.existsSync()) return false;
+      final db = sqlite3.open(file.path, mode: OpenMode.readOnly);
       try {
         db
           ..select('SELECT * FROM divers')
@@ -445,7 +528,8 @@ class LogbookBackup {
   /// restore, cannot be reached (T67.3).
   static bool _hasDives(File file) {
     try {
-      final db = sqlite3.open(file.path);
+      if (!file.existsSync()) return false;
+      final db = sqlite3.open(file.path, mode: OpenMode.readOnly);
       try {
         return db.select('SELECT 1 FROM dives LIMIT 1').isNotEmpty;
       } finally {
@@ -453,6 +537,55 @@ class LogbookBackup {
       }
     } on Object {
       return false;
+    }
+  }
+}
+
+class _UnpackedTooLargeException implements Exception {
+  const _UnpackedTooLargeException();
+}
+
+class _BoundedOutputStream extends OutputMemoryStream {
+  _BoundedOutputStream(this.maxBytes);
+
+  final int maxBytes;
+
+  void _check(int additional) {
+    if (length + additional > maxBytes) {
+      throw const _UnpackedTooLargeException();
+    }
+  }
+
+  @override
+  void reserve(int total) {
+    if (total > maxBytes) throw const _UnpackedTooLargeException();
+    super.reserve(total);
+  }
+
+  @override
+  void writeByte(int value) {
+    _check(1);
+    super.writeByte(value);
+  }
+
+  @override
+  void writeBytes(List<int> bytes, {int? length}) {
+    _check(length ?? bytes.length);
+    super.writeBytes(bytes, length: length);
+  }
+
+  @override
+  void writeBackReference(int distance, int count) {
+    _check(count);
+    super.writeBackReference(distance, count);
+  }
+
+  @override
+  void writeStream(InputStream stream) {
+    while (!stream.isEOS) {
+      final chunk = stream.readBytes(32768);
+      if (chunk.length == 0) break;
+      writeBytes(chunk.toUint8List());
     }
   }
 }
@@ -489,7 +622,7 @@ abstract interface class BackupActions {
   /// [fileNamePrefix] from the app language, e.g. `DiveDown-Backup`
   /// (ADR 0009).
   Future<BackupFile> create({String fileNamePrefix = 'DiveDown-Sicherung'});
-  BackupCheck inspect(Uint8List bytes);
+  FutureOr<BackupCheck> inspect(Uint8List bytes);
 
   /// Replaces the logbook; the app reopens the database afterwards.
   Future<RestoreResult> restore(Uint8List bytes);

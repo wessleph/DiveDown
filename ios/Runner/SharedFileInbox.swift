@@ -13,6 +13,51 @@ enum SharedFileInbox {
       .appendingPathComponent("Inbox", isDirectory: true)
   }
 
+  /// Marks Documents/Inbox as excluded from iCloud backups so shared FIT files
+  /// left behind by a crash are never uploaded.
+  static func excludeFromBackup(inbox: URL? = nil) {
+    var folder = inbox ?? Self.inbox()
+    try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    var values = URLResourceValues()
+    values.isExcludedFromBackup = true
+    try? folder.setResourceValues(values)
+  }
+
+  /// Removes stale files from Documents/Inbox older than [maxAgeSeconds] (default
+  /// 1 hour, leaving a fresh cold-start share untouched).
+  static func cleanupStaleFiles(inbox: URL? = nil, maxAgeSeconds: TimeInterval = 3600) {
+    let folder = inbox ?? Self.inbox()
+    let cutoff = Date().addingTimeInterval(-maxAgeSeconds)
+    guard let entries = try? FileManager.default.contentsOfDirectory(
+      at: folder,
+      includingPropertiesForKeys: [.contentModificationDateKey, .isRegularFileKey],
+      options: [.skipsHiddenFiles]
+    ) else { return }
+    for url in entries {
+      guard let values = try? url.resourceValues(
+        forKeys: [.contentModificationDateKey, .isRegularFileKey]
+      ) else { continue }
+      if values.isRegularFile == true, let modified = values.contentModificationDate, modified < cutoff {
+        try? FileManager.default.removeItem(at: url)
+      }
+    }
+  }
+
+  /// Strips control characters and Unicode bidi overrides from a displayed file name.
+  static func cleanName(_ raw: String) -> String {
+    let cleaned = raw.unicodeScalars.filter { scalar in
+      if CharacterSet.controlCharacters.contains(scalar) { return false }
+      // Unicode directional formatting characters (LRM/RLM, LRE..RLO, LRI..PDI).
+      let v = scalar.value
+      if (0x202A...0x202E).contains(v) || (0x2066...0x2069).contains(v) || v == 0x200E || v == 0x200F {
+        return false
+      }
+      return true
+    }
+    let name = String(String.UnicodeScalarView(cleaned)).trimmingCharacters(in: .whitespaces)
+    return name.isEmpty ? "dive.fit" : String(name.prefix(120))
+  }
+
   /// The path of [url] if it is a regular local file inside [inbox] (after
   /// resolving symlinks and `..`), otherwise nil.
   static func acceptedPath(_ url: URL, inbox: URL) -> String? {
@@ -25,6 +70,9 @@ enum SharedFileInbox {
     guard FileManager.default.fileExists(atPath: file.path, isDirectory: &isDirectory),
       !isDirectory.boolValue
     else { return nil }
+    guard let values = try? file.resourceValues(forKeys: [.isRegularFileKey]),
+      values.isRegularFile == true
+    else { return nil }
     return file.path
   }
 }
@@ -35,6 +83,8 @@ enum SharedFileInbox {
 /// `shared`. Each message is `{name, path}` or `{name, error}`; the name is
 /// only shown.
 final class SharedFileReceiver: NSObject, FlutterSceneLifeCycleDelegate {
+  private static let maxPending = 10
+
   private let channel: FlutterMethodChannel
   private var pending: [[String: Any]] = []
   private var dartListens = false
@@ -69,9 +119,10 @@ final class SharedFileReceiver: NSObject, FlutterSceneLifeCycleDelegate {
   }
 
   private func receive(_ contexts: Set<UIOpenURLContext>) -> Bool {
+    SharedFileInbox.excludeFromBackup()
     let files = contexts.map(\.url).filter(\.isFileURL)
     for url in files {
-      let name = url.lastPathComponent
+      let name = SharedFileInbox.cleanName(url.lastPathComponent)
       let message: [String: Any]
       if let path = SharedFileInbox.acceptedPath(url, inbox: SharedFileInbox.inbox()) {
         message = ["name": name, "path": path]
@@ -80,7 +131,7 @@ final class SharedFileReceiver: NSObject, FlutterSceneLifeCycleDelegate {
       }
       if dartListens {
         channel.invokeMethod("shared", arguments: message)
-      } else {
+      } else if pending.count < Self.maxPending {
         pending.append(message)
       }
     }

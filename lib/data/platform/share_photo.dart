@@ -66,10 +66,18 @@ Future<SharePhotoResult> decodeSharePhoto(Uint8List bytes) async {
       1.0,
       math.min(maxSharePhotoShortSide / short, maxSharePhotoLongSide / long),
     );
-    codec = await descriptor.instantiateCodec(
-      targetWidth: (descriptor.width * factor).round(),
-      targetHeight: (descriptor.height * factor).round(),
-    );
+    codec = factor >= 1.0
+        ? await descriptor.instantiateCodec()
+        : await descriptor.instantiateCodec(
+            targetWidth: (descriptor.width * factor).round().clamp(
+              1,
+              maxSharePhotoLongSide,
+            ),
+            targetHeight: (descriptor.height * factor).round().clamp(
+              1,
+              maxSharePhotoLongSide,
+            ),
+          );
     final frame = await codec.getNextFrame();
     return SharePhoto(frame.image);
   } catch (_) {
