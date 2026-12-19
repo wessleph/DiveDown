@@ -1,4 +1,4 @@
-# App-Store-Eintrag (Version 1.0 bis 1.2)
+# App-Store-Eintrag (Version 1.0 bis 1.3)
 
 Vorlage für App Store Connect → *DiveDown* → *Distribution*. Entscheidung: öffentlich und kostenlos (ADR 0008, Nachtrag 2026-11-29). Hauptsprache **Deutsch**; nur die Hinweise für Apples Prüfung sind auf Englisch. Ab Version 1.1 zusätzlich Englisch und Spanisch: Abschnitt 8.
 Längen in Klammern: Grenze von Apple. Felder mit ⚠️ entscheidet der Projektinhaber.
@@ -262,3 +262,33 @@ Beschreibung, Werbetext, Stichwörter und Screenshots bleiben wie bei 1.1. Neu i
 > • Nuevo: unidades imperiales. En Ajustes, en «Unidades», elige entre Métrico (m, bar, °C, kg) e Imperial (ft, psi, °F, lb, tamaño de la botella en cuft).
 > • Si una importación reemplaza una inmersión existente, se conservan tus datos de la botella.
 > • Las inmersiones importadas con botellas muy grandes se pueden volver a editar.
+
+## 10. Version 1.3 (Stand 2026-12-20)
+Beschreibung, Werbetext, Stichwörter, Screenshots und App-Datenschutz („Keine Daten erfasst“) bleiben wie bei 1.1/1.2. Neu sind **What’s New in This Version** (Englisch in alle vier englischen Sprachen, Spanisch in beide spanischen) sowie das eingebaute Apple-Datenschutzmanifest (`PrivacyInfo.xcprivacy`).
+
+**Deutsch:**
+> • Neu: Suche & Filter im Logbuch nach Tauchplatz, Notizen, Tauchpartner, Jahr, Tauchgangsart und Bewertung.
+> • Neu: Offener Daten-Export. Exportiere dein Logbuch als CSV-Tabelle oder im offenen UDDF-Standard (inkl. Tiefenprofilen).
+> • Neu: Oberflächenpause und Vor-/Zurück-Blättern direkt in der Tauchgangs-Detailansicht.
+> • Neu: Tauchplätze mit Koordinaten direkt auf der Karte öffnen sowie eine Offline-Weltkarte aller betauchten Orte in der Statistik.
+> • Neu: Tauchscheine / Brevets lokal in den Einstellungen verwalten.
+> • Neu: Tauchpartner und Ausrüstung beim Mehrfach-Import gesammelt für mehrere Tauchgänge übernehmen.
+> • Aktualisierte Tauchcomputer-Treiber (libdivecomputer) sowie zahlreiche Verbesserungen bei Stabilität, Luftverbrauchsberechnung, Apple Health und Sicherungen.
+
+**English:**
+> • New: search and filter the logbook by site, notes, dive partner, year, dive type and rating.
+> • New: open data export. Export your logbook as a CSV spreadsheet or in the open UDDF standard (including depth profiles).
+> • New: surface interval and previous/next navigation right inside the dive details.
+> • New: open dive sites with coordinates on Maps, plus an offline world map of all visited locations in Statistics.
+> • New: store your diving certifications locally in Settings.
+> • New: assign dive partners and equipment to multiple dives at once during import.
+> • Updated dive computer drivers (libdivecomputer) plus numerous improvements to reliability, air consumption calculation, Apple Health and backups.
+
+**Español:**
+> • Nuevo: búsqueda y filtros en la bitácora por lugar, notas, compañero, año, tipo de inmersión y valoración.
+> • Nuevo: exportación abierta de datos. Exporta tu bitácora como tabla CSV o en el estándar abierto UDDF (incluidos los perfiles de profundidad).
+> • Nuevo: intervalo en superficie y navegación anterior/siguiente directamente en el detalle de cada inmersión.
+> • Nuevo: abre lugares de buceo con coordenadas en Mapas y consulta un mapa mundial sin conexión en Estadísticas.
+> • Nuevo: guarda tus titulaciones de buceo localmente en Ajustes.
+> • Nuevo: asigna compañeros y equipo a varias inmersiones a la vez durante la importación.
+> • Controladores de ordenadores de buceo actualizados (libdivecomputer) y numerosas mejoras de estabilidad, consumo de aire, Apple Health y copias de seguridad.
