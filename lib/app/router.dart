@@ -16,6 +16,7 @@ import '../features/logbook/share_dive_screen.dart';
 import '../features/logbook/statistics_screen.dart';
 import '../features/onboarding/tour_screen.dart';
 import '../features/onboarding/welcome_screen.dart';
+import '../features/settings/certification_edit_screen.dart';
 import '../features/settings/diagnostics_screen.dart';
 import '../features/settings/equipment_edit_screen.dart';
 import '../features/settings/partner_edit_screen.dart';
@@ -173,6 +174,19 @@ final routerProvider = Provider<GoRouter>((ref) {
                     parentNavigatorKey: _rootNavigatorKey,
                     builder: (context, state) => PartnerEditScreen(
                       partnerId: state.pathParameters['id']!,
+                    ),
+                  ),
+                  GoRoute(
+                    path: 'certification/new',
+                    parentNavigatorKey: _rootNavigatorKey,
+                    builder: (context, state) =>
+                        const CertificationEditScreen(),
+                  ),
+                  GoRoute(
+                    path: 'certification/:id',
+                    parentNavigatorKey: _rootNavigatorKey,
+                    builder: (context, state) => CertificationEditScreen(
+                      certificationId: state.pathParameters['id'],
                     ),
                   ),
                 ],

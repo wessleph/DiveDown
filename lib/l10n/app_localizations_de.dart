@@ -1960,4 +1960,181 @@ class AppLocalizationsDe extends AppLocalizations {
   String partnerWithRole(String name, String role) {
     return '$name · $role';
   }
+
+  @override
+  String get sectionCertifications => 'TAUCHSCHEINE';
+
+  @override
+  String get certificationsEmpty => 'Noch keine Tauchscheine eingetragen.';
+
+  @override
+  String get certificationAdd => 'Tauchschein hinzufügen';
+
+  @override
+  String get certificationNewTitle => 'Neuer Tauchschein';
+
+  @override
+  String get certificationEditTitle => 'Tauchschein bearbeiten';
+
+  @override
+  String get certificationOrgField => 'Organisation (z. B. PADI, SSI, CMAS)';
+
+  @override
+  String get certificationNameField => 'Stufe / Bezeichnung (z. B. AOWD)';
+
+  @override
+  String get certificationNumberField => 'Nummer (optional)';
+
+  @override
+  String get certificationDateField => 'Ausgestellt am (optional)';
+
+  @override
+  String get certificationDatePick => 'Datum wählen';
+
+  @override
+  String get certificationDateClear => 'Datum entfernen';
+
+  @override
+  String get certificationNotesField => 'Notiz (optional)';
+
+  @override
+  String get certificationOrgMissing => 'Bitte eine Organisation eingeben.';
+
+  @override
+  String get certificationNameMissing =>
+      'Bitte eine Stufe oder Bezeichnung eingeben.';
+
+  @override
+  String certificationDeleteQuestion(String name) {
+    return 'Tauchschein ‚$name‘ löschen?';
+  }
+
+  @override
+  String get detailSurfaceInterval => 'Oberflächenpause';
+
+  @override
+  String get detailPreviousDive => 'Vorheriger Tauchgang';
+
+  @override
+  String get detailNextDive => 'Nächster Tauchgang';
+
+  @override
+  String get detailOpenMap => 'Auf Karte öffnen';
+
+  @override
+  String get statsWorldMap => 'TAUCHORTE';
+
+  @override
+  String statsMapCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Orte auf der Karte',
+      one: '1 Ort auf der Karte',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get logbookSearchAction => 'Tauchgänge suchen';
+
+  @override
+  String get logbookSearchHint => 'Tauchplatz, Notiz, Partner …';
+
+  @override
+  String get logbookSearchClear => 'Suche zurücksetzen';
+
+  @override
+  String get logbookFilterAllYears => 'Alle Jahre';
+
+  @override
+  String get logbookFilterRatingHigh => 'Ab 4 ★';
+
+  @override
+  String get logbookFilterEmpty => 'Keine Tauchgänge passen zur Suche.';
+
+  @override
+  String get logbookFilterReset => 'Filter zurücksetzen';
+
+  @override
+  String logbookFilterCount(int shown, int total) {
+    return '$shown von $total';
+  }
+
+  @override
+  String get exportEntry => 'Logbuch exportieren';
+
+  @override
+  String get exportSheetTitle => 'Logbuch exportieren';
+
+  @override
+  String get exportCsvTitle => 'CSV-Tabelle';
+
+  @override
+  String get exportCsvSubtitle => 'Für Excel, Numbers und eigene Auswertungen';
+
+  @override
+  String get exportUddfTitle => 'UDDF-Tauchdatei';
+
+  @override
+  String get exportUddfSubtitle =>
+      'Offener Standard inkl. Tiefenprofilen für andere Tauch-Apps';
+
+  @override
+  String get exportEmpty => 'Noch keine Tauchgänge zum Exportieren.';
+
+  @override
+  String get exportFailed =>
+      'Export hat nicht geklappt. Versuch es noch einmal.';
+
+  @override
+  String get exportFilePrefix => 'DiveDown-Export';
+
+  @override
+  String get previewSetPartners => 'Tauchpartner für Ausgewählte';
+
+  @override
+  String get previewSetEquipment => 'Ausrüstung für Ausgewählte';
+
+  @override
+  String previewPartnersTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Tauchpartner für $count Tauchgänge',
+      one: 'Tauchpartner für 1 Tauchgang',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String previewEquipmentTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ausrüstung für $count Tauchgänge',
+      one: 'Ausrüstung für 1 Tauchgang',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get previewUseDefaultEquipment => 'Standard-Ausrüstung wählen';
+
+  @override
+  String get previewApply => 'Übernehmen';
+
+  @override
+  String get previewClearSelection => 'Auswahl leeren';
+
+  @override
+  String previewEquipmentCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Ausrüstungsteile',
+      one: '1 Ausrüstungsteil',
+    );
+    return '$_temp0';
+  }
 }

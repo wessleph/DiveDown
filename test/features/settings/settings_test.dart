@@ -34,7 +34,7 @@ Future<void> _open(
   await pumpTestApp(
     tester,
     db: db,
-    size: const Size(400, 1800),
+    size: const Size(400, 2200),
     location: SettingsScreen.path,
     overrides: [
       appInfoProvider.overrideWith((ref) async => _info),

@@ -1944,4 +1944,179 @@ class AppLocalizationsEn extends AppLocalizations {
   String partnerWithRole(String name, String role) {
     return '$name · $role';
   }
+
+  @override
+  String get sectionCertifications => 'CERTIFICATIONS';
+
+  @override
+  String get certificationsEmpty => 'No certifications added yet.';
+
+  @override
+  String get certificationAdd => 'Add certification';
+
+  @override
+  String get certificationNewTitle => 'New certification';
+
+  @override
+  String get certificationEditTitle => 'Edit certification';
+
+  @override
+  String get certificationOrgField => 'Organisation (e.g. PADI, SSI, CMAS)';
+
+  @override
+  String get certificationNameField => 'Level / name (e.g. AOWD)';
+
+  @override
+  String get certificationNumberField => 'Number (optional)';
+
+  @override
+  String get certificationDateField => 'Issued on (optional)';
+
+  @override
+  String get certificationDatePick => 'Choose date';
+
+  @override
+  String get certificationDateClear => 'Clear date';
+
+  @override
+  String get certificationNotesField => 'Notes (optional)';
+
+  @override
+  String get certificationOrgMissing => 'Please enter an organisation.';
+
+  @override
+  String get certificationNameMissing => 'Please enter a level or name.';
+
+  @override
+  String certificationDeleteQuestion(String name) {
+    return 'Delete certification ‘$name’?';
+  }
+
+  @override
+  String get detailSurfaceInterval => 'Surface interval';
+
+  @override
+  String get detailPreviousDive => 'Previous dive';
+
+  @override
+  String get detailNextDive => 'Next dive';
+
+  @override
+  String get detailOpenMap => 'Open on map';
+
+  @override
+  String get statsWorldMap => 'DIVE LOCATIONS';
+
+  @override
+  String statsMapCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sites on the map',
+      one: '1 site on the map',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get logbookSearchAction => 'Search dives';
+
+  @override
+  String get logbookSearchHint => 'Site, notes, partner …';
+
+  @override
+  String get logbookSearchClear => 'Clear search';
+
+  @override
+  String get logbookFilterAllYears => 'All years';
+
+  @override
+  String get logbookFilterRatingHigh => '4+ ★';
+
+  @override
+  String get logbookFilterEmpty => 'No dives match your search.';
+
+  @override
+  String get logbookFilterReset => 'Reset filters';
+
+  @override
+  String logbookFilterCount(int shown, int total) {
+    return '$shown of $total';
+  }
+
+  @override
+  String get exportEntry => 'Export logbook';
+
+  @override
+  String get exportSheetTitle => 'Export logbook';
+
+  @override
+  String get exportCsvTitle => 'CSV spreadsheet';
+
+  @override
+  String get exportCsvSubtitle => 'For Excel, Numbers and spreadsheets';
+
+  @override
+  String get exportUddfTitle => 'UDDF dive file';
+
+  @override
+  String get exportUddfSubtitle =>
+      'Open standard incl. depth profiles for other dive apps';
+
+  @override
+  String get exportEmpty => 'No dives to export yet.';
+
+  @override
+  String get exportFailed => 'Export failed. Please try again.';
+
+  @override
+  String get exportFilePrefix => 'DiveDown-Export';
+
+  @override
+  String get previewSetPartners => 'Partners for selected';
+
+  @override
+  String get previewSetEquipment => 'Equipment for selected';
+
+  @override
+  String previewPartnersTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Partners for $count dives',
+      one: 'Partners for 1 dive',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String previewEquipmentTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Equipment for $count dives',
+      one: 'Equipment for 1 dive',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get previewUseDefaultEquipment => 'Select default equipment';
+
+  @override
+  String get previewApply => 'Apply';
+
+  @override
+  String get previewClearSelection => 'Clear selection';
+
+  @override
+  String previewEquipmentCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pieces of equipment',
+      one: '1 piece of equipment',
+    );
+    return '$_temp0';
+  }
 }

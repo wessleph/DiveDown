@@ -56,4 +56,15 @@ abstract interface class PartnerRepository {
     String diverId, {
     int limit = 5,
   });
+
+  /// Partner names grouped by dive ID (for logbook search and export).
+  Future<Map<String, List<String>>> namesByDive(String diverId);
+
+  /// Replaces the partners linked to [diveId] with [partners], creating or
+  /// reviving partners by name as needed.
+  Future<void> setForDive(
+    String diverId,
+    String diveId,
+    List<Partner> partners,
+  );
 }

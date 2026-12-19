@@ -107,6 +107,37 @@ class DriftPartnerRepository implements PartnerRepository {
     ];
   }
 
+  @override
+  Future<Map<String, List<String>>> namesByDive(String diverId) async {
+    final link = _db.divePartners;
+    final query = _db.select(link).join([
+      innerJoin(_db.partners, _db.partners.id.equalsExp(link.partnerId)),
+      innerJoin(_db.dives, _db.dives.id.equalsExp(link.diveId)),
+    ])..where(_db.dives.diverId.equals(diverId) & _db.dives.deletedAt.isNull());
+    final rows = await query.get();
+    final map = <String, List<String>>{};
+    for (final row in rows) {
+      final diveId = row.readTable(link).diveId;
+      final name = row.readTable(_db.partners).name;
+      (map[diveId] ??= []).add(name);
+    }
+    return map;
+  }
+
+  @override
+  Future<void> setForDive(
+    String diverId,
+    String diveId,
+    List<Partner> partners,
+  ) => _db.transaction(
+    () => linkDivePartners(
+      _db,
+      diveId: diveId,
+      diverId: diverId,
+      partners: partners,
+    ),
+  );
+
   /// Number and newest start of the dives per partner, deleted partners
   /// included, deleted dives not.
   Future<List<({Partner partner, int dives, DateTime latest})>> _usage(

@@ -45,6 +45,7 @@ const _sameEverywhere = {
   'partnerNameField',
   // The same word in all three languages (T76).
   'unitsImperial',
+  'exportFilePrefix',
 };
 
 /// A text is a copy if, without its placeholders, it has a word of four or

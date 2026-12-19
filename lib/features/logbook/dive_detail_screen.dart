@@ -7,6 +7,7 @@ import '../../app/theme.dart';
 import '../../domain/dive/dive.dart';
 import '../../domain/metrics/air_profile.dart';
 import '../../domain/metrics/sac_calculator.dart';
+import '../../domain/metrics/surface_interval.dart';
 import '../../app/storage_full.dart';
 import '../../domain/dive/dive_repository.dart';
 import '../../domain/units/unit_formatter.dart';
@@ -131,6 +132,9 @@ class DiveDetailScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final detail = ref.watch(diveDetailProvider(diveId));
+    final allDives = ref.watch(logbookProvider).value ?? const [];
+    final adjacent = adjacentDiveIds(diveId, allDives);
+    final openUrl = ref.watch(urlOpenerProvider);
 
     return Scaffold(
       appBar: AppBar(
@@ -162,6 +166,18 @@ class DiveDetailScreen extends ConsumerWidget {
           dive: d.dive,
           diverName: d.diverName,
           computerLabel: d.computerLabel,
+          surfaceInterval: surfaceIntervalFor(d.dive, allDives),
+          previousDiveId: adjacent.previousId,
+          nextDiveId: adjacent.nextId,
+          onOpenMap: (d.dive.siteLat != null && d.dive.siteLon != null)
+              ? () => openUrl(
+                  mapsUriFor(
+                    d.dive.siteLat!,
+                    d.dive.siteLon!,
+                    label: d.dive.siteName,
+                  ),
+                )
+              : null,
           onEdit: () => _edit(context),
         ),
         AsyncData() => Center(child: Text(l10n.detailNotFound)),
@@ -181,12 +197,20 @@ class _DiveDetail extends StatelessWidget {
     required this.dive,
     required this.diverName,
     required this.computerLabel,
+    required this.surfaceInterval,
+    required this.previousDiveId,
+    required this.nextDiveId,
+    required this.onOpenMap,
     required this.onEdit,
   });
 
   final Dive dive;
   final String? diverName;
   final String? computerLabel;
+  final Duration? surfaceInterval;
+  final String? previousDiveId;
+  final String? nextDiveId;
+  final VoidCallback? onOpenMap;
   final VoidCallback onEdit;
 
   @override
@@ -217,27 +241,70 @@ class _DiveDetail extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Semantics(
-                  label: l10n.diveNumberSpoken(dive.number!),
-                  header: true,
-                  excludeSemantics: true,
-                  child: Text(
-                    l10n.diveNumber(dive.number!),
-                    style: theme.textTheme.displaySmall?.copyWith(
-                      fontSize: 44,
-                      height: 1.05,
-                      fontWeight: FontWeight.w800,
-                      color: theme.colorScheme.primary,
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Expanded(
+                      child: Semantics(
+                        label: l10n.diveNumberSpoken(dive.number!),
+                        header: true,
+                        excludeSemantics: true,
+                        child: Text(
+                          l10n.diveNumber(dive.number!),
+                          style: theme.textTheme.displaySmall?.copyWith(
+                            fontSize: 44,
+                            height: 1.05,
+                            fontWeight: FontWeight.w800,
+                            color: theme.colorScheme.primary,
+                          ),
+                        ),
+                      ),
                     ),
-                  ),
+                    if (previousDiveId != null || nextDiveId != null) ...[
+                      IconButton(
+                        tooltip: l10n.detailPreviousDive,
+                        icon: const Icon(Icons.chevron_left),
+                        onPressed: previousDiveId == null
+                            ? null
+                            : () => context.go(
+                                DiveDetailScreen.pathFor(previousDiveId!),
+                              ),
+                      ),
+                      IconButton(
+                        tooltip: l10n.detailNextDive,
+                        icon: const Icon(Icons.chevron_right),
+                        onPressed: nextDiveId == null
+                            ? null
+                            : () => context.go(
+                                DiveDetailScreen.pathFor(nextDiveId!),
+                              ),
+                      ),
+                    ],
+                  ],
                 ),
                 if (dive.siteName case final site?)
-                  Text(
-                    site,
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      fontSize: 19,
-                      fontWeight: FontWeight.w700,
-                    ),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          site,
+                          style: theme.textTheme.titleLarge?.copyWith(
+                            fontSize: 19,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                      if (onOpenMap != null)
+                        IconButton(
+                          tooltip: l10n.detailOpenMap,
+                          icon: Icon(
+                            Icons.map_outlined,
+                            color: theme.colorScheme.primary,
+                          ),
+                          onPressed: onOpenMap,
+                        ),
+                    ],
                   )
                 else
                   TextButton.icon(
@@ -259,6 +326,13 @@ class _DiveDetail extends StatelessWidget {
                   ].join(' · '),
                   style: muted,
                 ),
+                if (surfaceInterval case final gap?) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    '${l10n.detailSurfaceInterval}: ${formatSurfaceInterval(gap)}',
+                    style: muted,
+                  ),
+                ],
               ],
             ),
           ),

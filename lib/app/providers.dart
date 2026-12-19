@@ -21,6 +21,7 @@ import '../data/import/fit/fit_dive_parser.dart';
 
 import '../data/local/database.dart';
 import '../data/local/drift_app_settings.dart';
+import '../data/local/drift_certification_repository.dart';
 import '../data/local/drift_dive_computer_repository.dart';
 import '../data/local/drift_dive_repository.dart';
 import '../data/local/drift_equipment_repository.dart';
@@ -35,6 +36,7 @@ import '../data/platform/share_channel.dart';
 import '../data/platform/share_folder.dart';
 import '../data/platform/share_photo.dart';
 import '../data/platform/system_file_picker.dart';
+import '../domain/certification/certification.dart';
 import '../domain/diagnostics/diagnostic_log.dart';
 import '../domain/dive/dive.dart';
 import '../domain/dive/dive_repository.dart';
@@ -464,6 +466,19 @@ final partnerRepositoryProvider = Provider<PartnerRepository>(
   (ref) => DriftPartnerRepository(ref.watch(appDatabaseProvider)),
 );
 
+final certificationRepositoryProvider = Provider<CertificationRepository>(
+  (ref) => DriftCertificationRepository(ref.watch(appDatabaseProvider)),
+);
+
+/// The active diver's certifications / brevets (v1.3).
+final certificationListProvider = FutureProvider<List<Certification>>((
+  ref,
+) async {
+  final diver = await ref.watch(activeDiverProvider.future);
+  if (diver == null) return const [];
+  return ref.watch(certificationRepositoryProvider).list(diver.id!);
+});
+
 /// The active diver's partners by name (ui-spec §5.11, ADR 0011); follows
 /// the logbook, because saving a dive can add people. Invalidate it and
 /// [diveDetailProvider] after changing one.
@@ -490,6 +505,16 @@ final partnerRankingProvider =
       if (diver == null) return const [];
       return ref.watch(partnerRepositoryProvider).ranking(diver.id!);
     });
+
+/// Partner names per dive ID for logbook search & export (v1.3).
+final divePartnerNamesProvider = FutureProvider<Map<String, List<String>>>((
+  ref,
+) async {
+  final diver = await ref.watch(activeDiverProvider.future);
+  ref.watch(partnerListProvider);
+  if (diver == null) return const {};
+  return ref.watch(partnerRepositoryProvider).namesByDive(diver.id!);
+});
 
 /// Ids of the dives saved by the last import; the logbook highlights them
 /// once and then clears the set (ui-spec §5.2, T32).

@@ -7,13 +7,17 @@ import 'package:go_router/go_router.dart';
 import '../../app/providers.dart';
 import '../../app/theme.dart';
 import '../../domain/dive/dive.dart';
+import '../../domain/equipment/equipment.dart';
 import '../../domain/import/import_service.dart';
 import '../../domain/import/imported_dive.dart';
+import '../../domain/partner/partner.dart';
 import '../../domain/sites/site_suggestions.dart';
 import '../../l10n/app_localizations.dart';
 import '../logbook/logbook_screen.dart';
+import '../logbook/partner_field.dart';
 import '../logbook/site_field.dart';
 import '../logbook/sparkline.dart';
+import '../settings/equipment_texts.dart';
 import '../common/save_failed_dialog.dart';
 import 'compare_sheet.dart';
 import '../common/app_formats.dart';
@@ -85,6 +89,10 @@ class _ImportPreviewState extends ConsumerState<ImportPreview> {
   /// The previewed dives with the sites set here (T25).
   late final List<ImportedDive> _dives = [...widget.dives];
 
+  /// Optional batch partners and equipment applied to saved dives (v1.3).
+  List<Partner> _batchPartners = const [];
+  Set<String> _batchEquipmentIds = const {};
+
   /// The logbook as it is, for the numbers (T72); null while it is read.
   List<Dive>? _logbook;
   int _firstNumber = 1;
@@ -139,6 +147,21 @@ class _ImportPreviewState extends ConsumerState<ImportPreview> {
       setState(() => _saving = false);
       await showSaveFailed(context, ref, error, what: 'import');
       return;
+    }
+    if (!mounted) return;
+    if (saved.isNotEmpty &&
+        (_batchPartners.isNotEmpty || _batchEquipmentIds.isNotEmpty)) {
+      final diver = await ref.read(activeDiverProvider.future);
+      final partnerRepo = ref.read(partnerRepositoryProvider);
+      final equipmentRepo = ref.read(equipmentRepositoryProvider);
+      for (final diveId in saved) {
+        if (_batchPartners.isNotEmpty && diver?.id != null) {
+          await partnerRepo.setForDive(diver!.id!, diveId, _batchPartners);
+        }
+        if (_batchEquipmentIds.isNotEmpty) {
+          await equipmentRepo.setForDive(diveId, _batchEquipmentIds);
+        }
+      }
     }
     if (!mounted) return;
     ref.refreshDives();
@@ -261,15 +284,42 @@ class _ImportPreviewState extends ConsumerState<ImportPreview> {
                     horizontal: 8,
                     vertical: 8,
                   ),
-                  child: Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: TextButton.icon(
-                      onPressed: _selected.isEmpty || _saving
-                          ? null
-                          : _chooseSite,
-                      icon: const Icon(Icons.add_location_alt_outlined),
-                      label: Text(l10n.previewSetSite),
-                    ),
+                  child: Wrap(
+                    spacing: 4,
+                    runSpacing: 4,
+                    children: [
+                      TextButton.icon(
+                        onPressed: _selected.isEmpty || _saving
+                            ? null
+                            : _chooseSite,
+                        icon: const Icon(Icons.add_location_alt_outlined),
+                        label: Text(l10n.previewSetSite),
+                      ),
+                      TextButton.icon(
+                        onPressed: _selected.isEmpty || _saving
+                            ? null
+                            : _choosePartners,
+                        icon: const Icon(Icons.group_add_outlined),
+                        label: Text(
+                          _batchPartners.isEmpty
+                              ? l10n.previewSetPartners
+                              : '${l10n.previewSetPartners} (${_batchPartners.length})',
+                        ),
+                      ),
+                      if ((ref.watch(equipmentListProvider).value ?? const [])
+                          .isNotEmpty)
+                        TextButton.icon(
+                          onPressed: _selected.isEmpty || _saving
+                              ? null
+                              : _chooseEquipment,
+                          icon: const Icon(Icons.backpack_outlined),
+                          label: Text(
+                            _batchEquipmentIds.isEmpty
+                                ? l10n.previewSetEquipment
+                                : '${l10n.previewSetEquipment} (${_batchEquipmentIds.length})',
+                          ),
+                        ),
+                    ],
                   ),
                 ),
               ],
@@ -463,6 +513,39 @@ class _ImportPreviewState extends ConsumerState<ImportPreview> {
     });
   }
 
+  /// Batch partner assignment for selected dives in the preview (v1.3).
+  Future<void> _choosePartners() async {
+    final result = await showModalBottomSheet<List<Partner>>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
+      builder: (_) =>
+          _PartnersSheet(count: _selected.length, initial: _batchPartners),
+    );
+    if (result == null || !mounted) return;
+    setState(() => _batchPartners = result);
+  }
+
+  /// Batch equipment assignment for selected dives in the preview (v1.3).
+  Future<void> _chooseEquipment() async {
+    final all = ref.read(equipmentListProvider).value ?? const <Equipment>[];
+    if (all.isEmpty) return;
+    final result = await showModalBottomSheet<Set<String>>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
+      builder: (_) => _EquipmentSheet(
+        count: _selected.length,
+        all: all,
+        initial: _batchEquipmentIds,
+      ),
+    );
+    if (result == null || !mounted) return;
+    setState(() => _batchEquipmentIds = result);
+  }
+
   Widget _button(AppLocalizations l10n) {
     final count = _selected.length;
     return SafeArea(
@@ -566,6 +649,184 @@ class _SiteSheetState extends State<_SiteSheet> {
               ],
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _PartnersSheet extends StatefulWidget {
+  const _PartnersSheet({required this.count, required this.initial});
+
+  final int count;
+  final List<Partner> initial;
+
+  @override
+  State<_PartnersSheet> createState() => _PartnersSheetState();
+}
+
+class _PartnersSheetState extends State<_PartnersSheet> {
+  final _controller = TextEditingController();
+  late List<Partner> _chosen = [...widget.initial];
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final bottom = MediaQuery.viewInsetsOf(context).bottom;
+    return Padding(
+      padding: EdgeInsets.only(left: 16, right: 16, bottom: 16 + bottom),
+      child: SafeArea(
+        top: false,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                l10n.previewPartnersTitle(widget.count),
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+              const SizedBox(height: 16),
+              PartnerField(
+                controller: _controller,
+                chosen: _chosen,
+                onChanged: (next) => setState(() => _chosen = next),
+                onTyped: () {},
+              ),
+              const SizedBox(height: 16),
+              SizedBox(
+                height: 48,
+                child: FilledButton(
+                  onPressed: () {
+                    final result = _controller.text.trim().isEmpty
+                        ? _chosen
+                        : withPartnerNamed(
+                            _chosen,
+                            _controller.text,
+                            known: const [],
+                          );
+                    Navigator.pop(context, result);
+                  },
+                  child: Text(l10n.previewApply),
+                ),
+              ),
+              if (_chosen.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                SizedBox(
+                  height: 48,
+                  child: TextButton(
+                    onPressed: () => Navigator.pop(context, const <Partner>[]),
+                    child: Text(l10n.previewClearSelection),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _EquipmentSheet extends StatefulWidget {
+  const _EquipmentSheet({
+    required this.count,
+    required this.all,
+    required this.initial,
+  });
+
+  final int count;
+  final List<Equipment> all;
+  final Set<String> initial;
+
+  @override
+  State<_EquipmentSheet> createState() => _EquipmentSheetState();
+}
+
+class _EquipmentSheetState extends State<_EquipmentSheet> {
+  late final Set<String> _chosen = {...widget.initial};
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final defaults = {
+      for (final e in widget.all)
+        if (e.isDefault && e.id != null) e.id!,
+    };
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              l10n.previewEquipmentTitle(widget.count),
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+            if (defaults.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: ActionChip(
+                  avatar: const Icon(Icons.check_circle_outline, size: 18),
+                  label: Text(l10n.previewUseDefaultEquipment),
+                  onPressed: () => setState(() {
+                    _chosen
+                      ..clear()
+                      ..addAll(defaults);
+                  }),
+                ),
+              ),
+            ],
+            const SizedBox(height: 8),
+            Flexible(
+              child: ListView(
+                shrinkWrap: true,
+                children: [
+                  for (final e in widget.all)
+                    CheckboxListTile(
+                      value: _chosen.contains(e.id),
+                      secondary: Icon(equipmentKindIcon(e.kind)),
+                      title: Text(e.name),
+                      subtitle: Text(equipmentKindLabel(l10n, e.kind)),
+                      onChanged: e.id == null
+                          ? null
+                          : (on) => setState(
+                              () => on == true
+                                  ? _chosen.add(e.id!)
+                                  : _chosen.remove(e.id!),
+                            ),
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+            SizedBox(
+              height: 48,
+              child: FilledButton(
+                onPressed: () => Navigator.pop(context, {..._chosen}),
+                child: Text(l10n.previewApply),
+              ),
+            ),
+            if (_chosen.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              SizedBox(
+                height: 48,
+                child: TextButton(
+                  onPressed: () => Navigator.pop(context, const <String>{}),
+                  child: Text(l10n.previewClearSelection),
+                ),
+              ),
+            ],
+          ],
         ),
       ),
     );

@@ -820,5 +820,75 @@
   "partnerWithRole": "{name} · {role}",
   "@partnerWithRole": {
     "placeholders": { "name": { "type": "String" }, "role": { "type": "String" } }
+  },
+
+  "sectionCertifications": "TAUCHSCHEINE",
+  "certificationsEmpty": "Noch keine Tauchscheine eingetragen.",
+  "certificationAdd": "Tauchschein hinzufügen",
+  "certificationNewTitle": "Neuer Tauchschein",
+  "certificationEditTitle": "Tauchschein bearbeiten",
+  "certificationOrgField": "Organisation (z. B. PADI, SSI, CMAS)",
+  "certificationNameField": "Stufe / Bezeichnung (z. B. AOWD)",
+  "certificationNumberField": "Nummer (optional)",
+  "certificationDateField": "Ausgestellt am (optional)",
+  "certificationDatePick": "Datum wählen",
+  "certificationDateClear": "Datum entfernen",
+  "certificationNotesField": "Notiz (optional)",
+  "certificationOrgMissing": "Bitte eine Organisation eingeben.",
+  "certificationNameMissing": "Bitte eine Stufe oder Bezeichnung eingeben.",
+  "certificationDeleteQuestion": "Tauchschein ‚{name}‘ löschen?",
+  "@certificationDeleteQuestion": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+
+  "detailSurfaceInterval": "Oberflächenpause",
+  "detailPreviousDive": "Vorheriger Tauchgang",
+  "detailNextDive": "Nächster Tauchgang",
+  "detailOpenMap": "Auf Karte öffnen",
+
+  "statsWorldMap": "TAUCHORTE",
+  "statsMapCount": "{count, plural, =1{1 Ort auf der Karte} other{{count} Orte auf der Karte}}",
+  "@statsMapCount": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+
+  "logbookSearchAction": "Tauchgänge suchen",
+  "logbookSearchHint": "Tauchplatz, Notiz, Partner …",
+  "logbookSearchClear": "Suche zurücksetzen",
+  "logbookFilterAllYears": "Alle Jahre",
+  "logbookFilterRatingHigh": "Ab 4 ★",
+  "logbookFilterEmpty": "Keine Tauchgänge passen zur Suche.",
+  "logbookFilterReset": "Filter zurücksetzen",
+  "logbookFilterCount": "{shown} von {total}",
+  "@logbookFilterCount": {
+    "placeholders": { "shown": { "type": "int" }, "total": { "type": "int" } }
+  },
+
+  "exportEntry": "Logbuch exportieren",
+  "exportSheetTitle": "Logbuch exportieren",
+  "exportCsvTitle": "CSV-Tabelle",
+  "exportCsvSubtitle": "Für Excel, Numbers und eigene Auswertungen",
+  "exportUddfTitle": "UDDF-Tauchdatei",
+  "exportUddfSubtitle": "Offener Standard inkl. Tiefenprofilen für andere Tauch-Apps",
+  "exportEmpty": "Noch keine Tauchgänge zum Exportieren.",
+  "exportFailed": "Export hat nicht geklappt. Versuch es noch einmal.",
+  "exportFilePrefix": "DiveDown-Export",
+
+  "previewSetPartners": "Tauchpartner für Ausgewählte",
+  "previewSetEquipment": "Ausrüstung für Ausgewählte",
+  "previewPartnersTitle": "{count, plural, =1{Tauchpartner für 1 Tauchgang} other{Tauchpartner für {count} Tauchgänge}}",
+  "@previewPartnersTitle": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "previewEquipmentTitle": "{count, plural, =1{Ausrüstung für 1 Tauchgang} other{Ausrüstung für {count} Tauchgänge}}",
+  "@previewEquipmentTitle": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "previewUseDefaultEquipment": "Standard-Ausrüstung wählen",
+  "previewApply": "Übernehmen",
+  "previewClearSelection": "Auswahl leeren",
+  "previewEquipmentCount": "{count, plural, =1{1 Ausrüstungsteil} other{{count} Ausrüstungsteile}}",
+  "@previewEquipmentCount": {
+    "placeholders": { "count": { "type": "int" } }
   }
 }

@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../../app/providers.dart';
 import '../../app/theme.dart';
 import '../../domain/dive/dive.dart';
+import '../../domain/dive/dive_filter.dart';
 import '../../domain/units/unit_formatter.dart';
 import '../../l10n/app_localizations.dart';
 import '../import/import_screen.dart';
@@ -21,15 +22,53 @@ import 'statistics_screen.dart';
 import '../common/app_formats.dart';
 
 /// Logbuch (ui-spec §5.2): dives of the active diver by month, newest first.
-class LogbookScreen extends ConsumerWidget {
+class LogbookScreen extends ConsumerStatefulWidget {
   const LogbookScreen({super.key});
 
   static const path = '/logbook';
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<LogbookScreen> createState() => _LogbookScreenState();
+}
+
+class _LogbookScreenState extends ConsumerState<LogbookScreen> {
+  final _search = TextEditingController();
+  bool _searchOpen = false;
+  DiveFilter _filter = const DiveFilter();
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  void _toggleSearch() {
+    setState(() {
+      if (_searchOpen) {
+        _searchOpen = false;
+        _search.clear();
+        _filter = const DiveFilter();
+      } else {
+        _searchOpen = true;
+      }
+    });
+  }
+
+  void _resetFilter() {
+    setState(() {
+      _search.clear();
+      _filter = const DiveFilter();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final dives = ref.watch(logbookProvider);
+    final hasDives = dives.value?.isNotEmpty ?? false;
+    final partnerNames = _searchOpen || _filter.isActive
+        ? (ref.watch(divePartnerNamesProvider).value ?? const {})
+        : const <String, List<String>>{};
 
     return Scaffold(
       appBar: AppBar(
@@ -37,6 +76,16 @@ class LogbookScreen extends ConsumerWidget {
           l10n.navLogbook,
           style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w800),
         ),
+        actions: [
+          if (hasDives)
+            IconButton(
+              tooltip: _searchOpen
+                  ? l10n.logbookSearchClear
+                  : l10n.logbookSearchAction,
+              icon: Icon(_searchOpen ? Icons.close : Icons.search),
+              onPressed: _toggleSearch,
+            ),
+        ],
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => context.go(ManualDiveScreen.newPath),
@@ -45,7 +94,21 @@ class LogbookScreen extends ConsumerWidget {
       ),
       body: switch (dives) {
         AsyncData(:final value) when value.isEmpty => const _EmptyLogbook(),
-        AsyncData(:final value) => _DiveList(dives: value),
+        AsyncData(:final value) => _DiveList(
+          allDives: value,
+          dives: filterDives(value, _filter, partnerNamesByDive: partnerNames),
+          searchBar: _searchOpen || _filter.isActive
+              ? _SearchFilterBar(
+                  controller: _search,
+                  filter: _filter,
+                  allDives: value,
+                  onChanged: (next) => setState(() => _filter = next),
+                  onReset: _resetFilter,
+                )
+              : null,
+          isFiltered: _filter.isActive,
+          onResetFilter: _resetFilter,
+        ),
         AsyncError() => _LoadError(
           onRetry: () => ref.invalidate(logbookProvider),
         ),
@@ -125,10 +188,22 @@ class _LoadError extends StatelessWidget {
 }
 
 class _DiveList extends ConsumerStatefulWidget {
-  const _DiveList({required this.dives});
+  const _DiveList({
+    required this.allDives,
+    required this.dives,
+    this.searchBar,
+    this.isFiltered = false,
+    this.onResetFilter,
+  });
 
-  /// Newest first, as the repository returns them.
+  /// Full unfiltered logbook for summary tiles.
+  final List<Dive> allDives;
+
+  /// Newest first, filtered if a search or filter is active.
   final List<Dive> dives;
+  final Widget? searchBar;
+  final bool isFiltered;
+  final VoidCallback? onResetFilter;
 
   @override
   ConsumerState<_DiveList> createState() => _DiveListState();
@@ -212,14 +287,18 @@ class _DiveListState extends ConsumerState<_DiveList> {
     final dives = widget.dives;
     final firstNew = dives.where((d) => _highlight.contains(d.id)).firstOrNull;
     final items = <Object>[const _Header()];
-    (int, int)? month;
-    for (final dive in dives) {
-      final m = (dive.start.year, dive.start.month);
-      if (m != month) {
-        items.add(dive.start);
-        month = m;
+    if (dives.isEmpty && widget.isFiltered) {
+      items.add(const _EmptyFiltered());
+    } else {
+      (int, int)? month;
+      for (final dive in dives) {
+        final m = (dive.start.year, dive.start.month);
+        if (m != month) {
+          items.add(dive.start);
+          month = m;
+        }
+        items.add(dive);
       }
-      items.add(dive);
     }
 
     return ListView.builder(
@@ -233,10 +312,32 @@ class _DiveListState extends ConsumerState<_DiveList> {
           highlighted: _highlight.contains(dive.id),
         ),
         final DateTime start => _MonthHeader(start: start),
+        _EmptyFiltered() => _EmptyFilterResult(
+          onReset: widget.onResetFilter ?? () {},
+        ),
         _Header() => Column(
           children: [
-            const _BackupReminder(),
-            _SummaryTiles(dives: dives),
+            ?widget.searchBar,
+            if (!widget.isFiltered) ...[
+              const _BackupReminder(),
+              _SummaryTiles(dives: widget.allDives),
+            ] else
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text(
+                    AppLocalizations.of(
+                      context,
+                    ).logbookFilterCount(dives.length, widget.allDives.length),
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: Theme.of(context)
+                          .extension<DiveColors>()!
+                          .onSurfaceMuted,
+                    ),
+                  ),
+                ),
+              ),
           ],
         ),
         _ => throw StateError('unexpected item'),
@@ -611,6 +712,143 @@ class _BackupReminder extends ConsumerWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _EmptyFiltered {
+  const _EmptyFiltered();
+}
+
+class _EmptyFilterResult extends StatelessWidget {
+  const _EmptyFilterResult({required this.onReset});
+
+  final VoidCallback onReset;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(24, 40, 24, 24),
+      child: Column(
+        children: [
+          Text(
+            l10n.logbookFilterEmpty,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodyLarge,
+          ),
+          const SizedBox(height: 12),
+          FilledButton.tonal(
+            onPressed: onReset,
+            child: Text(l10n.logbookFilterReset),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SearchFilterBar extends StatelessWidget {
+  const _SearchFilterBar({
+    required this.controller,
+    required this.filter,
+    required this.allDives,
+    required this.onChanged,
+    required this.onReset,
+  });
+
+  final TextEditingController controller;
+  final DiveFilter filter;
+  final List<Dive> allDives;
+  final ValueChanged<DiveFilter> onChanged;
+  final VoidCallback onReset;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final years = availableDiveYears(allDives);
+    final kinds = availableDiveKinds(allDives);
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(14, 4, 14, 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          TextField(
+            controller: controller,
+            autofocus: true,
+            textInputAction: TextInputAction.search,
+            decoration: InputDecoration(
+              hintText: l10n.logbookSearchHint,
+              prefixIcon: const Icon(Icons.search),
+              isDense: true,
+              suffixIcon: controller.text.isNotEmpty
+                  ? IconButton(
+                      tooltip: l10n.logbookSearchClear,
+                      icon: const Icon(Icons.clear),
+                      onPressed: () {
+                        controller.clear();
+                        onChanged(filter.copyWith(query: ''));
+                      },
+                    )
+                  : null,
+            ),
+            onChanged: (value) => onChanged(filter.copyWith(query: value)),
+          ),
+          const SizedBox(height: 8),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                if (years.length > 1)
+                  for (final y in years)
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(end: 8),
+                      child: FilterChip(
+                        label: Text('$y'),
+                        selected: filter.year == y,
+                        onSelected: (on) => onChanged(
+                          on
+                              ? filter.copyWith(year: y)
+                              : filter.copyWith(clearYear: true),
+                        ),
+                      ),
+                    ),
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(end: 8),
+                  child: FilterChip(
+                    label: Text(l10n.logbookFilterRatingHigh),
+                    selected: filter.minRating == 4,
+                    onSelected: (on) => onChanged(
+                      on
+                          ? filter.copyWith(minRating: 4)
+                          : filter.copyWith(clearMinRating: true),
+                    ),
+                  ),
+                ),
+                for (final k in kinds)
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(end: 8),
+                    child: FilterChip(
+                      label: Text(diveKindLabel(l10n, k)),
+                      selected: filter.kind == k,
+                      onSelected: (on) => onChanged(
+                        on
+                            ? filter.copyWith(kind: k)
+                            : filter.copyWith(clearKind: true),
+                      ),
+                    ),
+                  ),
+                if (filter.isActive)
+                  TextButton(
+                    onPressed: onReset,
+                    child: Text(l10n.logbookFilterReset),
+                  ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

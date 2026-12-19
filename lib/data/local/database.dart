@@ -17,6 +17,7 @@ part 'database.g.dart';
     DiveEquipment,
     Partners,
     DivePartners,
+    Certifications,
     CatalogueSites,
     AppMeta,
   ],
@@ -26,7 +27,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// Schema of this app version; backups from a newer one are refused
   /// (T11.4).
-  static const latestSchemaVersion = 5;
+  static const latestSchemaVersion = 6;
 
   @override
   int get schemaVersion => latestSchemaVersion;
@@ -54,6 +55,10 @@ class AppDatabase extends _$AppDatabase {
       if (from < 5) {
         // Working pressure of the tanks (T77, ADR 0010).
         await m.addColumn(diveTanks, diveTanks.workingPressureBar);
+      }
+      if (from < 6) {
+        // Diver certifications / brevets (v1.3).
+        await m.createTable(certifications);
       }
     },
     beforeOpen: (details) async {

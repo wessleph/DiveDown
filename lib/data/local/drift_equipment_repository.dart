@@ -70,6 +70,21 @@ class DriftEquipmentRepository implements EquipmentRepository {
     return _sorted(rows);
   }
 
+  @override
+  Future<void> setForDive(String diveId, Set<String> equipmentIds) =>
+      _db.transaction(() async {
+        await (_db.delete(
+          _db.diveEquipment,
+        )..where((t) => t.diveId.equals(diveId))).go();
+        if (equipmentIds.isEmpty) return;
+        await _db.batch(
+          (b) => b.insertAll(_db.diveEquipment, [
+            for (final id in equipmentIds)
+              DiveEquipmentCompanion.insert(diveId: diveId, equipmentId: id),
+          ]),
+        );
+      });
+
   static List<Equipment> _sorted(List<EquipmentRow> rows) {
     final items = [for (final r in rows) _fromRow(r)];
     items.sort((a, b) {

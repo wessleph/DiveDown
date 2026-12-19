@@ -12,7 +12,9 @@ import '../common/save_failed_dialog.dart';
 import '../../l10n/app_localizations.dart';
 import '../onboarding/tour_screen.dart';
 import 'backup_flows.dart';
+import 'certification_edit_screen.dart';
 import 'diagnostics_screen.dart';
+import 'export_flows.dart';
 import 'equipment_edit_screen.dart';
 import 'equipment_texts.dart';
 import 'partner_edit_screen.dart';
@@ -55,6 +57,8 @@ class SettingsScreen extends ConsumerWidget {
           const _EquipmentGroup(),
           _Section(l10n.sectionPartners),
           const _PartnerGroup(),
+          _Section(l10n.sectionCertifications),
+          const _CertificationGroup(),
           _Section(l10n.settingsSectionDevices),
           const _Devices(),
           _Section(l10n.settingsSectionData),
@@ -69,6 +73,11 @@ class SettingsScreen extends ConsumerWidget {
                 leading: const Icon(Icons.restore),
                 title: Text(l10n.restoreEntry),
                 onTap: () => runRestore(context, ref),
+              ),
+              ListTile(
+                leading: const Icon(Icons.file_upload_outlined),
+                title: Text(l10n.exportEntry),
+                onTap: () => showExportLogbook(context, ref),
               ),
             ],
           ),
@@ -481,6 +490,58 @@ class _PartnerGroup extends ConsumerWidget {
             trailing: const Icon(Icons.chevron_right),
             onTap: () => context.push(PartnerEditScreen.pathFor(p.id!)),
           ),
+      ],
+    );
+  }
+}
+
+/// Diving certifications / brevets with „Tauchschein hinzufügen“ (v1.3).
+class _CertificationGroup extends ConsumerWidget {
+  const _CertificationGroup();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final colors = theme.extension<DiveColors>()!;
+    final certs = ref.watch(certificationListProvider).value ?? const [];
+    return _Group(
+      children: [
+        if (certs.isEmpty) ListTile(title: Text(l10n.certificationsEmpty)),
+        for (final c in certs)
+          ListTile(
+            leading: Icon(
+              Icons.workspace_premium_outlined,
+              color: colors.depth,
+            ),
+            title: Text('${c.organization} · ${c.name}'),
+            subtitle:
+                [
+                  if (c.number != null) '#${c.number}',
+                  if (c.issuedOn != null) l10n.dateFormat.format(c.issuedOn!),
+                ].isEmpty
+                ? null
+                : Text(
+                    [
+                      if (c.number != null) '#${c.number}',
+                      if (c.issuedOn != null)
+                        l10n.dateFormat.format(c.issuedOn!),
+                    ].join(' · '),
+                  ),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push(CertificationEditScreen.pathFor(c.id!)),
+          ),
+        ListTile(
+          leading: Icon(Icons.add, color: theme.colorScheme.primary),
+          title: Text(
+            l10n.certificationAdd,
+            style: TextStyle(
+              color: theme.colorScheme.primary,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          onTap: () => context.push(CertificationEditScreen.newPath),
+        ),
       ],
     );
   }

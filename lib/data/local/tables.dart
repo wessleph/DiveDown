@@ -1,6 +1,6 @@
 import 'package:drift/drift.dart';
 
-// Schema v5 (ADR 0004, ADR 0006, ADR 0007, ADR 0010, ADR 0011). Values in SI units.
+// Schema v6 (ADR 0004, ADR 0006, ADR 0007, ADR 0010, ADR 0011). Values in SI units.
 // Logbook tables use UUID text keys and soft delete; child rows of a dive
 // (samples, tanks, pressures) are keyed by the dive and replaced with it.
 // Row classes end in `Row` so they never clash with the domain model.
@@ -121,6 +121,20 @@ class DivePartners extends Table {
 
   @override
   Set<Column> get primaryKey => {diveId, partnerId};
+}
+
+/// Diving certifications / brevets of a diver (schema v6).
+@DataClassName('CertificationRow')
+class Certifications extends Table with SyncColumns {
+  TextColumn get diverId => text().references(Divers, #id)();
+  TextColumn get organization => text()();
+  TextColumn get name => text()();
+  TextColumn get number => text().nullable()();
+  DateTimeColumn get issuedOn => dateTime().nullable()();
+  TextColumn get notes => text().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
 }
 
 @DataClassName('DiveSampleRow')

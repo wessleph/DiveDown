@@ -3362,6 +3362,282 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'{name} · {role}'**
   String partnerWithRole(String name, String role);
+
+  /// No description provided for @sectionCertifications.
+  ///
+  /// In de, this message translates to:
+  /// **'TAUCHSCHEINE'**
+  String get sectionCertifications;
+
+  /// No description provided for @certificationsEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch keine Tauchscheine eingetragen.'**
+  String get certificationsEmpty;
+
+  /// No description provided for @certificationAdd.
+  ///
+  /// In de, this message translates to:
+  /// **'Tauchschein hinzufügen'**
+  String get certificationAdd;
+
+  /// No description provided for @certificationNewTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Neuer Tauchschein'**
+  String get certificationNewTitle;
+
+  /// No description provided for @certificationEditTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Tauchschein bearbeiten'**
+  String get certificationEditTitle;
+
+  /// No description provided for @certificationOrgField.
+  ///
+  /// In de, this message translates to:
+  /// **'Organisation (z. B. PADI, SSI, CMAS)'**
+  String get certificationOrgField;
+
+  /// No description provided for @certificationNameField.
+  ///
+  /// In de, this message translates to:
+  /// **'Stufe / Bezeichnung (z. B. AOWD)'**
+  String get certificationNameField;
+
+  /// No description provided for @certificationNumberField.
+  ///
+  /// In de, this message translates to:
+  /// **'Nummer (optional)'**
+  String get certificationNumberField;
+
+  /// No description provided for @certificationDateField.
+  ///
+  /// In de, this message translates to:
+  /// **'Ausgestellt am (optional)'**
+  String get certificationDateField;
+
+  /// No description provided for @certificationDatePick.
+  ///
+  /// In de, this message translates to:
+  /// **'Datum wählen'**
+  String get certificationDatePick;
+
+  /// No description provided for @certificationDateClear.
+  ///
+  /// In de, this message translates to:
+  /// **'Datum entfernen'**
+  String get certificationDateClear;
+
+  /// No description provided for @certificationNotesField.
+  ///
+  /// In de, this message translates to:
+  /// **'Notiz (optional)'**
+  String get certificationNotesField;
+
+  /// No description provided for @certificationOrgMissing.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte eine Organisation eingeben.'**
+  String get certificationOrgMissing;
+
+  /// No description provided for @certificationNameMissing.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte eine Stufe oder Bezeichnung eingeben.'**
+  String get certificationNameMissing;
+
+  /// No description provided for @certificationDeleteQuestion.
+  ///
+  /// In de, this message translates to:
+  /// **'Tauchschein ‚{name}‘ löschen?'**
+  String certificationDeleteQuestion(String name);
+
+  /// No description provided for @detailSurfaceInterval.
+  ///
+  /// In de, this message translates to:
+  /// **'Oberflächenpause'**
+  String get detailSurfaceInterval;
+
+  /// No description provided for @detailPreviousDive.
+  ///
+  /// In de, this message translates to:
+  /// **'Vorheriger Tauchgang'**
+  String get detailPreviousDive;
+
+  /// No description provided for @detailNextDive.
+  ///
+  /// In de, this message translates to:
+  /// **'Nächster Tauchgang'**
+  String get detailNextDive;
+
+  /// No description provided for @detailOpenMap.
+  ///
+  /// In de, this message translates to:
+  /// **'Auf Karte öffnen'**
+  String get detailOpenMap;
+
+  /// No description provided for @statsWorldMap.
+  ///
+  /// In de, this message translates to:
+  /// **'TAUCHORTE'**
+  String get statsWorldMap;
+
+  /// No description provided for @statsMapCount.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{1 Ort auf der Karte} other{{count} Orte auf der Karte}}'**
+  String statsMapCount(int count);
+
+  /// No description provided for @logbookSearchAction.
+  ///
+  /// In de, this message translates to:
+  /// **'Tauchgänge suchen'**
+  String get logbookSearchAction;
+
+  /// No description provided for @logbookSearchHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Tauchplatz, Notiz, Partner …'**
+  String get logbookSearchHint;
+
+  /// No description provided for @logbookSearchClear.
+  ///
+  /// In de, this message translates to:
+  /// **'Suche zurücksetzen'**
+  String get logbookSearchClear;
+
+  /// No description provided for @logbookFilterAllYears.
+  ///
+  /// In de, this message translates to:
+  /// **'Alle Jahre'**
+  String get logbookFilterAllYears;
+
+  /// No description provided for @logbookFilterRatingHigh.
+  ///
+  /// In de, this message translates to:
+  /// **'Ab 4 ★'**
+  String get logbookFilterRatingHigh;
+
+  /// No description provided for @logbookFilterEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Tauchgänge passen zur Suche.'**
+  String get logbookFilterEmpty;
+
+  /// No description provided for @logbookFilterReset.
+  ///
+  /// In de, this message translates to:
+  /// **'Filter zurücksetzen'**
+  String get logbookFilterReset;
+
+  /// No description provided for @logbookFilterCount.
+  ///
+  /// In de, this message translates to:
+  /// **'{shown} von {total}'**
+  String logbookFilterCount(int shown, int total);
+
+  /// No description provided for @exportEntry.
+  ///
+  /// In de, this message translates to:
+  /// **'Logbuch exportieren'**
+  String get exportEntry;
+
+  /// No description provided for @exportSheetTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Logbuch exportieren'**
+  String get exportSheetTitle;
+
+  /// No description provided for @exportCsvTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'CSV-Tabelle'**
+  String get exportCsvTitle;
+
+  /// No description provided for @exportCsvSubtitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Für Excel, Numbers und eigene Auswertungen'**
+  String get exportCsvSubtitle;
+
+  /// No description provided for @exportUddfTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'UDDF-Tauchdatei'**
+  String get exportUddfTitle;
+
+  /// No description provided for @exportUddfSubtitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Offener Standard inkl. Tiefenprofilen für andere Tauch-Apps'**
+  String get exportUddfSubtitle;
+
+  /// No description provided for @exportEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch keine Tauchgänge zum Exportieren.'**
+  String get exportEmpty;
+
+  /// No description provided for @exportFailed.
+  ///
+  /// In de, this message translates to:
+  /// **'Export hat nicht geklappt. Versuch es noch einmal.'**
+  String get exportFailed;
+
+  /// No description provided for @exportFilePrefix.
+  ///
+  /// In de, this message translates to:
+  /// **'DiveDown-Export'**
+  String get exportFilePrefix;
+
+  /// No description provided for @previewSetPartners.
+  ///
+  /// In de, this message translates to:
+  /// **'Tauchpartner für Ausgewählte'**
+  String get previewSetPartners;
+
+  /// No description provided for @previewSetEquipment.
+  ///
+  /// In de, this message translates to:
+  /// **'Ausrüstung für Ausgewählte'**
+  String get previewSetEquipment;
+
+  /// No description provided for @previewPartnersTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{Tauchpartner für 1 Tauchgang} other{Tauchpartner für {count} Tauchgänge}}'**
+  String previewPartnersTitle(int count);
+
+  /// No description provided for @previewEquipmentTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{Ausrüstung für 1 Tauchgang} other{Ausrüstung für {count} Tauchgänge}}'**
+  String previewEquipmentTitle(int count);
+
+  /// No description provided for @previewUseDefaultEquipment.
+  ///
+  /// In de, this message translates to:
+  /// **'Standard-Ausrüstung wählen'**
+  String get previewUseDefaultEquipment;
+
+  /// No description provided for @previewApply.
+  ///
+  /// In de, this message translates to:
+  /// **'Übernehmen'**
+  String get previewApply;
+
+  /// No description provided for @previewClearSelection.
+  ///
+  /// In de, this message translates to:
+  /// **'Auswahl leeren'**
+  String get previewClearSelection;
+
+  /// No description provided for @previewEquipmentCount.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{1 Ausrüstungsteil} other{{count} Ausrüstungsteile}}'**
+  String previewEquipmentCount(int count);
 }
 
 class _AppLocalizationsDelegate

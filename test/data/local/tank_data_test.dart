@@ -77,7 +77,7 @@ void main() {
   Future<void> expectV4Dive(AppDatabase db) async {
     final dive = (await DriftDiveRepository(db).findById('d1'))!;
     final version = await db.customSelect('PRAGMA user_version').getSingle();
-    expect(version.read<int>('user_version'), 5);
+    expect(version.read<int>('user_version'), AppDatabase.latestSchemaVersion);
     expect(dive.number, 7);
     expect(dive.weightKg, 6);
     expect(dive.partners!.single.name, 'Omar');

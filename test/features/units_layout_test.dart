@@ -64,7 +64,7 @@ void main() {
           await pumpTestApp(
             tester,
             db: db,
-            size: const Size(320, 3000),
+            size: const Size(320, 3600),
             textScale: 2,
             location: location,
           );

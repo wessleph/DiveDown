@@ -5832,6 +5832,621 @@ class DivePartnersCompanion extends UpdateCompanion<DivePartnerRow> {
   }
 }
 
+class $CertificationsTable extends Certifications
+    with TableInfo<$CertificationsTable, CertificationRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CertificationsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _diverIdMeta = const VerificationMeta(
+    'diverId',
+  );
+  @override
+  late final GeneratedColumn<String> diverId = GeneratedColumn<String>(
+    'diver_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES divers (id)',
+    ),
+  );
+  static const VerificationMeta _organizationMeta = const VerificationMeta(
+    'organization',
+  );
+  @override
+  late final GeneratedColumn<String> organization = GeneratedColumn<String>(
+    'organization',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _numberMeta = const VerificationMeta('number');
+  @override
+  late final GeneratedColumn<String> number = GeneratedColumn<String>(
+    'number',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _issuedOnMeta = const VerificationMeta(
+    'issuedOn',
+  );
+  @override
+  late final GeneratedColumn<DateTime> issuedOn = GeneratedColumn<DateTime>(
+    'issued_on',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+    'notes',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    diverId,
+    organization,
+    name,
+    number,
+    issuedOn,
+    notes,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'certifications';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CertificationRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('diver_id')) {
+      context.handle(
+        _diverIdMeta,
+        diverId.isAcceptableOrUnknown(data['diver_id']!, _diverIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_diverIdMeta);
+    }
+    if (data.containsKey('organization')) {
+      context.handle(
+        _organizationMeta,
+        organization.isAcceptableOrUnknown(
+          data['organization']!,
+          _organizationMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_organizationMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('number')) {
+      context.handle(
+        _numberMeta,
+        number.isAcceptableOrUnknown(data['number']!, _numberMeta),
+      );
+    }
+    if (data.containsKey('issued_on')) {
+      context.handle(
+        _issuedOnMeta,
+        issuedOn.isAcceptableOrUnknown(data['issued_on']!, _issuedOnMeta),
+      );
+    }
+    if (data.containsKey('notes')) {
+      context.handle(
+        _notesMeta,
+        notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  CertificationRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CertificationRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      diverId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}diver_id'],
+      )!,
+      organization: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}organization'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      number: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}number'],
+      ),
+      issuedOn: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}issued_on'],
+      ),
+      notes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notes'],
+      ),
+    );
+  }
+
+  @override
+  $CertificationsTable createAlias(String alias) {
+    return $CertificationsTable(attachedDatabase, alias);
+  }
+}
+
+class CertificationRow extends DataClass
+    implements Insertable<CertificationRow> {
+  final String id;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final DateTime? deletedAt;
+  final String diverId;
+  final String organization;
+  final String name;
+  final String? number;
+  final DateTime? issuedOn;
+  final String? notes;
+  const CertificationRow({
+    required this.id,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+    required this.diverId,
+    required this.organization,
+    required this.name,
+    this.number,
+    this.issuedOn,
+    this.notes,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    map['diver_id'] = Variable<String>(diverId);
+    map['organization'] = Variable<String>(organization);
+    map['name'] = Variable<String>(name);
+    if (!nullToAbsent || number != null) {
+      map['number'] = Variable<String>(number);
+    }
+    if (!nullToAbsent || issuedOn != null) {
+      map['issued_on'] = Variable<DateTime>(issuedOn);
+    }
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
+    }
+    return map;
+  }
+
+  CertificationsCompanion toCompanion(bool nullToAbsent) {
+    return CertificationsCompanion(
+      id: Value(id),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      diverId: Value(diverId),
+      organization: Value(organization),
+      name: Value(name),
+      number: number == null && nullToAbsent
+          ? const Value.absent()
+          : Value(number),
+      issuedOn: issuedOn == null && nullToAbsent
+          ? const Value.absent()
+          : Value(issuedOn),
+      notes: notes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(notes),
+    );
+  }
+
+  factory CertificationRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CertificationRow(
+      id: serializer.fromJson<String>(json['id']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+      diverId: serializer.fromJson<String>(json['diverId']),
+      organization: serializer.fromJson<String>(json['organization']),
+      name: serializer.fromJson<String>(json['name']),
+      number: serializer.fromJson<String?>(json['number']),
+      issuedOn: serializer.fromJson<DateTime?>(json['issuedOn']),
+      notes: serializer.fromJson<String?>(json['notes']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+      'diverId': serializer.toJson<String>(diverId),
+      'organization': serializer.toJson<String>(organization),
+      'name': serializer.toJson<String>(name),
+      'number': serializer.toJson<String?>(number),
+      'issuedOn': serializer.toJson<DateTime?>(issuedOn),
+      'notes': serializer.toJson<String?>(notes),
+    };
+  }
+
+  CertificationRow copyWith({
+    String? id,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    Value<DateTime?> deletedAt = const Value.absent(),
+    String? diverId,
+    String? organization,
+    String? name,
+    Value<String?> number = const Value.absent(),
+    Value<DateTime?> issuedOn = const Value.absent(),
+    Value<String?> notes = const Value.absent(),
+  }) => CertificationRow(
+    id: id ?? this.id,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    diverId: diverId ?? this.diverId,
+    organization: organization ?? this.organization,
+    name: name ?? this.name,
+    number: number.present ? number.value : this.number,
+    issuedOn: issuedOn.present ? issuedOn.value : this.issuedOn,
+    notes: notes.present ? notes.value : this.notes,
+  );
+  CertificationRow copyWithCompanion(CertificationsCompanion data) {
+    return CertificationRow(
+      id: data.id.present ? data.id.value : this.id,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      diverId: data.diverId.present ? data.diverId.value : this.diverId,
+      organization: data.organization.present
+          ? data.organization.value
+          : this.organization,
+      name: data.name.present ? data.name.value : this.name,
+      number: data.number.present ? data.number.value : this.number,
+      issuedOn: data.issuedOn.present ? data.issuedOn.value : this.issuedOn,
+      notes: data.notes.present ? data.notes.value : this.notes,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CertificationRow(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('diverId: $diverId, ')
+          ..write('organization: $organization, ')
+          ..write('name: $name, ')
+          ..write('number: $number, ')
+          ..write('issuedOn: $issuedOn, ')
+          ..write('notes: $notes')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    diverId,
+    organization,
+    name,
+    number,
+    issuedOn,
+    notes,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CertificationRow &&
+          other.id == this.id &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt &&
+          other.diverId == this.diverId &&
+          other.organization == this.organization &&
+          other.name == this.name &&
+          other.number == this.number &&
+          other.issuedOn == this.issuedOn &&
+          other.notes == this.notes);
+}
+
+class CertificationsCompanion extends UpdateCompanion<CertificationRow> {
+  final Value<String> id;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<DateTime?> deletedAt;
+  final Value<String> diverId;
+  final Value<String> organization;
+  final Value<String> name;
+  final Value<String?> number;
+  final Value<DateTime?> issuedOn;
+  final Value<String?> notes;
+  final Value<int> rowid;
+  const CertificationsCompanion({
+    this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.diverId = const Value.absent(),
+    this.organization = const Value.absent(),
+    this.name = const Value.absent(),
+    this.number = const Value.absent(),
+    this.issuedOn = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CertificationsCompanion.insert({
+    required String id,
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.deletedAt = const Value.absent(),
+    required String diverId,
+    required String organization,
+    required String name,
+    this.number = const Value.absent(),
+    this.issuedOn = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt),
+       diverId = Value(diverId),
+       organization = Value(organization),
+       name = Value(name);
+  static Insertable<CertificationRow> custom({
+    Expression<String>? id,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+    Expression<String>? diverId,
+    Expression<String>? organization,
+    Expression<String>? name,
+    Expression<String>? number,
+    Expression<DateTime>? issuedOn,
+    Expression<String>? notes,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (diverId != null) 'diver_id': diverId,
+      if (organization != null) 'organization': organization,
+      if (name != null) 'name': name,
+      if (number != null) 'number': number,
+      if (issuedOn != null) 'issued_on': issuedOn,
+      if (notes != null) 'notes': notes,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CertificationsCompanion copyWith({
+    Value<String>? id,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<DateTime?>? deletedAt,
+    Value<String>? diverId,
+    Value<String>? organization,
+    Value<String>? name,
+    Value<String?>? number,
+    Value<DateTime?>? issuedOn,
+    Value<String?>? notes,
+    Value<int>? rowid,
+  }) {
+    return CertificationsCompanion(
+      id: id ?? this.id,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      diverId: diverId ?? this.diverId,
+      organization: organization ?? this.organization,
+      name: name ?? this.name,
+      number: number ?? this.number,
+      issuedOn: issuedOn ?? this.issuedOn,
+      notes: notes ?? this.notes,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    if (diverId.present) {
+      map['diver_id'] = Variable<String>(diverId.value);
+    }
+    if (organization.present) {
+      map['organization'] = Variable<String>(organization.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (number.present) {
+      map['number'] = Variable<String>(number.value);
+    }
+    if (issuedOn.present) {
+      map['issued_on'] = Variable<DateTime>(issuedOn.value);
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CertificationsCompanion(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('diverId: $diverId, ')
+          ..write('organization: $organization, ')
+          ..write('name: $name, ')
+          ..write('number: $number, ')
+          ..write('issuedOn: $issuedOn, ')
+          ..write('notes: $notes, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $CatalogueSitesTable extends CatalogueSites
     with TableInfo<$CatalogueSitesTable, CatalogueSiteRow> {
   @override
@@ -6557,6 +7172,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $DiveEquipmentTable diveEquipment = $DiveEquipmentTable(this);
   late final $PartnersTable partners = $PartnersTable(this);
   late final $DivePartnersTable divePartners = $DivePartnersTable(this);
+  late final $CertificationsTable certifications = $CertificationsTable(this);
   late final $CatalogueSitesTable catalogueSites = $CatalogueSitesTable(this);
   late final $AppMetaTable appMeta = $AppMetaTable(this);
   late final Index divesByDiver = Index(
@@ -6579,6 +7195,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     diveEquipment,
     partners,
     divePartners,
+    certifications,
     catalogueSites,
     appMeta,
     divesByDiver,
@@ -6707,6 +7324,24 @@ final class $$DiversTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$CertificationsTable, List<CertificationRow>>
+  _certificationsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.certifications,
+    aliasName: 'divers__id__certifications__diver_id',
+  );
+
+  $$CertificationsTableProcessedTableManager get certificationsRefs {
+    final manager = $$CertificationsTableTableManager(
+      $_db,
+      $_db.certifications,
+    ).filter((f) => f.diverId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_certificationsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$DiversTableFilterComposer
@@ -6814,6 +7449,31 @@ class $$DiversTableFilterComposer
           }) => $$PartnersTableFilterComposer(
             $db: $db,
             $table: $db.partners,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> certificationsRefs(
+    Expression<bool> Function($$CertificationsTableFilterComposer f) f,
+  ) {
+    final $$CertificationsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.certifications,
+      getReferencedColumn: (t) => t.diverId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CertificationsTableFilterComposer(
+            $db: $db,
+            $table: $db.certifications,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -6967,6 +7627,31 @@ class $$DiversTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> certificationsRefs<T extends Object>(
+    Expression<T> Function($$CertificationsTableAnnotationComposer a) f,
+  ) {
+    final $$CertificationsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.certifications,
+      getReferencedColumn: (t) => t.diverId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CertificationsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.certifications,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$DiversTableTableManager
@@ -6986,6 +7671,7 @@ class $$DiversTableTableManager
             bool divesRefs,
             bool equipmentRefs,
             bool partnersRefs,
+            bool certificationsRefs,
           })
         > {
   $$DiversTableTableManager(_$AppDatabase db, $DiversTable table)
@@ -7048,6 +7734,7 @@ class $$DiversTableTableManager
                 divesRefs = false,
                 equipmentRefs = false,
                 partnersRefs = false,
+                certificationsRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -7055,6 +7742,7 @@ class $$DiversTableTableManager
                     if (divesRefs) db.dives,
                     if (equipmentRefs) db.equipment,
                     if (partnersRefs) db.partners,
+                    if (certificationsRefs) db.certifications,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -7115,6 +7803,26 @@ class $$DiversTableTableManager
                           referencedColumn: 'diver_id',
                           typedResults: items,
                         ),
+                      if (certificationsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          DiverRow,
+                          $DiversTable,
+                          CertificationRow,
+                          $CertificationsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$DiversTableReferences
+                              ._certificationsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$DiversTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).certificationsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'diver_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -7139,6 +7847,7 @@ typedef $$DiversTableProcessedTableManager =
         bool divesRefs,
         bool equipmentRefs,
         bool partnersRefs,
+        bool certificationsRefs,
       })
     >;
 typedef $$DiveComputersTableCreateCompanionBuilder =
@@ -11973,6 +12682,425 @@ typedef $$DivePartnersTableProcessedTableManager =
       DivePartnerRow,
       PrefetchHooks Function({bool diveId, bool partnerId})
     >;
+typedef $$CertificationsTableCreateCompanionBuilder =
+    CertificationsCompanion Function({
+      required String id,
+      required DateTime createdAt,
+      required DateTime updatedAt,
+      Value<DateTime?> deletedAt,
+      required String diverId,
+      required String organization,
+      required String name,
+      Value<String?> number,
+      Value<DateTime?> issuedOn,
+      Value<String?> notes,
+      Value<int> rowid,
+    });
+typedef $$CertificationsTableUpdateCompanionBuilder =
+    CertificationsCompanion Function({
+      Value<String> id,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<DateTime?> deletedAt,
+      Value<String> diverId,
+      Value<String> organization,
+      Value<String> name,
+      Value<String?> number,
+      Value<DateTime?> issuedOn,
+      Value<String?> notes,
+      Value<int> rowid,
+    });
+
+final class $$CertificationsTableReferences
+    extends
+        BaseReferences<_$AppDatabase, $CertificationsTable, CertificationRow> {
+  $$CertificationsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $DiversTable _diverIdTable(_$AppDatabase db) =>
+      db.divers.createAlias('certifications__diver_id__divers__id');
+
+  $$DiversTableProcessedTableManager get diverId {
+    final $_column = $_itemColumn<String>('diver_id')!;
+
+    final manager = $$DiversTableTableManager(
+      $_db,
+      $_db.divers,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_diverIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$CertificationsTableFilterComposer
+    extends Composer<_$AppDatabase, $CertificationsTable> {
+  $$CertificationsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get organization => $composableBuilder(
+    column: $table.organization,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get number => $composableBuilder(
+    column: $table.number,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get issuedOn => $composableBuilder(
+    column: $table.issuedOn,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$DiversTableFilterComposer get diverId {
+    final $$DiversTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.diverId,
+      referencedTable: $db.divers,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DiversTableFilterComposer(
+            $db: $db,
+            $table: $db.divers,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CertificationsTableOrderingComposer
+    extends Composer<_$AppDatabase, $CertificationsTable> {
+  $$CertificationsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get organization => $composableBuilder(
+    column: $table.organization,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get number => $composableBuilder(
+    column: $table.number,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get issuedOn => $composableBuilder(
+    column: $table.issuedOn,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$DiversTableOrderingComposer get diverId {
+    final $$DiversTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.diverId,
+      referencedTable: $db.divers,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DiversTableOrderingComposer(
+            $db: $db,
+            $table: $db.divers,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CertificationsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CertificationsTable> {
+  $$CertificationsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get organization => $composableBuilder(
+    column: $table.organization,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get number =>
+      $composableBuilder(column: $table.number, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get issuedOn =>
+      $composableBuilder(column: $table.issuedOn, builder: (column) => column);
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  $$DiversTableAnnotationComposer get diverId {
+    final $$DiversTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.diverId,
+      referencedTable: $db.divers,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DiversTableAnnotationComposer(
+            $db: $db,
+            $table: $db.divers,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CertificationsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CertificationsTable,
+          CertificationRow,
+          $$CertificationsTableFilterComposer,
+          $$CertificationsTableOrderingComposer,
+          $$CertificationsTableAnnotationComposer,
+          $$CertificationsTableCreateCompanionBuilder,
+          $$CertificationsTableUpdateCompanionBuilder,
+          (CertificationRow, $$CertificationsTableReferences),
+          CertificationRow,
+          PrefetchHooks Function({bool diverId})
+        > {
+  $$CertificationsTableTableManager(
+    _$AppDatabase db,
+    $CertificationsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CertificationsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CertificationsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CertificationsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+                Value<String> diverId = const Value.absent(),
+                Value<String> organization = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String?> number = const Value.absent(),
+                Value<DateTime?> issuedOn = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CertificationsCompanion(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                diverId: diverId,
+                organization: organization,
+                name: name,
+                number: number,
+                issuedOn: issuedOn,
+                notes: notes,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required DateTime createdAt,
+                required DateTime updatedAt,
+                Value<DateTime?> deletedAt = const Value.absent(),
+                required String diverId,
+                required String organization,
+                required String name,
+                Value<String?> number = const Value.absent(),
+                Value<DateTime?> issuedOn = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CertificationsCompanion.insert(
+                id: id,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                diverId: diverId,
+                organization: organization,
+                name: name,
+                number: number,
+                issuedOn: issuedOn,
+                notes: notes,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$CertificationsTable, CertificationRow>(table),
+                  $$CertificationsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({diverId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (diverId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.diverId,
+                        referencedTable: $$CertificationsTableReferences
+                            ._diverIdTable(db),
+                        referencedColumn: $$CertificationsTableReferences
+                            ._diverIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$CertificationsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CertificationsTable,
+      CertificationRow,
+      $$CertificationsTableFilterComposer,
+      $$CertificationsTableOrderingComposer,
+      $$CertificationsTableAnnotationComposer,
+      $$CertificationsTableCreateCompanionBuilder,
+      $$CertificationsTableUpdateCompanionBuilder,
+      (CertificationRow, $$CertificationsTableReferences),
+      CertificationRow,
+      PrefetchHooks Function({bool diverId})
+    >;
 typedef $$CatalogueSitesTableCreateCompanionBuilder =
     CatalogueSitesCompanion Function({
       required String id,
@@ -12410,6 +13538,8 @@ class $AppDatabaseManager {
       $$PartnersTableTableManager(_db, _db.partners);
   $$DivePartnersTableTableManager get divePartners =>
       $$DivePartnersTableTableManager(_db, _db.divePartners);
+  $$CertificationsTableTableManager get certifications =>
+      $$CertificationsTableTableManager(_db, _db.certifications);
   $$CatalogueSitesTableTableManager get catalogueSites =>
       $$CatalogueSitesTableTableManager(_db, _db.catalogueSites);
   $$AppMetaTableTableManager get appMeta =>

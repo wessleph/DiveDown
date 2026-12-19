@@ -1962,4 +1962,180 @@ class AppLocalizationsEs extends AppLocalizations {
   String partnerWithRole(String name, String role) {
     return '$name · $role';
   }
+
+  @override
+  String get sectionCertifications => 'TITULACIONES';
+
+  @override
+  String get certificationsEmpty => 'Todavía no hay titulaciones.';
+
+  @override
+  String get certificationAdd => 'Añadir titulación';
+
+  @override
+  String get certificationNewTitle => 'Nueva titulación';
+
+  @override
+  String get certificationEditTitle => 'Editar titulación';
+
+  @override
+  String get certificationOrgField => 'Organización (p. ej. PADI, SSI, CMAS)';
+
+  @override
+  String get certificationNameField => 'Nivel / nombre (p. ej. AOWD)';
+
+  @override
+  String get certificationNumberField => 'Número (opcional)';
+
+  @override
+  String get certificationDateField => 'Fecha de emisión (opcional)';
+
+  @override
+  String get certificationDatePick => 'Elegir fecha';
+
+  @override
+  String get certificationDateClear => 'Quitar fecha';
+
+  @override
+  String get certificationNotesField => 'Notas (opcional)';
+
+  @override
+  String get certificationOrgMissing => 'Introduce una organización.';
+
+  @override
+  String get certificationNameMissing => 'Introduce un nivel o nombre.';
+
+  @override
+  String certificationDeleteQuestion(String name) {
+    return '¿Eliminar la titulación «$name»?';
+  }
+
+  @override
+  String get detailSurfaceInterval => 'Intervalo en superficie';
+
+  @override
+  String get detailPreviousDive => 'Inmersión anterior';
+
+  @override
+  String get detailNextDive => 'Siguiente inmersión';
+
+  @override
+  String get detailOpenMap => 'Abrir en mapa';
+
+  @override
+  String get statsWorldMap => 'LUGARES DE BUCEO';
+
+  @override
+  String statsMapCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lugares en el mapa',
+      one: '1 lugar en el mapa',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get logbookSearchAction => 'Buscar inmersiones';
+
+  @override
+  String get logbookSearchHint => 'Lugar, notas, compañero …';
+
+  @override
+  String get logbookSearchClear => 'Borrar búsqueda';
+
+  @override
+  String get logbookFilterAllYears => 'Todos los años';
+
+  @override
+  String get logbookFilterRatingHigh => '4+ ★';
+
+  @override
+  String get logbookFilterEmpty =>
+      'Ninguna inmersión coincide con la búsqueda.';
+
+  @override
+  String get logbookFilterReset => 'Restablecer filtros';
+
+  @override
+  String logbookFilterCount(int shown, int total) {
+    return '$shown de $total';
+  }
+
+  @override
+  String get exportEntry => 'Exportar diario';
+
+  @override
+  String get exportSheetTitle => 'Exportar diario';
+
+  @override
+  String get exportCsvTitle => 'Tabla CSV';
+
+  @override
+  String get exportCsvSubtitle => 'Para Excel, Numbers y hojas de cálculo';
+
+  @override
+  String get exportUddfTitle => 'Archivo de buceo UDDF';
+
+  @override
+  String get exportUddfSubtitle =>
+      'Estándar abierto con perfiles para otras apps de buceo';
+
+  @override
+  String get exportEmpty => 'Todavía no hay inmersiones para exportar.';
+
+  @override
+  String get exportFailed => 'No se pudo exportar. Inténtalo de nuevo.';
+
+  @override
+  String get exportFilePrefix => 'DiveDown-Export';
+
+  @override
+  String get previewSetPartners => 'Compañeros para seleccionados';
+
+  @override
+  String get previewSetEquipment => 'Equipo para seleccionados';
+
+  @override
+  String previewPartnersTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Compañeros para $count inmersiones',
+      one: 'Compañeros para 1 inmersión',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String previewEquipmentTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Equipo para $count inmersiones',
+      one: 'Equipo para 1 inmersión',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get previewUseDefaultEquipment => 'Elegir equipo habitual';
+
+  @override
+  String get previewApply => 'Aplicar';
+
+  @override
+  String get previewClearSelection => 'Vaciar selección';
+
+  @override
+  String previewEquipmentCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count piezas de equipo',
+      one: '1 pieza de equipo',
+    );
+    return '$_temp0';
+  }
 }

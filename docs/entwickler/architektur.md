@@ -1,6 +1,6 @@
 # DiveDown — Architekturüberblick
 
-Stand: Version **1.2** (Datenbankschema **v5**).
+Stand: Version **1.3** (Datenbankschema **v6**).
 
 ## 1. Schichtenmodell
 
@@ -9,8 +9,9 @@ DiveDown trennt Fachlogik strikt von Infrastruktur und Benutzeroberfläche (gepr
 ```text
 lib/
 ├── app/          Bootstrap (AppStartupGate, startup.dart), Riverpod-Provider, GoRouter, Theme, Lizenzen
-├── domain/       Reines Dart ohne Flutter/DB: Modelle (Dive, Equipment, Partner), Import-Pipeline,
-│                 Plausibilität, Metriken (SAC, AirProfile, Stats), Einheiten, Tauchplatz-Vorschläge
+├── domain/       Reines Dart ohne Flutter/DB: Modelle (Dive, Equipment, Partner, Certification), Import-Pipeline,
+│                 Plausibilität, Filter, Export (CSV, UDDF), Metriken (SAC, AirProfile, SurfaceInterval, Stats),
+│                 Einheiten, Tauchplatz-Vorschläge
 ├── data/
 │   ├── local/    Drift/SQLite-Datenbank (database.dart, tables.dart, drift_*_repository.dart), Katalog-Loader
 │   ├── backup/   .divedown-ZIP-Backup (SHA-256-Manifest, VACUUM INTO, atomarer Restore)
@@ -23,11 +24,11 @@ lib/
 
 **Abhängigkeitsregel:** `features/` spricht ausschließlich mit `app/providers.dart` und `domain/`, nie direkt mit `data/` (Ausnahmen: Typen von Backup- und Share-Foto-Ergebnissen).
 
-## 2. Lokale Datenhaltung (Drift / SQLite v5)
+## 2. Lokale Datenhaltung (Drift / SQLite v6)
 
 - **Speicherort:** `<Application Support>/db/divedown.sqlite`, auf iOS (`isExcludedFromBackup`) und Android (`data_extraction_rules.xml`, `backup_rules.xml`) von Cloud-Backups ausgeschlossen.
 - **Konventionen (ADR 0004):**
-  - UUIDv4-Textschlüssel, `created_at` / `updated_at`, Soft Delete über `deleted_at` auf allen Haupttabellen (`divers`, `dives`, `dive_computers`, `equipment`, `partners`).
+  - UUIDv4-Textschlüssel, `created_at` / `updated_at`, Soft Delete über `deleted_at` auf allen Haupttabellen (`divers`, `dives`, `dive_computers`, `equipment`, `partners`, `certifications`).
   - Alle Messwerte in **SI-Einheiten** (Meter, Sekunden, °C, Bar, Liter, Kilogramm). Metrisch/Imperial ist reine Anzeige- und Eingabe-Umrechnung (`UnitFormatter`, ADR 0010).
   - Startzeiten als **Wall-Clock-as-UTC** (Ortszeit am Tauchplatz mit optionalem `utc_offset_s`).
   - Vor jedem Schema-Upgrade wird atomar eine Kopie `before-migration.sqlite` angelegt (`startup.dart`).
@@ -44,7 +45,7 @@ Alle Quellen liefern ein gemeinsames `ImportedDive`-Modell und durchlaufen diese
 
 ## 4. Diagramme, Sicherheit & Datenschutz
 
-- **Diagramme:** Alle Profile, Sparklines, Statistiken und Share-Cards sind eigene `CustomPainter` (kein externes Chart-Paket). Deko-/NDL-Werte sind reine Computer-Anzeigen mit Disclaimer (Constitution Regel 5).
+- **Diagramme & Karte:** Alle Profile, Sparklines, Statistiken, Share-Cards und die Offline-Weltkarte (`world_map_card.dart`) sind eigene `CustomPainter` (kein externes Chart- oder Karten-Paket). Deko-/NDL-Werte sind reine Computer-Anzeigen mit Disclaimer (Constitution Regel 5).
 - **Datenschutz & Diagnose:** Keine Netzwerk-Berechtigung (`INTERNET` in Android per CI-Policy verboten), kein Tracking, keine Analytics. Diagnose-Logs werden im App-Cache gespeichert, über `log_sanitizer.dart` von MACs/UUIDs/Seriennummern/Koordinaten/Pfaden/E-Mails bereinigt, auf 5 MB / 7 Tage begrenzt und nur auf ausdrückliche Nutzeraktion geteilt.
 - **Native Sicherheit:** BLE-Access-Codes liegen auf Android im Keystore (AES-256-GCM) und auf iOS in der Keychain; Apple `PrivacyInfo.xcprivacy` deklariert `UserDefaults` (`CA92.1`).
 

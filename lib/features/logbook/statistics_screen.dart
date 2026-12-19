@@ -12,6 +12,7 @@ import '../../l10n/app_localizations.dart';
 import '../common/load_error_card.dart';
 import '../settings/partner_texts.dart';
 import 'dive_detail_screen.dart';
+import 'world_map_card.dart';
 import '../common/app_formats.dart';
 
 /// „Statistik“ (ui-spec §5.15, T39): computed from the dives on the device
@@ -28,6 +29,9 @@ class StatisticsScreen extends ConsumerWidget {
     final countries = ref.watch(visitedCountriesProvider).value;
     final partners = ref.watch(partnerRankingProvider).value ?? const [];
     final stats = dives.value == null ? null : logbookStats(dives.value!);
+    final mapSites = dives.value == null
+        ? const <MappedDiveSite>[]
+        : mappedDiveSites(dives.value!);
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.statsTitle)),
@@ -75,6 +79,11 @@ class StatisticsScreen extends ConsumerWidget {
             // „Länder 0“ would mislead (T51.3).
             if (countries != null && countries.isNotEmpty)
               _Row(label: l10n.statsCountries, value: '${countries.length}'),
+            if (mapSites.isNotEmpty) ...[
+              const SizedBox(height: 16),
+              _Title(l10n.statsWorldMap),
+              WorldMapCard(sites: mapSites),
+            ],
             const SizedBox(height: 16),
             _Title(l10n.statsPerYear),
             _Years(s.perYear),

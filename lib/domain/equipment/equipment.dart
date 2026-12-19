@@ -72,4 +72,7 @@ abstract interface class EquipmentRepository {
   /// The pieces linked to a dive, deleted ones included, ordered like
   /// [list].
   Future<List<Equipment>> forDive(String diveId);
+
+  /// Replaces the equipment pieces linked to [diveId] with [equipmentIds].
+  Future<void> setForDive(String diveId, Set<String> equipmentIds);
 }
