@@ -23,6 +23,7 @@ import 'logbook_screen.dart';
 import 'partner_field.dart';
 import 'site_field.dart';
 import '../common/app_formats.dart';
+import '../common/dive_date_picker.dart';
 
 /// Manuell eintragen / Bearbeiten (ui-spec §5.4).
 class ManualDiveScreen extends ConsumerStatefulWidget {
@@ -404,7 +405,7 @@ class _ManualDiveScreenState extends ConsumerState<ManualDiveScreen> {
 
   Future<void> _pickDate() async {
     final now = clock.now();
-    final picked = await showDatePicker(
+    final picked = await showDiveDatePicker(
       context: context,
       initialDate: _start.isAfter(now) ? now : _start,
       firstDate: DateTime(1950),
@@ -416,7 +417,7 @@ class _ManualDiveScreenState extends ConsumerState<ManualDiveScreen> {
   }
 
   Future<void> _pickTime() async {
-    final picked = await showTimePicker(
+    final picked = await showDiveTimePicker(
       context: context,
       initialTime: TimeOfDay(hour: _start.hour, minute: _start.minute),
     );

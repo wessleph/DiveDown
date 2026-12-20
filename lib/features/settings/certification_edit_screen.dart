@@ -8,6 +8,7 @@ import '../../app/providers.dart';
 import '../../domain/certification/certification.dart';
 import '../../l10n/app_localizations.dart';
 import '../common/app_formats.dart';
+import '../common/dive_date_picker.dart';
 import '../common/save_failed_dialog.dart';
 import 'certification_card_viewer.dart';
 
@@ -148,7 +149,7 @@ class _CertificationEditScreenState
 
   Future<void> _pickDate() async {
     final now = DateTime.now();
-    final picked = await showDatePicker(
+    final picked = await showDiveDatePicker(
       context: context,
       initialDate: _issuedOn ?? now,
       firstDate: DateTime(1950),
