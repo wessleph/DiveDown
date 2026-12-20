@@ -59,6 +59,7 @@ class DriftCertificationRepository implements CertificationRepository {
               number: Value(number),
               issuedOn: Value(issuedOn),
               notes: Value(notes),
+              cardImage: Value(certification.cardImage),
             ),
           );
       return Certification(
@@ -68,6 +69,7 @@ class DriftCertificationRepository implements CertificationRepository {
         number: number,
         issuedOn: issuedOn,
         notes: notes,
+        cardImage: certification.cardImage,
       );
     }
 
@@ -80,6 +82,7 @@ class DriftCertificationRepository implements CertificationRepository {
         number: Value(number),
         issuedOn: Value(issuedOn),
         notes: Value(notes),
+        cardImage: Value(certification.cardImage),
         updatedAt: Value(now),
       ),
     );
@@ -90,6 +93,7 @@ class DriftCertificationRepository implements CertificationRepository {
       number: number,
       issuedOn: issuedOn,
       notes: notes,
+      cardImage: certification.cardImage,
     );
   }
 
@@ -108,6 +112,7 @@ class DriftCertificationRepository implements CertificationRepository {
     number: r.number,
     issuedOn: r.issuedOn,
     notes: r.notes,
+    cardImage: r.cardImage,
   );
 
   static String? _blankToNull(String? value) {

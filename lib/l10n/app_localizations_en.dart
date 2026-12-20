@@ -482,7 +482,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tourGearCertsText =>
-      'Store your diving certifications offline in the settings under CERTIFICATIONS.';
+      'Store your diving certifications with a card image (e.g. from the PADI app) and number offline in the settings under CERTIFICATIONS.';
 
   @override
   String get tourSafeTitle => 'Backup, export and help';
@@ -2012,6 +2012,34 @@ class AppLocalizationsEn extends AppLocalizations {
   String certificationDeleteQuestion(String name) {
     return 'Delete certification ‘$name’?';
   }
+
+  @override
+  String get certificationCardField => 'Card image (optional)';
+
+  @override
+  String get certificationCardHint =>
+      'Store a photo or shared card image (e.g. from the PADI app) offline. Location and camera data are stripped.';
+
+  @override
+  String get certificationCardPick => 'Choose card image';
+
+  @override
+  String get certificationCardChange => 'Change image';
+
+  @override
+  String get certificationCardRemove => 'Remove image';
+
+  @override
+  String get certificationCardShow => 'Show card full screen';
+
+  @override
+  String get certificationCardTooLarge => 'This image is too large.';
+
+  @override
+  String get certificationCardUnreadable => 'This image could not be read.';
+
+  @override
+  String get certificationCardZoomHint => 'Pinch to zoom';
 
   @override
   String get detailSurfaceInterval => 'Surface interval';

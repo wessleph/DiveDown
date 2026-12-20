@@ -189,7 +189,7 @@
   "tourGearPartners": "Tauchpartner",
   "tourGearPartnersText": "Trage beim Tauchgang ein, wer dabei war. Neue Personen legst du dort als Buddy oder Guide an.",
   "tourGearCerts": "Tauchscheine",
-  "tourGearCertsText": "Speichere deine Brevets und Tauchscheine offline in den Einstellungen unter TAUCHSCHEINE.",
+  "tourGearCertsText": "Speichere deine Brevets samt Kartenbild (z. B. aus der PADI-App) und Nummer offline in den Einstellungen unter TAUCHSCHEINE.",
   "tourSafeTitle": "Sichern, Export und Hilfe",
   "tourSafeBackup": "Sichern",
   "tourSafeBackupText": "Deine Daten liegen nur auf diesem Gerät. Tippe in den Einstellungen regelmäßig auf ‚Logbuch sichern‘.",
@@ -846,6 +846,15 @@
   "@certificationDeleteQuestion": {
     "placeholders": { "name": { "type": "String" } }
   },
+  "certificationCardField": "Kartenbild (optional)",
+  "certificationCardHint": "Speichere ein Foto oder eine geteilte Karte (z. B. aus der PADI-App) offline. Ort und Kameradaten werden nicht übernommen.",
+  "certificationCardPick": "Kartenbild wählen",
+  "certificationCardChange": "Bild ändern",
+  "certificationCardRemove": "Bild entfernen",
+  "certificationCardShow": "Karte im Vollbild zeigen",
+  "certificationCardTooLarge": "Das Bild ist zu groß.",
+  "certificationCardUnreadable": "Dieses Bild konnte nicht gelesen werden.",
+  "certificationCardZoomHint": "Mit zwei Fingern zoomen",
 
   "detailSurfaceInterval": "Oberflächenpause",
   "detailPreviousDive": "Vorheriger Tauchgang",

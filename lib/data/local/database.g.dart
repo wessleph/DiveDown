@@ -5943,6 +5943,17 @@ class $CertificationsTable extends Certifications
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _cardImageMeta = const VerificationMeta(
+    'cardImage',
+  );
+  @override
+  late final GeneratedColumn<Uint8List> cardImage = GeneratedColumn<Uint8List>(
+    'card_image',
+    aliasedName,
+    true,
+    type: DriftSqlType.blob,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -5955,6 +5966,7 @@ class $CertificationsTable extends Certifications
     number,
     issuedOn,
     notes,
+    cardImage,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -6040,6 +6052,12 @@ class $CertificationsTable extends Certifications
         notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
       );
     }
+    if (data.containsKey('card_image')) {
+      context.handle(
+        _cardImageMeta,
+        cardImage.isAcceptableOrUnknown(data['card_image']!, _cardImageMeta),
+      );
+    }
     return context;
   }
 
@@ -6089,6 +6107,10 @@ class $CertificationsTable extends Certifications
         DriftSqlType.string,
         data['${effectivePrefix}notes'],
       ),
+      cardImage: attachedDatabase.typeMapping.read(
+        DriftSqlType.blob,
+        data['${effectivePrefix}card_image'],
+      ),
     );
   }
 
@@ -6110,6 +6132,9 @@ class CertificationRow extends DataClass
   final String? number;
   final DateTime? issuedOn;
   final String? notes;
+
+  /// Optional resized, metadata-stripped PNG of the certification card (v7).
+  final Uint8List? cardImage;
   const CertificationRow({
     required this.id,
     required this.createdAt,
@@ -6121,6 +6146,7 @@ class CertificationRow extends DataClass
     this.number,
     this.issuedOn,
     this.notes,
+    this.cardImage,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -6142,6 +6168,9 @@ class CertificationRow extends DataClass
     }
     if (!nullToAbsent || notes != null) {
       map['notes'] = Variable<String>(notes);
+    }
+    if (!nullToAbsent || cardImage != null) {
+      map['card_image'] = Variable<Uint8List>(cardImage);
     }
     return map;
   }
@@ -6166,6 +6195,9 @@ class CertificationRow extends DataClass
       notes: notes == null && nullToAbsent
           ? const Value.absent()
           : Value(notes),
+      cardImage: cardImage == null && nullToAbsent
+          ? const Value.absent()
+          : Value(cardImage),
     );
   }
 
@@ -6185,6 +6217,7 @@ class CertificationRow extends DataClass
       number: serializer.fromJson<String?>(json['number']),
       issuedOn: serializer.fromJson<DateTime?>(json['issuedOn']),
       notes: serializer.fromJson<String?>(json['notes']),
+      cardImage: serializer.fromJson<Uint8List?>(json['cardImage']),
     );
   }
   @override
@@ -6201,6 +6234,7 @@ class CertificationRow extends DataClass
       'number': serializer.toJson<String?>(number),
       'issuedOn': serializer.toJson<DateTime?>(issuedOn),
       'notes': serializer.toJson<String?>(notes),
+      'cardImage': serializer.toJson<Uint8List?>(cardImage),
     };
   }
 
@@ -6215,6 +6249,7 @@ class CertificationRow extends DataClass
     Value<String?> number = const Value.absent(),
     Value<DateTime?> issuedOn = const Value.absent(),
     Value<String?> notes = const Value.absent(),
+    Value<Uint8List?> cardImage = const Value.absent(),
   }) => CertificationRow(
     id: id ?? this.id,
     createdAt: createdAt ?? this.createdAt,
@@ -6226,6 +6261,7 @@ class CertificationRow extends DataClass
     number: number.present ? number.value : this.number,
     issuedOn: issuedOn.present ? issuedOn.value : this.issuedOn,
     notes: notes.present ? notes.value : this.notes,
+    cardImage: cardImage.present ? cardImage.value : this.cardImage,
   );
   CertificationRow copyWithCompanion(CertificationsCompanion data) {
     return CertificationRow(
@@ -6241,6 +6277,7 @@ class CertificationRow extends DataClass
       number: data.number.present ? data.number.value : this.number,
       issuedOn: data.issuedOn.present ? data.issuedOn.value : this.issuedOn,
       notes: data.notes.present ? data.notes.value : this.notes,
+      cardImage: data.cardImage.present ? data.cardImage.value : this.cardImage,
     );
   }
 
@@ -6256,7 +6293,8 @@ class CertificationRow extends DataClass
           ..write('name: $name, ')
           ..write('number: $number, ')
           ..write('issuedOn: $issuedOn, ')
-          ..write('notes: $notes')
+          ..write('notes: $notes, ')
+          ..write('cardImage: $cardImage')
           ..write(')'))
         .toString();
   }
@@ -6273,6 +6311,7 @@ class CertificationRow extends DataClass
     number,
     issuedOn,
     notes,
+    $driftBlobEquality.hash(cardImage),
   );
   @override
   bool operator ==(Object other) =>
@@ -6287,7 +6326,8 @@ class CertificationRow extends DataClass
           other.name == this.name &&
           other.number == this.number &&
           other.issuedOn == this.issuedOn &&
-          other.notes == this.notes);
+          other.notes == this.notes &&
+          $driftBlobEquality.equals(other.cardImage, this.cardImage));
 }
 
 class CertificationsCompanion extends UpdateCompanion<CertificationRow> {
@@ -6301,6 +6341,7 @@ class CertificationsCompanion extends UpdateCompanion<CertificationRow> {
   final Value<String?> number;
   final Value<DateTime?> issuedOn;
   final Value<String?> notes;
+  final Value<Uint8List?> cardImage;
   final Value<int> rowid;
   const CertificationsCompanion({
     this.id = const Value.absent(),
@@ -6313,6 +6354,7 @@ class CertificationsCompanion extends UpdateCompanion<CertificationRow> {
     this.number = const Value.absent(),
     this.issuedOn = const Value.absent(),
     this.notes = const Value.absent(),
+    this.cardImage = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   CertificationsCompanion.insert({
@@ -6326,6 +6368,7 @@ class CertificationsCompanion extends UpdateCompanion<CertificationRow> {
     this.number = const Value.absent(),
     this.issuedOn = const Value.absent(),
     this.notes = const Value.absent(),
+    this.cardImage = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        createdAt = Value(createdAt),
@@ -6344,6 +6387,7 @@ class CertificationsCompanion extends UpdateCompanion<CertificationRow> {
     Expression<String>? number,
     Expression<DateTime>? issuedOn,
     Expression<String>? notes,
+    Expression<Uint8List>? cardImage,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -6357,6 +6401,7 @@ class CertificationsCompanion extends UpdateCompanion<CertificationRow> {
       if (number != null) 'number': number,
       if (issuedOn != null) 'issued_on': issuedOn,
       if (notes != null) 'notes': notes,
+      if (cardImage != null) 'card_image': cardImage,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -6372,6 +6417,7 @@ class CertificationsCompanion extends UpdateCompanion<CertificationRow> {
     Value<String?>? number,
     Value<DateTime?>? issuedOn,
     Value<String?>? notes,
+    Value<Uint8List?>? cardImage,
     Value<int>? rowid,
   }) {
     return CertificationsCompanion(
@@ -6385,6 +6431,7 @@ class CertificationsCompanion extends UpdateCompanion<CertificationRow> {
       number: number ?? this.number,
       issuedOn: issuedOn ?? this.issuedOn,
       notes: notes ?? this.notes,
+      cardImage: cardImage ?? this.cardImage,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -6422,6 +6469,9 @@ class CertificationsCompanion extends UpdateCompanion<CertificationRow> {
     if (notes.present) {
       map['notes'] = Variable<String>(notes.value);
     }
+    if (cardImage.present) {
+      map['card_image'] = Variable<Uint8List>(cardImage.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -6441,6 +6491,7 @@ class CertificationsCompanion extends UpdateCompanion<CertificationRow> {
           ..write('number: $number, ')
           ..write('issuedOn: $issuedOn, ')
           ..write('notes: $notes, ')
+          ..write('cardImage: $cardImage, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -12694,6 +12745,7 @@ typedef $$CertificationsTableCreateCompanionBuilder =
       Value<String?> number,
       Value<DateTime?> issuedOn,
       Value<String?> notes,
+      Value<Uint8List?> cardImage,
       Value<int> rowid,
     });
 typedef $$CertificationsTableUpdateCompanionBuilder =
@@ -12708,6 +12760,7 @@ typedef $$CertificationsTableUpdateCompanionBuilder =
       Value<String?> number,
       Value<DateTime?> issuedOn,
       Value<String?> notes,
+      Value<Uint8List?> cardImage,
       Value<int> rowid,
     });
 
@@ -12792,6 +12845,11 @@ class $$CertificationsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<Uint8List> get cardImage => $composableBuilder(
+    column: $table.cardImage,
+    builder: (column) => ColumnFilters(column),
+  );
+
   $$DiversTableFilterComposer get diverId {
     final $$DiversTableFilterComposer composer = $composerBuilder(
       composer: this,
@@ -12870,6 +12928,11 @@ class $$CertificationsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<Uint8List> get cardImage => $composableBuilder(
+    column: $table.cardImage,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$DiversTableOrderingComposer get diverId {
     final $$DiversTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -12931,6 +12994,9 @@ class $$CertificationsTableAnnotationComposer
 
   GeneratedColumn<String> get notes =>
       $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  GeneratedColumn<Uint8List> get cardImage =>
+      $composableBuilder(column: $table.cardImage, builder: (column) => column);
 
   $$DiversTableAnnotationComposer get diverId {
     final $$DiversTableAnnotationComposer composer = $composerBuilder(
@@ -12996,6 +13062,7 @@ class $$CertificationsTableTableManager
                 Value<String?> number = const Value.absent(),
                 Value<DateTime?> issuedOn = const Value.absent(),
                 Value<String?> notes = const Value.absent(),
+                Value<Uint8List?> cardImage = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => CertificationsCompanion(
                 id: id,
@@ -13008,6 +13075,7 @@ class $$CertificationsTableTableManager
                 number: number,
                 issuedOn: issuedOn,
                 notes: notes,
+                cardImage: cardImage,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -13022,6 +13090,7 @@ class $$CertificationsTableTableManager
                 Value<String?> number = const Value.absent(),
                 Value<DateTime?> issuedOn = const Value.absent(),
                 Value<String?> notes = const Value.absent(),
+                Value<Uint8List?> cardImage = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => CertificationsCompanion.insert(
                 id: id,
@@ -13034,6 +13103,7 @@ class $$CertificationsTableTableManager
                 number: number,
                 issuedOn: issuedOn,
                 notes: notes,
+                cardImage: cardImage,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -8,6 +9,7 @@ import '../../domain/certification/certification.dart';
 import '../../l10n/app_localizations.dart';
 import '../common/app_formats.dart';
 import '../common/save_failed_dialog.dart';
+import 'certification_card_viewer.dart';
 
 /// Add or edit a diving certification / brevet (v1.3).
 class CertificationEditScreen extends ConsumerStatefulWidget {
@@ -35,11 +37,21 @@ class _CertificationEditScreenState
   final _nameFocus = FocusNode();
 
   DateTime? _issuedOn;
+  Uint8List? _cardImage;
+  String? _cardError;
+  bool _pickingCard = false;
   Certification? _original;
   bool _loaded = false;
   bool _submitted = false;
   bool _saving = false;
-  ({String org, String name, String number, DateTime? issuedOn, String notes})?
+  ({
+    String org,
+    String name,
+    String number,
+    DateTime? issuedOn,
+    String notes,
+    Uint8List? cardImage,
+  })?
   _initial;
 
   bool get _isEdit => widget.certificationId != null;
@@ -71,6 +83,7 @@ class _CertificationEditScreenState
         _number.text = c.number ?? '';
         _issuedOn = c.issuedOn;
         _notes.text = c.notes ?? '';
+        _cardImage = c.cardImage;
       }
     }
     if (!mounted) return;
@@ -80,16 +93,58 @@ class _CertificationEditScreenState
     });
   }
 
-  ({String org, String name, String number, DateTime? issuedOn, String notes})
+  ({
+    String org,
+    String name,
+    String number,
+    DateTime? issuedOn,
+    String notes,
+    Uint8List? cardImage,
+  })
   get _current => (
     org: _org.text,
     name: _name.text,
     number: _number.text,
     issuedOn: _issuedOn,
     notes: _notes.text,
+    cardImage: _cardImage,
   );
 
-  bool get _dirty => _loaded && !_saving && _current != _initial;
+  bool get _dirty {
+    if (!_loaded || _saving) return false;
+    final initial = _initial;
+    if (initial == null) return false;
+    return _org.text != initial.org ||
+        _name.text != initial.name ||
+        _number.text != initial.number ||
+        _issuedOn != initial.issuedOn ||
+        _notes.text != initial.notes ||
+        !listEquals(_cardImage, initial.cardImage);
+  }
+
+  Future<void> _pickCardImage() async {
+    final l10n = AppLocalizations.of(context);
+    setState(() {
+      _pickingCard = true;
+      _cardError = null;
+    });
+    final result = await ref.read(certificationCardPhotoLoaderProvider)();
+    if (!mounted) return;
+    setState(() {
+      _pickingCard = false;
+      switch (result) {
+        case null:
+          break;
+        case CardPhoto(:final pngBytes):
+          _cardImage = pngBytes;
+          _cardError = null;
+        case CardPhotoFailed(reason: CardPhotoFailure.tooLarge):
+          _cardError = l10n.certificationCardTooLarge;
+        case CardPhotoFailed(reason: CardPhotoFailure.unreadable):
+          _cardError = l10n.certificationCardUnreadable;
+      }
+    });
+  }
 
   Future<void> _pickDate() async {
     final now = DateTime.now();
@@ -130,6 +185,7 @@ class _CertificationEditScreenState
               number: _number.text,
               issuedOn: _issuedOn,
               notes: _notes.text,
+              cardImage: _cardImage,
             ),
           );
     } on Object catch (error) {
@@ -322,6 +378,100 @@ class _CertificationEditScreenState
                         labelText: l10n.certificationNotesField,
                       ),
                       onChanged: (_) => setState(() {}),
+                    ),
+                    const SizedBox(height: 16),
+                    InputDecorator(
+                      decoration: InputDecoration(
+                        labelText: l10n.certificationCardField,
+                        errorText: _cardError,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          if (_cardImage case final bytes?) ...[
+                            GestureDetector(
+                              onTap: () => CertificationCardViewer.show(
+                                context,
+                                Certification(
+                                  id: _original?.id,
+                                  organization: _org.text.trim().isEmpty
+                                      ? '–'
+                                      : _org.text.trim(),
+                                  name: _name.text.trim(),
+                                  number: _number.text.trim().isEmpty
+                                      ? null
+                                      : _number.text.trim(),
+                                  issuedOn: _issuedOn,
+                                  notes: _notes.text.trim().isEmpty
+                                      ? null
+                                      : _notes.text.trim(),
+                                  cardImage: bytes,
+                                ),
+                              ),
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(12),
+                                child: ConstrainedBox(
+                                  constraints: const BoxConstraints(
+                                    maxHeight: 220,
+                                  ),
+                                  child: Image.memory(
+                                    bytes,
+                                    fit: BoxFit.contain,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 4,
+                              children: [
+                                OutlinedButton.icon(
+                                  onPressed: _saving || _pickingCard
+                                      ? null
+                                      : _pickCardImage,
+                                  icon: const Icon(Icons.photo_outlined),
+                                  label: Text(l10n.certificationCardChange),
+                                ),
+                                TextButton.icon(
+                                  onPressed: _saving || _pickingCard
+                                      ? null
+                                      : () => setState(() {
+                                          _cardImage = null;
+                                          _cardError = null;
+                                        }),
+                                  icon: const Icon(Icons.delete_outline),
+                                  label: Text(l10n.certificationCardRemove),
+                                ),
+                              ],
+                            ),
+                          ] else ...[
+                            Text(
+                              l10n.certificationCardHint,
+                              style: Theme.of(context).textTheme.bodySmall,
+                            ),
+                            const SizedBox(height: 8),
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: OutlinedButton.icon(
+                                onPressed: _saving || _pickingCard
+                                    ? null
+                                    : _pickCardImage,
+                                icon: _pickingCard
+                                    ? const SizedBox(
+                                        width: 16,
+                                        height: 16,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                        ),
+                                      )
+                                    : const Icon(Icons.credit_card_outlined),
+                                label: Text(l10n.certificationCardPick),
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
                     ),
                   ],
                 ),

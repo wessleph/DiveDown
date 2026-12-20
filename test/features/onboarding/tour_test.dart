@@ -118,8 +118,8 @@ const List<_Page> _pages = [
       ),
       (
         'Tauchscheine',
-        'Speichere deine Brevets und Tauchscheine offline in den '
-            'Einstellungen unter TAUCHSCHEINE.',
+        'Speichere deine Brevets samt Kartenbild (z. B. aus der PADI-App) und '
+            'Nummer offline in den Einstellungen unter TAUCHSCHEINE.',
       ),
     ],
   ),

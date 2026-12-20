@@ -907,7 +907,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourGearCertsText.
   ///
   /// In de, this message translates to:
-  /// **'Speichere deine Brevets und Tauchscheine offline in den Einstellungen unter TAUCHSCHEINE.'**
+  /// **'Speichere deine Brevets samt Kartenbild (z. B. aus der PADI-App) und Nummer offline in den Einstellungen unter TAUCHSCHEINE.'**
   String get tourGearCertsText;
 
   /// No description provided for @tourSafeTitle.
@@ -3488,6 +3488,60 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Tauchschein ‚{name}‘ löschen?'**
   String certificationDeleteQuestion(String name);
+
+  /// No description provided for @certificationCardField.
+  ///
+  /// In de, this message translates to:
+  /// **'Kartenbild (optional)'**
+  String get certificationCardField;
+
+  /// No description provided for @certificationCardHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Speichere ein Foto oder eine geteilte Karte (z. B. aus der PADI-App) offline. Ort und Kameradaten werden nicht übernommen.'**
+  String get certificationCardHint;
+
+  /// No description provided for @certificationCardPick.
+  ///
+  /// In de, this message translates to:
+  /// **'Kartenbild wählen'**
+  String get certificationCardPick;
+
+  /// No description provided for @certificationCardChange.
+  ///
+  /// In de, this message translates to:
+  /// **'Bild ändern'**
+  String get certificationCardChange;
+
+  /// No description provided for @certificationCardRemove.
+  ///
+  /// In de, this message translates to:
+  /// **'Bild entfernen'**
+  String get certificationCardRemove;
+
+  /// No description provided for @certificationCardShow.
+  ///
+  /// In de, this message translates to:
+  /// **'Karte im Vollbild zeigen'**
+  String get certificationCardShow;
+
+  /// No description provided for @certificationCardTooLarge.
+  ///
+  /// In de, this message translates to:
+  /// **'Das Bild ist zu groß.'**
+  String get certificationCardTooLarge;
+
+  /// No description provided for @certificationCardUnreadable.
+  ///
+  /// In de, this message translates to:
+  /// **'Dieses Bild konnte nicht gelesen werden.'**
+  String get certificationCardUnreadable;
+
+  /// No description provided for @certificationCardZoomHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Mit zwei Fingern zoomen'**
+  String get certificationCardZoomHint;
 
   /// No description provided for @detailSurfaceInterval.
   ///

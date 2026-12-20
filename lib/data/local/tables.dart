@@ -123,7 +123,7 @@ class DivePartners extends Table {
   Set<Column> get primaryKey => {diveId, partnerId};
 }
 
-/// Diving certifications / brevets of a diver (schema v6).
+/// Diving certifications / brevets of a diver (schema v6, card image v7).
 @DataClassName('CertificationRow')
 class Certifications extends Table with SyncColumns {
   TextColumn get diverId => text().references(Divers, #id)();
@@ -132,6 +132,9 @@ class Certifications extends Table with SyncColumns {
   TextColumn get number => text().nullable()();
   DateTimeColumn get issuedOn => dateTime().nullable()();
   TextColumn get notes => text().nullable()();
+
+  /// Optional resized, metadata-stripped PNG of the certification card (v7).
+  BlobColumn get cardImage => blob().nullable()();
 
   @override
   Set<Column> get primaryKey => {id};

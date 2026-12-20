@@ -1,6 +1,6 @@
 # DiveDown — Architekturüberblick
 
-Stand: Version **1.3** (Datenbankschema **v6**).
+Stand: Version **1.3** (Datenbankschema **v7**).
 
 ## 1. Schichtenmodell
 
@@ -24,7 +24,7 @@ lib/
 
 **Abhängigkeitsregel:** `features/` spricht ausschließlich mit `app/providers.dart` und `domain/`, nie direkt mit `data/` (Ausnahmen: Typen von Backup- und Share-Foto-Ergebnissen).
 
-## 2. Lokale Datenhaltung (Drift / SQLite v6)
+## 2. Lokale Datenhaltung (Drift / SQLite v7)
 
 - **Speicherort:** `<Application Support>/db/divedown.sqlite`, auf iOS (`isExcludedFromBackup`) und Android (`data_extraction_rules.xml`, `backup_rules.xml`) von Cloud-Backups ausgeschlossen.
 - **Konventionen (ADR 0004):**

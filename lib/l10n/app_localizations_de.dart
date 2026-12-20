@@ -489,7 +489,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get tourGearCertsText =>
-      'Speichere deine Brevets und Tauchscheine offline in den Einstellungen unter TAUCHSCHEINE.';
+      'Speichere deine Brevets samt Kartenbild (z. B. aus der PADI-App) und Nummer offline in den Einstellungen unter TAUCHSCHEINE.';
 
   @override
   String get tourSafeTitle => 'Sichern, Export und Hilfe';
@@ -2029,6 +2029,35 @@ class AppLocalizationsDe extends AppLocalizations {
   String certificationDeleteQuestion(String name) {
     return 'Tauchschein ‚$name‘ löschen?';
   }
+
+  @override
+  String get certificationCardField => 'Kartenbild (optional)';
+
+  @override
+  String get certificationCardHint =>
+      'Speichere ein Foto oder eine geteilte Karte (z. B. aus der PADI-App) offline. Ort und Kameradaten werden nicht übernommen.';
+
+  @override
+  String get certificationCardPick => 'Kartenbild wählen';
+
+  @override
+  String get certificationCardChange => 'Bild ändern';
+
+  @override
+  String get certificationCardRemove => 'Bild entfernen';
+
+  @override
+  String get certificationCardShow => 'Karte im Vollbild zeigen';
+
+  @override
+  String get certificationCardTooLarge => 'Das Bild ist zu groß.';
+
+  @override
+  String get certificationCardUnreadable =>
+      'Dieses Bild konnte nicht gelesen werden.';
+
+  @override
+  String get certificationCardZoomHint => 'Mit zwei Fingern zoomen';
 
   @override
   String get detailSurfaceInterval => 'Oberflächenpause';

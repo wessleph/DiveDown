@@ -487,7 +487,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get tourGearCertsText =>
-      'Guarda tus titulaciones de buceo sin conexión en los ajustes, en TITULACIONES.';
+      'Guarda tus titulaciones con imagen de la tarjeta (p. ej. de la app de PADI) y número sin conexión en los ajustes, en TITULACIONES.';
 
   @override
   String get tourSafeTitle => 'Copias, exportación y ayuda';
@@ -2030,6 +2030,34 @@ class AppLocalizationsEs extends AppLocalizations {
   String certificationDeleteQuestion(String name) {
     return '¿Eliminar la titulación «$name»?';
   }
+
+  @override
+  String get certificationCardField => 'Imagen de la tarjeta (opcional)';
+
+  @override
+  String get certificationCardHint =>
+      'Guarda sin conexión una foto o tarjeta compartida (p. ej. de la app de PADI). La ubicación y los datos de la cámara no se guardan.';
+
+  @override
+  String get certificationCardPick => 'Elegir imagen';
+
+  @override
+  String get certificationCardChange => 'Cambiar imagen';
+
+  @override
+  String get certificationCardRemove => 'Quitar imagen';
+
+  @override
+  String get certificationCardShow => 'Ver tarjeta a pantalla completa';
+
+  @override
+  String get certificationCardTooLarge => 'La imagen es demasiado grande.';
+
+  @override
+  String get certificationCardUnreadable => 'No se pudo leer esta imagen.';
+
+  @override
+  String get certificationCardZoomHint => 'Pellizca para ampliar';
 
   @override
   String get detailSurfaceInterval => 'Intervalo en superficie';

@@ -27,7 +27,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// Schema of this app version; backups from a newer one are refused
   /// (T11.4).
-  static const latestSchemaVersion = 6;
+  static const latestSchemaVersion = 7;
 
   @override
   int get schemaVersion => latestSchemaVersion;
@@ -59,6 +59,9 @@ class AppDatabase extends _$AppDatabase {
       if (from < 6) {
         // Diver certifications / brevets (v1.3).
         await m.createTable(certifications);
+      } else if (from < 7) {
+        // Optional certification card image (v1.3).
+        await m.addColumn(certifications, certifications.cardImage);
       }
     },
     beforeOpen: (details) async {

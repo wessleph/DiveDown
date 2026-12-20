@@ -28,6 +28,7 @@ import '../data/local/drift_equipment_repository.dart';
 import '../data/local/drift_partner_repository.dart';
 import '../data/local/drift_site_repository.dart';
 import '../data/import/health/store_health_dive_source.dart';
+import '../data/platform/certification_card_photo.dart';
 import '../data/platform/health_channel.dart';
 import '../data/platform/device_channel.dart';
 import '../data/platform/email_feedback_mailer.dart';
@@ -246,6 +247,13 @@ final sharePhotoLoaderProvider = Provider<Future<SharePhotoResult?> Function()>(
   (ref) =>
       () => loadSharePhoto(ref.read(sharePhotoPickerProvider)),
 );
+
+/// Picks and normalises a certification card image (metadata stripped).
+final certificationCardPhotoLoaderProvider =
+    Provider<Future<CardPhotoResult?> Function()>(
+      (ref) =>
+          () => loadCertificationCardPhoto(ref.read(sharePhotoPickerProvider)),
+    );
 
 /// Draws the share image (T43.5); replaced in widget tests, where the
 /// engine's image encoding does not run inside fake time.

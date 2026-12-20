@@ -12,6 +12,7 @@ import '../common/save_failed_dialog.dart';
 import '../../l10n/app_localizations.dart';
 import '../onboarding/tour_screen.dart';
 import 'backup_flows.dart';
+import 'certification_card_viewer.dart';
 import 'certification_edit_screen.dart';
 import 'diagnostics_screen.dart';
 import 'export_flows.dart';
@@ -510,10 +511,16 @@ class _CertificationGroup extends ConsumerWidget {
         if (certs.isEmpty) ListTile(title: Text(l10n.certificationsEmpty)),
         for (final c in certs)
           ListTile(
-            leading: Icon(
-              Icons.workspace_premium_outlined,
-              color: colors.depth,
-            ),
+            leading: c.cardImage != null
+                ? ClipRRect(
+                    borderRadius: BorderRadius.circular(6),
+                    child: SizedBox(
+                      width: 48,
+                      height: 32,
+                      child: Image.memory(c.cardImage!, fit: BoxFit.cover),
+                    ),
+                  )
+                : Icon(Icons.workspace_premium_outlined, color: colors.depth),
             title: Text('${c.organization} · ${c.name}'),
             subtitle:
                 [
@@ -528,7 +535,25 @@ class _CertificationGroup extends ConsumerWidget {
                         l10n.dateFormat.format(c.issuedOn!),
                     ].join(' · '),
                   ),
-            trailing: const Icon(Icons.chevron_right),
+            trailing: c.cardImage != null
+                ? Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IconButton(
+                        tooltip: l10n.certificationCardShow,
+                        icon: const Icon(Icons.fullscreen),
+                        onPressed: () => CertificationCardViewer.show(
+                          context,
+                          c,
+                          onEdit: () => context.push(
+                            CertificationEditScreen.pathFor(c.id!),
+                          ),
+                        ),
+                      ),
+                      const Icon(Icons.chevron_right),
+                    ],
+                  )
+                : const Icon(Icons.chevron_right),
             onTap: () => context.push(CertificationEditScreen.pathFor(c.id!)),
           ),
         ListTile(
