@@ -231,6 +231,11 @@ List<_Page> _pages(AppLocalizations l10n, {required bool health}) => [
         text: l10n.tourLogbookListText,
       ),
       (
+        icon: Icons.search,
+        title: l10n.tourLogbookSearch,
+        text: l10n.tourLogbookSearchText,
+      ),
+      (
         icon: Icons.bar_chart,
         title: l10n.tourLogbookStats,
         text: l10n.tourLogbookStatsText,
@@ -305,6 +310,11 @@ List<_Page> _pages(AppLocalizations l10n, {required bool health}) => [
         title: l10n.tourGearPartners,
         text: l10n.tourGearPartnersText,
       ),
+      (
+        icon: Icons.badge_outlined,
+        title: l10n.tourGearCerts,
+        text: l10n.tourGearCertsText,
+      ),
     ],
     note: null,
   ),
@@ -322,6 +332,11 @@ List<_Page> _pages(AppLocalizations l10n, {required bool health}) => [
         icon: Icons.restore,
         title: l10n.tourSafeRestore,
         text: l10n.tourSafeRestoreText,
+      ),
+      (
+        icon: Icons.file_download_outlined,
+        title: l10n.tourSafeExport,
+        text: l10n.tourSafeExportText,
       ),
       (
         icon: Icons.lightbulb_outline,

@@ -382,14 +382,21 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get tourLogbookListText =>
-      'Hier stehen alle deine Tauchgänge, der neueste oben. Tippe auf einen Tauchgang, um alle Angaben zu sehen.';
+      'Hier stehen alle deine Tauchgänge, der neueste oben. Tippe auf einen Tauchgang, um alle Angaben zu sehen und vor oder zurück zu blättern.';
 
   @override
-  String get tourLogbookStats => 'Statistik';
+  String get tourLogbookSearch => 'Suche und Filter';
+
+  @override
+  String get tourLogbookSearchText =>
+      'Suche nach Tauchplatz, Notizen oder Tauchpartner und filtere nach Jahr, Tauchgangsart oder Bewertung.';
+
+  @override
+  String get tourLogbookStats => 'Statistik und Weltkarte';
 
   @override
   String get tourLogbookStatsText =>
-      'Sobald du Tauchgänge hast, stehen oben im Logbuch zwei Kacheln. Tippe darauf, um Rekorde, Jahre und Tauchplätze zu sehen.';
+      'Sobald du Tauchgänge hast, stehen oben im Logbuch zwei Kacheln. Tippe darauf, um Rekorde, Jahre, Tauchplätze und deine Offline-Weltkarte zu sehen.';
 
   @override
   String get tourProfileTitle => 'Dein Tauchprofil';
@@ -447,7 +454,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Du entscheidest, mit welcher App du das Bild verschickst.';
 
   @override
-  String get tourGearTitle => 'Ausrüstung und Tauchpartner';
+  String get tourGearTitle => 'Ausrüstung, Partner und Scheine';
 
   @override
   String get tourGearAdd => 'Anlegen';
@@ -478,7 +485,14 @@ class AppLocalizationsDe extends AppLocalizations {
       'Trage beim Tauchgang ein, wer dabei war. Neue Personen legst du dort als Buddy oder Guide an.';
 
   @override
-  String get tourSafeTitle => 'Sichern und Hilfe';
+  String get tourGearCerts => 'Tauchscheine';
+
+  @override
+  String get tourGearCertsText =>
+      'Speichere deine Brevets und Tauchscheine offline in den Einstellungen unter TAUCHSCHEINE.';
+
+  @override
+  String get tourSafeTitle => 'Sichern, Export und Hilfe';
 
   @override
   String get tourSafeBackup => 'Sichern';
@@ -493,6 +507,13 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get tourSafeRestoreText =>
       'Mit ‚Logbuch wiederherstellen‘ holst du eine Sicherung zurück, auch auf einem neuen Handy.';
+
+  @override
+  String get tourSafeExport => 'Exportieren';
+
+  @override
+  String get tourSafeExportText =>
+      'Mit ‚Logbuch exportieren‘ teilst du dein Logbuch als CSV-Tabelle oder im offenen UDDF-Format inkl. Tiefenprofilen.';
 
   @override
   String get tourSafeHelp => 'Hilfe';

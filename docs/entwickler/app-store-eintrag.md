@@ -264,7 +264,13 @@ Beschreibung, Werbetext, Stichwörter und Screenshots bleiben wie bei 1.1. Neu i
 > • Las inmersiones importadas con botellas muy grandes se pueden volver a editar.
 
 ## 10. Version 1.3 (Stand 2026-12-20)
-Beschreibung, Werbetext, Stichwörter, Screenshots und App-Datenschutz („Keine Daten erfasst“) bleiben wie bei 1.1/1.2. Neu sind **What’s New in This Version** (Englisch in alle vier englischen Sprachen, Spanisch in beide spanischen) sowie das eingebaute Apple-Datenschutzmanifest (`PrivacyInfo.xcprivacy`).
+Beschreibung, Werbetext, Stichwörter, Screenshots und App-Datenschutz („Keine Daten erfasst“) bleiben für bestehende Sprachen wie bei 1.1/1.2 (Werbetext und englische Beschreibung wurden für 1.3 zusätzlich geschärft). Neu sind **What’s New in This Version** (Englisch in alle vier englischen Sprachen, Spanisch in beide spanischen), das eingebaute Apple-Datenschutzmanifest (`PrivacyInfo.xcprivacy`) sowie die nachgeholte Lokalisierung **English (U.S.)**:
+
+- **English (U.S.) – Namensbesonderheit:** Der exakte Name `DiveDown` ist im US-Store bereits durch ein anderes Konto belegt (`STATE_ERROR.DUPLICATE_NAME.DIFFERENT_ACCOUNT`). Daher verwendet **English (U.S.)** unter *App Information* den Store-Namen **`DiveDown: Scuba Dive Log`** (24 Zeichen) und den Untertitel **`100% offline, no subscription`** (29 Zeichen). Alle anderen Sprachen und der App-Name auf dem iPhone-Homescreen bleiben `DiveDown`.
+- **Aktualisierter Werbetext (optional, 162 / 159 / 160 Zeichen):**
+  - DE: `Gemacht fürs Tauchboot, nicht für die Cloud: 100 % offline, kein Abo, kein Konto. Tauchcomputer, Apple Watch & FIT in einem Logbuch – und deine Daten gehören dir.`
+  - EN: `Built for the dive boat, not the cloud: 100% offline, no subscription, no account. Dive computer, Apple Watch & FIT in one logbook – and your data stays yours.`
+  - ES: `Hecha para el barco de buceo, no para la nube: 100 % sin conexión, sin suscripción ni cuenta. Ordenador, Apple Watch y FIT en una bitácora: tus datos son tuyos.`
 
 **Deutsch:**
 > • Neu: Suche & Filter im Logbuch nach Tauchplatz, Notizen, Tauchpartner, Jahr, Tauchgangsart und Bewertung.

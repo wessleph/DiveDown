@@ -376,14 +376,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tourLogbookListText =>
-      'All your dives are listed here, the newest at the top. Tap a dive to see everything about it.';
+      'All your dives are listed here, the newest at the top. Tap a dive to see everything about it and step to the previous or next one.';
 
   @override
-  String get tourLogbookStats => 'Statistics';
+  String get tourLogbookSearch => 'Search and filters';
+
+  @override
+  String get tourLogbookSearchText =>
+      'Search by dive site, notes or dive partner, and filter by year, dive type or rating.';
+
+  @override
+  String get tourLogbookStats => 'Statistics and world map';
 
   @override
   String get tourLogbookStatsText =>
-      'Once you have dives, two tiles appear at the top of the logbook. Tap them to see records, years and dive sites.';
+      'Once you have dives, two tiles appear at the top of the logbook. Tap them to see records, years, dive sites and your offline world map.';
 
   @override
   String get tourProfileTitle => 'Your dive profile';
@@ -441,7 +448,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'You decide which app you use to send the image.';
 
   @override
-  String get tourGearTitle => 'Equipment and dive partners';
+  String get tourGearTitle => 'Equipment, partners and certs';
 
   @override
   String get tourGearAdd => 'Add';
@@ -471,7 +478,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'Enter who was with you on the dive. You add new people there as a buddy or guide.';
 
   @override
-  String get tourSafeTitle => 'Backup and help';
+  String get tourGearCerts => 'Certifications';
+
+  @override
+  String get tourGearCertsText =>
+      'Store your diving certifications offline in the settings under CERTIFICATIONS.';
+
+  @override
+  String get tourSafeTitle => 'Backup, export and help';
 
   @override
   String get tourSafeBackup => 'Back up';
@@ -486,6 +500,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get tourSafeRestoreText =>
       '‘Restore logbook’ brings a backup back, even on a new phone.';
+
+  @override
+  String get tourSafeExport => 'Export';
+
+  @override
+  String get tourSafeExportText =>
+      'With ‘Export logbook’ you share your logbook as a CSV spreadsheet or in the open UDDF format with depth profiles.';
 
   @override
   String get tourSafeHelp => 'Help';

@@ -721,19 +721,31 @@ abstract class AppLocalizations {
   /// No description provided for @tourLogbookListText.
   ///
   /// In de, this message translates to:
-  /// **'Hier stehen alle deine Tauchgänge, der neueste oben. Tippe auf einen Tauchgang, um alle Angaben zu sehen.'**
+  /// **'Hier stehen alle deine Tauchgänge, der neueste oben. Tippe auf einen Tauchgang, um alle Angaben zu sehen und vor oder zurück zu blättern.'**
   String get tourLogbookListText;
+
+  /// No description provided for @tourLogbookSearch.
+  ///
+  /// In de, this message translates to:
+  /// **'Suche und Filter'**
+  String get tourLogbookSearch;
+
+  /// No description provided for @tourLogbookSearchText.
+  ///
+  /// In de, this message translates to:
+  /// **'Suche nach Tauchplatz, Notizen oder Tauchpartner und filtere nach Jahr, Tauchgangsart oder Bewertung.'**
+  String get tourLogbookSearchText;
 
   /// No description provided for @tourLogbookStats.
   ///
   /// In de, this message translates to:
-  /// **'Statistik'**
+  /// **'Statistik und Weltkarte'**
   String get tourLogbookStats;
 
   /// No description provided for @tourLogbookStatsText.
   ///
   /// In de, this message translates to:
-  /// **'Sobald du Tauchgänge hast, stehen oben im Logbuch zwei Kacheln. Tippe darauf, um Rekorde, Jahre und Tauchplätze zu sehen.'**
+  /// **'Sobald du Tauchgänge hast, stehen oben im Logbuch zwei Kacheln. Tippe darauf, um Rekorde, Jahre, Tauchplätze und deine Offline-Weltkarte zu sehen.'**
   String get tourLogbookStatsText;
 
   /// No description provided for @tourProfileTitle.
@@ -835,7 +847,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourGearTitle.
   ///
   /// In de, this message translates to:
-  /// **'Ausrüstung und Tauchpartner'**
+  /// **'Ausrüstung, Partner und Scheine'**
   String get tourGearTitle;
 
   /// No description provided for @tourGearAdd.
@@ -886,10 +898,22 @@ abstract class AppLocalizations {
   /// **'Trage beim Tauchgang ein, wer dabei war. Neue Personen legst du dort als Buddy oder Guide an.'**
   String get tourGearPartnersText;
 
+  /// No description provided for @tourGearCerts.
+  ///
+  /// In de, this message translates to:
+  /// **'Tauchscheine'**
+  String get tourGearCerts;
+
+  /// No description provided for @tourGearCertsText.
+  ///
+  /// In de, this message translates to:
+  /// **'Speichere deine Brevets und Tauchscheine offline in den Einstellungen unter TAUCHSCHEINE.'**
+  String get tourGearCertsText;
+
   /// No description provided for @tourSafeTitle.
   ///
   /// In de, this message translates to:
-  /// **'Sichern und Hilfe'**
+  /// **'Sichern, Export und Hilfe'**
   String get tourSafeTitle;
 
   /// No description provided for @tourSafeBackup.
@@ -915,6 +939,18 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Mit ‚Logbuch wiederherstellen‘ holst du eine Sicherung zurück, auch auf einem neuen Handy.'**
   String get tourSafeRestoreText;
+
+  /// No description provided for @tourSafeExport.
+  ///
+  /// In de, this message translates to:
+  /// **'Exportieren'**
+  String get tourSafeExport;
+
+  /// No description provided for @tourSafeExportText.
+  ///
+  /// In de, this message translates to:
+  /// **'Mit ‚Logbuch exportieren‘ teilst du dein Logbuch als CSV-Tabelle oder im offenen UDDF-Format inkl. Tiefenprofilen.'**
+  String get tourSafeExportText;
 
   /// No description provided for @tourSafeHelp.
   ///

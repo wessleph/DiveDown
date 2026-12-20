@@ -48,12 +48,19 @@ const List<_Page> _pages = [
       (
         'Logbuch',
         'Hier stehen alle deine Tauchgänge, der neueste oben. Tippe auf einen '
-            'Tauchgang, um alle Angaben zu sehen.',
+            'Tauchgang, um alle Angaben zu sehen und vor oder zurück zu '
+            'blättern.',
       ),
       (
-        'Statistik',
+        'Suche und Filter',
+        'Suche nach Tauchplatz, Notizen oder Tauchpartner und filtere nach '
+            'Jahr, Tauchgangsart oder Bewertung.',
+      ),
+      (
+        'Statistik und Weltkarte',
         'Sobald du Tauchgänge hast, stehen oben im Logbuch zwei Kacheln. '
-            'Tippe darauf, um Rekorde, Jahre und Tauchplätze zu sehen.',
+            'Tippe darauf, um Rekorde, Jahre, Tauchplätze und deine '
+            'Offline-Weltkarte zu sehen.',
       ),
     ],
   ),
@@ -92,7 +99,7 @@ const List<_Page> _pages = [
     ],
   ),
   (
-    title: 'Ausrüstung und Tauchpartner',
+    title: 'Ausrüstung, Partner und Scheine',
     points: [
       ('Anlegen', 'Trage deine Ausrüstung in den Einstellungen ein.'),
       (
@@ -109,10 +116,15 @@ const List<_Page> _pages = [
         'Trage beim Tauchgang ein, wer dabei war. Neue Personen legst du '
             'dort als Buddy oder Guide an.',
       ),
+      (
+        'Tauchscheine',
+        'Speichere deine Brevets und Tauchscheine offline in den '
+            'Einstellungen unter TAUCHSCHEINE.',
+      ),
     ],
   ),
   (
-    title: 'Sichern und Hilfe',
+    title: 'Sichern, Export und Hilfe',
     points: [
       (
         'Sichern',
@@ -123,6 +135,11 @@ const List<_Page> _pages = [
         'Wiederherstellen',
         'Mit ‚Logbuch wiederherstellen‘ holst du eine Sicherung zurück, auch '
             'auf einem neuen Handy.',
+      ),
+      (
+        'Exportieren',
+        'Mit ‚Logbuch exportieren‘ teilst du dein Logbuch als CSV-Tabelle '
+            'oder im offenen UDDF-Format inkl. Tiefenprofilen.',
       ),
       (
         'Hilfe',
@@ -641,10 +658,12 @@ void main() {
         'equipmentDefault',
         'backupEntry',
         'restoreEntry',
+        'exportEntry',
       ])
         arb[key] as String,
     });
     expect(tour.join(' '), contains(arb['settingsSectionHelp'] as String));
+    expect(tour.join(' '), contains(arb['sectionCertifications'] as String));
   });
 
   testWidgets('T69.15 reduced motion: the next page is there at once', (

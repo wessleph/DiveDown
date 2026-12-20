@@ -382,14 +382,21 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get tourLogbookListText =>
-      'Aquí están todas tus inmersiones, la más reciente arriba. Toca una inmersión para ver todos los datos.';
+      'Aquí están todas tus inmersiones, la más reciente arriba. Toca una inmersión para ver todos los datos y pasar a la anterior o la siguiente.';
 
   @override
-  String get tourLogbookStats => 'Estadísticas';
+  String get tourLogbookSearch => 'Búsqueda y filtros';
+
+  @override
+  String get tourLogbookSearchText =>
+      'Busca por punto de inmersión, notas o compañero y filtra por año, tipo de inmersión o valoración.';
+
+  @override
+  String get tourLogbookStats => 'Estadísticas y mapa mundial';
 
   @override
   String get tourLogbookStatsText =>
-      'En cuanto tengas inmersiones, aparecen dos recuadros arriba en la bitácora. Tócalos para ver récords, años y puntos de inmersión.';
+      'En cuanto tengas inmersiones, aparecen dos recuadros arriba en la bitácora. Tócalos para ver récords, años, puntos de inmersión y tu mapa mundial sin conexión.';
 
   @override
   String get tourProfileTitle => 'Tu perfil de inmersión';
@@ -446,7 +453,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get tourShareSendText => 'Tú decides con qué app envías la imagen.';
 
   @override
-  String get tourGearTitle => 'Equipo y compañeros de buceo';
+  String get tourGearTitle => 'Equipo, compañeros y títulos';
 
   @override
   String get tourGearAdd => 'Añadir';
@@ -476,7 +483,14 @@ class AppLocalizationsEs extends AppLocalizations {
       'Anota en la inmersión quién te acompañó. Ahí mismo añades a personas nuevas como compañero o guía.';
 
   @override
-  String get tourSafeTitle => 'Copias y ayuda';
+  String get tourGearCerts => 'Titulaciones';
+
+  @override
+  String get tourGearCertsText =>
+      'Guarda tus titulaciones de buceo sin conexión en los ajustes, en TITULACIONES.';
+
+  @override
+  String get tourSafeTitle => 'Copias, exportación y ayuda';
 
   @override
   String get tourSafeBackup => 'Copia de seguridad';
@@ -491,6 +505,13 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get tourSafeRestoreText =>
       'Con «Restaurar bitácora» recuperas una copia, también en un móvil nuevo.';
+
+  @override
+  String get tourSafeExport => 'Exportar';
+
+  @override
+  String get tourSafeExportText =>
+      'Con «Exportar diario» compartes tu bitácora como tabla CSV o en el formato abierto UDDF con perfiles de profundidad.';
 
   @override
   String get tourSafeHelp => 'Ayuda';
