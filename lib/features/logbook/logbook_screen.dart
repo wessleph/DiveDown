@@ -606,6 +606,7 @@ class _SummaryTiles extends StatelessWidget {
                   child: _Tile(
                     value: context.units.underwater(total),
                     label: l10n.logbookTileUnderwater,
+                    showChevron: true,
                   ),
                 ),
               ],
@@ -618,10 +619,15 @@ class _SummaryTiles extends StatelessWidget {
 }
 
 class _Tile extends StatelessWidget {
-  const _Tile({required this.value, required this.label});
+  const _Tile({
+    required this.value,
+    required this.label,
+    this.showChevron = false,
+  });
 
   final String value;
   final String label;
+  final bool showChevron;
 
   @override
   Widget build(BuildContext context) {
@@ -635,23 +641,37 @@ class _Tile extends StatelessWidget {
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        child: Row(
           children: [
-            Text(
-              value,
-              style: theme.textTheme.titleLarge?.copyWith(
-                fontSize: 22,
-                fontWeight: FontWeight.w800,
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    value,
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      fontSize: 22,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  Text(
+                    label,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: colors.onSurfaceMuted,
+                      letterSpacing: 0.6,
+                    ),
+                  ),
+                ],
               ),
             ),
-            Text(
-              label,
-              style: theme.textTheme.labelSmall?.copyWith(
-                color: colors.onSurfaceMuted,
-                letterSpacing: 0.6,
+            if (showChevron)
+              ExcludeSemantics(
+                child: Icon(
+                  Icons.chevron_right,
+                  size: 18,
+                  color: colors.onSurfaceMuted,
+                ),
               ),
-            ),
           ],
         ),
       ),

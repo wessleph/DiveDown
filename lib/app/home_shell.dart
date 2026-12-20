@@ -26,6 +26,7 @@ class HomeShell extends StatelessWidget {
     final destinations = [
       (Icons.menu_book_outlined, Icons.menu_book, l10n.navLogbook),
       (Icons.add_circle_outline, Icons.add_circle, l10n.navImport),
+      (Icons.person_outline, Icons.person, l10n.navProfile),
       (Icons.settings_outlined, Icons.settings, l10n.navSettings),
     ];
 

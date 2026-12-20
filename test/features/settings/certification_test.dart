@@ -3,7 +3,7 @@ import 'dart:typed_data';
 
 import 'package:divedown/app/providers.dart';
 import 'package:divedown/domain/certification/certification.dart';
-import 'package:divedown/features/settings/settings_screen.dart';
+import 'package:divedown/features/profile/profile_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -33,14 +33,9 @@ void main() {
         ),
       ],
     );
-    await tester.tap(find.text('Einstellungen'));
+    await tester.tap(find.text('Profil'));
     await tester.pumpAndSettle();
 
-    await tester.scrollUntilVisible(
-      find.text('Tauchschein hinzufügen'),
-      200,
-      scrollable: find.byType(Scrollable).first,
-    );
     await tester.tap(find.text('Tauchschein hinzufügen'));
     await tester.pumpAndSettle();
 
@@ -90,6 +85,6 @@ void main() {
 
     expect(find.text('PADI · AOWD'), findsNothing);
     expect(find.text('Noch keine Tauchscheine eingetragen.'), findsOneWidget);
-    expect(currentLocation(tester), SettingsScreen.path);
+    expect(currentLocation(tester), ProfileScreen.path);
   });
 }

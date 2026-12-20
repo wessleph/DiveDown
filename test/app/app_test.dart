@@ -28,6 +28,7 @@ void main() {
     );
     expect(inNav('Logbuch'), findsOneWidget);
     expect(inNav('Importieren'), findsOneWidget);
+    expect(inNav('Profil'), findsOneWidget);
     expect(inNav('Einstellungen'), findsOneWidget);
     expect(
       tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
@@ -38,12 +39,21 @@ void main() {
   testWidgets('switches tabs from the navigation bar', (tester) async {
     await pumpApp(tester);
 
-    await tester.tap(find.text('Einstellungen'));
+    await tester.tap(find.text('Profil'));
     await tester.pumpAndSettle();
 
     expect(
       tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
       2,
+    );
+    expect(find.widgetWithText(AppBar, 'Profil'), findsOneWidget);
+
+    await tester.tap(find.text('Einstellungen'));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
+      3,
     );
     expect(find.widgetWithText(AppBar, 'Einstellungen'), findsOneWidget);
   });

@@ -99,9 +99,9 @@ const List<_Page> _pages = [
     ],
   ),
   (
-    title: 'Ausrüstung, Partner und Scheine',
+    title: 'Profil, Ausrüstung und Scheine',
     points: [
-      ('Anlegen', 'Trage deine Ausrüstung in den Einstellungen ein.'),
+      ('Ausrüstung', 'Trage deine Ausrüstung unter ‚Profil‘ ein.'),
       (
         'Standard',
         'Teile mit ‚Standard‘ kommen automatisch in neue Tauchgänge.',
@@ -119,7 +119,7 @@ const List<_Page> _pages = [
       (
         'Tauchscheine',
         'Speichere deine Brevets samt Kartenbild (z. B. aus der PADI-App) und '
-            'Nummer offline in den Einstellungen unter TAUCHSCHEINE.',
+            'Nummer offline unter ‚Profil‘ bei TAUCHSCHEINE.',
       ),
     ],
   ),
@@ -654,6 +654,7 @@ void main() {
       for (final key in [
         'logbookManualEntry',
         'navImport',
+        'navProfile',
         'profileFullscreen',
         'equipmentDefault',
         'backupEntry',

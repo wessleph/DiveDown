@@ -19,6 +19,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navImport => 'Import';
 
   @override
+  String get navProfile => 'Profile';
+
+  @override
   String get navSettings => 'Settings';
 
   @override
@@ -448,13 +451,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'You decide which app you use to send the image.';
 
   @override
-  String get tourGearTitle => 'Equipment, partners and certs';
+  String get tourGearTitle => 'Profile, equipment and certs';
 
   @override
-  String get tourGearAdd => 'Add';
+  String get tourGearAdd => 'Equipment';
 
   @override
-  String get tourGearAddText => 'Enter your equipment in the settings.';
+  String get tourGearAddText => 'Enter your equipment under ‘Profile’.';
 
   @override
   String get tourGearDefault => 'Default';
@@ -482,7 +485,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tourGearCertsText =>
-      'Store your diving certifications with a card image (e.g. from the PADI app) and number offline in the settings under CERTIFICATIONS.';
+      'Store your diving certifications with a card image (e.g. from the PADI app) and number offline under ‘Profile’ in CERTIFICATIONS.';
 
   @override
   String get tourSafeTitle => 'Backup, export and help';

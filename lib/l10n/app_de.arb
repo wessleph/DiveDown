@@ -9,6 +9,10 @@
   "@navImport": {
     "description": "Bottom navigation: import tab"
   },
+  "navProfile": "Profil",
+  "@navProfile": {
+    "description": "Bottom navigation: personal diver profile tab"
+  },
   "navSettings": "Einstellungen",
   "@navSettings": {
     "description": "Bottom navigation: settings tab"
@@ -179,9 +183,9 @@
   "tourSharePhotoText": "Wähle ein Foto als Hintergrund und schiebe die Karte mit den Tauchangaben an die richtige Stelle.",
   "tourShareSend": "Teilen",
   "tourShareSendText": "Du entscheidest, mit welcher App du das Bild verschickst.",
-  "tourGearTitle": "Ausrüstung, Partner und Scheine",
-  "tourGearAdd": "Anlegen",
-  "tourGearAddText": "Trage deine Ausrüstung in den Einstellungen ein.",
+  "tourGearTitle": "Profil, Ausrüstung und Scheine",
+  "tourGearAdd": "Ausrüstung",
+  "tourGearAddText": "Trage deine Ausrüstung unter ‚Profil‘ ein.",
   "tourGearDefault": "Standard",
   "tourGearDefaultText": "Teile mit ‚Standard‘ kommen automatisch in neue Tauchgänge.",
   "tourGearWeight": "Blei",
@@ -189,7 +193,7 @@
   "tourGearPartners": "Tauchpartner",
   "tourGearPartnersText": "Trage beim Tauchgang ein, wer dabei war. Neue Personen legst du dort als Buddy oder Guide an.",
   "tourGearCerts": "Tauchscheine",
-  "tourGearCertsText": "Speichere deine Brevets samt Kartenbild (z. B. aus der PADI-App) und Nummer offline in den Einstellungen unter TAUCHSCHEINE.",
+  "tourGearCertsText": "Speichere deine Brevets samt Kartenbild (z. B. aus der PADI-App) und Nummer offline unter ‚Profil‘ bei TAUCHSCHEINE.",
   "tourSafeTitle": "Sichern, Export und Hilfe",
   "tourSafeBackup": "Sichern",
   "tourSafeBackupText": "Deine Daten liegen nur auf diesem Gerät. Tippe in den Einstellungen regelmäßig auf ‚Logbuch sichern‘.",

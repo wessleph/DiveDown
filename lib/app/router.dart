@@ -16,6 +16,7 @@ import '../features/logbook/share_dive_screen.dart';
 import '../features/logbook/statistics_screen.dart';
 import '../features/onboarding/tour_screen.dart';
 import '../features/onboarding/welcome_screen.dart';
+import '../features/profile/profile_screen.dart';
 import '../features/settings/certification_edit_screen.dart';
 import '../features/settings/diagnostics_screen.dart';
 import '../features/settings/equipment_edit_screen.dart';
@@ -75,6 +76,35 @@ final routerProvider = Provider<GoRouter>((ref) {
         parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) =>
             const FeedbackScreen(kind: FeedbackKind.idea),
+      ),
+      GoRoute(
+        path: EquipmentEditScreen.newPath,
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const EquipmentEditScreen(),
+      ),
+      GoRoute(
+        path: '/settings/equipment/:id',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) =>
+            EquipmentEditScreen(equipmentId: state.pathParameters['id']),
+      ),
+      GoRoute(
+        path: '/settings/partner/:id',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) =>
+            PartnerEditScreen(partnerId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: CertificationEditScreen.newPath,
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const CertificationEditScreen(),
+      ),
+      GoRoute(
+        path: '/settings/certification/:id',
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => CertificationEditScreen(
+          certificationId: state.pathParameters['id'],
+        ),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => HomeShell(shell: shell),
@@ -154,42 +184,16 @@ final routerProvider = Provider<GoRouter>((ref) {
           StatefulShellBranch(
             routes: [
               GoRoute(
+                path: ProfileScreen.path,
+                builder: (context, state) => const ProfileScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
                 path: SettingsScreen.path,
                 builder: (context, state) => const SettingsScreen(),
-                routes: [
-                  GoRoute(
-                    path: 'equipment/new',
-                    parentNavigatorKey: _rootNavigatorKey,
-                    builder: (context, state) => const EquipmentEditScreen(),
-                  ),
-                  GoRoute(
-                    path: 'equipment/:id',
-                    parentNavigatorKey: _rootNavigatorKey,
-                    builder: (context, state) => EquipmentEditScreen(
-                      equipmentId: state.pathParameters['id'],
-                    ),
-                  ),
-                  GoRoute(
-                    path: 'partner/:id',
-                    parentNavigatorKey: _rootNavigatorKey,
-                    builder: (context, state) => PartnerEditScreen(
-                      partnerId: state.pathParameters['id']!,
-                    ),
-                  ),
-                  GoRoute(
-                    path: 'certification/new',
-                    parentNavigatorKey: _rootNavigatorKey,
-                    builder: (context, state) =>
-                        const CertificationEditScreen(),
-                  ),
-                  GoRoute(
-                    path: 'certification/:id',
-                    parentNavigatorKey: _rootNavigatorKey,
-                    builder: (context, state) => CertificationEditScreen(
-                      certificationId: state.pathParameters['id'],
-                    ),
-                  ),
-                ],
               ),
             ],
           ),

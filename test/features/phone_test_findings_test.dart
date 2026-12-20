@@ -9,7 +9,7 @@ import 'package:divedown/domain/equipment/equipment.dart';
 import 'package:divedown/features/logbook/logbook_screen.dart';
 import 'package:divedown/features/logbook/manual_dive_screen.dart';
 import 'package:divedown/features/logbook/statistics_screen.dart';
-import 'package:divedown/features/settings/settings_screen.dart';
+import 'package:divedown/features/profile/profile_screen.dart';
 import 'package:divedown/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -143,7 +143,7 @@ void main() {
         isDefault: true,
       ),
     );
-    await _openAndroid(tester, db, const SettingsScreen());
+    await _openAndroid(tester, db, const ProfileScreen());
 
     expect(tester.takeException(), isNull);
     _expectOneLine(tester, find.text('Flossen'));

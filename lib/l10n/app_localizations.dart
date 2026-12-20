@@ -118,6 +118,12 @@ abstract class AppLocalizations {
   /// **'Importieren'**
   String get navImport;
 
+  /// Bottom navigation: personal diver profile tab
+  ///
+  /// In de, this message translates to:
+  /// **'Profil'**
+  String get navProfile;
+
   /// Bottom navigation: settings tab
   ///
   /// In de, this message translates to:
@@ -847,19 +853,19 @@ abstract class AppLocalizations {
   /// No description provided for @tourGearTitle.
   ///
   /// In de, this message translates to:
-  /// **'Ausrüstung, Partner und Scheine'**
+  /// **'Profil, Ausrüstung und Scheine'**
   String get tourGearTitle;
 
   /// No description provided for @tourGearAdd.
   ///
   /// In de, this message translates to:
-  /// **'Anlegen'**
+  /// **'Ausrüstung'**
   String get tourGearAdd;
 
   /// No description provided for @tourGearAddText.
   ///
   /// In de, this message translates to:
-  /// **'Trage deine Ausrüstung in den Einstellungen ein.'**
+  /// **'Trage deine Ausrüstung unter ‚Profil‘ ein.'**
   String get tourGearAddText;
 
   /// No description provided for @tourGearDefault.
@@ -907,7 +913,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourGearCertsText.
   ///
   /// In de, this message translates to:
-  /// **'Speichere deine Brevets samt Kartenbild (z. B. aus der PADI-App) und Nummer offline in den Einstellungen unter TAUCHSCHEINE.'**
+  /// **'Speichere deine Brevets samt Kartenbild (z. B. aus der PADI-App) und Nummer offline unter ‚Profil‘ bei TAUCHSCHEINE.'**
   String get tourGearCertsText;
 
   /// No description provided for @tourSafeTitle.

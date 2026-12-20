@@ -9,8 +9,8 @@ import 'package:divedown/domain/share/share_card.dart';
 import 'package:divedown/features/logbook/dive_detail_screen.dart';
 import 'package:divedown/features/logbook/manual_dive_screen.dart';
 import 'package:divedown/features/logbook/statistics_screen.dart';
+import 'package:divedown/features/profile/profile_screen.dart';
 import 'package:divedown/features/settings/partner_edit_screen.dart';
-import 'package:divedown/features/settings/settings_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -474,7 +474,7 @@ void main() {
 
   group('T78.16 settings', () {
     Future<void> open(WidgetTester tester, AppDatabase db) =>
-        pumpTestApp(tester, db: db, size: _tall, location: SettingsScreen.path);
+        pumpTestApp(tester, db: db, size: _tall, location: ProfileScreen.path);
 
     testWidgets('empty: where partners come from', (tester) async {
       final (db, _) = await _db();
@@ -574,7 +574,7 @@ void main() {
             location: switch (screen) {
               'form' => ManualDiveScreen.editPathFor(dive.id!),
               'detail' => DiveDetailScreen.pathFor(dive.id!),
-              'settings' => SettingsScreen.path,
+              'settings' => ProfileScreen.path,
               'edit' => PartnerEditScreen.pathFor(
                 (await db.select(db.partners).getSingle()).id,
               ),

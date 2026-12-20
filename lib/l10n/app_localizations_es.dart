@@ -19,6 +19,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get navImport => 'Importar';
 
   @override
+  String get navProfile => 'Perfil';
+
+  @override
   String get navSettings => 'Ajustes';
 
   @override
@@ -453,13 +456,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get tourShareSendText => 'Tú decides con qué app envías la imagen.';
 
   @override
-  String get tourGearTitle => 'Equipo, compañeros y títulos';
+  String get tourGearTitle => 'Perfil, equipo y títulos';
 
   @override
-  String get tourGearAdd => 'Añadir';
+  String get tourGearAdd => 'Equipo';
 
   @override
-  String get tourGearAddText => 'Añade tu equipo en los ajustes.';
+  String get tourGearAddText => 'Añade tu equipo en «Perfil».';
 
   @override
   String get tourGearDefault => 'Predeterminado';
@@ -487,7 +490,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get tourGearCertsText =>
-      'Guarda tus titulaciones con imagen de la tarjeta (p. ej. de la app de PADI) y número sin conexión en los ajustes, en TITULACIONES.';
+      'Guarda tus titulaciones con imagen de la tarjeta (p. ej. de la app de PADI) y número sin conexión en «Perfil», en TITULACIONES.';
 
   @override
   String get tourSafeTitle => 'Copias, exportación y ayuda';

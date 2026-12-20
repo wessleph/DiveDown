@@ -6,6 +6,7 @@ import 'package:divedown/features/logbook/logbook_screen.dart';
 import 'package:divedown/features/logbook/manual_dive_screen.dart';
 import 'package:divedown/features/logbook/share_dive_screen.dart';
 import 'package:divedown/features/logbook/statistics_screen.dart';
+import 'package:divedown/features/profile/profile_screen.dart';
 import 'package:divedown/features/settings/settings_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -92,6 +93,7 @@ void main() {
       ('form', (_) => ManualDiveScreen.newPath),
       ('statistics', (_) => StatisticsScreen.path),
       ('import', (_) => ImportScreen.path),
+      ('profile', (_) => ProfileScreen.path),
       ('settings', (_) => SettingsScreen.path),
       ('share', ShareDiveScreen.pathFor),
     ]) {

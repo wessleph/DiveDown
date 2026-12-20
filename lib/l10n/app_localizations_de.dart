@@ -19,6 +19,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get navImport => 'Importieren';
 
   @override
+  String get navProfile => 'Profil';
+
+  @override
   String get navSettings => 'Einstellungen';
 
   @override
@@ -454,14 +457,13 @@ class AppLocalizationsDe extends AppLocalizations {
       'Du entscheidest, mit welcher App du das Bild verschickst.';
 
   @override
-  String get tourGearTitle => 'Ausrüstung, Partner und Scheine';
+  String get tourGearTitle => 'Profil, Ausrüstung und Scheine';
 
   @override
-  String get tourGearAdd => 'Anlegen';
+  String get tourGearAdd => 'Ausrüstung';
 
   @override
-  String get tourGearAddText =>
-      'Trage deine Ausrüstung in den Einstellungen ein.';
+  String get tourGearAddText => 'Trage deine Ausrüstung unter ‚Profil‘ ein.';
 
   @override
   String get tourGearDefault => 'Standard';
@@ -489,7 +491,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get tourGearCertsText =>
-      'Speichere deine Brevets samt Kartenbild (z. B. aus der PADI-App) und Nummer offline in den Einstellungen unter TAUCHSCHEINE.';
+      'Speichere deine Brevets samt Kartenbild (z. B. aus der PADI-App) und Nummer offline unter ‚Profil‘ bei TAUCHSCHEINE.';
 
   @override
   String get tourSafeTitle => 'Sichern, Export und Hilfe';

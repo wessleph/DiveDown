@@ -5,7 +5,7 @@ import 'package:divedown/data/local/drift_dive_repository.dart';
 import 'package:divedown/data/local/drift_equipment_repository.dart';
 import 'package:divedown/domain/equipment/equipment.dart';
 import 'package:divedown/features/logbook/dive_detail_screen.dart';
-import 'package:divedown/features/settings/settings_screen.dart';
+import 'package:divedown/features/profile/profile_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -17,7 +17,7 @@ Future<void> _open(WidgetTester tester, AppDatabase db) => pumpTestApp(
   tester,
   db: db,
   size: const Size(400, 1800),
-  location: SettingsScreen.path,
+  location: ProfileScreen.path,
   overrides: [appInfoProvider.overrideWith((ref) async => _info)],
 );
 
@@ -71,13 +71,13 @@ void main() {
 
     final y = {
       for (final t in [
-        'TAUCHER',
+        'TAUCHSCHEINE',
         'AUSRÜSTUNG',
         'Bare Velocity 5 mm',
         'Scubapro Hydros Pro',
         'Tovatec Fusion 1000',
         'Ausrüstung hinzufügen',
-        'GERÄTE',
+        'TAUCHPARTNER',
       ])
         t: tester.getTopLeft(find.text(t)).dy,
     };
@@ -149,7 +149,7 @@ void main() {
     await _tap(tester, find.text('Standard'));
     await _tap(tester, find.text('Speichern'));
 
-    expect(currentLocation(tester), SettingsScreen.path);
+    expect(currentLocation(tester), ProfileScreen.path);
     final saved = (await DriftEquipmentRepository(db).list(anna)).single;
     expect(saved.name, 'Scubapro Hydros Pro');
     expect(saved.kind, EquipmentKind.bcd);
@@ -206,7 +206,7 @@ void main() {
     );
     await _tap(tester, find.text('Löschen').last);
 
-    expect(currentLocation(tester), SettingsScreen.path);
+    expect(currentLocation(tester), ProfileScreen.path);
     expect(find.text('Scubapro Hydros Pro'), findsNothing);
     expect(await repo.list(anna), isEmpty);
     expect((await DriftDiveRepository(db).findById(dive.id!))!.equipmentIds, [

@@ -12,14 +12,8 @@ import '../common/save_failed_dialog.dart';
 import '../../l10n/app_localizations.dart';
 import '../onboarding/tour_screen.dart';
 import 'backup_flows.dart';
-import 'certification_card_viewer.dart';
-import 'certification_edit_screen.dart';
 import 'diagnostics_screen.dart';
 import 'export_flows.dart';
-import 'equipment_edit_screen.dart';
-import 'equipment_texts.dart';
-import 'partner_edit_screen.dart';
-import 'partner_texts.dart';
 import 'feedback_screen.dart';
 import '../common/app_formats.dart';
 
@@ -54,12 +48,6 @@ class SettingsScreen extends ConsumerWidget {
         children: [
           _Section(l10n.settingsSectionDiver),
           if (diver != null) _DiverGroup(diver: diver),
-          _Section(l10n.settingsSectionEquipment),
-          const _EquipmentGroup(),
-          _Section(l10n.sectionPartners),
-          const _PartnerGroup(),
-          _Section(l10n.sectionCertifications),
-          const _CertificationGroup(),
           _Section(l10n.settingsSectionDevices),
           const _Devices(),
           _Section(l10n.settingsSectionData),
@@ -403,169 +391,6 @@ class _TextDialogState extends State<_TextDialog> {
               ? () => Navigator.pop(context, _controller.text)
               : null,
           child: Text(l10n.save),
-        ),
-      ],
-    );
-  }
-}
-
-/// Equipment list with „Ausrüstung hinzufügen“ (ui-spec §5.11, T30).
-class _EquipmentGroup extends ConsumerWidget {
-  const _EquipmentGroup();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final colors = theme.extension<DiveColors>()!;
-    final items = ref.watch(equipmentListProvider).value ?? const [];
-    return _Group(
-      children: [
-        if (items.isEmpty) ListTile(title: Text(l10n.equipmentEmpty)),
-        for (final e in items)
-          ListTile(
-            leading: Icon(equipmentKindIcon(e.kind), color: colors.depth),
-            title: Text(e.name),
-            // „Standard“ moves below when there is no room (T65.2).
-            subtitle: Wrap(
-              spacing: 8,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                Text(equipmentKindLabel(l10n, e.kind)),
-                if (e.isDefault)
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 6,
-                      vertical: 1,
-                    ),
-                    decoration: BoxDecoration(
-                      color: colors.surfaceTint,
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    child: Text(
-                      l10n.equipmentDefault,
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        color: theme.colorScheme.primary,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => context.push(EquipmentEditScreen.pathFor(e.id!)),
-          ),
-        ListTile(
-          leading: Icon(Icons.add, color: theme.colorScheme.primary),
-          title: Text(
-            l10n.equipmentAdd,
-            style: TextStyle(
-              color: theme.colorScheme.primary,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          onTap: () => context.push(EquipmentEditScreen.newPath),
-        ),
-      ],
-    );
-  }
-}
-
-/// Dive partners; they are added on a dive (ui-spec §5.11, T78).
-class _PartnerGroup extends ConsumerWidget {
-  const _PartnerGroup();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
-    final colors = Theme.of(context).extension<DiveColors>()!;
-    final partners = ref.watch(partnerListProvider).value ?? const [];
-    return _Group(
-      children: [
-        if (partners.isEmpty) ListTile(title: Text(l10n.partnersEmpty)),
-        for (final p in partners)
-          ListTile(
-            leading: Icon(partnerRoleIcon(p.role), color: colors.depth),
-            title: Text(p.name),
-            subtitle: Text(partnerRoleLabel(l10n, p.role)),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => context.push(PartnerEditScreen.pathFor(p.id!)),
-          ),
-      ],
-    );
-  }
-}
-
-/// Diving certifications / brevets with „Tauchschein hinzufügen“ (v1.3).
-class _CertificationGroup extends ConsumerWidget {
-  const _CertificationGroup();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final colors = theme.extension<DiveColors>()!;
-    final certs = ref.watch(certificationListProvider).value ?? const [];
-    return _Group(
-      children: [
-        if (certs.isEmpty) ListTile(title: Text(l10n.certificationsEmpty)),
-        for (final c in certs)
-          ListTile(
-            leading: c.cardImage != null
-                ? ClipRRect(
-                    borderRadius: BorderRadius.circular(6),
-                    child: SizedBox(
-                      width: 48,
-                      height: 32,
-                      child: Image.memory(c.cardImage!, fit: BoxFit.cover),
-                    ),
-                  )
-                : Icon(Icons.workspace_premium_outlined, color: colors.depth),
-            title: Text('${c.organization} · ${c.name}'),
-            subtitle:
-                [
-                  if (c.number != null) '#${c.number}',
-                  if (c.issuedOn != null) l10n.dateFormat.format(c.issuedOn!),
-                ].isEmpty
-                ? null
-                : Text(
-                    [
-                      if (c.number != null) '#${c.number}',
-                      if (c.issuedOn != null)
-                        l10n.dateFormat.format(c.issuedOn!),
-                    ].join(' · '),
-                  ),
-            trailing: c.cardImage != null
-                ? Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      IconButton(
-                        tooltip: l10n.certificationCardShow,
-                        icon: const Icon(Icons.fullscreen),
-                        onPressed: () => CertificationCardViewer.show(
-                          context,
-                          c,
-                          onEdit: () => context.push(
-                            CertificationEditScreen.pathFor(c.id!),
-                          ),
-                        ),
-                      ),
-                      const Icon(Icons.chevron_right),
-                    ],
-                  )
-                : const Icon(Icons.chevron_right),
-            onTap: () => context.push(CertificationEditScreen.pathFor(c.id!)),
-          ),
-        ListTile(
-          leading: Icon(Icons.add, color: theme.colorScheme.primary),
-          title: Text(
-            l10n.certificationAdd,
-            style: TextStyle(
-              color: theme.colorScheme.primary,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          onTap: () => context.push(CertificationEditScreen.newPath),
         ),
       ],
     );
