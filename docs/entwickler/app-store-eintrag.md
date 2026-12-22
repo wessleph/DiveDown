@@ -1,4 +1,4 @@
-# App-Store-Eintrag (Version 1.0 bis 1.3)
+# App-Store-Eintrag (Version 1.0 bis 1.3.1)
 
 Vorlage für App Store Connect → *DiveDown* → *Distribution*. Entscheidung: öffentlich und kostenlos (ADR 0008, Nachtrag 2026-11-29). Hauptsprache **Deutsch**; nur die Hinweise für Apples Prüfung sind auf Englisch. Ab Version 1.1 zusätzlich Englisch und Spanisch: Abschnitt 8.
 Längen in Klammern: Grenze von Apple. Felder mit ⚠️ entscheidet der Projektinhaber.
@@ -299,3 +299,29 @@ Beschreibung, Werbetext, Stichwörter, Screenshots und App-Datenschutz („Keine
 > • Nuevo: pestaña «Perfil» dedicada con tus titulaciones (incluida una imagen opcional de la tarjeta, p. ej. de la app de PADI, y el número a pantalla completa sin conexión), tu equipo y tus compañeros, además de unos Ajustes más ordenados.
 > • Nuevo: asigna compañeros y equipo a varias inmersiones a la vez durante la importación.
 > • Controladores de ordenadores de buceo actualizados (libdivecomputer) y numerosas mejoras de estabilidad, consumo de aire, Apple Health y copias de seguridad.
+
+## 11. Version 1.3.1 (Entwurf 2026-12-23, noch nicht abgenommen)
+Beschreibung, Werbetext, Stichwörter und App-Datenschutz bleiben wie bei 1.3. Neu sind **What’s New in This Version** und die Notizen für Apples Prüfung. **Screenshots:** Logbuch, Statistik und Import sehen anders aus; neue Bilder über den Workflow `screenshots.yml` erzeugen (Abschnitt 8.6).
+
+**Deutsch:**
+> • Aufgeräumt: Unten stehen jetzt Logbuch, Statistik und Profil.
+> • Neu: Über das Plus im Logbuch überträgst du Tauchgänge vom Tauchcomputer, aus Apple Health oder aus einer FIT-Datei oder trägst sie von Hand ein.
+> • Die Statistik hat einen eigenen Tab und zeigt Weltkarte, Rekorde und Jahre übersichtlicher.
+> • Die Einstellungen findest du jetzt über das Zahnrad im Profil.
+
+**English:**
+> • Tidied up: the bar at the bottom now has Logbook, Statistics and Profile.
+> • New: tap the plus in the logbook to transfer dives from your dive computer, Apple Health or a FIT file, or to add them manually.
+> • Statistics has its own tab, with a clearer view of your world map, records and years.
+> • Settings are now behind the gear in your profile.
+
+**Español:**
+> • Más ordenada: abajo están ahora la bitácora, las estadísticas y el perfil.
+> • Nuevo: con el signo más de la bitácora transfieres inmersiones desde tu ordenador de buceo, Apple Health o un archivo FIT, o las añades a mano.
+> • Las estadísticas tienen su propia pestaña y muestran con más claridad el mapa mundial, los récords y los años.
+> • Los ajustes se abren ahora con el engranaje del perfil.
+
+**Notizen für Apples Prüfung** (ersetzen den Absatz in 8.5):
+> How to test without a dive computer: the app follows the device language (English, German or Spanish; otherwise English). On first start enter any name and tap "Let’s go". A short tour of six pages follows; tap "Skip" at the top right. In the logbook tap the plus at the top right, then "Add manually" to log a dive. The logbook, dive profile, statistics and "share dive as image" all work with manually entered dives. If the device is set to Spanish or German, the labels are in that language; Profile > gear at the top right > "Language" switches the app to English.
+
+Im Absatz „FIT files“ heißt der Weg jetzt: `Logbook > plus at the top right > "FIT file"`.

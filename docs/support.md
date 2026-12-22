@@ -25,7 +25,7 @@ Bluetooth am Telefon einschalten, DiveDown den Zugriff auf Bluetooth erlauben un
 Erlaube den Zugriff in der Health-App unter *Profil → Apps → DiveDown*. Tauchgänge zeichnet die Apple Watch Ultra mit der App „Tiefe“ oder einer Tauch-App auf.
 
 **Wie sichere ich mein Logbuch?**
-Das Logbuch liegt nur auf deinem Gerät und ist **nicht** im iCloud- bzw. Google-Backup. Sichere es regelmäßig unter *Einstellungen → Daten → Logbuch sichern* und speichere die Datei z. B. in „Dateien“ oder in einem Cloud-Speicher. Zurückholen geht unter *Logbuch wiederherstellen*, auch auf einem neuen Telefon.
+Das Logbuch liegt nur auf deinem Gerät und ist **nicht** im iCloud- bzw. Google-Backup. Sichere es regelmäßig unter *Einstellungen → Daten → Logbuch sichern* und speichere die Datei z. B. in „Dateien“ oder in einem Cloud-Speicher. Zurückholen geht unter *Logbuch wiederherstellen*, auch auf einem neuen Telefon. Ab Version 1.3.1 öffnest du die Einstellungen über das Zahnrad im *Profil*.
 
 **Ersetzt DiveDown meinen Tauchcomputer?**
 Nein. DiveDown ist nur ein Logbuch. Plane deine Tauchgänge nicht mit der App.

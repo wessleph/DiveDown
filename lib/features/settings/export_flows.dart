@@ -116,7 +116,7 @@ Future<void> showExportLogbook(BuildContext context, WidgetRef ref) async {
         equipment: equipment,
         certifications: certs,
         equipmentIdsByDive: equipmentIdsByDive,
-        appVersion: info?.version ?? '1.3.0',
+        appVersion: info?.version ?? '1.3.1',
         generatedAt: clock.now(),
       );
       fileName = '${l10n.exportFilePrefix}-$stamp.uddf';
