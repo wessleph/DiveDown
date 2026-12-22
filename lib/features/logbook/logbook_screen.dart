@@ -18,8 +18,8 @@ import 'dive_texts.dart';
 import '../settings/backup_flows.dart';
 import 'manual_dive_screen.dart';
 import 'sparkline.dart';
-import 'statistics_screen.dart';
 import '../common/app_formats.dart';
+import '../common/tab_app_bar.dart';
 
 /// Logbuch (ui-spec §5.2): dives of the active diver by month, newest first.
 class LogbookScreen extends ConsumerStatefulWidget {
@@ -71,11 +71,8 @@ class _LogbookScreenState extends ConsumerState<LogbookScreen> {
         : const <String, List<String>>{};
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          l10n.navLogbook,
-          style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w800),
-        ),
+      appBar: tabAppBar(
+        l10n.navLogbook,
         actions: [
           if (hasDives)
             IconButton(
@@ -85,12 +82,19 @@ class _LogbookScreenState extends ConsumerState<LogbookScreen> {
               icon: Icon(_searchOpen ? Icons.close : Icons.search),
               onPressed: _toggleSearch,
             ),
+          Padding(
+            padding: const EdgeInsetsDirectional.only(start: 8, end: 12),
+            child: IconButton.filled(
+              tooltip: l10n.addDive,
+              style: IconButton.styleFrom(
+                backgroundColor: Theme.of(context).colorScheme.tertiary,
+                foregroundColor: Theme.of(context).colorScheme.onTertiary,
+              ),
+              icon: const Icon(Icons.add),
+              onPressed: () => context.go(ImportScreen.path),
+            ),
+          ),
         ],
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => context.go(ManualDiveScreen.newPath),
-        icon: const Icon(Icons.edit_outlined),
-        label: Text(l10n.logbookManualEntry),
       ),
       body: switch (dives) {
         AsyncData(:final value) when value.isEmpty => const _EmptyLogbook(),
@@ -127,7 +131,7 @@ class _EmptyLogbook extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(24, 48, 24, 96),
+      padding: const EdgeInsets.fromLTRB(24, 48, 24, 24),
       child: Column(
         children: [
           ExcludeSemantics(
@@ -196,7 +200,7 @@ class _DiveList extends ConsumerStatefulWidget {
     this.onResetFilter,
   });
 
-  /// Full unfiltered logbook for summary tiles.
+  /// Full unfiltered logbook, for the count of a search.
   final List<Dive> allDives;
 
   /// Newest first, filtered if a search or filter is active.
@@ -302,8 +306,7 @@ class _DiveListState extends ConsumerState<_DiveList> {
     }
 
     return ListView.builder(
-      // Room for the FAB below the last row.
-      padding: const EdgeInsets.only(bottom: 96),
+      padding: const EdgeInsets.only(bottom: 24),
       itemCount: items.length,
       itemBuilder: (context, i) => switch (items[i]) {
         final Dive dive => _DiveRow(
@@ -318,10 +321,9 @@ class _DiveListState extends ConsumerState<_DiveList> {
         _Header() => Column(
           children: [
             ?widget.searchBar,
-            if (!widget.isFiltered) ...[
-              const _BackupReminder(),
-              _SummaryTiles(dives: widget.allDives),
-            ] else
+            if (!widget.isFiltered)
+              const _BackupReminder()
+            else
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
                 child: Align(
@@ -569,114 +571,6 @@ class _DiveRow extends StatelessWidget {
 
 class _Header {
   const _Header();
-}
-
-/// Two tiles for the active diver (ui-spec §5.2): dives and time under water.
-class _SummaryTiles extends StatelessWidget {
-  const _SummaryTiles({required this.dives});
-
-  final List<Dive> dives;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final total = dives.fold<int>(0, (sum, d) => sum + d.durationS);
-    // Both tiles open the statistics (ui-spec §5.15, T39).
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(14, 4, 14, 0),
-      child: Semantics(
-        button: true,
-        label: l10n.statsOpen,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(14),
-          onTap: () => context.go(StatisticsScreen.path),
-          // Both tiles as high as the higher one (T65.5).
-          child: IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(
-                  child: _Tile(
-                    value: '${dives.length}',
-                    label: l10n.logbookTileDives(dives.length),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: _Tile(
-                    value: context.units.underwater(total),
-                    label: l10n.logbookTileUnderwater,
-                    showChevron: true,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _Tile extends StatelessWidget {
-  const _Tile({
-    required this.value,
-    required this.label,
-    this.showChevron = false,
-  });
-
-  final String value;
-  final String label;
-  final bool showChevron;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.extension<DiveColors>()!;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: colors.surfaceRaised,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: colors.outline),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    value,
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  Text(
-                    label,
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: colors.onSurfaceMuted,
-                      letterSpacing: 0.6,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            if (showChevron)
-              ExcludeSemantics(
-                child: Icon(
-                  Icons.chevron_right,
-                  size: 18,
-                  color: colors.onSurfaceMuted,
-                ),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
 }
 
 /// „Letzte Sicherung vor 34 Tagen.“ with „Jetzt sichern“ and ✕ for 7 days

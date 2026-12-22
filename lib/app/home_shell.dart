@@ -11,23 +11,16 @@ class HomeShell extends StatelessWidget {
 
   final StatefulNavigationShell shell;
 
-  /// The import tab keeps no state of its own: its flows run above the
-  /// shell, so it always opens at the source choice (ui-spec §5.5).
-  static const _importBranch = 1;
-
-  void _select(int index) => shell.goBranch(
-    index,
-    initialLocation: index == shell.currentIndex || index == _importBranch,
-  );
+  void _select(int index) =>
+      shell.goBranch(index, initialLocation: index == shell.currentIndex);
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final destinations = [
       (Icons.menu_book_outlined, Icons.menu_book, l10n.navLogbook),
-      (Icons.add_circle_outline, Icons.add_circle, l10n.navImport),
+      (Icons.bar_chart_outlined, Icons.bar_chart, l10n.statsTitle),
       (Icons.person_outline, Icons.person, l10n.navProfile),
-      (Icons.settings_outlined, Icons.settings, l10n.navSettings),
     ];
 
     final wide = MediaQuery.sizeOf(context).width >= tabletBreakpoint;

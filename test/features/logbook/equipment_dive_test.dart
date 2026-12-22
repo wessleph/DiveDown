@@ -78,8 +78,7 @@ Future<(AppDatabase, String, Map<String, Equipment>)> _seed() async {
 
 Future<void> _openNewForm(WidgetTester tester, AppDatabase db) async {
   await pumpTestApp(tester, db: db, size: const Size(400, 2400));
-  await tester.tap(find.byType(FloatingActionButton));
-  await tester.pumpAndSettle();
+  await openManualEntry(tester);
 }
 
 void main() {
@@ -192,9 +191,7 @@ void main() {
       await seedActiveDiver(db);
       await _openNewForm(tester, db);
 
-      final hint = find.text(
-        'Noch keine Ausrüstung. Lege sie in den Einstellungen an.',
-      );
+      final hint = find.text('Noch keine Ausrüstung. Lege sie im Profil an.');
       await tester.ensureVisible(hint);
       expect(hint, findsOneWidget);
       await _tap(tester, find.text('Ausrüstung anlegen'));

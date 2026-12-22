@@ -1,6 +1,7 @@
 # UI-Spezifikation: DiveDown 1.0
 
 > Phase 30 · Stand: 2026-11-22 · Status: **abgenommen (2026-11-18)**, Mockups: https://claude.ai/artifact/7LP8HdXzTK33X75euzkU9X
+> **Änderung 2026-12-23 (Variante B vom Nutzer gewählt 2026-12-22, Umsetzung noch nicht abgenommen):** Leiste unten aufgeräumt, „+“ im Logbuch, Statistik neu, Einstellungen im Profil (§2, §5.2, §5.5, §5.11, §5.15, §5.17), T80.
 > **Änderung 2026-12-17b (abgenommen 2026-12-17):** Tauchpartner (§5.3, §5.4, §5.11, §5.15, §5.17), T78, ADR 0011.
 > **Änderung 2026-12-17 (abgenommen 2026-12-17):** imperiale Einheiten (§3, §5.1, §5.4, §5.11, §6), T76, T77, ADR 0010.
 > **Änderung 2026-12-04 (abgenommen 2026-12-04):** Englisch und Spanisch, Zeile „Sprache“ (§3, §5.11, §5.13, §5.14, §5.16, §9), T74, ADR 0009.
@@ -56,13 +57,17 @@ Start (erste Nutzung) → Taucher anlegen → Rundgang (§5.17)
                          │
 ┌────────────────────────▼─────────────────────────────┐
 │  Untere Navigationsleiste                             │
-│  [ Logbuch ]      [ + Importieren ]   [ Einstellungen ]│
+│  [ Logbuch ]      [ Statistik ]          [ Profil ]   │
 └──────────────────────────────────────────────────────┘
 Logbuch → Tauchgang-Detail → (Bearbeiten | Profil Vollbild)
-Logbuch → FAB „Manuell eintragen“ → Formular
-Importieren → Tauchcomputer | FIT-Datei | Apple Health (nur iOS)
-Einstellungen → Taucher · Ausrüstung · Geräte · Einheiten · Darstellung · Logbuch sichern · Wiederherstellen · Diagnose-Logs · Über & Lizenzen
+Logbuch → „+“ oben rechts → Blatt „Tauchgang hinzufügen“ (§5.5)
+          → Tauchcomputer | Apple Health (nur iOS) | FIT-Datei | Manuell eintragen
+Statistik → Rekord → Tauchgang-Detail
+Profil → Tauchscheine · Ausrüstung · Tauchpartner
+Profil → Zahnrad oben rechts → Einstellungen (§5.11)
 ```
+
+- *(geändert 2026-12-23, T80)* Unten stehen nur Orte, keine Aktionen. Die Titel der drei Tabs stehen links, 30 sp, 800. Unterseiten behalten den Zurück-Pfeil und den normalen Titel.
 
 - **Ein Taucher pro App (Entscheidung 2026-11-22):** Mehrere Taucher werden nicht gebraucht. Es gibt keinen Taucher-Wechsel, kein Anlegen oder Löschen weiterer Taucher. Der beim ersten Start angelegte Taucher lässt sich in den Einstellungen umbenennen. Das Datenmodell behält `diverId` (ADR 0004), damit ein späterer Ausbau möglich bleibt.
 - Geteilte Dateien („Teilen → DiveDown“) öffnen direkt die **FIT-Vorschau** (§5.6).
@@ -107,6 +112,7 @@ Gespeichert wird immer in SI (ADR 0004). Formatierung zentral (`UnitFormatter`),
 
 ### 5.2 Logbuch (Liste)
 **Kopf** (Änderung 2026-11-22): Titel „Logbuch“. Kein Avatar (ein Taucher pro App, §2).
+*(geändert 2026-12-23, T80)* Rechts neben der Suche **„+“** in `accent` (vorgelesen „Tauchgang hinzufügen“), öffnet das Blatt aus §5.5. Es ersetzt den schwebenden Knopf; nichts verdeckt mehr die Liste. Die zwei Kacheln **entfallen**, die Zahlen stehen in der Statistik (§5.15). Bis dahin galt:
 Darunter **zwei Kacheln** für den aktiven Taucher: **Anzahl Tauchgänge** und **Zeit unter Wasser** (Summe der Dauer; ab 10 h als „61 h“, darunter als „7 h 40 min“). Kein „tiefster Tauchgang“ (Wunsch vom 2026-11-22).
 
 **Inhalt pro Eintrag** als Karte (`surfaceRaised`, Rand `outline`, 20 dp Ecken):
@@ -116,7 +122,7 @@ Darunter **zwei Kacheln** für den aktiven Taucher: **Anzahl Tauchgänge** und *
 4. rechts über zwei Zeilen: **max. Tiefe** groß (28 sp, 800, Einheit klein in `onSurfaceMuted`)
 5. unten über die ganze Breite das **Mini-Tiefenprofil** (Sparkline, 34 dp hoch, Fläche `depth` mit 18 % Deckkraft). Manuell erfasste Tauchgänge ohne Samples zeigen das geschätzte Rechteckprofil gestrichelt.
 
-Monatsüberschrift fett in `onSurfaceMuted` mit etwas Laufweite, neuester oben. Bei großer Schrift (über 130 %) steht die Tiefe unter dem Text statt daneben. FAB **„Manuell eintragen“** in `accent`.
+Monatsüberschrift fett in `onSurfaceMuted` mit etwas Laufweite, neuester oben. Bei großer Schrift (über 130 %) steht die Tiefe unter dem Text statt daneben. *(Der FAB „Manuell eintragen“ entfällt, T80.)*
 
 | Zustand | Darstellung / Text |
 |---|---|
@@ -178,8 +184,10 @@ Felder: **Nr.** *(entfällt, T72, siehe §5.2)* (vorbelegt mit der nächsten fre
 - Vorschlag wie beim Blei: Ist noch keines der drei gewählt und gibt es am selben Platz (Katalog-ID oder Name ohne Groß-/Kleinschreibung) einen früheren Tauchgang mit Bedingungen, steht darunter „Zuletzt bei Elphinstone: Sicht gut · Strömung leicht · Riff“ · **„Übernehmen“** (setzt alle drei).
 - Ersetzt ein Import den Tauchgang, bleiben die Bedingungen (wie Notizen und Blei).
 
-### 5.5 Importieren (Quelle wählen)
-Drei große Karten (je 88 dp hoch):
+### 5.5 Tauchgang hinzufügen (Quelle wählen)
+*(geändert 2026-12-23, T80)* **Blatt von unten** über dem Logbuch, Titel **„Tauchgang hinzufügen“**. Eine Karte mit den Quellen als Zeilen, in dieser Reihenfolge: **Tauchcomputer**, **Apple Health** (nur iOS), **FIT-Datei**. Darunter als ruhiger Textknopf **„Manuell eintragen“** (§5.4). Texte wie unten. Schließen: daneben tippen, nach unten ziehen oder zurück; danach steht man im Logbuch. Zurück aus einer Quelle führt wieder auf das Blatt. Bei wenig Platz scrollt der Inhalt.
+
+Bis dahin eine eigene Seite „Importieren“ mit drei großen Karten (je 88 dp hoch):
 1. **Tauchcomputer** · „Per Bluetooth übertragen“ · Untertitel mit bekannten Geräten: „Zuletzt: EON Core, vor 3 Tagen“
 2. **FIT-Datei** · „Datei aus der Suunto-App oder Garmin“ · darunter klein: **„So exportierst du aus der Suunto-App“** (öffnet eine kurze Anleitung in 3 Schritten)
 3. **Apple Health** · „Tauchgänge der Apple Watch“ (nur iOS, unter Android ausgeblendet)
@@ -262,6 +270,7 @@ Knopf unten: **„3 Tauchgänge importieren“**, die Zahl passt sich an die Aus
 | Hinweis Tiefe | klein: „Apple Health erfasst Tiefen nur bis ca. 40 m.“ |
 
 ### 5.11 Einstellungen
+*(geändert 2026-12-23, T80)* Erreichbar über das **Zahnrad** oben rechts im Profil, kein eigener Tab mehr. Unter **Geräte** steht ohne bekannten Tauchcomputer zusätzlich der Knopf **„Tauchcomputer verbinden“** (öffnet §5.6, zurück führt wieder in die Einstellungen).
 Gruppen:
 Gruppen als Abschnitte mit kleiner Überschrift in Großbuchstaben (Stil „Riff“, §1). Neu gefasst am 2026-11-22.
 1. **Taucher** (ein Taucher pro App, §2):
@@ -324,7 +333,8 @@ Die App hat keine Internet-Berechtigung (security.md §4): Sie **sendet nichts s
 | zurück aus der Mail-App | Die Seite bleibt mit dem Text offen (man weiß nicht, ob gesendet wurde) |
 
 ### 5.15 Statistik *(neu, abgenommen 2026-11-27, T39)*
-Erreichbar durch Antippen der beiden Kacheln oben im Logbuch (§5.2, vorgelesen „Statistik öffnen“); eigene Seite in der Tab „Logbuch“, Titel **„Statistik“**. Alles wird beim Öffnen aus den Tauchgängen auf dem Gerät berechnet, offline, nichts davon gespeichert.
+*(geändert 2026-12-23, T80)* Eigener Tab **„Statistik“**. Reihenfolge: Weltkarte · drei Kacheln (Tauchgänge, unter Wasser, Länder) · **REKORDE** als eine Karte mit Icon, Tauchgang und Wert je Zeile · danach die Abschnitte 2 bis 4 je auf einer Karte. Punkt 1 „ÜBERBLICK“ entfällt damit, seine Regeln gelten weiter. Würde in einer Kachel ein Wort umbrechen (schmales Display, große Schrift), stehen die Kacheln untereinander, bei den Rekorden steht der Wert dann unter dem Namen.
+ Alles wird beim Öffnen aus den Tauchgängen auf dem Gerät berechnet, offline, nichts davon gespeichert.
 1. **ÜBERBLICK:** Tauchgänge · Zeit unter Wasser · **Tiefster Tauchgang** · **Längster Tauchgang** · **Kältestes Wasser** · **Länder** (aus den Katalog-Tauchplätzen; ausgeblendet, solange kein Tauchgang an einem Katalog-Platz liegt, T51.3). Die drei Rekorde zeigen den Wert groß und darunter „#42 · SS Thistlegorm“; Antippen öffnet den Tauchgang. Gleichstand: der frühere Tauchgang. Kältestes Wasser nur aus Tauchgängen mit Temperatur.
 2. **PRO JAHR:** waagrechte Balken (Länge = Anzahl, `primary`), daneben Jahr und Zahl als Text; vorgelesen „2026: 12 Tauchgänge“.
 3. **TAUCHPLÄTZE:** die 5 meistbesuchten mit „12×“. Gleiche Namen ohne Groß-/Kleinschreibung und Leerzeichen am Rand zählen zusammen; angezeigt wird die Schreibweise des neuesten Tauchgangs. Gleichstand: zuletzt besucht zuerst. Tauchgänge ohne Platz zählen nicht.
@@ -390,12 +400,12 @@ Blättern geht durch Wischen oder mit „Weiter“ und „Zurück“. Die Zurüc
 **Texte:**
 | Seite | Titel | Punkte |
 |---|---|---|
-| 1 | **Tauchgänge eintragen** | **Von Hand:** „Tippe im Logbuch auf ‚Manuell eintragen‘.“ · **Tauchcomputer:** „Tippe unten auf ‚Importieren‘ und übertrage deine Tauchgänge per Bluetooth.“ · **FIT-Datei:** „Importiere Dateien aus der Suunto-App oder von Garmin.“ · **Apple Health** (nur iPhone): „Importiere Tauchgänge deiner Apple Watch. Benötigt iOS 17 oder neuer.“ |
-| 2 | **Logbuch und Statistik** | **Logbuch:** „Hier stehen alle deine Tauchgänge, der neueste oben. Tippe auf einen Tauchgang, um alle Angaben zu sehen.“ · **Statistik:** „Sobald du Tauchgänge hast, stehen oben im Logbuch zwei Kacheln. Tippe darauf, um Rekorde, Jahre und Tauchplätze zu sehen.“ |
+| 1 | **Tauchgänge eintragen** | **Von Hand** *(T80)*: „Tippe im Logbuch oben rechts auf das Plus und dann auf ‚Manuell eintragen‘.“ · **Tauchcomputer** *(T80)*: „Tippe im Logbuch oben rechts auf das Plus und übertrage deine Tauchgänge per Bluetooth.“ · **FIT-Datei:** „Importiere Dateien aus der Suunto-App oder von Garmin.“ · **Apple Health** (nur iPhone): „Importiere Tauchgänge deiner Apple Watch. Benötigt iOS 17 oder neuer.“ |
+| 2 | **Logbuch und Statistik** | **Logbuch:** „Hier stehen alle deine Tauchgänge, der neueste oben. Tippe auf einen Tauchgang, um alle Angaben zu sehen.“ · **Statistik** *(T80)*: „Unter ‚Statistik‘ siehst du deine Offline-Weltkarte, Rekorde, Jahre und Tauchplätze.“ |
 | 3 | **Dein Tauchprofil** | „Bei Tauchgängen mit aufgezeichneten Messwerten kannst du mehr sehen:“ **Werte:** „Tippe auf die Kurve, um Tiefe und andere Werte zu diesem Zeitpunkt zu sehen.“ · **Ebenen:** „Blende Temperatur, Flaschendruck, Luftverbrauch oder Puls ein, wenn es diese Werte gibt.“ · **Vollbild:** „Tippe auf ‚Vollbild‘. Mit zwei Fingern vergrößerst du die Kurve.“ · klein: „Alle Werte sind nur zur Anzeige.“ |
 | 4 | **Tauchgang teilen** | **Bild erstellen:** „Öffne einen Tauchgang und tippe oben auf das Teilen-Symbol.“ · **Eigenes Foto:** „Wähle ein Foto als Hintergrund und schiebe die Karte mit den Tauchangaben an die richtige Stelle.“ · **Teilen:** „Du entscheidest, mit welcher App du das Bild verschickst.“ |
 | 5 | **Ausrüstung und Tauchpartner** *(bis T78: „Deine Ausrüstung“)* | **Anlegen:** „Trage deine Ausrüstung in den Einstellungen ein.“ · **Standard:** „Teile mit ‚Standard‘ kommen automatisch in neue Tauchgänge.“ · **Blei:** „Trage dein Blei beim Tauchgang ein. Beim nächsten Mal am selben Platz siehst du, wie viel es war.“ · **Tauchpartner** *(neu 2026-12-17, T78)*: „Trage beim Tauchgang ein, wer dabei war. Neue Personen legst du dort als Buddy oder Guide an.“ |
-| 6 | **Sichern und Hilfe** | **Sichern:** „Deine Daten liegen nur auf diesem Gerät. Tippe in den Einstellungen regelmäßig auf ‚Logbuch sichern‘.“ · **Wiederherstellen:** „Mit ‚Logbuch wiederherstellen‘ holst du eine Sicherung zurück, auch auf einem neuen Handy.“ · **Hilfe:** „In den Einstellungen unter HILFE kannst du einen Fehler melden, eine Verbesserung vorschlagen oder diesen Rundgang noch einmal ansehen.“ |
+| 6 | **Sichern und Hilfe** | **Sichern:** „Deine Daten liegen nur auf diesem Gerät. Tippe in den Einstellungen (Zahnrad unter ‚Profil‘) regelmäßig auf ‚Logbuch sichern‘.“ *(T80)* · **Wiederherstellen:** „Mit ‚Logbuch wiederherstellen‘ holst du eine Sicherung zurück, auch auf einem neuen Handy.“ · **Hilfe:** „In den Einstellungen unter HILFE kannst du einen Fehler melden, eine Verbesserung vorschlagen oder diesen Rundgang noch einmal ansehen.“ |
 
 **Zustände:**
 | Zustand | Darstellung |

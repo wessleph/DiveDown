@@ -243,6 +243,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsNoDevices => 'Noch kein Tauchcomputer verbunden.';
 
   @override
+  String get settingsConnectDevice => 'Tauchcomputer verbinden';
+
+  @override
   String settingsLastDive(String date) {
     return 'Zuletzt: $date';
   }
@@ -354,14 +357,15 @@ class AppLocalizationsDe extends AppLocalizations {
   String get tourAddManual => 'Von Hand';
 
   @override
-  String get tourAddManualText => 'Tippe im Logbuch auf ‚Manuell eintragen‘.';
+  String get tourAddManualText =>
+      'Tippe im Logbuch oben rechts auf das Plus und dann auf ‚Manuell eintragen‘.';
 
   @override
   String get tourAddComputer => 'Tauchcomputer';
 
   @override
   String get tourAddComputerText =>
-      'Tippe unten auf ‚Importieren‘ und übertrage deine Tauchgänge per Bluetooth.';
+      'Tippe im Logbuch oben rechts auf das Plus und übertrage deine Tauchgänge per Bluetooth.';
 
   @override
   String get tourAddFit => 'FIT-Datei';
@@ -399,7 +403,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get tourLogbookStatsText =>
-      'Sobald du Tauchgänge hast, stehen oben im Logbuch zwei Kacheln. Tippe darauf, um Rekorde, Jahre, Tauchplätze und deine Offline-Weltkarte zu sehen.';
+      'Unter ‚Statistik‘ siehst du deine Offline-Weltkarte, Rekorde, Jahre und Tauchplätze.';
 
   @override
   String get tourProfileTitle => 'Dein Tauchprofil';
@@ -501,7 +505,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get tourSafeBackupText =>
-      'Deine Daten liegen nur auf diesem Gerät. Tippe in den Einstellungen regelmäßig auf ‚Logbuch sichern‘.';
+      'Deine Daten liegen nur auf diesem Gerät. Tippe in den Einstellungen (Zahnrad unter ‚Profil‘) regelmäßig auf ‚Logbuch sichern‘.';
 
   @override
   String get tourSafeRestore => 'Wiederherstellen';
@@ -533,6 +537,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get logbookManualEntry => 'Manuell eintragen';
+
+  @override
+  String get addDive => 'Tauchgang hinzufügen';
 
   @override
   String get logbookLoadError => 'Das Logbuch konnte nicht geladen werden.';
@@ -1484,7 +1491,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get equipmentNoneInForm =>
-      'Noch keine Ausrüstung. Lege sie in den Einstellungen an.';
+      'Noch keine Ausrüstung. Lege sie im Profil an.';
 
   @override
   String get equipmentCreateLink => 'Ausrüstung anlegen';
@@ -1629,20 +1636,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get statsTitle => 'Statistik';
 
   @override
-  String get statsOpen => 'Statistik öffnen';
-
-  @override
   String get statsEmpty =>
       'Noch keine Statistik. Sie entsteht mit deinen Tauchgängen.';
 
   @override
-  String get statsOverview => 'ÜBERBLICK';
-
-  @override
-  String get statsDives => 'Tauchgänge';
-
-  @override
-  String get statsUnderwater => 'Zeit unter Wasser';
+  String get statsRecords => 'REKORDE';
 
   @override
   String get statsDeepest => 'Tiefster Tauchgang';

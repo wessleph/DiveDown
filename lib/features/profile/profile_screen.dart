@@ -9,6 +9,7 @@ import '../../domain/dive/dive.dart';
 import '../../domain/dive/diver.dart';
 import '../../l10n/app_localizations.dart';
 import '../common/app_formats.dart';
+import '../common/tab_app_bar.dart';
 import '../logbook/statistics_screen.dart';
 import '../settings/certification_card_viewer.dart';
 import '../settings/certification_edit_screen.dart';
@@ -16,6 +17,7 @@ import '../settings/equipment_edit_screen.dart';
 import '../settings/equipment_texts.dart';
 import '../settings/partner_edit_screen.dart';
 import '../settings/partner_texts.dart';
+import '../settings/settings_screen.dart';
 
 /// Personal diver hub (v1.3): diver summary, certification wallet, equipment
 /// and dive partners.
@@ -31,11 +33,16 @@ class ProfileScreen extends ConsumerWidget {
     final dives = ref.watch(logbookProvider).value ?? const <Dive>[];
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          l10n.navProfile,
-          style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w800),
-        ),
+      appBar: tabAppBar(
+        l10n.navProfile,
+        actions: [
+          IconButton(
+            tooltip: l10n.navSettings,
+            icon: const Icon(Icons.settings_outlined),
+            onPressed: () => context.go(SettingsScreen.path),
+          ),
+          const SizedBox(width: 8),
+        ],
       ),
       body: ListView(
         padding: const EdgeInsets.only(bottom: 24),

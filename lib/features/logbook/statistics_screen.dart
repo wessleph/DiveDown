@@ -9,6 +9,8 @@ import '../../app/theme.dart';
 import '../../domain/dive/dive.dart';
 import '../../domain/metrics/logbook_stats.dart';
 import '../../l10n/app_localizations.dart';
+import '../common/icon_badge.dart';
+import '../common/tab_app_bar.dart';
 import '../common/load_error_card.dart';
 import '../settings/partner_texts.dart';
 import 'dive_detail_screen.dart';
@@ -20,7 +22,7 @@ import '../common/app_formats.dart';
 class StatisticsScreen extends ConsumerWidget {
   const StatisticsScreen({super.key});
 
-  static const path = '/logbook/statistics';
+  static const path = '/statistics';
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -34,7 +36,7 @@ class StatisticsScreen extends ConsumerWidget {
         : mappedDiveSites(dives.value!);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.statsTitle)),
+      appBar: tabAppBar(l10n.statsTitle),
       body: switch (stats) {
         // A read error (ui-spec §4, review W2); while loading nothing, the
         // local query is quick and nothing should flicker.
@@ -51,63 +53,69 @@ class StatisticsScreen extends ConsumerWidget {
         final s => ListView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [
-            _Title(l10n.statsOverview),
-            _Row(label: l10n.statsDives, value: '${s.count}'),
-            _Row(
-              label: l10n.statsUnderwater,
-              value: context.units.underwater(s.totalDurationS),
-            ),
-            if (s.deepest case final d?)
-              _Record(
-                label: l10n.statsDeepest,
-                value: context.units.depth(d.maxDepthM),
-                dive: d,
-              ),
-            if (s.longest case final d?)
-              _Record(
-                label: l10n.statsLongest,
-                value: context.units.duration(d.durationS),
-                dive: d,
-              ),
-            if (s.coldest case final d?)
-              _Record(
-                label: l10n.statsColdest,
-                value: context.units.temperature(d.minTemperatureC!),
-                dive: d,
-              ),
-            // Only dives at catalogue sites have a country; without any,
-            // „Länder 0“ would mislead (T51.3).
-            if (countries != null && countries.isNotEmpty)
-              _Row(label: l10n.statsCountries, value: '${countries.length}'),
             if (mapSites.isNotEmpty) ...[
-              const SizedBox(height: 16),
-              _Title(l10n.statsWorldMap),
               WorldMapCard(sites: mapSites),
+              const SizedBox(height: 8),
             ],
-            const SizedBox(height: 16),
+            _Figures([
+              ('${s.count}', l10n.logbookTileDives(s.count)),
+              (
+                context.units.underwater(s.totalDurationS),
+                l10n.logbookTileUnderwater,
+              ),
+              // Only dives at catalogue sites have a country; without any,
+              // „Länder 0“ would mislead (T51.3).
+              if (countries != null && countries.isNotEmpty)
+                ('${countries.length}', l10n.statsCountries),
+            ]),
+            _Title(l10n.statsRecords),
+            _Rows([
+              if (s.deepest case final d?)
+                _Record(
+                  icon: Icons.arrow_downward,
+                  label: l10n.statsDeepest,
+                  value: context.units.depth(d.maxDepthM),
+                  dive: d,
+                ),
+              if (s.longest case final d?)
+                _Record(
+                  icon: Icons.timer_outlined,
+                  label: l10n.statsLongest,
+                  value: context.units.duration(d.durationS),
+                  dive: d,
+                ),
+              if (s.coldest case final d?)
+                _Record(
+                  icon: Icons.ac_unit,
+                  label: l10n.statsColdest,
+                  value: context.units.temperature(d.minTemperatureC!),
+                  dive: d,
+                ),
+            ]),
             _Title(l10n.statsPerYear),
-            _Years(s.perYear),
+            _Panel(child: _Years(s.perYear)),
             if (s.topSites.isNotEmpty) ...[
-              const SizedBox(height: 16),
               _Title(l10n.statsSites),
-              for (final site in s.topSites)
-                _Row(label: site.name, value: l10n.statsTimes(site.count)),
+              _Rows([
+                for (final site in s.topSites)
+                  _Row(label: site.name, value: l10n.statsTimes(site.count)),
+              ]),
             ],
             if (partners.isNotEmpty) ...[
-              const SizedBox(height: 16),
               _Title(l10n.sectionPartners),
-              for (final p in partners)
-                _Row(
-                  label: [
-                    partnerLabel(l10n, p.partner),
-                    if (p.partner.deleted) l10n.equipmentDeletedSuffix,
-                  ].join(' '),
-                  value: l10n.statsTimes(p.dives),
-                ),
+              _Rows([
+                for (final p in partners)
+                  _Row(
+                    label: [
+                      partnerLabel(l10n, p.partner),
+                      if (p.partner.deleted) l10n.equipmentDeletedSuffix,
+                    ].join(' '),
+                    value: l10n.statsTimes(p.dives),
+                  ),
+              ]),
             ],
-            const SizedBox(height: 16),
             _Title(l10n.statsAir),
-            _AirTrend(s.sacTrend),
+            _Panel(child: _AirTrend(s.sacTrend)),
           ],
         ),
       },
@@ -138,7 +146,7 @@ class _Title extends StatelessWidget {
     return Semantics(
       header: true,
       child: Padding(
-        padding: const EdgeInsets.only(top: 8, bottom: 6),
+        padding: const EdgeInsets.fromLTRB(6, 20, 6, 6),
         child: Text(
           text,
           style: theme.textTheme.labelMedium?.copyWith(
@@ -152,6 +160,110 @@ class _Title extends StatelessWidget {
   }
 }
 
+/// Key figures side by side, one below the other where a word would break.
+class _Figures extends StatelessWidget {
+  const _Figures(this.figures);
+
+  final List<(String value, String label)> figures;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.extension<DiveColors>()!;
+    final tiles = [
+      for (final (value, label) in figures)
+        MergeSemantics(
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: colors.surfaceRaised,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: colors.outline),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    value,
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  Text(
+                    label,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: colors.onSurfaceMuted,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+    ];
+    // The longest label („Inmersiones“) and the padding of a tile.
+    final needed = MediaQuery.textScalerOf(context).scale(74) + 16;
+    return LayoutBuilder(
+      builder: (context, box) {
+        const gap = 8.0;
+        final width = (box.maxWidth - gap * (tiles.length - 1)) / tiles.length;
+        if (width < needed) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: gap,
+            children: tiles,
+          );
+        }
+        // All as high as the highest (T65.5).
+        return IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: gap,
+            children: [for (final tile in tiles) Expanded(child: tile)],
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// Rows of one section on a card.
+class _Rows extends StatelessWidget {
+  const _Rows(this.children);
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Card(
+    clipBehavior: Clip.antiAlias,
+    child: Column(
+      children: [
+        for (final (i, child) in children.indexed) ...[
+          if (i > 0)
+            Divider(height: 1, color: Theme.of(context).colorScheme.outline),
+          child,
+        ],
+      ],
+    ),
+  );
+}
+
+/// A drawing on a card.
+class _Panel extends StatelessWidget {
+  const _Panel({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Card(
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      child: child,
+    ),
+  );
+}
+
 class _Row extends StatelessWidget {
   const _Row({required this.label, required this.value});
 
@@ -163,16 +275,20 @@ class _Row extends StatelessWidget {
     final theme = Theme.of(context);
     return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 48),
-      child: Row(
-        children: [
-          Expanded(child: Text(label, style: theme.textTheme.bodyLarge)),
-          Text(
-            value,
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w800,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        child: Row(
+          children: [
+            Expanded(child: Text(label, style: theme.textTheme.bodyLarge)),
+            const SizedBox(width: 12),
+            Text(
+              value,
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w800,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -180,8 +296,14 @@ class _Row extends StatelessWidget {
 
 /// A record with the dive it belongs to; opens that dive.
 class _Record extends StatelessWidget {
-  const _Record({required this.label, required this.value, required this.dive});
+  const _Record({
+    required this.icon,
+    required this.label,
+    required this.value,
+    required this.dive,
+  });
 
+  final IconData icon;
   final String label;
   final String value;
   final Dive dive;
@@ -190,22 +312,32 @@ class _Record extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    // Beside the figure a word of the label would break (T80.10).
+    final narrow =
+        MediaQuery.sizeOf(context).width <
+        MediaQuery.textScalerOf(context).scale(290);
+    final name = Text(label, style: theme.textTheme.bodyLarge);
+    final figure = Text(
+      value,
+      style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+    );
     return ListTile(
-      contentPadding: EdgeInsets.zero,
-      minTileHeight: 56,
-      title: Text(label, style: theme.textTheme.bodyLarge),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+      minTileHeight: 64,
+      leading: IconBadge(icon),
+      title: narrow
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [name, figure],
+            )
+          : name,
       subtitle: Text(
         l10n.statsDiveRef('${dive.number ?? ''}', dive.siteName ?? l10n.noSite),
         style: theme.textTheme.bodySmall?.copyWith(
           color: theme.extension<DiveColors>()!.onSurfaceMuted,
         ),
       ),
-      trailing: Text(
-        value,
-        style: theme.textTheme.titleMedium?.copyWith(
-          fontWeight: FontWeight.w800,
-        ),
-      ),
+      trailing: narrow ? null : figure,
       onTap: () => context.go(DiveDetailScreen.pathFor(dive.id!)),
     );
   }

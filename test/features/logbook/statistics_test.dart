@@ -8,7 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/test_app.dart';
 
-const _statsPath = '/logbook/statistics';
+const _statsPath = '/statistics';
 
 /// #1 2025 Walensee 8 m, #2-#4 2026 at Elphinstone, #4 the deepest (31 m)
 /// and coldest (19 °C), #3 the longest (62 min).
@@ -75,17 +75,21 @@ Future<void> _tap(WidgetTester tester, Finder f) async {
 }
 
 void main() {
-  testWidgets('T39.5 a tile opens the page; overview; record opens the dive', (
+  testWidgets('T39.5 the tab opens the page; figures; record opens the dive', (
     tester,
   ) async {
     final deepest = await _open(tester);
 
-    await _tap(tester, find.text('Tauchgänge').first);
+    await _tap(tester, find.text('Statistik'));
     expect(currentLocation(tester), _statsPath);
     expect(find.text('Statistik'), findsWidgets);
     expect(find.byType(NavigationBar), findsOneWidget);
 
-    expect(find.text('ÜBERBLICK'), findsOneWidget);
+    expect(find.text('4'), findsOneWidget);
+    expect(find.text('Tauchgänge'), findsOneWidget);
+    expect(find.text('3 h 17 min'), findsOneWidget); // 40 + 50 + 62 + 45
+    expect(find.text('unter Wasser'), findsOneWidget);
+    expect(find.text('REKORDE'), findsOneWidget);
     expect(find.text('Tiefster Tauchgang'), findsOneWidget);
     expect(find.text('31,0 m'), findsOneWidget);
     expect(find.text('#4 · Elphinstone'), findsNWidgets(2)); // deepest, coldest
@@ -101,9 +105,10 @@ void main() {
     expect(currentLocation(tester), DiveDetailScreen.pathFor(deepest));
   });
 
-  testWidgets('T39.5 the tiles say what they open', (tester) async {
-    await _open(tester);
-    expect(find.bySemanticsLabel(RegExp('Statistik öffnen')), findsOneWidget);
+  testWidgets('T39.5 a figure is read with its name', (tester) async {
+    await _open(tester, location: _statsPath);
+    expect(find.bySemanticsLabel('4\nTauchgänge'), findsOneWidget);
+    expect(find.bySemanticsLabel('2\nLänder'), findsOneWidget);
   });
 
   testWidgets('T39.6 per year, spoken with the number', (tester) async {

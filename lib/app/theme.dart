@@ -97,10 +97,6 @@ ThemeData _buildTheme({
         side: BorderSide(color: dive.outline),
       ),
     ),
-    floatingActionButtonTheme: FloatingActionButtonThemeData(
-      backgroundColor: dive.accent,
-      foregroundColor: onAccent,
-    ),
     chipTheme: ChipThemeData(
       shape: const StadiumBorder(),
       side: BorderSide(color: dive.outline),
@@ -165,7 +161,7 @@ class DiveColors extends ThemeExtension<DiveColors> {
   /// Card borders, dividers, chart grid.
   final Color outline;
 
-  /// Coral accent: „Manuell eintragen“, air in the profile.
+  /// Coral accent: „+“ in the logbook, air in the profile.
   final Color accent;
 
   /// NDL band in the profile.

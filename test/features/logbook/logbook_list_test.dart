@@ -33,7 +33,7 @@ void main() {
       expect(_inLogbook(find.text('Manuell eintragen')), findsWidgets);
     });
 
-    testWidgets('„Importieren“ opens the import tab', (tester) async {
+    testWidgets('„Importieren“ opens the choice of the source', (tester) async {
       final db = newTestDatabase();
       addTearDown(db.close);
       await seedActiveDiver(db);

@@ -65,7 +65,7 @@ void main() {
       of: find.byType(NavigationBar),
       matching: find.text(label),
     );
-    await tester.tap(tab('Einstellungen'));
+    await tester.tap(tab('Statistik'));
     await tester.pumpAndSettle();
     await tester.tap(tab('Logbuch'));
     await tester.pumpAndSettle();

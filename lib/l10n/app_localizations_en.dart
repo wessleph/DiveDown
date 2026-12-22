@@ -237,6 +237,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsNoDevices => 'No dive computer connected yet.';
 
   @override
+  String get settingsConnectDevice => 'Connect dive computer';
+
+  @override
   String settingsLastDive(String date) {
     return 'Last: $date';
   }
@@ -348,14 +351,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tourAddManual => 'By hand';
 
   @override
-  String get tourAddManualText => 'In the logbook, tap ‘Add manually’.';
+  String get tourAddManualText =>
+      'In the logbook, tap the plus at the top right, then ‘Add manually’.';
 
   @override
   String get tourAddComputer => 'Dive computer';
 
   @override
   String get tourAddComputerText =>
-      'Tap ‘Import’ at the bottom and transfer your dives via Bluetooth.';
+      'In the logbook, tap the plus at the top right and transfer your dives via Bluetooth.';
 
   @override
   String get tourAddFit => 'FIT file';
@@ -393,7 +397,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tourLogbookStatsText =>
-      'Once you have dives, two tiles appear at the top of the logbook. Tap them to see records, years, dive sites and your offline world map.';
+      'Under ‘Statistics’ you see your offline world map, records, years and dive sites.';
 
   @override
   String get tourProfileTitle => 'Your dive profile';
@@ -495,7 +499,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tourSafeBackupText =>
-      'Your data is only on this device. In the settings, tap ‘Back up logbook’ regularly.';
+      'Your data is only on this device. In the settings (gear under ‘Profile’), tap ‘Back up logbook’ regularly.';
 
   @override
   String get tourSafeRestore => 'Restore';
@@ -527,6 +531,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get logbookManualEntry => 'Add manually';
+
+  @override
+  String get addDive => 'Add dive';
 
   @override
   String get logbookLoadError => 'The logbook could not be loaded.';
@@ -1471,7 +1478,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fieldEquipment => 'Equipment';
 
   @override
-  String get equipmentNoneInForm => 'No equipment yet. Add it in the settings.';
+  String get equipmentNoneInForm => 'No equipment yet. Add it in your profile.';
 
   @override
   String get equipmentCreateLink => 'Add equipment';
@@ -1616,19 +1623,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statsTitle => 'Statistics';
 
   @override
-  String get statsOpen => 'Open statistics';
-
-  @override
   String get statsEmpty => 'No statistics yet. They grow with your dives.';
 
   @override
-  String get statsOverview => 'OVERVIEW';
-
-  @override
-  String get statsDives => 'Dives';
-
-  @override
-  String get statsUnderwater => 'Time underwater';
+  String get statsRecords => 'RECORDS';
 
   @override
   String get statsDeepest => 'Deepest dive';

@@ -150,8 +150,7 @@ void main() {
       await withClock(Clock.fixed(_now), () async {
         final (db, _) = await _db();
         await pumpTestApp(tester, db: db, size: _tall);
-        await tester.tap(find.byType(FloatingActionButton));
-        await tester.pumpAndSettle();
+        await openManualEntry(tester);
         await _type(tester, _name, 'Anna');
         await _tap(tester, _row('‚Anna‘ als Buddy anlegen'));
         await _tap(tester, find.byType(BackButton));

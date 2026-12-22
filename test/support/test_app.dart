@@ -125,6 +125,33 @@ GoRouter router(WidgetTester tester) =>
 String currentLocation(WidgetTester tester) =>
     router(tester).routerDelegate.currentConfiguration.uri.toString();
 
+/// From the logbook: „+“, then „Manuell eintragen“ (T80).
+Future<void> openManualEntry(WidgetTester tester) async {
+  await tester.tap(find.byTooltip('Tauchgang hinzufügen'));
+  await tester.pumpAndSettle();
+  // The empty logbook below the sheet has the button too.
+  final entry = find.text('Manuell eintragen').last;
+  await tester.ensureVisible(entry);
+  await tester.tap(entry);
+  await tester.pumpAndSettle();
+}
+
+/// The settings, from wherever the tab bar is (T80).
+Future<void> openSettings(WidgetTester tester) async {
+  await tester.tap(
+    find.descendant(
+      of: find.byType(NavigationBar),
+      matching: find.text('Profil'),
+    ),
+  );
+  await tester.pumpAndSettle();
+  // The tab may still show the settings from the last visit.
+  final gear = find.byTooltip('Einstellungen');
+  if (gear.evaluate().isEmpty) return;
+  await tester.tap(gear);
+  await tester.pumpAndSettle();
+}
+
 /// Header used by widget tests (T10.10).
 const testHeader = DiagnosticHeader(
   appVersion: '1.0.0',

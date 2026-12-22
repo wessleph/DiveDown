@@ -6,7 +6,6 @@ import 'package:divedown/app/theme.dart';
 import 'package:divedown/data/local/database.dart';
 import 'package:divedown/data/local/drift_equipment_repository.dart';
 import 'package:divedown/domain/equipment/equipment.dart';
-import 'package:divedown/features/logbook/logbook_screen.dart';
 import 'package:divedown/features/logbook/manual_dive_screen.dart';
 import 'package:divedown/features/logbook/statistics_screen.dart';
 import 'package:divedown/features/profile/profile_screen.dart';
@@ -175,8 +174,13 @@ void main() {
     );
   });
 
-  group('logbook tiles', () {
-    Future<void> open(WidgetTester tester, {int dives = 1}) async {
+  // In the logbook until T80.
+  group('figures of the statistics', () {
+    Future<void> open(
+      WidgetTester tester, {
+      int dives = 1,
+      double textScale = 2,
+    }) async {
       await seed();
       for (var n = 1; n <= dives; n++) {
         await seedDive(
@@ -194,8 +198,8 @@ void main() {
         tester,
         db: db,
         size: const Size(360, 1600),
-        textScale: 2,
-        location: LogbookScreen.path,
+        textScale: textScale,
+        location: StatisticsScreen.path,
       );
     }
 
@@ -219,7 +223,7 @@ void main() {
     });
 
     testWidgets('T65.5 both tiles have the same height', (tester) async {
-      await open(tester, dives: 2);
+      await open(tester, dives: 2, textScale: 1.3);
 
       final a = tile(tester, 'Tauchgänge');
       final b = tile(tester, 'unter Wasser');

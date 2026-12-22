@@ -59,13 +59,12 @@ Future<(AppDatabase, Diver)> _openNewForm(
     );
   }
   await pumpTestApp(tester, db: db, size: size, textScale: textScale);
-  await tester.tap(find.byType(FloatingActionButton));
-  await tester.pumpAndSettle();
+  await openManualEntry(tester);
   return (db, anna);
 }
 
 void main() {
-  testWidgets('T15.11 FAB opens the form with date and time', (tester) async {
+  testWidgets('T15.11 „+“ opens the form with date and time', (tester) async {
     await withClock(Clock.fixed(_now), () async {
       await _openNewForm(tester);
 

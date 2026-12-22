@@ -25,9 +25,10 @@ import '../features/settings/feedback_screen.dart';
 import '../features/settings/settings_screen.dart';
 import 'home_shell.dart';
 import 'providers.dart';
+import 'sheet_page.dart';
 
-// Top-level navigation from ui-spec §2: Logbuch, Importieren, Einstellungen;
-// Profil since v1.3.
+// Top-level navigation from ui-spec §2: Logbuch, Statistik, Profil (T80).
+// Importing and settings are pages below the logbook and the profile.
 // Without an active diver everything leads to the welcome (§5.1).
 
 /// Routes above the tab shell, without the tab bar.
@@ -120,9 +121,33 @@ final routerProvider = Provider<GoRouter>((ref) {
                     path: 'new',
                     builder: (context, state) => const ManualDiveScreen(),
                   ),
+                  // A sheet over the logbook. The flows lie above it without the
+                  // tab bar, so nothing can leave a running transfer; going
+                  // back from them leads to the choice of the source.
                   GoRoute(
-                    path: 'statistics',
-                    builder: (context, state) => const StatisticsScreen(),
+                    path: 'import',
+                    parentNavigatorKey: _rootNavigatorKey,
+                    pageBuilder: (context, state) => SheetPage(
+                      key: state.pageKey,
+                      child: const ImportScreen(),
+                    ),
+                    routes: [
+                      GoRoute(
+                        path: 'divecomputer',
+                        parentNavigatorKey: _rootNavigatorKey,
+                        builder: (context, state) => const DiveComputerScreen(),
+                      ),
+                      GoRoute(
+                        path: 'fit',
+                        parentNavigatorKey: _rootNavigatorKey,
+                        builder: (context, state) => const FitImportScreen(),
+                      ),
+                      GoRoute(
+                        path: 'health',
+                        parentNavigatorKey: _rootNavigatorKey,
+                        builder: (context, state) => const HealthImportScreen(),
+                      ),
+                    ],
                   ),
                   GoRoute(
                     path: 'dive/:id',
@@ -158,27 +183,8 @@ final routerProvider = Provider<GoRouter>((ref) {
           StatefulShellBranch(
             routes: [
               GoRoute(
-                path: ImportScreen.path,
-                builder: (context, state) => const ImportScreen(),
-                routes: [
-                  // A flow of its own: no tab bar that could leave a running
-                  // transfer, and the import tab is fresh afterwards.
-                  GoRoute(
-                    path: 'divecomputer',
-                    parentNavigatorKey: _rootNavigatorKey,
-                    builder: (context, state) => const DiveComputerScreen(),
-                  ),
-                  GoRoute(
-                    path: 'fit',
-                    parentNavigatorKey: _rootNavigatorKey,
-                    builder: (context, state) => const FitImportScreen(),
-                  ),
-                  GoRoute(
-                    path: 'health',
-                    parentNavigatorKey: _rootNavigatorKey,
-                    builder: (context, state) => const HealthImportScreen(),
-                  ),
-                ],
+                path: StatisticsScreen.path,
+                builder: (context, state) => const StatisticsScreen(),
               ),
             ],
           ),
@@ -187,14 +193,12 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: ProfileScreen.path,
                 builder: (context, state) => const ProfileScreen(),
-              ),
-            ],
-          ),
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: SettingsScreen.path,
-                builder: (context, state) => const SettingsScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'settings',
+                    builder: (context, state) => const SettingsScreen(),
+                  ),
+                ],
               ),
             ],
           ),

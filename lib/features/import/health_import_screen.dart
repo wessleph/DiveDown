@@ -23,7 +23,7 @@ import '../common/app_formats.dart';
 class HealthImportScreen extends ConsumerStatefulWidget {
   const HealthImportScreen({super.key});
 
-  static const path = '/import/health';
+  static const path = '/logbook/import/health';
 
   /// Shorter searches show nothing, so nothing flickers (ui-spec §4).
   static const quietLoad = Duration(milliseconds: 300);

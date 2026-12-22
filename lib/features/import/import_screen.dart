@@ -7,16 +7,19 @@ import '../../app/providers.dart';
 import '../../app/theme.dart';
 import '../../domain/import/health_import.dart';
 import '../../l10n/app_localizations.dart';
+import '../common/icon_badge.dart';
+import '../logbook/manual_dive_screen.dart';
 import 'dive_computer_screen.dart';
 import 'fit_import_screen.dart';
 import 'health_import_screen.dart';
 import 'last_used.dart';
 
-/// Choose where dives come from (ui-spec §5.5).
+/// Choose where dives come from (ui-spec §5.5): a sheet over the logbook
+/// since T80, with entering by hand as the last, quiet choice.
 class ImportScreen extends ConsumerWidget {
   const ImportScreen({super.key});
 
-  static const path = '/import';
+  static const path = '/logbook/import';
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -40,58 +43,109 @@ class ImportScreen extends ConsumerWidget {
               : best,
         );
 
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.navImport)),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
+    final theme = Theme.of(context);
+    final sources = [
+      _Source(
+        icon: Icons.watch_outlined,
+        title: l10n.importSourceComputer,
+        subtitle: l10n.importSourceComputerHint,
+        note: newest == null
+            ? null
+            : lastUsedText(
+                l10n,
+                newest.product,
+                newest.lastDive,
+                DateTime.now(),
+              ),
+        onTap: () => context.go(DiveComputerScreen.path),
+      ),
+      if (defaultTargetPlatform == TargetPlatform.iOS)
+        ...switch (ref.watch(healthAvailabilityProvider).value) {
+          HealthAvailability.available => [
+            _Source(
+              icon: Icons.favorite_outline,
+              title: l10n.importSourceHealth,
+              subtitle: l10n.importSourceHealthHint,
+              onTap: () => context.go(HealthImportScreen.path),
+            ),
+          ],
+          // Diving workouts exist in HealthKit from iOS 17 (T6.10).
+          HealthAvailability.needsNewerIos => [
+            _Source(
+              icon: Icons.favorite_outline,
+              title: l10n.importSourceHealth,
+              subtitle: l10n.importSourceHealthHint,
+              note: l10n.healthNeedsNewerIos,
+              onTap: null,
+            ),
+          ],
+          HealthAvailability.unavailable || null => const <Widget>[],
+        },
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _SourceCard(
-            icon: Icons.watch_outlined,
-            title: l10n.importSourceComputer,
-            subtitle: l10n.importSourceComputerHint,
-            note: newest == null
-                ? null
-                : lastUsedText(
-                    l10n,
-                    newest.product,
-                    newest.lastDive,
-                    DateTime.now(),
-                  ),
-            onTap: () => context.go(DiveComputerScreen.path),
-          ),
-          _SourceCard(
+          _Source(
             icon: Icons.description_outlined,
             title: l10n.importSourceFit,
             subtitle: l10n.importSourceFitHint,
             onTap: pickFit,
           ),
-          Align(
-            alignment: Alignment.centerLeft,
+          Padding(
+            // Below the text of the row.
+            padding: const EdgeInsetsDirectional.only(start: 62, bottom: 4),
             child: TextButton(
               onPressed: () => showFitGuide(context),
               child: Text(l10n.fitGuideTitle),
             ),
           ),
-          const SizedBox(height: 12),
-          if (defaultTargetPlatform == TargetPlatform.iOS)
-            switch (ref.watch(healthAvailabilityProvider).value) {
-              HealthAvailability.available => _SourceCard(
-                icon: Icons.favorite_outline,
-                title: l10n.importSourceHealth,
-                subtitle: l10n.importSourceHealthHint,
-                onTap: () => context.go(HealthImportScreen.path),
-              ),
-              // Diving workouts exist in HealthKit from iOS 17 (T6.10).
-              HealthAvailability.needsNewerIos => _SourceCard(
-                icon: Icons.favorite_outline,
-                title: l10n.importSourceHealth,
-                subtitle: l10n.importSourceHealthHint,
-                note: l10n.healthNeedsNewerIos,
-                onTap: null,
-              ),
-              HealthAvailability.unavailable || null => const SizedBox.shrink(),
-            },
         ],
+      ),
+    ];
+
+    return SafeArea(
+      top: false,
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(6, 0, 6, 12),
+              child: Semantics(
+                header: true,
+                child: Text(
+                  l10n.addDive,
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+            ),
+            Card(
+              clipBehavior: Clip.antiAlias,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final (i, source) in sources.indexed) ...[
+                    if (i > 0)
+                      Divider(height: 1, color: theme.colorScheme.outline),
+                    source,
+                  ],
+                ],
+              ),
+            ),
+            const SizedBox(height: 8),
+            TextButton.icon(
+              style: TextButton.styleFrom(
+                minimumSize: const Size.fromHeight(48),
+              ),
+              onPressed: () => context.go(ManualDiveScreen.newPath),
+              icon: const Icon(Icons.edit_outlined),
+              label: Text(l10n.logbookManualEntry),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -115,8 +169,8 @@ Future<void> showFitGuide(BuildContext context) => showDialog<void>(
   },
 );
 
-class _SourceCard extends StatelessWidget {
-  const _SourceCard({
+class _Source extends StatelessWidget {
+  const _Source({
     required this.icon,
     required this.title,
     required this.subtitle,
@@ -137,49 +191,49 @@ class _SourceCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Card(
-      margin: const EdgeInsets.only(bottom: 12),
-      clipBehavior: Clip.antiAlias,
-      child: Semantics(
-        enabled: onTap != null,
-        child: InkWell(
-          onTap: onTap,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 88),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              child: Row(
-                children: [
-                  Icon(
-                    icon,
-                    size: 32,
-                    color: onTap == null
-                        ? theme.extension<DiveColors>()?.onSurfaceMuted
-                        : theme.colorScheme.primary,
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(title, style: theme.textTheme.titleMedium),
-                        Text(subtitle, style: theme.textTheme.bodyMedium),
-                        if (note case final n?)
-                          Text(
-                            n,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: theme
-                                  .extension<DiveColors>()
-                                  ?.onSurfaceMuted,
-                            ),
+    final colors = theme.extension<DiveColors>()!;
+    return Semantics(
+      enabled: onTap != null,
+      child: InkWell(
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 72),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            child: Row(
+              children: [
+                IconBadge(icon, enabled: onTap != null),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      Text(
+                        subtitle,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: colors.onSurfaceMuted,
+                        ),
+                      ),
+                      if (note case final n?)
+                        Text(
+                          n,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: colors.onSurfaceMuted,
                           ),
-                      ],
-                    ),
+                        ),
+                    ],
                   ),
-                  if (onTap != null) const Icon(Icons.chevron_right),
-                ],
-              ),
+                ),
+                if (onTap != null)
+                  Icon(Icons.chevron_right, color: colors.onSurfaceMuted),
+              ],
             ),
           ),
         ),

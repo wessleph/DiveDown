@@ -260,7 +260,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('#1'), findsOneWidget);
     expect(find.text('#2'), findsNothing);
-    router(tester).go('/logbook/statistics');
+    router(tester).go('/statistics');
     await tester.pumpAndSettle();
     expect(find.text('#1 · B'), findsWidgets);
     expect(find.text('#2 · B'), findsNothing);

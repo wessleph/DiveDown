@@ -19,7 +19,7 @@ import 'import_screen.dart';
 class FitImportScreen extends ConsumerStatefulWidget {
   const FitImportScreen({super.key});
 
-  static const path = '/import/fit';
+  static const path = '/logbook/import/fit';
 
   /// Shorter loads show nothing, so nothing flickers (ui-spec §4).
   static const quietLoad = Duration(milliseconds: 300);

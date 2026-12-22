@@ -579,18 +579,13 @@ void main() {
       expect(device.lastFingerprint, [14]);
     });
 
-    testWidgets('T12.26 after the import, the tab starts at the source '
+    testWidgets('T12.26 after the import, „+“ starts at the source '
         'choice again', (tester) async {
       await preview(tester);
       await _tapText(tester, '3 Tauchgänge importieren');
       await tester.pumpAndSettle();
 
-      await tester.tap(
-        find.descendant(
-          of: find.byType(NavigationBar),
-          matching: find.text('Importieren'),
-        ),
-      );
+      await tester.tap(find.byTooltip('Tauchgang hinzufügen'));
       await _frames(tester);
 
       expect(currentLocation(tester), ImportScreen.path);

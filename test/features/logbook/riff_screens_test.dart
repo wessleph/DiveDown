@@ -1,6 +1,5 @@
 // T21.6-T21.8, T21.11-T21.13: logbook header and cards, detail header,
 // key figures and events in the Riff style (ui-spec §5.2, §5.3).
-import 'package:divedown/app/theme.dart';
 import 'package:divedown/data/local/drift_dive_computer_repository.dart';
 import 'package:divedown/domain/dive/dive.dart';
 import 'package:divedown/domain/import/dive_computer_registry.dart';
@@ -16,7 +15,7 @@ Finder _inLogbook(Finder f) =>
 
 void main() {
   group('logbook (ui-spec §5.2)', () {
-    testWidgets('T21.6 header: two tiles, no deepest dive, no avatar', (
+    testWidgets('T21.6 header: no tiles (T80), no deepest dive, no avatar', (
       tester,
     ) async {
       final handle = tester.ensureSemantics();
@@ -38,10 +37,9 @@ void main() {
       // One diver per app since 2026-11-22: no avatar (ui-spec §2, T23.13).
       expect(_inLogbook(find.text('A')), findsNothing);
       expect(find.bySemanticsLabel(RegExp('Taucher Anna')), findsNothing);
-      expect(_inLogbook(find.text('Tauchgänge')), findsOneWidget);
-      expect(_inLogbook(find.text('3')), findsOneWidget);
-      expect(_inLogbook(find.text('unter Wasser')), findsOneWidget);
-      expect(_inLogbook(find.text('2 h 21 min')), findsOneWidget); // 3 × 47
+      // The figures are in the statistics and in the profile.
+      expect(_inLogbook(find.text('Tauchgänge')), findsNothing);
+      expect(_inLogbook(find.text('unter Wasser')), findsNothing);
       expect(_inLogbook(find.textContaining('tiefst')), findsNothing);
       handle.dispose();
     });
@@ -67,25 +65,6 @@ void main() {
         _inLogbook(find.text('14.11.2026 · 10:42 · 47 min')),
         findsOneWidget,
       );
-    });
-
-    testWidgets('T21.8 „Manuell eintragen“ uses the coral accent', (
-      tester,
-    ) async {
-      final db = newTestDatabase();
-      addTearDown(db.close);
-      final anna = await seedActiveDiver(db);
-      await seedDive(db, exampleDive(anna.id!));
-      await pumpTestApp(tester, db: db);
-
-      final fab = tester.widget<FloatingActionButton>(
-        find.byType(FloatingActionButton),
-      );
-      final accent = buildLightTheme().extension<DiveColors>()!.accent;
-      final themed = Theme.of(tester.element(find.byType(FloatingActionButton)))
-          .floatingActionButtonTheme
-          .backgroundColor;
-      expect(fab.backgroundColor ?? themed, accent);
     });
   });
 

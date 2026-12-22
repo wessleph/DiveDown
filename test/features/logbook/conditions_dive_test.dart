@@ -77,8 +77,7 @@ Future<(AppDatabase, String)> _seed({bool earlier = false}) async {
 
 Future<void> _openNewForm(WidgetTester tester, AppDatabase db) async {
   await pumpTestApp(tester, db: db, size: const Size(400, 2400));
-  await tester.tap(find.byType(FloatingActionButton));
-  await tester.pumpAndSettle();
+  await openManualEntry(tester);
 }
 
 void main() {

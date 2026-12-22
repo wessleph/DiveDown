@@ -7,7 +7,7 @@
   },
   "navImport": "Importieren",
   "@navImport": {
-    "description": "Bottom navigation: import tab"
+    "description": "Button that opens the choice of the source"
   },
   "navProfile": "Profil",
   "@navProfile": {
@@ -15,7 +15,7 @@
   },
   "navSettings": "Einstellungen",
   "@navSettings": {
-    "description": "Bottom navigation: settings tab"
+    "description": "Settings page and the gear that opens it"
   },
 
   "retry": "Erneut versuchen",
@@ -96,6 +96,7 @@
   },
   "settingsShift": "Verschieben",
   "settingsNoDevices": "Noch kein Tauchcomputer verbunden.",
+  "settingsConnectDevice": "Tauchcomputer verbinden",
   "settingsLastDive": "Zuletzt: {date}",
   "@settingsLastDive": {
     "placeholders": {"date": {"type": "String"}}
@@ -153,9 +154,9 @@
   },
   "tourAddTitle": "Tauchgänge eintragen",
   "tourAddManual": "Von Hand",
-  "tourAddManualText": "Tippe im Logbuch auf ‚Manuell eintragen‘.",
+  "tourAddManualText": "Tippe im Logbuch oben rechts auf das Plus und dann auf ‚Manuell eintragen‘.",
   "tourAddComputer": "Tauchcomputer",
-  "tourAddComputerText": "Tippe unten auf ‚Importieren‘ und übertrage deine Tauchgänge per Bluetooth.",
+  "tourAddComputerText": "Tippe im Logbuch oben rechts auf das Plus und übertrage deine Tauchgänge per Bluetooth.",
   "tourAddFit": "FIT-Datei",
   "tourAddFitText": "Importiere Dateien aus der Suunto-App oder von Garmin.",
   "tourAddHealth": "Apple Health",
@@ -166,7 +167,7 @@
   "tourLogbookSearch": "Suche und Filter",
   "tourLogbookSearchText": "Suche nach Tauchplatz, Notizen oder Tauchpartner und filtere nach Jahr, Tauchgangsart oder Bewertung.",
   "tourLogbookStats": "Statistik und Weltkarte",
-  "tourLogbookStatsText": "Sobald du Tauchgänge hast, stehen oben im Logbuch zwei Kacheln. Tippe darauf, um Rekorde, Jahre, Tauchplätze und deine Offline-Weltkarte zu sehen.",
+  "tourLogbookStatsText": "Unter ‚Statistik‘ siehst du deine Offline-Weltkarte, Rekorde, Jahre und Tauchplätze.",
   "tourProfileTitle": "Dein Tauchprofil",
   "tourProfileIntro": "Bei Tauchgängen mit aufgezeichneten Messwerten kannst du mehr sehen:",
   "tourProfileValues": "Werte",
@@ -196,7 +197,7 @@
   "tourGearCertsText": "Speichere deine Brevets samt Kartenbild (z. B. aus der PADI-App) und Nummer offline unter ‚Profil‘ bei TAUCHSCHEINE.",
   "tourSafeTitle": "Sichern, Export und Hilfe",
   "tourSafeBackup": "Sichern",
-  "tourSafeBackupText": "Deine Daten liegen nur auf diesem Gerät. Tippe in den Einstellungen regelmäßig auf ‚Logbuch sichern‘.",
+  "tourSafeBackupText": "Deine Daten liegen nur auf diesem Gerät. Tippe in den Einstellungen (Zahnrad unter ‚Profil‘) regelmäßig auf ‚Logbuch sichern‘.",
   "tourSafeRestore": "Wiederherstellen",
   "tourSafeRestoreText": "Mit ‚Logbuch wiederherstellen‘ holst du eine Sicherung zurück, auch auf einem neuen Handy.",
   "tourSafeExport": "Exportieren",
@@ -207,6 +208,7 @@
   "logbookEmptyTitle": "Noch keine Tauchgänge",
   "logbookEmptyBody": "Importiere vom Tauchcomputer oder trage einen Tauchgang von Hand ein.",
   "logbookManualEntry": "Manuell eintragen",
+  "addDive": "Tauchgang hinzufügen",
   "logbookLoadError": "Das Logbuch konnte nicht geladen werden.",
   "noSite": "Ohne Tauchplatz",
   "logbookTileDives": "{count, plural, =1{Tauchgang} other{Tauchgänge}}",
@@ -602,7 +604,7 @@
   },
   "weightApply": "Übernehmen",
   "fieldEquipment": "Ausrüstung",
-  "equipmentNoneInForm": "Noch keine Ausrüstung. Lege sie in den Einstellungen an.",
+  "equipmentNoneInForm": "Noch keine Ausrüstung. Lege sie im Profil an.",
   "equipmentCreateLink": "Ausrüstung anlegen",
   "detailWeight": "Blei",
   "importedNew": "Neu",
@@ -655,11 +657,8 @@
   "chipPulse": "Puls",
   "valuePulse": "Puls",
   "statsTitle": "Statistik",
-  "statsOpen": "Statistik öffnen",
   "statsEmpty": "Noch keine Statistik. Sie entsteht mit deinen Tauchgängen.",
-  "statsOverview": "ÜBERBLICK",
-  "statsDives": "Tauchgänge",
-  "statsUnderwater": "Zeit unter Wasser",
+  "statsRecords": "REKORDE",
   "statsDeepest": "Tiefster Tauchgang",
   "statsLongest": "Längster Tauchgang",
   "statsColdest": "Kältestes Wasser",

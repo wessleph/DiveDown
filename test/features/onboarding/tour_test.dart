@@ -33,11 +33,15 @@ const List<_Page> _pages = [
   (
     title: 'Tauchgänge eintragen',
     points: [
-      ('Von Hand', 'Tippe im Logbuch auf ‚Manuell eintragen‘.'),
+      (
+        'Von Hand',
+        'Tippe im Logbuch oben rechts auf das Plus und dann auf ‚Manuell '
+            'eintragen‘.',
+      ),
       (
         'Tauchcomputer',
-        'Tippe unten auf ‚Importieren‘ und übertrage deine Tauchgänge per '
-            'Bluetooth.',
+        'Tippe im Logbuch oben rechts auf das Plus und übertrage deine '
+            'Tauchgänge per Bluetooth.',
       ),
       ('FIT-Datei', 'Importiere Dateien aus der Suunto-App oder von Garmin.'),
     ],
@@ -58,9 +62,8 @@ const List<_Page> _pages = [
       ),
       (
         'Statistik und Weltkarte',
-        'Sobald du Tauchgänge hast, stehen oben im Logbuch zwei Kacheln. '
-            'Tippe darauf, um Rekorde, Jahre, Tauchplätze und deine '
-            'Offline-Weltkarte zu sehen.',
+        'Unter ‚Statistik‘ siehst du deine Offline-Weltkarte, Rekorde, Jahre '
+            'und Tauchplätze.',
       ),
     ],
   ),
@@ -129,7 +132,7 @@ const List<_Page> _pages = [
       (
         'Sichern',
         'Deine Daten liegen nur auf diesem Gerät. Tippe in den Einstellungen '
-            'regelmäßig auf ‚Logbuch sichern‘.',
+            '(Zahnrad unter ‚Profil‘) regelmäßig auf ‚Logbuch sichern‘.',
       ),
       (
         'Wiederherstellen',
@@ -653,7 +656,7 @@ void main() {
     expect(named, {
       for (final key in [
         'logbookManualEntry',
-        'navImport',
+        'statsTitle',
         'navProfile',
         'profileFullscreen',
         'equipmentDefault',

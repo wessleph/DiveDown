@@ -176,8 +176,7 @@ void main() {
     await withClock(Clock.fixed(_now), () async {
       final (db, eva) = await _db();
       await _open(tester, db, LogbookScreen.path);
-      await tester.tap(find.byType(FloatingActionButton));
-      await tester.pumpAndSettle();
+      await openManualEntry(tester);
       expect(_text(tester, 'Arbeitsdruck'), '3000');
       // Review N2: changed without a size, it is not stored either.
       await _enter(tester, 'Arbeitsdruck', '3442');
@@ -185,8 +184,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(AlertDialog), findsNothing);
 
-      await tester.tap(find.byType(FloatingActionButton));
-      await tester.pumpAndSettle();
+      await openManualEntry(tester);
       await _enter(tester, 'Dauer', '47');
       await _enter(tester, 'Max. Tiefe', '60');
       await _save(tester);

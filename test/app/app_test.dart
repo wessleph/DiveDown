@@ -27,9 +27,11 @@ void main() {
       matching: find.text(text),
     );
     expect(inNav('Logbuch'), findsOneWidget);
-    expect(inNav('Importieren'), findsOneWidget);
+    expect(inNav('Statistik'), findsOneWidget);
     expect(inNav('Profil'), findsOneWidget);
-    expect(inNav('Einstellungen'), findsOneWidget);
+    // Behind „+“ and the gear since T80.
+    expect(inNav('Importieren'), findsNothing);
+    expect(inNav('Einstellungen'), findsNothing);
     expect(
       tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
       0,
@@ -48,14 +50,14 @@ void main() {
     );
     expect(find.widgetWithText(AppBar, 'Profil'), findsOneWidget);
 
-    await tester.tap(find.text('Einstellungen'));
+    await tester.tap(find.text('Statistik'));
     await tester.pumpAndSettle();
 
     expect(
       tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
-      3,
+      1,
     );
-    expect(find.widgetWithText(AppBar, 'Einstellungen'), findsOneWidget);
+    expect(find.widgetWithText(AppBar, 'Statistik'), findsOneWidget);
   });
 
   testWidgets('uses a side rail on tablets, >= 840 dp (ui-spec §8)', (

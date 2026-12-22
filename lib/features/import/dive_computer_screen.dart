@@ -23,7 +23,7 @@ import 'import_screen.dart';
 class DiveComputerScreen extends ConsumerStatefulWidget {
   const DiveComputerScreen({super.key});
 
-  static const path = '/import/divecomputer';
+  static const path = '/logbook/import/divecomputer';
 
   /// The scan stops by itself after this (ui-spec §5.6).
   static const scanTimeout = Duration(seconds: 30);

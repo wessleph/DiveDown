@@ -896,3 +896,8 @@ Nichts Kritisches, nichts Wichtiges. Der Agent hat selbst ausgeführt: `flutter 
 - **N3 (so belassen):** Behaltene Drücke können von der Messkurve abweichen; in tasks.md als Folge von E2 festgehalten.
 - **N4 (so belassen, E4):** Der Vergleich zeigt bei fehlender Temperatur oder Ø-Tiefe im Import nichts an, gespeichert bleibt der alte Wert.
 - Nicht geprüft: echtes Gerät, iOS-Build, FIT und Apple Health mit echten Dateien durch das Ersetzen.
+
+## Prüfung T80 (2026-12-23, nur Selbstprüfung)
+**Kein Review durch einen frischen Agenten.** Geprüft hat dieselbe Session, die auch umgesetzt hat: `flutter analyze` ohne Befund, `flutter test` 1318/1318, Bilder der fünf geänderten Bildschirme in hell, dunkel und auf 320 × 568 dp mit 130 % Schrift angesehen.
+- **W1 (behoben, Test vorher rot):** In der Statistik wurden „Tauchgänge“ und „Tiefster Tauchgang“ auf schmalen Displays mitten im Wort umgebrochen (T80.10).
+- Nicht geprüft: echtes Gerät, VoiceOver und TalkBack am Gerät, Tablet, Querformat. Den spanischen Text hat niemand mit Spanisch als Muttersprache gelesen.

@@ -9,6 +9,7 @@ import '../../domain/dive/diver.dart';
 import '../../domain/settings/app_settings.dart';
 import '../../domain/units/unit_formatter.dart';
 import '../common/save_failed_dialog.dart';
+import '../import/dive_computer_screen.dart';
 import '../../l10n/app_localizations.dart';
 import '../onboarding/tour_screen.dart';
 import 'backup_flows.dart';
@@ -22,7 +23,7 @@ import '../common/app_formats.dart';
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
-  static const path = '/settings';
+  static const path = '/profile/settings';
 
   static final privacyUrl = Uri.parse(
     'https://wessleph.github.io/DiveDown/datenschutz/',
@@ -37,12 +38,7 @@ class SettingsScreen extends ConsumerWidget {
     final info = ref.watch(appInfoProvider).value;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          l10n.navSettings,
-          style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w800),
-        ),
-      ),
+      appBar: AppBar(title: Text(l10n.navSettings)),
       body: ListView(
         padding: const EdgeInsets.only(bottom: 24),
         children: [
@@ -405,7 +401,18 @@ class _Devices extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final computers = ref.watch(knownComputersProvider).value ?? const [];
     if (computers.isEmpty) {
-      return _Group(children: [ListTile(title: Text(l10n.settingsNoDevices))]);
+      return _Group(
+        children: [
+          ListTile(title: Text(l10n.settingsNoDevices)),
+          ListTile(
+            leading: const Icon(Icons.add),
+            title: Text(l10n.settingsConnectDevice),
+            trailing: const Icon(Icons.chevron_right),
+            // Pushed, so „back“ leads here again.
+            onTap: () => context.push(DiveComputerScreen.path),
+          ),
+        ],
+      );
     }
     return _Group(
       children: [

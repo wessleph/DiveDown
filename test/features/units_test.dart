@@ -123,9 +123,9 @@ Future<void> _enter(WidgetTester tester, String label, String text) async {
   await tester.pumpAndSettle();
 }
 
-/// Changes „Einheiten“ in the settings tab, from wherever the app is.
+/// Changes „Einheiten“ in the settings, from wherever the app is.
 Future<void> _choose(WidgetTester tester, String units) async {
-  await _tap(tester, _tab('Einstellungen'));
+  await openSettings(tester);
   expect(find.text('Einheiten'), findsOneWidget);
   await _tap(tester, find.text('Einheiten'));
   await _tap(

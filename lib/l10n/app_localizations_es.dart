@@ -242,6 +242,9 @@ class AppLocalizationsEs extends AppLocalizations {
       'Todavía no hay ningún ordenador de buceo conectado.';
 
   @override
+  String get settingsConnectDevice => 'Conectar ordenador de buceo';
+
+  @override
   String settingsLastDive(String date) {
     return 'Última: $date';
   }
@@ -354,14 +357,15 @@ class AppLocalizationsEs extends AppLocalizations {
   String get tourAddManual => 'A mano';
 
   @override
-  String get tourAddManualText => 'En la bitácora, toca «Añadir a mano».';
+  String get tourAddManualText =>
+      'En la bitácora, toca el signo más arriba a la derecha y luego «Añadir a mano».';
 
   @override
   String get tourAddComputer => 'Ordenador de buceo';
 
   @override
   String get tourAddComputerText =>
-      'Toca «Importar» abajo y transfiere tus inmersiones por Bluetooth.';
+      'En la bitácora, toca el signo más arriba a la derecha y transfiere tus inmersiones por Bluetooth.';
 
   @override
   String get tourAddFit => 'Archivo FIT';
@@ -399,7 +403,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get tourLogbookStatsText =>
-      'En cuanto tengas inmersiones, aparecen dos recuadros arriba en la bitácora. Tócalos para ver récords, años, puntos de inmersión y tu mapa mundial sin conexión.';
+      'En «Estadísticas» ves tu mapa mundial sin conexión, récords, años y puntos de inmersión.';
 
   @override
   String get tourProfileTitle => 'Tu perfil de inmersión';
@@ -500,7 +504,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get tourSafeBackupText =>
-      'Tus datos solo están en este dispositivo. En los ajustes, toca con regularidad «Guardar copia de la bitácora».';
+      'Tus datos solo están en este dispositivo. En los ajustes (engranaje en «Perfil»), toca con regularidad «Guardar copia de la bitácora».';
 
   @override
   String get tourSafeRestore => 'Restaurar';
@@ -532,6 +536,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get logbookManualEntry => 'Añadir a mano';
+
+  @override
+  String get addDive => 'Añadir inmersión';
 
   @override
   String get logbookLoadError => 'No se pudo cargar la bitácora.';
@@ -1485,7 +1492,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get equipmentNoneInForm =>
-      'Todavía no hay equipo. Añádelo en los ajustes.';
+      'Todavía no hay equipo. Añádelo en tu perfil.';
 
   @override
   String get equipmentCreateLink => 'Añadir equipo';
@@ -1631,20 +1638,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get statsTitle => 'Estadísticas';
 
   @override
-  String get statsOpen => 'Abrir estadísticas';
-
-  @override
   String get statsEmpty =>
       'Todavía no hay estadísticas. Crecen con tus inmersiones.';
 
   @override
-  String get statsOverview => 'RESUMEN';
-
-  @override
-  String get statsDives => 'Inmersiones';
-
-  @override
-  String get statsUnderwater => 'Tiempo bajo el agua';
+  String get statsRecords => 'RÉCORDS';
 
   @override
   String get statsDeepest => 'Inmersión más profunda';

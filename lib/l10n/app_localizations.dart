@@ -112,7 +112,7 @@ abstract class AppLocalizations {
   /// **'Logbuch'**
   String get navLogbook;
 
-  /// Bottom navigation: import tab
+  /// Button that opens the choice of the source
   ///
   /// In de, this message translates to:
   /// **'Importieren'**
@@ -124,7 +124,7 @@ abstract class AppLocalizations {
   /// **'Profil'**
   String get navProfile;
 
-  /// Bottom navigation: settings tab
+  /// Settings page and the gear that opens it
   ///
   /// In de, this message translates to:
   /// **'Einstellungen'**
@@ -484,6 +484,12 @@ abstract class AppLocalizations {
   /// **'Noch kein Tauchcomputer verbunden.'**
   String get settingsNoDevices;
 
+  /// No description provided for @settingsConnectDevice.
+  ///
+  /// In de, this message translates to:
+  /// **'Tauchcomputer verbinden'**
+  String get settingsConnectDevice;
+
   /// No description provided for @settingsLastDive.
   ///
   /// In de, this message translates to:
@@ -673,7 +679,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourAddManualText.
   ///
   /// In de, this message translates to:
-  /// **'Tippe im Logbuch auf ‚Manuell eintragen‘.'**
+  /// **'Tippe im Logbuch oben rechts auf das Plus und dann auf ‚Manuell eintragen‘.'**
   String get tourAddManualText;
 
   /// No description provided for @tourAddComputer.
@@ -685,7 +691,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourAddComputerText.
   ///
   /// In de, this message translates to:
-  /// **'Tippe unten auf ‚Importieren‘ und übertrage deine Tauchgänge per Bluetooth.'**
+  /// **'Tippe im Logbuch oben rechts auf das Plus und übertrage deine Tauchgänge per Bluetooth.'**
   String get tourAddComputerText;
 
   /// No description provided for @tourAddFit.
@@ -751,7 +757,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourLogbookStatsText.
   ///
   /// In de, this message translates to:
-  /// **'Sobald du Tauchgänge hast, stehen oben im Logbuch zwei Kacheln. Tippe darauf, um Rekorde, Jahre, Tauchplätze und deine Offline-Weltkarte zu sehen.'**
+  /// **'Unter ‚Statistik‘ siehst du deine Offline-Weltkarte, Rekorde, Jahre und Tauchplätze.'**
   String get tourLogbookStatsText;
 
   /// No description provided for @tourProfileTitle.
@@ -931,7 +937,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourSafeBackupText.
   ///
   /// In de, this message translates to:
-  /// **'Deine Daten liegen nur auf diesem Gerät. Tippe in den Einstellungen regelmäßig auf ‚Logbuch sichern‘.'**
+  /// **'Deine Daten liegen nur auf diesem Gerät. Tippe in den Einstellungen (Zahnrad unter ‚Profil‘) regelmäßig auf ‚Logbuch sichern‘.'**
   String get tourSafeBackupText;
 
   /// No description provided for @tourSafeRestore.
@@ -987,6 +993,12 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Manuell eintragen'**
   String get logbookManualEntry;
+
+  /// No description provided for @addDive.
+  ///
+  /// In de, this message translates to:
+  /// **'Tauchgang hinzufügen'**
+  String get addDive;
 
   /// No description provided for @logbookLoadError.
   ///
@@ -2526,7 +2538,7 @@ abstract class AppLocalizations {
   /// No description provided for @equipmentNoneInForm.
   ///
   /// In de, this message translates to:
-  /// **'Noch keine Ausrüstung. Lege sie in den Einstellungen an.'**
+  /// **'Noch keine Ausrüstung. Lege sie im Profil an.'**
   String get equipmentNoneInForm;
 
   /// No description provided for @equipmentCreateLink.
@@ -2769,35 +2781,17 @@ abstract class AppLocalizations {
   /// **'Statistik'**
   String get statsTitle;
 
-  /// No description provided for @statsOpen.
-  ///
-  /// In de, this message translates to:
-  /// **'Statistik öffnen'**
-  String get statsOpen;
-
   /// No description provided for @statsEmpty.
   ///
   /// In de, this message translates to:
   /// **'Noch keine Statistik. Sie entsteht mit deinen Tauchgängen.'**
   String get statsEmpty;
 
-  /// No description provided for @statsOverview.
+  /// No description provided for @statsRecords.
   ///
   /// In de, this message translates to:
-  /// **'ÜBERBLICK'**
-  String get statsOverview;
-
-  /// No description provided for @statsDives.
-  ///
-  /// In de, this message translates to:
-  /// **'Tauchgänge'**
-  String get statsDives;
-
-  /// No description provided for @statsUnderwater.
-  ///
-  /// In de, this message translates to:
-  /// **'Zeit unter Wasser'**
-  String get statsUnderwater;
+  /// **'REKORDE'**
+  String get statsRecords;
 
   /// No description provided for @statsDeepest.
   ///

@@ -2045,3 +2045,29 @@ Die App speichert nicht, ob ein Wert von Hand oder aus einem Import stammt. Desh
 3. Review durch einen frischen Agenten, dann Push nach Freigabe.
 
 Keine Schemaänderung, keine neuen Pakete, keine neuen Texte. Nicht enthalten: eine Markierung, welche Werte von Hand stammen.
+
+## T80: Leiste unten aufräumen, Statistik neu (ui-spec §2, §5.2, §5.5, §5.11, §5.15, §5.17, Wunsch 2026-12-22)
+
+Status: **Variante B vom Nutzer gewählt am 2026-12-22, umgesetzt am 2026-12-23.** Offen: Abnahme der fertigen Bildschirme, Handytest. Für Version 1.3.1.
+
+**Problem:** „Importieren“ ist eine Aktion, stand aber als Ort in der Leiste. „Manuell eintragen“ war der auffälligste Knopf, obwohl die Tauchgänge meist übertragen werden. Die Statistik war nur über zwei Kacheln erreichbar.
+
+**Lösung:** Leiste mit Logbuch, Statistik und Profil. „+“ im Logbuch öffnet ein Blatt mit allen Wegen, „Manuell eintragen“ steht zuletzt. Einstellungen hinter dem Zahnrad im Profil. Der Stil „Riff“ bleibt.
+
+### Testfälle (`test/features/navigation_test.dart`, vorher rot gesehen)
+| Nr. | Prüft |
+|---|---|
+| T80.1 | Leiste hat Logbuch, Statistik, Profil; jeder Tab öffnet seine Seite |
+| T80.2 | „+“ öffnet das Blatt, kein schwebender Knopf über der Liste |
+| T80.3 | „Manuell eintragen“ öffnet das Formular, zurück ins Logbuch |
+| T80.4 | zurück aus einer Quelle zeigt das Blatt; daneben tippen oder ziehen schließt es |
+| T80.5 | Zahnrad im Profil öffnet die Einstellungen |
+| T80.6 | ohne Gerät: „Tauchcomputer verbinden“, zurück in die Einstellungen |
+| T80.7 | Blatt auf kleinen Displays und mit großer Schrift: alles erreichbar |
+| T80.8 | Blatt: Tippflächen und Kontrast |
+| T80.9 | Statistik: Zahlen, dann Rekorde auf einer Karte |
+| T80.10 | Statistik auf 320 und 393 dp, bis 200 % Schrift, in drei Sprachen: kein Wort wird zerteilt |
+
+Bestehende Tests, die die alte Navigation beschrieben, sind auf die neuen Wege angepasst.
+
+Keine Schemaänderung, keine neuen Pakete, keine neue Berechtigung. Nicht enthalten: Neugestaltung der Tauchgang-Ansicht (nächstes Update).

@@ -171,7 +171,7 @@ void main() {
 
       _expectRoom(
         tester,
-        find.text('Noch keine Ausrüstung. Lege sie in den Einstellungen an.'),
+        find.text('Noch keine Ausrüstung. Lege sie im Profil an.'),
         find.widgetWithText(TextButton, 'Ausrüstung anlegen'),
       );
     });
@@ -187,7 +187,7 @@ void main() {
 
     expect(tester.takeException(), isNull);
     final sentence = tester.getRect(
-      find.text('Noch keine Ausrüstung. Lege sie in den Einstellungen an.'),
+      find.text('Noch keine Ausrüstung. Lege sie im Profil an.'),
     );
     final button = tester.getRect(
       find.widgetWithText(TextButton, 'Ausrüstung anlegen'),

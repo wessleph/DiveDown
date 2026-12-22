@@ -1,5 +1,6 @@
 // T9.20: ODbL notice of the site catalogue (ADR 0006, ui-spec §5.11).
 import 'package:divedown/app/licenses.dart';
+import 'package:divedown/features/settings/settings_screen.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -49,7 +50,7 @@ void main() {
     final db = newTestDatabase();
     addTearDown(db.close);
     await seedActiveDiver(db);
-    await pumpTestApp(tester, db: db, location: '/settings');
+    await pumpTestApp(tester, db: db, location: SettingsScreen.path);
 
     // Since T11/T10 the entry sits below DATEN and HILFE, outside the
     // first screen; the list builds it only when scrolled there.
