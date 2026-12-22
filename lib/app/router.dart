@@ -26,7 +26,8 @@ import '../features/settings/settings_screen.dart';
 import 'home_shell.dart';
 import 'providers.dart';
 
-// Top-level navigation from ui-spec §2: Logbuch, Importieren, Einstellungen.
+// Top-level navigation from ui-spec §2: Logbuch, Importieren, Einstellungen;
+// Profil since v1.3.
 // Without an active diver everything leads to the welcome (§5.1).
 
 /// Routes above the tab shell, without the tab bar.

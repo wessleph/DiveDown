@@ -18,7 +18,7 @@ lib/
 │   ├── import/   Adapter für BLE (libdivecomputer_plugin), FIT (Isolate + fit_tool), Apple Health
 │   ├── diagnostics/ Ringpuffer-Protokoll (file_diagnostic_log.dart) & Redaktionsfilter (log_sanitizer.dart)
 │   └── platform/ MethodChannels (Device, Health, Share, Backup-Ausschluss, FilePicker, Mail)
-├── features/     Screens nach Bereich: logbook/, import/, settings/, onboarding/, common/
+├── features/     Screens nach Bereich: logbook/, import/, profile/, settings/, onboarding/, common/
 └── l10n/         ARB-Übersetzungen (app_de.arb, app_en.arb, app_es.arb; Ausgangssprache Deutsch)
 ```
 

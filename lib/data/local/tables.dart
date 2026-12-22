@@ -1,6 +1,6 @@
 import 'package:drift/drift.dart';
 
-// Schema v6 (ADR 0004, ADR 0006, ADR 0007, ADR 0010, ADR 0011). Values in SI units.
+// Schema v7 (ADR 0004, ADR 0006, ADR 0007, ADR 0010, ADR 0011). Values in SI units.
 // Logbook tables use UUID text keys and soft delete; child rows of a dive
 // (samples, tanks, pressures) are keyed by the dive and replaced with it.
 // Row classes end in `Row` so they never clash with the domain model.

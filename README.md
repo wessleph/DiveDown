@@ -3,7 +3,7 @@
 Tauch-Logbuch für iOS und Android, für mich, Familie und Freunde.
 Tauchgänge vom Tauchcomputer (Bluetooth), aus FIT-Dateien und aus Apple Health übernehmen, Profile mit Tiefe, Temperatur, Flaschendruck und Luftverbrauch ansehen, alles offline — auf Deutsch, Englisch und Spanisch.
 
-> Status: **Version 1.2 (Schema v5)** — veröffentlicht im Apple App Store sowie als Android-APK / Google Play interner Test.
+> Status: **Version 1.3 (Schema v7)** — veröffentlicht im Apple App Store sowie als Android-APK / Google Play interner Test.
 
 ## Entwickler-Quickstart (5 Minuten)
 
