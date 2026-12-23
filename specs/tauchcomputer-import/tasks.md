@@ -2122,7 +2122,7 @@ Mit einem kleinen Testprogramm (Windows-Bluetooth, derselbe C-Code wie in der Ap
 - **Beobachtet:** schwaches Signal, mehrere Abbrüche beim ersten Verbinden, danach stabil. Daraus folgt T81.19.
 
 ### Offen
-1. CI: iOS-Build und Swift-Tests (Android, Kotlin und C sind grün).
+1. ~~CI: iOS-Build und Swift-Tests~~ ✅ 2026-12-23: Lauf 51322821896 komplett grün, auch mit T81.19.
 2. **Test mit der echten Ocean und iPhone** (TestFlight): finden, koppeln, übertragen, mit der Suunto-App vergleichen, zweite Übertragung ohne neue Tauchgänge.
 3. **EON Core noch einmal übertragen:** Der gemeinsame Baustein `hdlc.c` verwirft jetzt leere Pakete.
 4. Nach dem Test: R2, der Hinweis „Experimentell“, Android wie R3.
@@ -2137,4 +2137,4 @@ Seite 1 des Rundgangs nennt die Wege jetzt in derselben Reihenfolge wie das Blat
 |---|---|---|
 | T82.1 | „Von Hand“ steht unter allen anderen Wegen, mit und ohne Apple Health (in T69.10) | ja: stand ganz oben |
 
-Version 1.4.0; Store-Texte in `docs/entwickler/app-store-eintrag.md`, Abschnitt 12.
+Version 1.4.0 (Build 282) ist am 2026-12-23 bei Apple eingereicht; Store-Texte in `docs/entwickler/app-store-eintrag.md`, Abschnitt 12.

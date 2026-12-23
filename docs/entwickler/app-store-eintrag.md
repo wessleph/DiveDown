@@ -113,7 +113,8 @@ Vor dem Einreichen die Wege in den Notizen („Los geht’s“, „Überspringen
 - 2026-12-03: Apple hat Version 1.0 (Build 238) genehmigt, vom Projektinhaber veröffentlicht, Status „Ready for Distribution“ (laut Projektinhaber). Ein Test auf dem iPhone ist nicht gemeldet.
 - 2026-12-04: Version 1.1 mit Build 249 (`4f9caca`, iOS-Release-Lauf 47408389129) eingereicht, „Waiting for Review“ (laut Projektinhaber). Eintrag auf Deutsch, Englisch (U.K., Australia, Canada) und Spanisch (Spain, Mexico) mit den Texten aus Abschnitt 8 und den Bildern aus Screenshot-Lauf 47395993730 (Alphakanal entfernt). **English (U.S.) fehlt:** Der Bild-Upload scheiterte dort ohne Fehlermeldung, bei allen anderen Sprachen ging er mit denselben Dateien. Mit der nächsten Version erneut versuchen. Build 249 vor dem Einreichen nicht auf einem iPhone geprüft (nicht gemeldet).
 - 2026-12-22: Version 1.3 mit Build 272 (`fce7725`, iOS-Release-Lauf 50564883777) ist im App Store veröffentlicht (laut Projektinhaber). Tag der Einreichung und der Freigabe nicht gemeldet.
-- 2026-12-23: Version 1.3.1 mit Build 276 (`1360c46`, iOS-Release-Lauf 51207951157) ist bei Apple eingereicht (laut Projektinhaber). Freigabe noch offen.
+- 2026-12-23: Version 1.3.1 mit Build 276 (`1360c46`, iOS-Release-Lauf 51207951157) ist bei Apple eingereicht (laut Projektinhaber). Am selben Tag vor der Freigabe zurückgezogen und durch 1.4 ersetzt; 1.3.1 war nie im Store.
+- 2026-12-23: Version 1.4 mit Build 282 (`b510d1b`, iOS-Release-Lauf 51323119819, CI-Lauf 51322821896 grün) ist bei Apple eingereicht (laut Projektinhaber). Am selben Tag kurz zurückgezogen, um die Notizen für Apples Prüfung auf Abschnitt 11 zu aktualisieren (sie standen noch auf dem Stand vor 1.3.1), und wieder eingereicht. Freigabe noch offen. Vor dem Einreichen nicht geprüft: Ocean am iPhone, Tauchgang einer echten Ocean, EON Core mit dem geänderten `hdlc.c`.
 
 ## 8. Version 1.1: Eintrag auf Deutsch, Englisch und Spanisch (T75)
 Seit 1.1 zeigt die App Deutsch, Englisch oder Spanisch, je nach Sprache des iPhones; sonst Englisch (ADR 0009). Der Eintrag im App Store bekommt dieselben drei Sprachen. **Hauptsprache bleibt Deutsch.** Ein Land ohne passende Sprache des Eintrags zeigt nach Apples Regeln eine der vorhandenen, notfalls die Hauptsprache. Deshalb Englisch in vier und Spanisch in zwei Varianten mit gleichem Text anlegen (Englisch Australien und Kanada ergänzt 2026-12-04). Die spanischen Texte soll eine Person mit Spanisch als Muttersprache gegenlesen (ADR 0009); die App sagt „ordenador de buceo“ wie in Spanien.
@@ -301,7 +302,7 @@ Beschreibung, Werbetext, Stichwörter, Screenshots und App-Datenschutz („Keine
 > • Nuevo: asigna compañeros y equipo a varias inmersiones a la vez durante la importación.
 > • Controladores de ordenadores de buceo actualizados (libdivecomputer) y numerosas mejoras de estabilidad, consumo de aire, Apple Health y copias de seguridad.
 
-## 11. Version 1.3.1 (eingereicht am 2026-12-23)
+## 11. Version 1.3.1 (eingereicht und zurückgezogen am 2026-12-23)
 Beschreibung, Werbetext, Stichwörter und App-Datenschutz bleiben wie bei 1.3. Neu sind **What’s New in This Version** und die Notizen für Apples Prüfung. **Screenshots:** Logbuch, Statistik und Import sehen anders aus; neue Bilder über den Workflow `screenshots.yml` erzeugen (Abschnitt 8.6).
 
 **Deutsch:**
@@ -327,10 +328,10 @@ Beschreibung, Werbetext, Stichwörter und App-Datenschutz bleiben wie bei 1.3. N
 
 Im Absatz „FIT files“ heißt der Weg jetzt: `Logbook > plus at the top right > "FIT file"`.
 
-## 12. Version 1.4 (vorbereitet am 2026-12-23)
-Beschreibung, Werbetext, Stichwörter, App-Datenschutz und die Notizen für Apples Prüfung bleiben wie bei 1.3.1 (Abschnitt 11). Die Beschreibung nennt weiter nur den EON Core als getestet. Die **Screenshots** von 1.3.1 passen weiter. Neu ist **What’s New in This Version**.
+## 12. Version 1.4 (eingereicht am 2026-12-23)
+Beschreibung, Werbetext, Stichwörter, App-Datenschutz und die Notizen für Apples Prüfung wie in Abschnitt 11. Die Beschreibung nennt weiter nur den EON Core als getestet. Die **Screenshots** von 1.3.1 passen weiter. Neu ist **What’s New in This Version**.
 
-**1.3.1 und 1.4:** Apple nimmt immer nur eine Version zur Prüfung an. Wird 1.3.1 zurückgezogen und durch 1.4 ersetzt, kommen die vier Punkte aus Abschnitt 11 unter die folgenden Texte. Ist 1.3.1 schon veröffentlicht, reichen die folgenden Texte allein.
+**1.3.1 und 1.4:** Apple prüft immer nur eine Version. 1.3.1 wurde deshalb zurückgezogen und durch 1.4 ersetzt. Unter den folgenden Texten stehen im Store auch die vier Punkte aus Abschnitt 11.
 
 **Deutsch:**
 > • Neu: Suunto Ocean und Suunto Nautic per Bluetooth. Diese Übertragung ist noch neu. Klappt sie bei dir nicht, importiere den Tauchgang wie bisher als FIT-Datei und melde uns den Fehler über die Einstellungen.
