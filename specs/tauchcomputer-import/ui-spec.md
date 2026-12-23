@@ -1,7 +1,7 @@
 # UI-Spezifikation: DiveDown 1.0
 
 > Phase 30 · Stand: 2026-11-22 · Status: **abgenommen (2026-11-18)**, Mockups: https://claude.ai/artifact/7LP8HdXzTK33X75euzkU9X
-> **Änderung 2026-12-23 (Variante B vom Nutzer gewählt 2026-12-22, Umsetzung noch nicht abgenommen):** Leiste unten aufgeräumt, „+“ im Logbuch, Statistik neu, Einstellungen im Profil (§2, §5.2, §5.5, §5.11, §5.15, §5.17), T80.
+> **Änderung 2026-12-23 (Variante B vom Nutzer gewählt 2026-12-22, Umsetzung abgenommen 2026-12-23):** Leiste unten aufgeräumt, „+“ im Logbuch, Statistik neu, Einstellungen im Profil (§2, §5.2, §5.5, §5.11, §5.15, §5.17), T80.
 > **Änderung 2026-12-17b (abgenommen 2026-12-17):** Tauchpartner (§5.3, §5.4, §5.11, §5.15, §5.17), T78, ADR 0011.
 > **Änderung 2026-12-17 (abgenommen 2026-12-17):** imperiale Einheiten (§3, §5.1, §5.4, §5.11, §6), T76, T77, ADR 0010.
 > **Änderung 2026-12-04 (abgenommen 2026-12-04):** Englisch und Spanisch, Zeile „Sprache“ (§3, §5.11, §5.13, §5.14, §5.16, §9), T74, ADR 0009.

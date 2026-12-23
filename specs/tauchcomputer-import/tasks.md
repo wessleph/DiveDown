@@ -2048,7 +2048,7 @@ Keine Schemaänderung, keine neuen Pakete, keine neuen Texte. Nicht enthalten: e
 
 ## T80: Leiste unten aufräumen, Statistik neu (ui-spec §2, §5.2, §5.5, §5.11, §5.15, §5.17, Wunsch 2026-12-22)
 
-Status: **Variante B vom Nutzer gewählt am 2026-12-22, umgesetzt am 2026-12-23.** Offen: Abnahme der fertigen Bildschirme, Handytest. Für Version 1.3.1.
+Status: **Variante B vom Nutzer gewählt am 2026-12-22, umgesetzt und vom Nutzer abgenommen am 2026-12-23.** Mit Version 1.3.1 (Build 276) bei Apple eingereicht.
 
 **Problem:** „Importieren“ ist eine Aktion, stand aber als Ort in der Leiste. „Manuell eintragen“ war der auffälligste Knopf, obwohl die Tauchgänge meist übertragen werden. Die Statistik war nur über zwei Kacheln erreichbar.
 
