@@ -30,7 +30,8 @@ const allowedLogCategories = {
 ///   are dropped, raw packet bytes `data=<hex>` removed (T10.3, T10.4,
 ///   T46.1)
 /// - MAC addresses → `••:EE:FF`, CoreBluetooth UUIDs → `••E6F7`,
-///   `serial=12345678` → `serial=••5678` (T10.1, T10.2, T46.1)
+///   `serial=12345678` → `serial=••5678` (T10.1, T10.2, T46.1),
+///   `Suunto Ocean 123456789012` → `Suunto Ocean ••9012` (T81.17)
 /// - decimal coordinates → `[Ort entfernt]` (T10.5)
 /// - e-mail addresses and paths with a user name → `[entfernt]` (T10.6)
 LogEntry? sanitizeLogEntry(LogEntry entry, {required bool release}) {
@@ -59,6 +60,7 @@ String sanitizeLogText(String text) => text
           : value.substring(value.length - 4);
       return '${m[1]}••$tail';
     })
+    .replaceAllMapped(_suuntoWatch, (m) => '${m[1]}••${m[2]}')
     .replaceAll(_degrees, '[Ort entfernt]')
     .replaceAll(_coordinatePair, '[Ort entfernt]')
     .replaceAll(_coordinate, '[Ort entfernt]');
@@ -92,6 +94,13 @@ final _mac = RegExp(
 final _serial = RegExp(
   r'''\b((?:(?:device_)?serial(?:_?number)?|s/n|sn)["']?(?:\s*[=:]\s*|\s+)["']?)(?:0x)?'''
   r'(?=[0-9A-Za-z-]*\d)([0-9A-Za-z]+(?:-[0-9A-Za-z]+)*)',
+  caseSensitive: false,
+);
+
+/// The Bluetooth name of a Suunto Ocean or Nautic holds its serial number;
+/// keeps the last four.
+final _suuntoWatch = RegExp(
+  r'\b(Suunto (?:Ocean|Nautic(?: S)?) )[0-9A-Z]+([0-9A-Z]{4})\b',
   caseSensitive: false,
 );
 

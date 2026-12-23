@@ -20,8 +20,8 @@ Die realistischen Risiken liegen in **vier Bereichen**:
 |---|---|---|
 | S | Ein fremdes BLE-Gerät in der Nähe gibt sich als Tauchcomputer aus, z. B. auf dem Tauchboot. | Der Nutzer wählt das Gerät **explizit** aus der Liste, mit Name und Signalstärke. Es gibt **keine** automatische Verbindung zu unbekannten Geräten. Bekannte Geräte merkt sich die App (Seriennummer aus `dc_devinfo`). Meldet ein Gerät eine andere Seriennummer als gespeichert, warnt die App. |
 | T | Manipulierte Rohdaten erzeugen falsche Tauchgänge. | Die Werte werden vor dem Speichern plausibilisiert: Tiefe 0–350 m, Dauer < 24 h, Temperatur −5 bis 45 °C, Druck 0–400 bar, Startzeit nicht in der Zukunft. Ungültige Samples werden verworfen und geloggt: beim Speichern je Tauchgang eine Zeile `import` mit den **Anzahlen** („implausible values removed: samples 3, pressures 1“), nie mit Werten (T53.2). |
-| D | Ein Gerät sendet endlos Daten oder hängt sich auf. | Timeouts und **Abbrechen-Knopf** gibt es bereits (`cancelDownload`). Zusätzlich setzen wir Obergrenzen: maximal 2.000 Tauchgänge pro Download und 100.000 Samples pro Tauchgang. |
-| E | Ein Speicherfehler im C-Parser (libdivecomputer) wird durch präparierte Daten ausgelöst. | Das Restrisiko akzeptieren wir (R1). Gegenmaßnahmen: das libdivecomputer-Submodul aktuell halten und Fixture-Tests mit beschädigten Dumps. Der native Code läuft in der Sandbox der App, und ohne INTERNET-Berechtigung (siehe 4.) gibt es keinen Weg, Daten nach außen zu schicken. |
+| D | Ein Gerät sendet endlos Daten oder hängt sich auf. | Timeouts und **Abbrechen-Knopf** gibt es bereits (`cancelDownload`). Zusätzlich setzen wir Obergrenzen: maximal 2.000 Tauchgänge pro Download und 100.000 Samples pro Tauchgang. Suunto Ocean/Nautic: höchstens 16 MB je Eintrag, größere Angaben brechen ab (T81.6). |
+| E | Ein Speicherfehler im C-Parser (libdivecomputer) wird durch präparierte Daten ausgelöst. | Das Restrisiko akzeptieren wir (R1). Gegenmaßnahmen: das libdivecomputer-Submodul aktuell halten und Fixture-Tests mit beschädigten Dumps. Für den Ocean-Treiber (T81, noch nicht offiziell aufgenommen) laufen 4.000 zufällig beschädigte Tauchgänge durch den Parser. Der native Code läuft in der Sandbox der App, und ohne INTERNET-Berechtigung (siehe 4.) gibt es keinen Weg, Daten nach außen zu schicken. |
 | I | Mitlesen der BLE-Funkstrecke | Es werden nur Tauchprofile übertragen, keine Geheimnisse. Wir akzeptieren das als Restrisiko (R2). |
 
 ### G2: App ↔ Dateien (FIT-Import, „Teilen → DiveDown“)
@@ -83,7 +83,7 @@ Ein Foto aus der Galerie kommt **in** die App, ein erzeugtes Bild geht über das
 | App- und OS-Version, Gerätemodell, libdivecomputer-Version | GPS-Koordinaten, Tauchplatz-Namen |
 | Fehlercodes, Stacktraces (ohne Pfade mit Benutzernamen) | Notizen, Namen von Tauchern und Tauchpartnern (Buddy, Guide; T78) |
 | BLE-Protokollschritte, Anzahl von Tauchgängen und Samples | Health-Werte (Puls, Tiefe aus Apple Health) |
-| gekürzte Seriennummer bzw. BLE-Adresse (letzte 4 Zeichen) | vollständige Seriennummer, Signier-Schlüssel, Tokens |
+| gekürzte Seriennummer bzw. BLE-Adresse (letzte 4 Zeichen), auch im Bluetooth-Namen „Suunto Ocean <Seriennummer>“ (T81.17) | vollständige Seriennummer, Signier-Schlüssel, Tokens |
 
 ## 4. Berechtigungen (minimal)
 **Android**

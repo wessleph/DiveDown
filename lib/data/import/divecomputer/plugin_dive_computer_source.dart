@@ -29,7 +29,7 @@ class PluginDiveComputerSource implements DiveComputerSource {
   /// Plugin error codes that mean the connection failed or broke off.
   static const connectionErrorCodes = {
     'connect_failed',
-    'bond_failed',
+    ...TransferFailed.pairingErrorCodes,
     'not_found',
     'download_error',
   };

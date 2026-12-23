@@ -117,7 +117,7 @@ void main() {
     await pumpEventQueue();
 
     service.onDeviceDiscovered(
-      _device(name: 'Suunto Ocean', product: 'Ocean', model: -1),
+      _device(name: 'S19 1DFC LE', product: 'Ocean', model: -1),
     );
     await source.stopDiscovery();
     await done;
@@ -203,6 +203,8 @@ void main() {
     for (final (code, lost) in [
       ('connect_failed', true),
       ('bond_failed', true),
+      ('stale_pairing', true),
+      ('discovery_stalled', true),
       ('not_found', true),
       ('download_error', true),
       ('download_crashed', false),

@@ -13,7 +13,7 @@ class DiscoveredComputer {
   });
 
   /// Model code for a computer the scan recognises but libdivecomputer
-  /// cannot read, e.g. the Suunto Ocean (ui-spec §5.6, T12.7).
+  /// cannot read, e.g. the Suunto Ocean as „S19 …“ (ui-spec §5.6, T12.7).
   static const unsupportedModel = -1;
 
   /// Advertised BLE name, e.g. „EON Core“.
@@ -26,6 +26,11 @@ class DiscoveredComputer {
   final String address;
 
   bool get supported => model != unsupportedModel;
+
+  /// Suunto Ocean and Nautic: experimental, paired with a code on the watch
+  /// and slow to read (T81).
+  bool get isSuuntoWatch =>
+      vendor == 'Suunto' && const {'Ocean', 'Nautic'}.contains(product);
 
   /// Last four hex digits of the address, for the PIN dialog: „3F7A“
   /// (security.md: say which device asks).
@@ -74,6 +79,14 @@ class TransferCancelled extends TransferEvent {
 
 class TransferFailed extends TransferEvent {
   const TransferFailed(this.code, this.message, {required this.connectionLost});
+
+  /// Codes that mean the pairing failed or is out of date: iOS reports the
+  /// first two, Android the last (T81.15).
+  static const pairingErrorCodes = {
+    'stale_pairing',
+    'discovery_stalled',
+    'bond_failed',
+  };
 
   final String code;
   final String message;

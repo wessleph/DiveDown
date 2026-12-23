@@ -38,6 +38,18 @@ void main() {
     expect(_clean('serial=123'), 'serial=••');
   });
 
+  test('T81.17 Suunto watches carry the serial number in their name', () {
+    expect(
+      _clean('Peripheral resolved: x (Suunto Ocean 123456789012)'),
+      'Peripheral resolved: x (Suunto Ocean ••9012)',
+    );
+    expect(
+      _clean('Matched peripheral x (suunto nautic s 123456789012) -> Suunto'),
+      'Matched peripheral x (suunto nautic s ••9012) -> Suunto',
+    );
+    expect(_clean('-> Suunto Ocean (1)'), '-> Suunto Ocean (1)');
+  });
+
   test('T10.3 HEXDUMP lines of libdivecomputer: dropped in release', () {
     const line = 'INFO: Read: size=20, data=0102030405060708090A';
     expect(

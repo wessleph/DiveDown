@@ -426,6 +426,7 @@
   "btDenied": "Ohne Bluetooth-Berechtigung kann DiveDown keine Tauchcomputer finden.",
   "btOpenSettings": "Einstellungen öffnen",
   "scanPairHintEonCore": "Aktiviere Bluetooth am Tauchcomputer: EON Core → Einstellungen → Verbindungen → Koppeln.",
+  "scanHintSuuntoWatch": "Suunto Ocean und Nautic (experimentell): Schließe die Suunto-App ganz und bewege die Uhr kurz.",
   "scanRunning": "Suche nach Tauchcomputern …",
   "scanStop": "Stopp",
   "scanAgain": "Erneut suchen",
@@ -433,7 +434,9 @@
   "scanCheckBluetooth": "Ist Bluetooth am Tauchcomputer aktiv?",
   "scanCheckDistance": "Liegt der Tauchcomputer nah am Handy?",
   "scanCheckSuuntoApp": "Schließe die Suunto-App ganz. Sie hält sonst die Verbindung zum EON Core, auch im Hintergrund.",
+  "scanCheckSuuntoWatch": "Suunto Ocean oder Nautic: Ist die Uhr mit einem anderen Handy verbunden? Schalte dort Bluetooth aus.",
   "scanKnown": "Bekannt",
+  "scanExperimental": "Experimentell: Prüfe die Tauchgänge nach der Übertragung.",
   "scanUnsupported": "Dieses Modell wird nicht direkt unterstützt.",
   "scanUseFit": "Nutze den Import per FIT-Datei.",
   "scanFitGuide": "Zur FIT-Anleitung",
@@ -450,9 +453,13 @@
     "placeholders": { "count": { "type": "int" } }
   },
   "transferKeepClose": "Halte den Tauchcomputer in der Nähe. Das kann einige Minuten dauern.",
+  "transferWatchDuration": "Lass die Uhr neben dem Handy und DiveDown geöffnet. Bei vielen Tauchgängen kann es über 30 Minuten dauern.",
+  "transferWatchCode": "Fragt das Handy nach einem Code, gib den Code ein, den die Uhr zeigt. Öffne währenddessen nicht die Suunto-App.",
   "transferUpToDate": "Alles auf dem neuesten Stand. Keine neuen Tauchgänge auf dem Tauchcomputer.",
   "transferDone": "Fertig",
   "transferLost": "Die Verbindung wurde unterbrochen.",
+  "transferPairingFailed": "Die Kopplung mit dem Tauchcomputer hat nicht geklappt.",
+  "transferPairingHint": "Verbinde noch einmal und gib den Code ein, den der Tauchcomputer zeigt. Klappt es wieder nicht, entferne ihn in den Bluetooth-Einstellungen des Handys und versuche es erneut. Eine Suunto-Uhr musst du danach vielleicht auch in der Suunto-App neu koppeln.",
   "transferPartial": "{count, plural, =1{1 Tauchgang wurde übertragen.} other{{count} Tauchgänge wurden übertragen.}}",
   "@transferPartial": {
     "placeholders": { "count": { "type": "int" } }

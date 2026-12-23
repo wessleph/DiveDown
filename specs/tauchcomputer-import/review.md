@@ -901,3 +901,11 @@ Nichts Kritisches, nichts Wichtiges. Der Agent hat selbst ausgeführt: `flutter 
 **Kein Review durch einen frischen Agenten.** Geprüft hat dieselbe Session, die auch umgesetzt hat: `flutter analyze` ohne Befund, `flutter test` 1318/1318, Bilder der fünf geänderten Bildschirme in hell, dunkel und auf 320 × 568 dp mit 130 % Schrift angesehen.
 - **W1 (behoben, Test vorher rot):** In der Statistik wurden „Tauchgänge“ und „Tiefster Tauchgang“ auf schmalen Displays mitten im Wort umgebrochen (T80.10).
 - Nicht geprüft: echtes Gerät, VoiceOver und TalkBack am Gerät, Tablet, Querformat. Den spanischen Text hat niemand mit Spanisch als Muttersprache gelesen.
+
+## Prüfung T81 (2026-12-23, nur Selbstprüfung)
+**Kein Review durch einen frischen Agenten, keine echte Uhr.** Geprüft hat dieselbe Session, die auch umgesetzt hat: `flutter analyze` ohne Befund, `flutter test` und die 25 nativen C-Testprogramme grün (lokal unter Windows gebaut). Ein veröffentlichter echter Nautic-Tauchgang wurde richtig gelesen (Dauer, Tiefe, Temperatur, Flaschendruck); er liegt nicht im Repo, weil er einer fremden Person gehört.
+- **K1 (behoben, Test vorher rot):** Die Ocean wurde als „Nautic“ erkannt (T81.8).
+- **W1 (behoben):** Eine Uhr, die mit demselben iPhone verbunden ist, wäre nie gefunden worden (T81.10).
+- **W2 (behoben, Test vorher rot):** Die volle Seriennummer der Uhr wäre im Diagnose-Protokoll gelandet (T81.17).
+- **W3 (behoben, Test vorher rot):** Ein nicht lesbarer Tauchgang wäre mit unsinnigem Datum in der Vorschau erschienen (T81.11).
+- Nicht geprüft: iOS- und Android-Build, Swift- und Kotlin-Tests (nur in der CI), Kopplung, Dauer und Verhalten neben der Suunto-App am echten Gerät. Den spanischen Text hat niemand mit Spanisch als Muttersprache gelesen.

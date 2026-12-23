@@ -1087,6 +1087,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Turn on Bluetooth on the dive computer: EON Core → Settings → Connectivity → Pair.';
 
   @override
+  String get scanHintSuuntoWatch =>
+      'Suunto Ocean and Nautic (experimental): Close the Suunto app completely and move the watch briefly.';
+
+  @override
   String get scanRunning => 'Searching for dive computers …';
 
   @override
@@ -1110,7 +1114,15 @@ class AppLocalizationsEn extends AppLocalizations {
       'Close the Suunto app completely. Otherwise it keeps the connection to the EON Core, even in the background.';
 
   @override
+  String get scanCheckSuuntoWatch =>
+      'Suunto Ocean or Nautic: Is the watch connected to another phone? Turn off Bluetooth there.';
+
+  @override
   String get scanKnown => 'Known';
+
+  @override
+  String get scanExperimental =>
+      'Experimental: Check the dives after the transfer.';
 
   @override
   String get scanUnsupported => 'This model is not supported directly.';
@@ -1152,6 +1164,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'Keep the dive computer close. This can take a few minutes.';
 
   @override
+  String get transferWatchDuration =>
+      'Keep the watch next to the phone and DiveDown open. With many dives this can take more than 30 minutes.';
+
+  @override
+  String get transferWatchCode =>
+      'If the phone asks for a code, enter the code shown on the watch. Do not open the Suunto app in the meantime.';
+
+  @override
   String get transferUpToDate =>
       'All up to date. No new dives on the dive computer.';
 
@@ -1160,6 +1180,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get transferLost => 'The connection was lost.';
+
+  @override
+  String get transferPairingFailed =>
+      'Pairing with the dive computer did not work.';
+
+  @override
+  String get transferPairingHint =>
+      'Connect again and enter the code shown on the dive computer. If that fails too, remove it in the phone’s Bluetooth settings and try once more. You may then have to pair a Suunto watch again in the Suunto app as well.';
 
   @override
   String transferPartial(int count) {

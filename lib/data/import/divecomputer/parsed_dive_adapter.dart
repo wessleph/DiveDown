@@ -19,10 +19,15 @@ const _decoTypeNdl = 0;
 ///   none; a mean depth of exactly 0 counts as none (EON Core, T4.6, T4.7).
 /// - `sourceId` = `<product>:<fingerprint>` (T4.8).
 /// - Split samples with the same time are merged into one (EON Core, T4.11).
+/// - No date at all: libdivecomputer could not read the dive; throws a
+///   [FormatException] (T81.11).
 ImportedDive importedFromParsedDive(
   dc.ParsedDive dive, {
   required String product,
 }) {
+  if (dive.dateTimeMonth < 1 || dive.dateTimeDay < 1) {
+    throw const FormatException('dive without a date');
+  }
   final start = DateTime.utc(
     dive.dateTimeYear,
     dive.dateTimeMonth,

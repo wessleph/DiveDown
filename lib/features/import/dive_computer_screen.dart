@@ -427,7 +427,14 @@ class _DiveComputerScreenState extends ConsumerState<DiveComputerScreen> {
       children: [
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Text(l10n.scanPairHintEonCore),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(l10n.scanPairHintEonCore),
+              const SizedBox(height: 8),
+              Text(l10n.scanHintSuuntoWatch),
+            ],
+          ),
         ),
         const SizedBox(height: 16),
         if (scanning)
@@ -457,6 +464,7 @@ class _DiveComputerScreenState extends ConsumerState<DiveComputerScreen> {
                   l10n.scanCheckBluetooth,
                   l10n.scanCheckDistance,
                   l10n.scanCheckSuuntoApp,
+                  l10n.scanCheckSuuntoWatch,
                 ])
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 4),
@@ -512,6 +520,11 @@ class _DiveComputerScreenState extends ConsumerState<DiveComputerScreen> {
                       ),
                     ),
                     if (c.supported && c.product != c.name) Text(c.product),
+                    if (c.supported && c.isSuuntoWatch)
+                      Text(
+                        l10n.scanExperimental,
+                        style: TextStyle(color: muted),
+                      ),
                     if (!c.supported) ...[
                       Text(
                         l10n.scanUnsupported,
@@ -551,7 +564,12 @@ class _DiveComputerScreenState extends ConsumerState<DiveComputerScreen> {
         const SizedBox(height: 16),
         LinearProgressIndicator(value: value),
         const SizedBox(height: 16),
-        Text(l10n.transferKeepClose),
+        if (_computer!.isSuuntoWatch) ...[
+          Text(l10n.transferWatchCode),
+          const SizedBox(height: 8),
+          Text(l10n.transferWatchDuration),
+        ] else
+          Text(l10n.transferKeepClose),
         const SizedBox(height: 24),
         OutlinedButton(onPressed: _import.cancel, child: Text(l10n.cancel)),
       ],
@@ -564,6 +582,13 @@ class _DiveComputerScreenState extends ConsumerState<DiveComputerScreen> {
     Widget reconnect() => FilledButton(
       onPressed: () => _download(_computer!),
       child: Text(l10n.transferReconnect),
+    );
+    final watch = _computer!.isSuuntoWatch;
+    final pairing = TransferFailed.pairingErrorCodes.contains(result.errorCode);
+    // The way that works without Bluetooth (T81).
+    Widget fitGuide() => TextButton(
+      onPressed: () => showFitGuide(context),
+      child: Text(l10n.scanFitGuide),
     );
 
     if (_pinTimedOut || result.end == DownloadEnd.cancelled) {
@@ -594,7 +619,14 @@ class _DiveComputerScreenState extends ConsumerState<DiveComputerScreen> {
       DownloadEnd.connectionLost => _message(
         icon: Icons.bluetooth_disabled,
         children: [
-          Text(l10n.transferLost, style: theme.textTheme.titleMedium),
+          Text(
+            pairing ? l10n.transferPairingFailed : l10n.transferLost,
+            style: theme.textTheme.titleMedium,
+          ),
+          if (pairing || (watch && result.dives.isEmpty)) ...[
+            const SizedBox(height: 8),
+            Text(pairing ? l10n.transferPairingHint : l10n.scanHintSuuntoWatch),
+          ],
           if (result.dives.isNotEmpty) ...[
             const SizedBox(height: 8),
             Text(l10n.transferPartial(result.dives.length)),
@@ -608,6 +640,7 @@ class _DiveComputerScreenState extends ConsumerState<DiveComputerScreen> {
           reconnect(),
           // T50.9 (ui-spec §5.7).
           const SizedBox(height: 8),
+          if (watch) fitGuide(),
           TextButton(
             onPressed: () => context.push(DiagnosticsScreen.path),
             child: Text(l10n.sendLogs),
@@ -631,6 +664,7 @@ class _DiveComputerScreenState extends ConsumerState<DiveComputerScreen> {
             ),
           ],
           const SizedBox(height: 8),
+          if (watch) fitGuide(),
           TextButton(
             onPressed: () => context.push(DiagnosticsScreen.path),
             child: Text(l10n.sendLogs),

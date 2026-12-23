@@ -15,12 +15,21 @@ const eonCore = DiscoveredComputer(
   address: 'D4:22:CD:00:3F:7A',
 );
 
-const suuntoOcean = DiscoveredComputer(
-  name: 'Suunto Ocean',
+/// The Ocean under a name the driver does not know (T12.7).
+const suuntoOceanUnsupported = DiscoveredComputer(
+  name: 'S19 1DFC LE',
   vendor: 'Suunto',
   product: 'Ocean',
   model: DiscoveredComputer.unsupportedModel,
   address: 'D4:22:CD:00:91:B0',
+);
+
+const suuntoOcean = DiscoveredComputer(
+  name: 'Suunto Ocean 000000000000',
+  vendor: 'Suunto',
+  product: 'Ocean',
+  model: 1,
+  address: 'D4:22:CD:00:91:B1',
 );
 
 /// A dive as the EON Core adapter delivers it: Nov [day], [hour]:00.

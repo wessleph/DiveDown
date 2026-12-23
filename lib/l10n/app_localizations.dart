@@ -1942,6 +1942,12 @@ abstract class AppLocalizations {
   /// **'Aktiviere Bluetooth am Tauchcomputer: EON Core → Einstellungen → Verbindungen → Koppeln.'**
   String get scanPairHintEonCore;
 
+  /// No description provided for @scanHintSuuntoWatch.
+  ///
+  /// In de, this message translates to:
+  /// **'Suunto Ocean und Nautic (experimentell): Schließe die Suunto-App ganz und bewege die Uhr kurz.'**
+  String get scanHintSuuntoWatch;
+
   /// No description provided for @scanRunning.
   ///
   /// In de, this message translates to:
@@ -1984,11 +1990,23 @@ abstract class AppLocalizations {
   /// **'Schließe die Suunto-App ganz. Sie hält sonst die Verbindung zum EON Core, auch im Hintergrund.'**
   String get scanCheckSuuntoApp;
 
+  /// No description provided for @scanCheckSuuntoWatch.
+  ///
+  /// In de, this message translates to:
+  /// **'Suunto Ocean oder Nautic: Ist die Uhr mit einem anderen Handy verbunden? Schalte dort Bluetooth aus.'**
+  String get scanCheckSuuntoWatch;
+
   /// No description provided for @scanKnown.
   ///
   /// In de, this message translates to:
   /// **'Bekannt'**
   String get scanKnown;
+
+  /// No description provided for @scanExperimental.
+  ///
+  /// In de, this message translates to:
+  /// **'Experimentell: Prüfe die Tauchgänge nach der Übertragung.'**
+  String get scanExperimental;
 
   /// No description provided for @scanUnsupported.
   ///
@@ -2044,6 +2062,18 @@ abstract class AppLocalizations {
   /// **'Halte den Tauchcomputer in der Nähe. Das kann einige Minuten dauern.'**
   String get transferKeepClose;
 
+  /// No description provided for @transferWatchDuration.
+  ///
+  /// In de, this message translates to:
+  /// **'Lass die Uhr neben dem Handy und DiveDown geöffnet. Bei vielen Tauchgängen kann es über 30 Minuten dauern.'**
+  String get transferWatchDuration;
+
+  /// No description provided for @transferWatchCode.
+  ///
+  /// In de, this message translates to:
+  /// **'Fragt das Handy nach einem Code, gib den Code ein, den die Uhr zeigt. Öffne währenddessen nicht die Suunto-App.'**
+  String get transferWatchCode;
+
   /// No description provided for @transferUpToDate.
   ///
   /// In de, this message translates to:
@@ -2061,6 +2091,18 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Die Verbindung wurde unterbrochen.'**
   String get transferLost;
+
+  /// No description provided for @transferPairingFailed.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Kopplung mit dem Tauchcomputer hat nicht geklappt.'**
+  String get transferPairingFailed;
+
+  /// No description provided for @transferPairingHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Verbinde noch einmal und gib den Code ein, den der Tauchcomputer zeigt. Klappt es wieder nicht, entferne ihn in den Bluetooth-Einstellungen des Handys und versuche es erneut. Eine Suunto-Uhr musst du danach vielleicht auch in der Suunto-App neu koppeln.'**
+  String get transferPairingHint;
 
   /// No description provided for @transferPartial.
   ///

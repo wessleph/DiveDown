@@ -42,6 +42,34 @@ dc.ParsedDive _parsed({
 );
 
 void main() {
+  test(
+    'T81.11 a dive the driver could not read has no date and is refused',
+    () {
+      // libdivecomputer leaves everything at zero then. DateTime would turn
+      // that into November of the year -1.
+      final unread = dc.ParsedDive(
+        fingerprint: '01',
+        dateTimeYear: 0,
+        dateTimeMonth: 0,
+        dateTimeDay: 0,
+        dateTimeHour: 0,
+        dateTimeMinute: 0,
+        dateTimeSecond: 0,
+        maxDepthMeters: 0,
+        avgDepthMeters: 0,
+        durationSeconds: 0,
+        samples: [],
+        tanks: [],
+        gasMixes: [],
+        events: [],
+      );
+      expect(
+        () => importedFromParsedDive(unread, product: 'Ocean'),
+        throwsFormatException,
+      );
+    },
+  );
+
   test('T4.1 with time zone: wall clock as shown, instant in UTC', () {
     final d = importedFromParsedDive(
       _parsed(tzOffset: 7200),

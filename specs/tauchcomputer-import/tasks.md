@@ -2071,3 +2071,53 @@ Status: **Variante B vom Nutzer gewählt am 2026-12-22, umgesetzt und vom Nutzer
 Bestehende Tests, die die alte Navigation beschrieben, sind auf die neuen Wege angepasst.
 
 Keine Schemaänderung, keine neuen Pakete, keine neue Berechtigung. Nicht enthalten: Neugestaltung der Tauchgang-Ansicht (nächstes Update).
+
+## T81: Suunto Ocean und Nautic per Bluetooth, experimentell (ui-spec §5.6, §5.7, Wunsch 2026-12-23)
+
+Status: **lokal umgesetzt am 2026-12-23, noch nicht abgenommen, noch nicht mit einer echten Uhr geprüft.** Den Plan (offenen Treiber als Testversion übernehmen, Schwester testet mit Ocean und iPhone) hat der Nutzer am 2026-12-23 freigegeben. Zeitplan: erst TestFlight, Store erst nach erfolgreichem Test.
+
+**Problem:** Die Ocean ließ sich nur über FIT-Dateien importieren. libdivecomputer hat den Treiber noch nicht aufgenommen (PR #73 ist offen).
+
+**Lösung:** Der Treiber aus PR #73 kommt in den eigenen Fork, mit vier kleinen Ergänzungen (ADR 0002, Nachtrag 2026-12-23). Der FIT-Import bleibt als Rückfallebene.
+
+### Regeln
+- **R1** Die Uhr heißt in der Suche „Suunto Ocean <Seriennummer>“ bzw. „Suunto Nautic …“ und trägt den Hinweis „Experimentell“.
+- **R2** Der Name „S19 hhhh LE“ bleibt ausgegraut mit Verweis auf FIT. Ob die Uhr darunter Tauchgänge überträgt, ist nicht bekannt. Nach dem Test neu entscheiden.
+- **R3** Ist die Uhr mit demselben iPhone verbunden (Suunto-App), sendet sie keine Suchsignale. Die Suche fragt deshalb zusätzlich iOS nach verbundenen Suunto-Uhren. Auf Android gibt es das noch nicht.
+- **R4** Beim ersten Verbinden fragt iOS nach dem Code auf der Uhr. Dafür wartet die App bis zu 60 s länger, nur bei diesen Uhren.
+- **R5** Andere Sportarten (z. B. Laufen) werden übersprungen, bevor ihre Daten übertragen werden. Leere Einträge ebenso.
+- **R6** Meldet die Uhr für einen Eintrag mehr als 16 MB, bricht die Übertragung ab. Beschädigte Daten führen zu einem Fehler, nie zu einem halben Tauchgang.
+- **R7** Ein Tauchgang ohne Datum gilt als nicht lesbar und wird ausgelassen (Diagnose-Protokoll).
+- **R8** Ist die Kopplung gescheitert oder veraltet, sagt die App, wie man neu koppelt.
+
+### Testfälle
+| Nr. | Prüft | Rot gesehen |
+|---|---|---|
+| T81.1 | Nachgebildete Uhr: alle Tauchgänge vollständig, neueste zuerst; ab dem Fingerprint nur neue | nein, Wächter: der übernommene Treiber konnte es |
+| T81.2 | Verlorenes Datenpaket wird nachgeladen; Pakete einer anderen App stören nicht | nein, Wächter |
+| T81.3 | Beschädigte Daten ergeben einen Fehler; Abbrechen meldet die Uhr ab; 4.000 zufällig beschädigte Tauchgänge ohne Absturz | nein, Wächter |
+| T81.4 | Andere Sportarten werden vor den Daten übersprungen | ja: 5 statt 2 Übertragungen |
+| T81.5 | Leerer Eintrag wird übersprungen | ja: ganze Übertragung mit Fehler beendet |
+| T81.6 | Absurde Größe wird abgelehnt | ja: Daten wurden schon angefordert |
+| T81.7 | Bewegungsdaten der Uhr werden keine Messpunkte | ja: zu viele Messpunkte |
+| T81.8 | „Suunto Ocean …“ wird Ocean, „Suunto Nautic …“ wird Nautic, andere Namen nicht | ja: die Ocean wurde als Nautic erkannt |
+| T81.9 | Datendienst der Uhr wird gewählt; Zusatzzeit nur für diese Uhren (Swift, Kotlin) | nein: Swift und Kotlin laufen nur in der CI |
+| T81.10 | iOS-Suche fragt nach verbundenen Suunto-Uhren (Quelltext-Prüfung) | ja: Aufruf fehlt |
+| T81.11 | Tauchgang ohne Datum wird abgelehnt | ja: wurde als Tauchgang angenommen |
+| T81.12 | Ocean in der Liste: „Experimentell“, antippbar | ja: Hinweis fehlt |
+| T81.13 | Suche und Checkliste nennen die Ocean | ja: Texte fehlen |
+| T81.14 | Während der Übertragung: Code, Dauer, Suunto-App | ja: Texte fehlen |
+| T81.15 | `stale_pairing`, `discovery_stalled`, `bond_failed`: neu koppeln, FIT-Anleitung | ja: Text fehlt, zwei Codes galten nicht als Verbindungsfehler |
+| T81.16 | Uhr nicht erreicht: Hinweise und FIT-Anleitung; bei der EON Core nicht | ja: Hinweis fehlt. EON Core: Wächter |
+| T81.17 | Seriennummer im Uhrnamen wird im Diagnose-Protokoll gekürzt | ja: stand vollständig da |
+| T81.18 | Lizenzhinweis zu heatshrink in der App | ja: Eintrag fehlt |
+
+T81.1 bis T81.7: `packages/libdivecomputer_plugin/test/native/test_suunto_nautic_ble_download.c`. T12.7 prüft jetzt den Namen „S19 1DFC LE“.
+
+### Offen
+1. CI: iOS- und Android-Build, Swift- und Kotlin-Tests.
+2. **Test mit der echten Ocean und iPhone** (TestFlight): finden, koppeln, übertragen, mit der Suunto-App vergleichen, zweite Übertragung ohne neue Tauchgänge.
+3. **EON Core noch einmal übertragen:** Der gemeinsame Baustein `hdlc.c` verwirft jetzt leere Pakete.
+4. Nach dem Test: R2, der Hinweis „Experimentell“, Android wie R3.
+
+Bekannte Grenzen: langsam (Erfahrungswert anderer Nutzer: 21 Tauchgänge in rund 30 Minuten). Nach einem Abbruch beginnt die nächste Übertragung wieder beim neuesten Tauchgang. Ältere, schon mit der Suunto-App abgeglichene Tauchgänge löscht die Uhr nach etwa einem Monat; dafür bleibt FIT.

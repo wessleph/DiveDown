@@ -261,14 +261,14 @@ void main() {
       expect(find.text('Bekannt'), findsOneWidget);
     });
 
-    testWidgets('T12.7 Suunto Ocean: greyed out, points to the FIT guide', (
+    testWidgets('T12.7 Ocean by its other name: greyed out, FIT guide', (
       tester,
     ) async {
       final h = await _setUp(tester);
-      h.source.devices = [suuntoOcean];
+      h.source.devices = [suuntoOceanUnsupported];
       await _pump(tester, h);
 
-      expect(find.text('Suunto Ocean'), findsOneWidget);
+      expect(find.text('S19 1DFC LE'), findsOneWidget);
       expect(
         find.text('Dieses Modell wird nicht direkt unterstützt.'),
         findsOneWidget,
@@ -276,8 +276,35 @@ void main() {
       expect(find.text('Nutze den Import per FIT-Datei.'), findsOneWidget);
       expect(find.text('Zur FIT-Anleitung'), findsOneWidget);
 
-      await _tapText(tester, 'Suunto Ocean');
+      await _tapText(tester, 'S19 1DFC LE');
       expect(h.source.downloads, isEmpty);
+    });
+
+    testWidgets('T81.12 Suunto Ocean: marked „Experimentell“, can be '
+        'downloaded', (tester) async {
+      final h = await _setUp(tester);
+      h.source.devices = [suuntoOcean, eonCore];
+      await _pump(tester, h);
+
+      expect(find.textContaining('Experimentell'), findsOneWidget);
+      expect(
+        find.text('Dieses Modell wird nicht direkt unterstützt.'),
+        findsNothing,
+      );
+
+      await _tapText(tester, 'Suunto Ocean 000000000000');
+      expect(h.source.downloads.single.computer.model, 1);
+    });
+
+    testWidgets('T81.13 the search says how to find an Ocean', (tester) async {
+      final h = await _setUp(tester);
+      h.source.devices = [];
+      await _pump(tester, h);
+      expect(find.textContaining('bewege die Uhr'), findsOneWidget);
+
+      await tester.pump(const Duration(seconds: 30));
+      await _frames(tester);
+      expect(find.textContaining('anderen Handy verbunden'), findsOneWidget);
     });
   });
 
@@ -314,6 +341,72 @@ void main() {
       expect(h.awake.on, isFalse);
       expect(find.text('Übertragung abgebrochen.'), findsOneWidget);
       expect(find.text('2 Tauchgänge importieren'), findsOneWidget);
+    });
+
+    testWidgets(
+      'T81.14 Ocean: pairing code, long duration, Suunto app closed',
+      (tester) async {
+        final h = await _setUp(tester);
+        h.source.devices = [suuntoOcean];
+        await _pump(tester, h);
+        await _tapText(tester, 'Suunto Ocean 000000000000');
+
+        expect(
+          find.textContaining('Code ein, den die Uhr zeigt'),
+          findsOneWidget,
+        );
+        expect(find.textContaining('30 Minuten'), findsOneWidget);
+        expect(find.textContaining('Suunto-App'), findsOneWidget);
+        // Not both durations at once.
+        expect(find.textContaining('einige Minuten'), findsNothing);
+      },
+    );
+
+    for (final code in ['stale_pairing', 'discovery_stalled', 'bond_failed']) {
+      testWidgets('T81.15 $code: says how to pair again', (tester) async {
+        final h = await _setUp(tester);
+        h.source.devices = [suuntoOcean];
+        await _pump(tester, h);
+        await _tapText(tester, 'Suunto Ocean 000000000000');
+        h.source.emit(TransferFailed(code, 'x', connectionLost: true));
+        await _frames(tester);
+
+        expect(
+          find.text('Die Kopplung mit dem Tauchcomputer hat nicht geklappt.'),
+          findsOneWidget,
+        );
+        expect(find.textContaining('Bluetooth-Einstellungen'), findsOneWidget);
+        expect(find.text('Erneut verbinden'), findsOneWidget);
+        // The way that always works.
+        expect(find.text('Zur FIT-Anleitung'), findsOneWidget);
+      });
+    }
+
+    testWidgets('T81.16 Ocean not reached: the hints again, FIT as fallback; '
+        'not for the EON Core', (tester) async {
+      final h = await _setUp(tester);
+      h.source.devices = [suuntoOcean, eonCore];
+      await _pump(tester, h);
+      await _tapText(tester, 'Suunto Ocean 000000000000');
+      h.source.emit(
+        const TransferFailed('connect_failed', 'x', connectionLost: true),
+      );
+      await _frames(tester);
+      expect(find.text('Die Verbindung wurde unterbrochen.'), findsOneWidget);
+      expect(find.textContaining('bewege die Uhr'), findsOneWidget);
+      expect(find.text('Zur FIT-Anleitung'), findsOneWidget);
+    });
+
+    testWidgets('T81.16 EON Core not reached: no Ocean hints', (tester) async {
+      final h = await _setUp(tester);
+      await _pump(tester, h);
+      await _tapText(tester, 'EON Core');
+      h.source.emit(
+        const TransferFailed('connect_failed', 'x', connectionLost: true),
+      );
+      await _frames(tester);
+      expect(find.textContaining('bewege die Uhr'), findsNothing);
+      expect(find.text('Zur FIT-Anleitung'), findsNothing);
     });
 
     testWidgets('T12.19 no new dives: „Fertig“ goes back', (tester) async {
@@ -757,13 +850,13 @@ void main() {
     testWidgets('source, device list, preview', (tester) async {
       final handle = tester.ensureSemantics();
       final h = await _setUp(tester);
-      h.source.devices = [eonCore, suuntoOcean];
+      h.source.devices = [eonCore, suuntoOcean, suuntoOceanUnsupported];
       await _pump(tester, h, location: ImportScreen.path);
       expect(find.text('Tauchcomputer'), findsOneWidget);
       await check(tester);
 
       await _tapText(tester, 'Tauchcomputer');
-      expect(find.text('Suunto Ocean'), findsOneWidget);
+      expect(find.text('S19 1DFC LE'), findsOneWidget);
       await check(tester);
 
       await _tapText(tester, 'EON Core');

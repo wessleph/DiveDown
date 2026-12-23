@@ -1096,6 +1096,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Activa el Bluetooth en el ordenador de buceo: EON Core → Ajustes → Conectividad → Emparejar.';
 
   @override
+  String get scanHintSuuntoWatch =>
+      'Suunto Ocean y Nautic (experimental): Cierra del todo la app de Suunto y mueve un poco el reloj.';
+
+  @override
   String get scanRunning => 'Buscando ordenadores de buceo …';
 
   @override
@@ -1120,7 +1124,15 @@ class AppLocalizationsEs extends AppLocalizations {
       'Cierra del todo la app de Suunto. Si no, mantiene la conexión con el EON Core, incluso en segundo plano.';
 
   @override
+  String get scanCheckSuuntoWatch =>
+      'Suunto Ocean o Nautic: ¿Está el reloj conectado a otro móvil? Desactiva allí el Bluetooth.';
+
+  @override
   String get scanKnown => 'Conocido';
+
+  @override
+  String get scanExperimental =>
+      'Experimental: Revisa las inmersiones después de la transferencia.';
 
   @override
   String get scanUnsupported => 'Este modelo no es compatible directamente.';
@@ -1162,6 +1174,14 @@ class AppLocalizationsEs extends AppLocalizations {
       'Mantén el ordenador de buceo cerca. Puede tardar unos minutos.';
 
   @override
+  String get transferWatchDuration =>
+      'Deja el reloj junto al móvil y DiveDown abierto. Con muchas inmersiones puede tardar más de 30 minutos.';
+
+  @override
+  String get transferWatchCode =>
+      'Si el móvil pide un código, introduce el que muestra el reloj. Mientras tanto, no abras la app de Suunto.';
+
+  @override
   String get transferUpToDate =>
       'Todo al día. No hay inmersiones nuevas en el ordenador de buceo.';
 
@@ -1170,6 +1190,14 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get transferLost => 'Se ha perdido la conexión.';
+
+  @override
+  String get transferPairingFailed =>
+      'No se ha podido emparejar el ordenador de buceo.';
+
+  @override
+  String get transferPairingHint =>
+      'Conecta de nuevo e introduce el código que muestra el ordenador de buceo. Si vuelve a fallar, elimínalo en los ajustes de Bluetooth del móvil e inténtalo otra vez. Es posible que después tengas que emparejar también un reloj Suunto de nuevo en la app de Suunto.';
 
   @override
   String transferPartial(int count) {

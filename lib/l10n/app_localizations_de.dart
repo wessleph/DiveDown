@@ -1096,6 +1096,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Aktiviere Bluetooth am Tauchcomputer: EON Core → Einstellungen → Verbindungen → Koppeln.';
 
   @override
+  String get scanHintSuuntoWatch =>
+      'Suunto Ocean und Nautic (experimentell): Schließe die Suunto-App ganz und bewege die Uhr kurz.';
+
+  @override
   String get scanRunning => 'Suche nach Tauchcomputern …';
 
   @override
@@ -1118,7 +1122,15 @@ class AppLocalizationsDe extends AppLocalizations {
       'Schließe die Suunto-App ganz. Sie hält sonst die Verbindung zum EON Core, auch im Hintergrund.';
 
   @override
+  String get scanCheckSuuntoWatch =>
+      'Suunto Ocean oder Nautic: Ist die Uhr mit einem anderen Handy verbunden? Schalte dort Bluetooth aus.';
+
+  @override
   String get scanKnown => 'Bekannt';
+
+  @override
+  String get scanExperimental =>
+      'Experimentell: Prüfe die Tauchgänge nach der Übertragung.';
 
   @override
   String get scanUnsupported => 'Dieses Modell wird nicht direkt unterstützt.';
@@ -1160,6 +1172,14 @@ class AppLocalizationsDe extends AppLocalizations {
       'Halte den Tauchcomputer in der Nähe. Das kann einige Minuten dauern.';
 
   @override
+  String get transferWatchDuration =>
+      'Lass die Uhr neben dem Handy und DiveDown geöffnet. Bei vielen Tauchgängen kann es über 30 Minuten dauern.';
+
+  @override
+  String get transferWatchCode =>
+      'Fragt das Handy nach einem Code, gib den Code ein, den die Uhr zeigt. Öffne währenddessen nicht die Suunto-App.';
+
+  @override
   String get transferUpToDate =>
       'Alles auf dem neuesten Stand. Keine neuen Tauchgänge auf dem Tauchcomputer.';
 
@@ -1168,6 +1188,14 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get transferLost => 'Die Verbindung wurde unterbrochen.';
+
+  @override
+  String get transferPairingFailed =>
+      'Die Kopplung mit dem Tauchcomputer hat nicht geklappt.';
+
+  @override
+  String get transferPairingHint =>
+      'Verbinde noch einmal und gib den Code ein, den der Tauchcomputer zeigt. Klappt es wieder nicht, entferne ihn in den Bluetooth-Einstellungen des Handys und versuche es erneut. Eine Suunto-Uhr musst du danach vielleicht auch in der Suunto-App neu koppeln.';
 
   @override
   String transferPartial(int count) {
