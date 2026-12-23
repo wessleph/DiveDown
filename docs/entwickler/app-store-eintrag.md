@@ -1,4 +1,4 @@
-# App-Store-Eintrag (Version 1.0 bis 1.3.1)
+# App-Store-Eintrag (Version 1.0 bis 1.4)
 
 Vorlage für App Store Connect → *DiveDown* → *Distribution*. Entscheidung: öffentlich und kostenlos (ADR 0008, Nachtrag 2026-11-29). Hauptsprache **Deutsch**; nur die Hinweise für Apples Prüfung sind auf Englisch. Ab Version 1.1 zusätzlich Englisch und Spanisch: Abschnitt 8.
 Längen in Klammern: Grenze von Apple. Felder mit ⚠️ entscheidet der Projektinhaber.
@@ -326,3 +326,17 @@ Beschreibung, Werbetext, Stichwörter und App-Datenschutz bleiben wie bei 1.3. N
 > How to test without a dive computer: the app follows the device language (English, German or Spanish; otherwise English). On first start enter any name and tap "Let’s go". A short tour of six pages follows; tap "Skip" at the top right. In the logbook tap the plus at the top right, then "Add manually" to log a dive. The logbook, dive profile, statistics and "share dive as image" all work with manually entered dives. If the device is set to Spanish or German, the labels are in that language; Profile > gear at the top right > "Language" switches the app to English.
 
 Im Absatz „FIT files“ heißt der Weg jetzt: `Logbook > plus at the top right > "FIT file"`.
+
+## 12. Version 1.4 (vorbereitet am 2026-12-23)
+Beschreibung, Werbetext, Stichwörter, App-Datenschutz und die Notizen für Apples Prüfung bleiben wie bei 1.3.1 (Abschnitt 11). Die Beschreibung nennt weiter nur den EON Core als getestet. Die **Screenshots** von 1.3.1 passen weiter. Neu ist **What’s New in This Version**.
+
+**1.3.1 und 1.4:** Apple nimmt immer nur eine Version zur Prüfung an. Wird 1.3.1 zurückgezogen und durch 1.4 ersetzt, kommen die vier Punkte aus Abschnitt 11 unter die folgenden Texte. Ist 1.3.1 schon veröffentlicht, reichen die folgenden Texte allein.
+
+**Deutsch:**
+> • Neu: Suunto Ocean und Suunto Nautic per Bluetooth. Diese Übertragung ist noch neu. Klappt sie bei dir nicht, importiere den Tauchgang wie bisher als FIT-Datei und melde uns den Fehler über die Einstellungen.
+
+**English:**
+> • New: Suunto Ocean and Suunto Nautic over Bluetooth. This transfer is still new. If it does not work for you, import the dive as a FIT file as before and report the problem in Settings.
+
+**Español:**
+> • Nuevo: Suunto Ocean y Suunto Nautic por Bluetooth. Esta transferencia es todavía nueva. Si no te funciona, importa la inmersión como archivo FIT, como hasta ahora, y avísanos del error desde Ajustes.

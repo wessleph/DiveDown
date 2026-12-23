@@ -197,19 +197,9 @@ List<_Page> _pages(AppLocalizations l10n, {required bool health}) => [
     intro: null,
     points: [
       (
-        icon: Icons.edit_outlined,
-        title: l10n.tourAddManual,
-        text: l10n.tourAddManualText,
-      ),
-      (
         icon: Icons.watch_outlined,
         title: l10n.tourAddComputer,
         text: l10n.tourAddComputerText,
-      ),
-      (
-        icon: Icons.description_outlined,
-        title: l10n.tourAddFit,
-        text: l10n.tourAddFitText,
       ),
       if (health)
         (
@@ -217,6 +207,16 @@ List<_Page> _pages(AppLocalizations l10n, {required bool health}) => [
           title: l10n.tourAddHealth,
           text: l10n.tourAddHealthText,
         ),
+      (
+        icon: Icons.description_outlined,
+        title: l10n.tourAddFit,
+        text: l10n.tourAddFitText,
+      ),
+      (
+        icon: Icons.edit_outlined,
+        title: l10n.tourAddManual,
+        text: l10n.tourAddManualText,
+      ),
     ],
     note: null,
   ),

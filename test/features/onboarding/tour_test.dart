@@ -34,16 +34,16 @@ const List<_Page> _pages = [
     title: 'Tauchgänge eintragen',
     points: [
       (
-        'Von Hand',
-        'Tippe im Logbuch oben rechts auf das Plus und dann auf ‚Manuell '
-            'eintragen‘.',
-      ),
-      (
         'Tauchcomputer',
         'Tippe im Logbuch oben rechts auf das Plus und übertrage deine '
             'Tauchgänge per Bluetooth.',
       ),
       ('FIT-Datei', 'Importiere Dateien aus der Suunto-App oder von Garmin.'),
+      (
+        'Von Hand',
+        'Tippe im Logbuch oben rechts auf das Plus und dann auf ‚Manuell '
+            'eintragen‘.',
+      ),
     ],
   ),
   (
@@ -459,6 +459,15 @@ void main() {
       final found = shown ? findsOneWidget : findsNothing;
       expect(find.text('Apple Health'), found);
       expect(find.text(_healthText), found);
+      // T82.1: by hand comes last, as in the sheet behind the plus.
+      final manual = tester.getTopLeft(find.text('Von Hand')).dy;
+      for (final other in [
+        'Tauchcomputer',
+        'FIT-Datei',
+        if (shown) 'Apple Health',
+      ]) {
+        expect(tester.getTopLeft(find.text(other)).dy, lessThan(manual));
+      }
     }, variant: TargetPlatformVariant.only(platform));
   }
 

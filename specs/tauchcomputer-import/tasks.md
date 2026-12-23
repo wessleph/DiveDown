@@ -2074,7 +2074,7 @@ Keine Schemaänderung, keine neuen Pakete, keine neue Berechtigung. Nicht enthal
 
 ## T81: Suunto Ocean und Nautic per Bluetooth, experimentell (ui-spec §5.6, §5.7, Wunsch 2026-12-23)
 
-Status: **umgesetzt am 2026-12-23, Texte vom Nutzer am selben Tag abgenommen, noch nicht mit einer echten Uhr geprüft.** Den Plan (offenen Treiber als Testversion übernehmen, Schwester testet mit Ocean und iPhone) hat der Nutzer am 2026-12-23 freigegeben. Zeitplan: erst TestFlight, Store erst nach erfolgreichem Test.
+Status: **umgesetzt am 2026-12-23, Texte vom Nutzer am selben Tag abgenommen, noch nicht mit einer echten Uhr geprüft.** Den Plan (offenen Treiber als Testversion übernehmen, Schwester testet mit Ocean und iPhone) hat der Nutzer am 2026-12-23 freigegeben. Zeitplan: ursprünglich Store erst nach erfolgreichem Test. **Geändert am 2026-12-23 vom Nutzer:** Die Ocean kommt mit Version 1.4 direkt in den Store, als „Experimentell“ gekennzeichnet; ein echter Ocean-Tauchgang ist noch nicht übertragen.
 
 **Problem:** Die Ocean ließ sich nur über FIT-Dateien importieren. libdivecomputer hat den Treiber noch nicht aufgenommen (PR #73 ist offen).
 
@@ -2128,3 +2128,13 @@ Mit einem kleinen Testprogramm (Windows-Bluetooth, derselbe C-Code wie in der Ap
 4. Nach dem Test: R2, der Hinweis „Experimentell“, Android wie R3.
 
 Bekannte Grenzen: langsam (Erfahrungswert anderer Nutzer: 21 Tauchgänge in rund 30 Minuten). Nach einem Abbruch beginnt die nächste Übertragung wieder beim neuesten Tauchgang. Ältere, schon mit der Suunto-App abgeglichene Tauchgänge löscht die Uhr nach etwa einem Monat; dafür bleibt FIT.
+
+## T82: Version 1.4 und Reihenfolge im Rundgang (ui-spec §5.17, Wunsch 2026-12-23)
+
+Seite 1 des Rundgangs nennt die Wege jetzt in derselben Reihenfolge wie das Blatt hinter dem Plus: Tauchcomputer, Apple Health (nur iPhone), FIT-Datei, Von Hand. Die Texte bleiben gleich.
+
+| Nr. | Prüft | Rot gesehen |
+|---|---|---|
+| T82.1 | „Von Hand“ steht unter allen anderen Wegen, mit und ohne Apple Health (in T69.10) | ja: stand ganz oben |
+
+Version 1.4.0; Store-Texte in `docs/entwickler/app-store-eintrag.md`, Abschnitt 12.

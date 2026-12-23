@@ -16,10 +16,13 @@ DiveDown ist ein privates, kostenloses Tauch-Logbuch (Open Source, GPL-3.0). Ich
 ## Häufige Fragen
 
 **Woher kommen meine Tauchgänge?**
-Per Bluetooth vom Tauchcomputer (getestet mit dem Suunto EON Core), aus FIT-Dateien (z. B. aus der Suunto-App oder von Garmin), aus Apple Health (Tauchgänge der Apple Watch) oder von Hand über *Manuell eintragen* im Logbuch.
+Per Bluetooth vom Tauchcomputer (getestet mit dem Suunto EON Core; ab Version 1.4 auch Suunto Ocean und Nautic, noch experimentell), aus FIT-Dateien (z. B. aus der Suunto-App oder von Garmin), aus Apple Health (Tauchgänge der Apple Watch) oder von Hand über *Manuell eintragen* im Logbuch.
 
 **Mein Tauchcomputer wird nicht gefunden.**
 Bluetooth am Telefon einschalten, DiveDown den Zugriff auf Bluetooth erlauben und am Tauchcomputer den Übertragungsmodus starten. Klappt es nicht, melde den Fehler aus der App mit angehängtem Diagnose-Protokoll.
+
+**Meine Suunto Ocean oder Nautic überträgt nicht.**
+Die Übertragung per Bluetooth ist ab Version 1.4 dabei und noch experimentell. Beende vorher die Suunto-App, halte die Uhr nah ans Telefon und gib beim ersten Mal den Code ein, den die Uhr zeigt. Klappt es trotzdem nicht, exportiere den Tauchgang in der Suunto-App als FIT-Datei und importiere sie in DiveDown. Über *Fehler melden* in den Einstellungen hilfst du uns, den Fehler zu finden.
 
 **Apple Health zeigt keine Tauchgänge.**
 Erlaube den Zugriff in der Health-App unter *Profil → Apps → DiveDown*. Tauchgänge zeichnet die Apple Watch Ultra mit der App „Tiefe“ oder einer Tauch-App auf.
