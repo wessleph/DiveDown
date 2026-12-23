@@ -1233,6 +1233,18 @@ private final class BlePeripheralResolver: NSObject, CBCentralManagerDelegate {
             }
         }
 
+        // DiveDown (T81): iOS reconnects a paired Suunto watch by itself after
+        // a drop, and then it no longer advertises. This is a live link, not
+        // the stale cache the scan-only attempt avoids.
+        if let held = central.retrieveConnectedPeripherals(
+            withServices: [BleCharacteristicSelector.suuntoServiceUUID]
+        ).first(where: { $0.identifier == targetIdentifier }) {
+            NativeLogger.i("DiveComputerHost", category: "BLE",
+                "Suunto watch already connected to the phone")
+            finish(peripheral: held)
+            return
+        }
+
         if !isScanning {
             NativeLogger.d("DiveComputerHost", category: "BLE", "Scanning for \(self.targetIdentifier.uuidString)")
             central.scanForPeripherals(

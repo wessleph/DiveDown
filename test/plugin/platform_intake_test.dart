@@ -20,6 +20,21 @@ void main() {
     expect(swift, contains('isSuuntoOceanName'));
   });
 
+  test('T81.19 iOS finds the watch again after a dropped first attempt', () {
+    // iOS reconnects a paired watch by itself; it stops advertising then, so
+    // the second attempt, which only scans, would never see it.
+    final swift = File(
+      'packages/libdivecomputer_plugin/darwin/Sources/LibDCDarwin/'
+      'DiveComputerHostApiImpl.swift',
+    ).readAsStringSync();
+    final resolve = swift.substring(
+      swift.indexOf('private func attemptResolveIfReady()'),
+    );
+    final connected = resolve.indexOf('retrieveConnectedPeripherals(');
+    expect(connected, isNot(-1));
+    expect(connected, lessThan(resolve.indexOf('scanForPeripherals(')));
+  });
+
   test(
     'T81.10 iOS scan also lists a Suunto watch the iPhone already holds',
     () {

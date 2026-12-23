@@ -2110,12 +2110,19 @@ Status: **umgesetzt am 2026-12-23, Texte vom Nutzer am selben Tag abgenommen, no
 | T81.15 | `stale_pairing`, `discovery_stalled`, `bond_failed`: neu koppeln, FIT-Anleitung | ja: Text fehlt, zwei Codes galten nicht als Verbindungsfehler |
 | T81.16 | Uhr nicht erreicht: Hinweise und FIT-Anleitung; bei der EON Core nicht | ja: Hinweis fehlt. EON Core: Wächter |
 | T81.17 | Seriennummer im Uhrnamen wird im Diagnose-Protokoll gekürzt | ja: stand vollständig da |
+| T81.19 | iOS: zweiter Verbindungsversuch findet eine Uhr, die iOS selbst wieder verbunden hat (Quelltext-Prüfung) | ja: Aufruf fehlt |
 | T81.18 | Lizenzhinweis zu heatshrink in der App | ja: Eintrag fehlt |
 
 T81.1 bis T81.7: `packages/libdivecomputer_plugin/test/native/test_suunto_nautic_ble_download.c`. T12.7 prüft jetzt den Namen „S19 1DFC LE“.
 
+### Test mit einer echten Ocean am PC (2026-12-23)
+Mit einem kleinen Testprogramm (Windows-Bluetooth, derselbe C-Code wie in der App, nicht im Repo), Firmware 2.51.28:
+- **Bestätigt:** Name „Suunto Ocean <Seriennummer>“, Datendienst und Merkmale, Kopplung mit Code, Anmeldung, Liste der Einträge, Überspringen anderer Sportarten (5 von 5 Einträgen, Sportarten 12 und 21).
+- **Nicht geprüft:** ein Tauchgang der Ocean. Auf der Uhr lag keiner, ein Versuch im Wasserbecken wurde von der Uhr nicht gespeichert.
+- **Beobachtet:** schwaches Signal, mehrere Abbrüche beim ersten Verbinden, danach stabil. Daraus folgt T81.19.
+
 ### Offen
-1. CI: iOS- und Android-Build, Swift- und Kotlin-Tests.
+1. CI: iOS-Build und Swift-Tests (Android, Kotlin und C sind grün).
 2. **Test mit der echten Ocean und iPhone** (TestFlight): finden, koppeln, übertragen, mit der Suunto-App vergleichen, zweite Übertragung ohne neue Tauchgänge.
 3. **EON Core noch einmal übertragen:** Der gemeinsame Baustein `hdlc.c` verwirft jetzt leere Pakete.
 4. Nach dem Test: R2, der Hinweis „Experimentell“, Android wie R3.
