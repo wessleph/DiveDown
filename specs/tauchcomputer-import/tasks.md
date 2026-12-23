@@ -2074,7 +2074,7 @@ Keine Schemaänderung, keine neuen Pakete, keine neue Berechtigung. Nicht enthal
 
 ## T81: Suunto Ocean und Nautic per Bluetooth, experimentell (ui-spec §5.6, §5.7, Wunsch 2026-12-23)
 
-Status: **lokal umgesetzt am 2026-12-23, noch nicht abgenommen, noch nicht mit einer echten Uhr geprüft.** Den Plan (offenen Treiber als Testversion übernehmen, Schwester testet mit Ocean und iPhone) hat der Nutzer am 2026-12-23 freigegeben. Zeitplan: erst TestFlight, Store erst nach erfolgreichem Test.
+Status: **umgesetzt am 2026-12-23, Texte vom Nutzer am selben Tag abgenommen, noch nicht mit einer echten Uhr geprüft.** Den Plan (offenen Treiber als Testversion übernehmen, Schwester testet mit Ocean und iPhone) hat der Nutzer am 2026-12-23 freigegeben. Zeitplan: erst TestFlight, Store erst nach erfolgreichem Test.
 
 **Problem:** Die Ocean ließ sich nur über FIT-Dateien importieren. libdivecomputer hat den Treiber noch nicht aufgenommen (PR #73 ist offen).
 
