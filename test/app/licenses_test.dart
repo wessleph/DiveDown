@@ -44,6 +44,8 @@ void main() {
       await textOf(usbSerialLicenceName),
       contains('Copyright (c) 2013 Mike Wakerly'),
     );
+    // T81.18: decompressor of the Suunto Ocean driver.
+    expect(await textOf('heatshrink'), contains('Scott Vokes'));
   });
 
   testWidgets('T9.20 settings open the open source licences', (tester) async {

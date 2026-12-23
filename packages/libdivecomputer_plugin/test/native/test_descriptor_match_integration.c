@@ -191,13 +191,31 @@ static void test_symbios_hud_resolves_to_hud(void) {
     printf("PASS: test_symbios_hud_resolves_to_hud\n");
 }
 
+// DiveDown (T81): the Suunto Ocean and Nautic advertise their product name and
+// serial while no phone holds them. Both rows share one filter, so the product
+// in the name has to pick the row; the serials are synthetic.
+static void test_suunto_ocean_and_nautic_resolve(void) {
+    expect_ble_match("Suunto Ocean", "Ocean", 1);
+    expect_ble_match("Suunto Ocean 000000000000", "Ocean", 1);
+    expect_ble_match("suunto ocean 000000000000", "Ocean", 1);
+    expect_ble_match("Suunto Nautic", "Nautic", 0);
+    expect_ble_match("Suunto Nautic 000000000000", "Nautic", 0);
+    expect_ble_match("Suunto Nautic S 000000000000", "Nautic", 0);
+    // Neither a bare word nor another Suunto watch is claimed.
+    expect_no_ble_match("Ocean Speaker");
+    expect_no_ble_match("Suunto Race 000000000000");
+    // The EON Core keeps its own driver.
+    expect_ble_match("EON Core", "EON Core", 1);
+    printf("PASS: test_suunto_ocean_and_nautic_resolve\n");
+}
+
 // Issue #123: the Suunto Ocean advertises "S19 <4 hex> LE". dc_filter_oceans
 // prefix-matches the two characters "S1" with strncasecmp, so the Oceans S1
 // descriptor claimed the watch: the download wizard announced a "Recognized
 // Device" and the connect then failed, because Submersion was speaking the
-// Oceans line protocol to a Suunto smartwatch. libdivecomputer has no support
-// for the Ocean (its protocol is still uncaptured upstream), so the only
-// correct answer is to claim nothing.
+// Oceans line protocol to a Suunto smartwatch. DiveDown (T81): there is a
+// driver now, but it is only known to work with the "Suunto Ocean <serial>"
+// name above, so this one is still claimed by nothing.
 //
 // Both the hex group and the MAC address rotate between sessions
 // ("S19 1DFC LE", then "S19 700B LE" five minutes later), so only the "S19"
@@ -356,6 +374,7 @@ int main(void) {
     test_other_perdix_models_unchanged();
     test_symbios_handset_resolves_to_handset();
     test_symbios_hud_resolves_to_hud();
+    test_suunto_ocean_and_nautic_resolve();
     test_suunto_ocean_is_not_claimed_by_oceans_s1();
     test_suunto_ocean_rejection_is_case_insensitive();
     test_suunto_rejection_requires_the_full_shape();

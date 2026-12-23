@@ -559,6 +559,44 @@ do {
            "seac-notify: the Seac service's own pair beats a higher-scoring one elsewhere")
 }
 
+// DiveDown (T81): Suunto Ocean/Nautic. The battery service notifies too and the
+// other service scores higher, so the data service has to be preferred. Only
+// this link waits for the pairing code before notifications come up.
+do {
+    let suuntoWrite = "17816557-5652-417F-909F-3AEE61E5FA85"
+    let suuntoNotify = "34802252-7185-4D5D-B431-630E7050E8F0"
+    let services = [
+        BleCharacteristicSelector.Service(
+            uuid: CBUUID(string: "180F"),
+            characteristics: [char("2A19", [.read, .notify])]
+        ),
+        BleCharacteristicSelector.Service(
+            uuid: CBUUID(string: "0000CCCC-0000-1000-8000-00805F9B34FB"),
+            characteristics: [
+                char("0000CCC1-0000-1000-8000-00805F9B34FB", [.write, .writeWithoutResponse]),
+                char("0000CCC2-0000-1000-8000-00805F9B34FB", [.notify, .indicate]),
+            ]
+        ),
+        BleCharacteristicSelector.Service(
+            uuid: CBUUID(string: "61353090-8231-49CC-B57A-886370740041"),
+            characteristics: [
+                char(suuntoWrite, [.writeWithoutResponse]),
+                char(suuntoNotify, [.notify]),
+            ]
+        ),
+    ]
+    let result = resolve(services, BleCharacteristicSelector.select(services: services))
+    expect(result?.serviceIndex == 2, "suunto: the data service is preferred")
+    expect(result?.write == CBUUID(string: suuntoWrite), "suunto: write characteristic")
+    expect(BleCharacteristicSelector.pairingWaitSeconds(notify: CBUUID(string: suuntoNotify)) == 60,
+           "suunto: time to type the pairing code")
+    expect(BleCharacteristicSelector.pairingWaitSeconds(
+               notify: CBUUID(string: "0000CCC2-0000-1000-8000-00805F9B34FB")) == 0,
+           "other computers keep the short wait")
+    expect(BleCharacteristicSelector.pairingWaitSeconds(notify: nil) == 0,
+           "no characteristic, no extra wait")
+}
+
 if failures == 0 {
     print("All BleCharacteristicSelector tests passed.")
     exit(0)

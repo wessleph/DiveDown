@@ -47,7 +47,7 @@
 12. **Teilen und Sync über den NAS** (PocketBase, Tailscale). Bewusst nach hinten gestellt, weil hier das größte Sicherheitsrisiko liegt (Heimnetz, fremde Daten).
 13. **Öffentlich und kostenlos im App Store** statt TestFlight (entschieden 2026-11-29, ohne Erlaubnis von Submersion, ADR 0008)
 13a. **Vor der Verlängerung des Apple-Kontos (ca. Nov. 2027):** prüfen, ob eine Web-App für die iPhones reicht (ADR 0005, Nachtrag)
-14. Suunto Ocean per BLE, sobald libdivecomputer den Treiber hat
+14. Suunto Ocean per BLE: seit 2026-12-23 als experimentell in Arbeit (T81), mit dem noch offenen Treiber aus libdivecomputer PR #73. Im Store erst nach dem Test mit der echten Uhr.
 15. **Idee: freiwilliges Trinkgeld** (2026-11-24), erst nach der GPL-Klärung (ADR 0008) und nicht in TestFlight-Builds. iOS nur als In-App-Kauf (ein PayPal-Link würde Apple nach Richtlinie 3.1.1 ablehnen), Android bzw. F-Droid per PayPal-Link.
     **Vorher den Händlerstatus in der Play Console prüfen:** Bestätigt ist am 2026-11-27 „Kein Händler“ (Digital Services Act der EU: kostenlos, privat, ohne Einnahmen). Fließt Geld über die App oder gehört sie zur beruflichen Tätigkeit, kann das als Händler gelten. Dann muss der Status geändert werden, und Adresse, Telefon und E-Mail stehen öffentlich im Play Store. Eine falsche Angabe kann zur Sperre von App oder Konto führen. Gilt sinngemäß auch für den App Store.
 

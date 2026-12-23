@@ -6,6 +6,7 @@ Dieses Runbook beschreibt, wie `libdivecomputer` (für neue Tauchcomputer-Modell
 
 - Das Submodul liegt unter `packages/libdivecomputer_plugin/third_party/libdivecomputer` und zeigt auf den eigenen Fork **`wessleph/libdivecomputer`** (fest auf einen Commit gepinnt, siehe `.gitmodules` und `THIRD_PARTY.md`).
 - DiveDown/Submersion halten zusätzliche Patches unter `packages/libdivecomputer_plugin/patches/` (`0001-*.patch` bis `0010-*.patch`).
+- Seit T81 enthält der Fork zusätzlich den Treiber für Suunto Ocean/Nautic aus dem offenen PR #73 (ADR 0002, Nachtrag 2026-12-23). Diese Commits liegen nur im Fork. Ist der PR aufgenommen, den offiziellen Stand nehmen und unsere Ergänzungen mit `test_suunto_nautic_ble_download.c` prüfen.
 - **Wichtige DiveDown-Anpassungen im C-Wrapper:** `DIVEDOWN_MAX_SAMPLES`, `DIVEDOWN_MAX_DIVES` (`macos/Classes/libdc_download.c`), Release-Logging (`DIVEDOWN_NO_LOGCAT` in Android, `NDEBUG=1` im Podspec) sowie `libdc_jni.cpp`-Bounds-/Exception-Prüfungen dürfen bei Plugin-Updates nicht verloren gehen.
 
 ---

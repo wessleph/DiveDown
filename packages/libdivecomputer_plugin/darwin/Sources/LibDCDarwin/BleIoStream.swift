@@ -229,7 +229,18 @@ class BleIoStream: NSObject, CBPeripheralDelegate {
         linkUp = true
         NativeLogger.d("BleIoStream", category: "BLE", "Connected; discovering services")
         peripheral.discoverServices(nil)
-        let discoverResult = discoverSemaphore.wait(timeout: .now() + .seconds(10))
+        var discoverResult = discoverSemaphore.wait(timeout: .now() + .seconds(10))
+        // DiveDown (T81): discovery is through and only the pairing is open.
+        // cancelPendingOperations() and a disconnect end this wait as well.
+        if discoverResult == .timedOut, notifySetupStep == .dataNotify {
+            let extra = BleCharacteristicSelector.pairingWaitSeconds(
+                notify: notifyCharacteristic?.uuid)
+            if extra > 0 {
+                NativeLogger.i("BleIoStream", category: "BLE",
+                    "Waiting up to \(extra) s for the pairing code")
+                discoverResult = discoverSemaphore.wait(timeout: .now() + .seconds(extra))
+            }
+        }
         if discoverResult == .timedOut {
             // The link is up but the peer never answered, so this is not the
             // "no usable characteristics" case below: nothing was enumerated at

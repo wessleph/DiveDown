@@ -19,4 +19,23 @@ void main() {
     ).readAsStringSync();
     expect(swift, contains('isSuuntoOceanName'));
   });
+
+  test(
+    'T81.10 iOS scan also lists a Suunto watch the iPhone already holds',
+    () {
+      // Connected to the phone with the Suunto app, the watch stops advertising
+      // and a scan alone never finds it.
+      final swift = File(
+        'packages/libdivecomputer_plugin/darwin/Sources/LibDCDarwin/'
+        'BleScanner.swift',
+      ).readAsStringSync();
+      expect(
+        swift.replaceAll(RegExp(r'\s+'), ' '),
+        contains(
+          'retrieveConnectedPeripherals( '
+          'withServices: [BleCharacteristicSelector.suuntoServiceUUID])',
+        ),
+      );
+    },
+  );
 }

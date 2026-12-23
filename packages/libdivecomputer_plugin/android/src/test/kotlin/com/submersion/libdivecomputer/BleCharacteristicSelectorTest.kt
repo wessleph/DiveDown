@@ -374,6 +374,27 @@ class BleCharacteristicSelectorTest {
         assertEquals(1, selection?.serviceIndex)
     }
 
+    // DiveDown (T81): Suunto Ocean/Nautic. The battery service notifies too and
+    // the other service scores higher, so the data service must be preferred.
+    @Test
+    fun suuntoOceanServiceIsPreferred() {
+        val write = "17816557-5652-417f-909f-3aee61e5fa85"
+        val notify = "34802252-7185-4d5d-b431-630e7050e8f0"
+        val services = listOf(
+            service("0000180f-0000-1000-8000-00805f9b34fb", char("00002a19-0000-1000-8000-00805f9b34fb", R, N)),
+            service(
+                "0000cccc-0000-1000-8000-00805f9b34fb",
+                char("0000ccc1-0000-1000-8000-00805f9b34fb", W, WNR),
+                char("0000ccc2-0000-1000-8000-00805f9b34fb", N, I)
+            ),
+            service("61353090-8231-49cc-b57a-886370740041", char(write, WNR), char(notify, N))
+        )
+        val result = resolve(services, BleCharacteristicSelector.select(services))
+        assertEquals(2, result?.serviceIndex)
+        assertEquals(uuid(write), result?.write)
+        assertEquals(uuid(notify), result?.response)
+    }
+
     // Issue #422: the Cressi service (Goa family) is preferred, as in
     // Subsurface. A plain service with the higher raw score must still lose.
     @Test

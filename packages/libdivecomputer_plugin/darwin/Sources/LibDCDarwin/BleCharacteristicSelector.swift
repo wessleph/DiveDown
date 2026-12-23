@@ -148,7 +148,22 @@ enum BleCharacteristicSelector {
         // ...E50E24DC10B8; 6E400003 is a read-only version field here, read
         // through the characteristic read ioctl (issue #422).
         CBUUID(string: "6E400001-B5A3-F393-E0A9-E50E24DC10B8"),
+        // DiveDown (T81): Suunto Ocean and Nautic.
+        suuntoServiceUUID,
     ]
+
+    /// DiveDown (T81): the Suunto Ocean/Nautic data service.
+    static let suuntoServiceUUID = CBUUID(string: "61353090-8231-49CC-B57A-886370740041")
+
+    /// DiveDown (T81): the Suunto Ocean/Nautic data notifications.
+    static let suuntoNotifyUUID = CBUUID(string: "34802252-7185-4D5D-B431-630E7050E8F0")
+
+    /// DiveDown (T81): extra seconds to wait for notifications. The Suunto
+    /// watches refuse them until the phone is paired, and pairing means
+    /// reading a code off the watch and typing it into the iOS dialog.
+    static func pairingWaitSeconds(notify: CBUUID?) -> Int {
+        notify == suuntoNotifyUUID ? 60 : 0
+    }
 
     static let preferredWriteUUIDs: Set<CBUUID> = [
         // Pelagic gen1 (Aqualung i330R / Apeks DSX) command characteristic.

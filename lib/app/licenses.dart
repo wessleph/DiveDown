@@ -15,6 +15,9 @@ const pluginLicenceName = 'libdivecomputer_plugin (Submersion)';
 /// Package name of the vendored Android USB-serial library (MIT).
 const usbSerialLicenceName = 'usb-serial-for-android';
 
+/// Package name of the decompressor inside libdivecomputer (ISC, T81).
+const heatshrinkLicenceName = 'heatshrink';
+
 bool _registered = false;
 
 /// Adds the notices of bundled non-pub data, fonts and native libraries to
@@ -54,6 +57,13 @@ void registerCatalogueLicence() {
       const LicenseEntryWithLineBreaks([
         usbSerialLicenceName,
       ], _usbSerialLicence),
+    ),
+  );
+  LicenseRegistry.addLicense(
+    () => Stream.value(
+      const LicenseEntryWithLineBreaks([
+        heatshrinkLicenceName,
+      ], _heatshrinkLicence),
     ),
   );
 }
@@ -192,6 +202,22 @@ This program is distributed in the hope that it will be useful, but WITHOUT
 ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
 FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details
 (https://www.gnu.org/licenses/gpl-3.0.html).''';
+
+const _heatshrinkLicence = '''
+Copyright (c) 2013-2015, Scott Vokes <vokes.s@gmail.com>
+All rights reserved.
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.''';
 
 const _usbSerialLicence = '''
 MIT License

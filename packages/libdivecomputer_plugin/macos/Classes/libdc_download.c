@@ -86,6 +86,9 @@ typedef struct {
 typedef struct {
     libdc_parsed_dive_t *dive;
     int has_pending_sample;
+    // DiveDown (T81): what the pending sample holds, see push_sample().
+    int has_nautic_vendor;
+    int has_value;
     unsigned int current_gasmix;  // active gas index, carried across samples
     // Deco obligation, likewise carried: it is state the computer holds, not a
     // reading it retakes, so it stands until the computer reports a new one.
@@ -161,6 +164,15 @@ static void push_sample(sample_state_t *state) {
         return;
     }
     libdc_parsed_dive_t *dive = state->dive;
+
+    // DiveDown (T81): the Suunto Nautic and Ocean log their motion sensors
+    // many times a second, each on its own timestamp. Nothing of that is
+    // shown, and a long dive would exceed the limit below. Only this family:
+    // for all others the samples stay as they were.
+    if (state->has_nautic_vendor && !state->has_value) {
+        state->has_pending_sample = 0;
+        return;
+    }
 
     // One more than allowed: Dart then rejects the dive (tooManySamples)
     // instead of keeping a cut profile.
@@ -305,10 +317,20 @@ static void sample_callback(dc_sample_type_t type,
                              void *userdata) {
     sample_state_t *state = (sample_state_t *)userdata;
 
+    if (type == DC_SAMPLE_VENDOR) {
+        if (value->vendor.type == SAMPLE_VENDOR_SUUNTO_NAUTIC) {
+            state->has_nautic_vendor = 1;
+        }
+    } else if (type != DC_SAMPLE_TIME) {
+        state->has_value = 1;
+    }
+
     switch (type) {
     case DC_SAMPLE_TIME:
         push_sample(state);
         state->has_pending_sample = 1;
+        state->has_nautic_vendor = 0;
+        state->has_value = 0;
         state->current_sample.time_ms = value->time;
         // NAN, not 0.0: libdivecomputer opens a sample for every timestamp in
         // the log, and several families stamp records that carry no depth

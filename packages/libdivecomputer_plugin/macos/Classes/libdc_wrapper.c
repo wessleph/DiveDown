@@ -226,6 +226,9 @@ static const char *ble_alias_product(const char *name) {
         const char *product;
     } aliases[] = {
         {"OSTCs", "OSTC Sport"}, // issue #1246
+        // DiveDown (T81): "Suunto Ocean <serial>". Nautic and Ocean share one
+        // filter, and the product is not a prefix of the name.
+        {"Suunto Ocean", "Ocean"},
     };
     if (name == NULL) {
         return NULL;
@@ -247,8 +250,9 @@ static const char *ble_alias_product(const char *name) {
 // Issue #123: a Suunto Ocean advertises "S19 <4 hex> LE". dc_filter_oceans
 // prefix-matches the two characters "S1" with strncasecmp, so the Oceans S1
 // descriptor swallowed the watch. The two are unrelated: the Ocean is on
-// Suunto's next-generation smartwatch platform, whose dive-download protocol
-// has never been captured, let alone implemented, in libdivecomputer.
+// Suunto's next-generation smartwatch platform. DiveDown (T81): its driver
+// matches the names "Suunto Ocean ..." and "Suunto Nautic ..."; whether the
+// watch also takes a download under this name is not known, so it stays out.
 //
 // The rejection is keyed on the whole advertised shape rather than on the
 // looser "S1" prefix on the libdivecomputer side. The Oceans S1's own

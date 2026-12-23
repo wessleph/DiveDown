@@ -14,7 +14,11 @@ object UnsupportedComputers {
 
     private val products = listOf("Ocean", "Nautic")
 
-    /** A real Suunto Ocean advertises "S19 hhhh LE" (libdc_wrapper.c, T48.5). */
+    /**
+     * A Suunto Ocean was also seen as "S19 hhhh LE" (libdc_wrapper.c, T48.5).
+     * "Suunto Ocean ..." is matched by the driver since T81; this name stays
+     * greyed out until a real watch shows whether it can be downloaded.
+     */
     private val oceanName = Regex("^s19 [0-9a-f]{4} le$")
 
     fun match(advertisedName: String): Match? {

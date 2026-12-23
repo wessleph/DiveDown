@@ -98,6 +98,15 @@ class BleScanner: NSObject, CBCentralManagerDelegate {
                 options: [CBCentralManagerScanOptionAllowDuplicatesKey: false]
             )
             isScanning = true
+            // DiveDown (T81): a Suunto watch paired with this phone stays
+            // connected to iOS even with the Suunto app closed, and then does
+            // not advertise. Ask iOS for it; a scan alone never finds it.
+            for peripheral in central.retrieveConnectedPeripherals(
+                withServices: [BleCharacteristicSelector.suuntoServiceUUID]) {
+                NativeLogger.i("BleScanner", category: "BLE",
+                    "Suunto watch already connected to the phone")
+                report(peripheral, localName: nil)
+            }
         case .poweredOff, .unauthorized, .unsupported:
             isScanning = false
             NativeLogger.w("BleScanner", category: "BLE",
@@ -114,9 +123,14 @@ class BleScanner: NSObject, CBCentralManagerDelegate {
         advertisementData: [String: Any],
         rssi RSSI: NSNumber
     ) {
+        report(peripheral,
+               localName: advertisementData[CBAdvertisementDataLocalNameKey] as? String)
+    }
+
+    /// Matches one peripheral by name and passes it on once.
+    private func report(_ peripheral: CBPeripheral, localName: String?) {
         guard !seenIdentifiers.contains(peripheral.identifier) else { return }
-        guard let name = peripheral.name ??
-              advertisementData[CBAdvertisementDataLocalNameKey] as? String else {
+        guard var name = peripheral.name ?? localName else {
             return
         }
 
@@ -136,6 +150,15 @@ class BleScanner: NSObject, CBCentralManagerDelegate {
             matched = name.withCString { namePtr -> Int32 in
                 libdc_descriptor_match(namePtr, UInt32(LIBDC_TRANSPORT_BLE), &info)
             }
+        }
+
+        // DiveDown (T81): iOS keeps the name of a watch the phone already
+        // knows; what the watch advertises now may be the one we recognise.
+        if matched == 0, let localName, localName != name {
+            matched = localName.withCString { namePtr -> Int32 in
+                libdc_descriptor_match(namePtr, UInt32(LIBDC_TRANSPORT_BLE), &info)
+            }
+            if matched != 0 { name = localName }
         }
 
         guard matched != 0 else {
@@ -175,7 +198,9 @@ class BleScanner: NSObject, CBCentralManagerDelegate {
         onDeviceDiscovered?(device)
     }
 
-    /// A real Suunto Ocean advertises "S19 hhhh LE" (libdc_wrapper.c, T48.5).
+    /// A Suunto Ocean was also seen as "S19 hhhh LE" (libdc_wrapper.c, T48.5).
+    /// "Suunto Ocean ..." is matched by the driver since T81; this name stays
+    /// greyed out until a real watch shows whether it can be downloaded.
     static func isSuuntoOceanName(_ lowercased: String) -> Bool {
         let parts = lowercased.split(separator: " ", omittingEmptySubsequences: false)
         return parts.count == 3 && parts[0] == "s19" && parts[2] == "le"

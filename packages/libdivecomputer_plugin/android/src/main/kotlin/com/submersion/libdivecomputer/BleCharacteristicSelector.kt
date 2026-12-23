@@ -86,7 +86,9 @@ object BleCharacteristicSelector {
         // Biased so the serial bridge always beats the Stollmann vendor
         // service the same devices also advertise, which can tie on raw score.
         TIO_SERVICE_UUID,
-        UBLOX_SERVICE_UUID
+        UBLOX_SERVICE_UUID,
+        // DiveDown (T81): Suunto Ocean and Nautic.
+        UUID.fromString("61353090-8231-49cc-b57a-886370740041")
     ) + BleCharacteristicRead.CRESSI_SERVICE_UUIDS
     private val PREFERRED_WRITE_UUIDS = setOf(
         UUID.fromString("6606ab42-89d5-4a00-a8ce-4eb5e1414ee0"),

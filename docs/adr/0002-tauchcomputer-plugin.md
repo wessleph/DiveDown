@@ -41,3 +41,11 @@ Die Recherche (Option B) ging von eigenen `dart:ffi`-Bindings aus. Submersion ze
 - libdivecomputer kommt aus dem eigenen Fork `wessleph/libdivecomputer`. Der Branch `divedown` zeigt auf `fbd2c42`, damit der Commit im Fork erreichbar ist. Das Submodul ist auf den Commit gepinnt, `.gitmodules` hat **keinen** `branch =`-Eintrag.
 - `ios/Classes/` besteht wie upstream aus Symlinks auf `darwin/Sources/` und `macos/Classes/`. Sie sind als Git-Symlinks eingecheckt und funktionieren auf dem macOS-Runner. Unter Windows erscheinen sie als kleine Textdateien: **Swift-Code nur in `darwin/Sources/` bearbeiten, C-Wrapper nur in `macos/Classes/`.**
 - Der Kotlin-Paketname `com.submersion.libdivecomputer` bleibt, damit Upstream-Diffs sauber bleiben. Er ist für Nutzer nicht sichtbar.
+
+## Nachtrag 2026-12-23: Ocean-Treiber vor der Aufnahme übernommen (T81)
+Vorgesehen war, auf die Aufnahme von PR #73 in libdivecomputer zu warten. Der PR ist weiter offen. Der Nutzer hat entschieden, den Treiber jetzt als **experimentell** zu übernehmen.
+- **Im Fork, Branch `divedown`:** Zusammenführung von [PR #73](https://github.com/libdivecomputer/libdivecomputer/pull/73) (Stand `6635415`, LGPL-2.1+), dazu drei Änderungen aus dem Fork `deepsealabs/libdivecomputer` (andere Sportarten erkennen und früh überspringen) und eine eigene (leere Einträge überspringen, höchstens 16 MB je Eintrag). Commit: `3ab1693`.
+- **Neuer eingebetteter Baustein:** `heatshrink` (nur der Entpacker, ISC-Lizenz, verträglich mit GPL-3).
+- **Kein eigenes Protokoll:** Wir haben nichts selbst entschlüsselt.
+- **Folge:** Bis der PR aufgenommen ist, pflegen wir den Treiber mit. Wird er aufgenommen, ersetzt der offizielle Stand unseren; unsere Ergänzungen dann einzeln prüfen (Runbook `libdivecomputer-update.md`).
+- **Risiko:** `hdlc.c` nutzt auch die EON Core. Vor einer Veröffentlichung wird sie deshalb erneut am Gerät geprüft.

@@ -263,6 +263,10 @@ set(PLATFORM_CONFIG_DIR "${CONFIG_DIR}")
 # on every build so the target stays in sync when the submodule adds/removes
 # sources, without a manual CMake cache wipe.
 file(GLOB LIBDC_ALL_SOURCES CONFIGURE_DEPENDS "${LIBDC_DIR}/src/*.c")
+# DiveDown: suunto_nautic.c decompresses with the vendored heatshrink (T81).
+file(GLOB LIBDC_HEATSHRINK_SOURCES CONFIGURE_DEPENDS
+    "${LIBDC_DIR}/src/heatshrink/*.c")
+list(APPEND LIBDC_ALL_SOURCES ${LIBDC_HEATSHRINK_SOURCES})
 list(FILTER LIBDC_ALL_SOURCES EXCLUDE REGEX "serial_posix\\.c$")
 if(NOT WIN32)
     list(FILTER LIBDC_ALL_SOURCES EXCLUDE REGEX "serial_win32\\.c$")
@@ -367,6 +371,25 @@ target_compile_definitions(test_halcyon_symbios_ble_download PRIVATE HAVE_CONFIG
 if(WIN32)
     target_compile_definitions(test_halcyon_symbios_ble_download PRIVATE _CRT_SECURE_NO_WARNINGS)
     target_link_libraries(test_halcyon_symbios_ble_download PRIVATE SetupAPI.lib ws2_32.lib)
+endif()
+
+# DiveDown (T81): the Suunto Nautic/Ocean backend over a scripted BLE watch.
+add_executable(test_suunto_nautic_ble_download
+    test_suunto_nautic_ble_download.c
+    ${WRAPPER_DIR}/libdc_wrapper.c
+    ${WRAPPER_DIR}/libdc_download.c
+    ${LIBDC_ALL_SOURCES}
+)
+target_include_directories(test_suunto_nautic_ble_download PRIVATE
+    ${WRAPPER_DIR}
+    ${LIBDC_DIR}/include
+    ${LIBDC_DIR}/src
+    ${PLATFORM_CONFIG_DIR}
+)
+target_compile_definitions(test_suunto_nautic_ble_download PRIVATE HAVE_CONFIG_H)
+if(WIN32)
+    target_compile_definitions(test_suunto_nautic_ble_download PRIVATE _CRT_SECURE_NO_WARNINGS)
+    target_link_libraries(test_suunto_nautic_ble_download PRIVATE SetupAPI.lib ws2_32.lib)
 endif()
 
 # Regression test for issue #810: the Shearwater parser must report the raw O2
@@ -514,6 +537,7 @@ add_test(NAME test_event_type_names COMMAND test_event_type_names)
 add_test(NAME test_download_clock_sync COMMAND test_download_clock_sync)
 add_test(NAME test_cressi_goa_ble_download COMMAND test_cressi_goa_ble_download)
 add_test(NAME test_halcyon_symbios_ble_download COMMAND test_halcyon_symbios_ble_download)
+add_test(NAME test_suunto_nautic_ble_download COMMAND test_suunto_nautic_ble_download)
 add_test(NAME test_parse_raw_dive COMMAND test_parse_raw_dive
     WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
 )
